@@ -1,3 +1,4 @@
+function combatPathMovementCost(unit,path){let cost=0;for(let i=1;i<(path?.length||0);i++)cost+=combatWaterStepCost(unit,path[i-1],path[i],path[i].facingHex);return cost;}
 // Water costs use stable channel depth, never animated ripples. No swimming.
 function combatWadingHeight(unit){
  const inches=Number(unit?.heightInches)>0?Number(unit.heightInches):72;

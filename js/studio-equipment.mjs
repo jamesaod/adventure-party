@@ -1,4 +1,4 @@
-import {createFlailVisual} from './flail-visual.mjs';
+import {createFlailVisual} from './flail-visual.mjs?v=links1';
 import {EQUIPMENT_POSITION_LIMITS} from './equipment-position-limits.mjs';
 import {muteBowLeather} from './muted-bow-leather.mjs';
 import {createBowString} from './procedural-bow-string.mjs?v=R238C312';

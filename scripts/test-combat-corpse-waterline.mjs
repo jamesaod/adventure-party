@@ -1,6 +1,7 @@
+import fs from 'node:fs';import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import * as THREE from '../assets/vendor/three/three.module.min.js';
-import {cacheCorpseWaterline,corpseWaterline,cacheStandingWaterline,standingWaterlineEligible,createCorpseWaterlineMask} from '../js/combat-corpse-waterline.mjs';
+import {corpseGroundPoint,cacheCorpseWaterline,corpseWaterline,cacheStandingWaterline,standingWaterlineEligible,createCorpseWaterlineMask} from '../js/combat-corpse-waterline.mjs';
 const root=new THREE.Group(),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-1,0,0,1,0,0,0,2,1],3));root.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial()));
 const entity={alive:false,x:0,y:0,deathPresentationStartedAt:1},matrix=new THREE.Matrix4();let calls=0;
 const sample=()=>{calls++;return {depth:0,water:1};};
@@ -64,3 +65,25 @@ assert.notEqual(JSON.stringify(corpseWaterline(rainUnit).segments),oldSegments,'
 cacheStandingWaterline(root,rainUnit,matrix,1,0,sample,12,'changed-pose');
 assert(transformed>firstTransforms,'A changed pose must rebuild transformed vertices');
 console.log('PASS rain reuses posed vertices while waterline and pose changes remain correct');
+
+// A prone body can lie across the bank while its old standing anchor is dry.
+const displaced=root.clone();displaced.position.x=8;
+const bankCorpse={alive:false,x:0,y:0,deathPresentationStartedAt:20};
+cacheCorpseWaterline(displaced,bankCorpse,matrix,1,0,sample,1);
+assert.deepEqual(corpseGroundPoint(bankCorpse),{x:8,y:0});
+const resting=corpseGroundPoint(bankCorpse);
+displaced.rotation.z=.2;
+cacheCorpseWaterline(displaced,bankCorpse,matrix,1,.5,sample,2);
+assert.strictEqual(corpseGroundPoint(bankCorpse),resting,'Terrain tilt and changed water must not move the resting sample');
+bankCorpse.deathPresentationStartedAt++;
+assert.equal(corpseGroundPoint(bankCorpse),null,'A new death cannot reuse a previous resting sample');
+bankCorpse.alive=true;assert.equal(corpseGroundPoint(bankCorpse),null);
+console.log('PASS displaced corpse footprint, stable terrain sample, and death invalidation');
+
+const service=fs.readFileSync('js/combat-lighting-services.js','utf8');
+const waterContext=vm.createContext({worldPointForHex:(x,y)=>({x,y}),isIndoorWorldPoint:()=>false,combatShadowScale:()=>[1,10,1],adventurePartyDirectUnits:{corpseGroundPoint:()=>({x:8,y:0})},combatGpu:{streamSample:()=>({depth:0,water:0}),unitGroundSample:(x,y)=>({depth:x===8?.65:0,bedDepth:x===8?.65:0,water:x===8?.49:0})}});
+vm.runInContext(service.slice(service.indexOf('function combatUnitStreamPresentation('),service.indexOf('function drawDirectCombatUnit(')),waterContext);
+const wet=waterContext.combatUnitStreamPresentation({alive:false,x:0,y:0});
+assert.equal(wet.water,.49);assert.equal(wet.drop,6.5,'A corpse anchored on dry ground settles using the wet resting footprint');
+assert.equal(waterContext.combatUnitStreamPresentation({alive:true,x:0,y:0}).drop,0,'Standing units keep their original ground sample');
+console.log('PASS production corpse depth/drop uses resting footprint; standing placement unchanged');

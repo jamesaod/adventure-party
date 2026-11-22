@@ -40,7 +40,21 @@ function cacheWaterline(root,entity,matrix,factor,bedDepth,sample,revision,kind,
    if(hits.length===2)segments.push([...hits[0],...hits[1]]);
   }
  }
- records.set(entity,{key,root,kind,segments,geometryKey,geometry});return true;
+ // The standing anchor can remain on a bank while the prone body falls into
+ // the channel. Retain its actual resting footprint center, independent of
+ // subsequent camera changes and terrain tilt (which must not feed back).
+ const sameRest=prior?.root===root&&prior.started===entity.deathPresentationStartedAt&&prior.x===entity.x&&prior.y===entity.y;
+ let groundPoint=sameRest?prior.groundPoint:null;
+ if(kind==='corpse'&&!groundPoint){
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  for(const part of geometry)for(const v of part.vertices){minX=Math.min(minX,v.x);minY=Math.min(minY,v.y);maxX=Math.max(maxX,v.x);maxY=Math.max(maxY,v.y);}
+  if(Number.isFinite(minX))groundPoint={x:(minX+maxX)/2,y:(minY+maxY)/2};
+ }
+ records.set(entity,{key,root,kind,segments,geometryKey,geometry,groundPoint,started:entity.deathPresentationStartedAt,x:entity.x,y:entity.y});return true;
+}
+export function corpseGroundPoint(entity){
+ const r=records.get(entity);
+ return entity?.alive===false&&r?.kind==='corpse'&&r.started===entity.deathPresentationStartedAt&&r.x===entity.x&&r.y===entity.y?r.groundPoint:null;
 }
 export function corpseWaterline(entity){return records.get(entity);}
 // A shared world-space distance mask: fixed 4 MiB, rebuilt only on record changes.

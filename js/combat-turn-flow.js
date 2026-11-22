@@ -198,6 +198,8 @@ function startRound(){
   if(game.over) return;
 
   game.round++;
+  // Every controller spends movement points; replenish AI as well as player units.
+  for(const unit of [game.player,...(game.allies||[]),...(game.enemies||[])]){if(unit){unit.turnMoves=0;unit.fullMove=false;}}
   advanceFirFires();
   expireTimedUnitEffects();
   game.player.turnMoves=0;

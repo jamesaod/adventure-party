@@ -1,4 +1,4 @@
-import {prepareCombatFlail} from './combat-flail.mjs?v=contact1';
+import {prepareCombatFlail} from './combat-flail.mjs?v=loop1';
 import {setModelAppearance} from './workshop-model-appearance.mjs';
 import {giantSettleProgress} from './giant-corpse-settle.mjs';
 import {savedFit} from './mob-workshop-fit-store.mjs?v=R238C306';

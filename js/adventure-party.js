@@ -14086,14 +14086,12 @@ async function friendlyMageTurn(mage){
 
     if(plan?.path?.length>1){
       const stepsToLosHex=plan.path.length-1;
-      const movementLimit=Math.min(
-        Math.max(0,mage.move||0),
-        stepsToLosHex
-      );
-      const reachesLosThisTurn=movementLimit>=stepsToLosHex;
+      const routeCost=combatPathMovementCost(mage,plan.path);
+      const movementLimit=Math.min(Math.max(0,(mage.move||0)-(mage.turnMoves||0)),routeCost);
+      const reachesLosThisTurn=movementLimit>=routeCost;
       const canCastAfterMove=
         reachesLosThisTurn &&
-        stepsToLosHex<=Math.max(0,mage.halfMove||0);
+        ((mage.turnMoves||0)+routeCost)<=Math.max(0,mage.halfMove||0);
 
       log(
         reachesLosThisTurn
@@ -14356,10 +14354,9 @@ async function friendlyNpcTurn(npc){
 
     if(plan?.path?.length>1){
       const stepsToFiringHex=plan.path.length-1;
-      const canMoveAndFire=stepsToFiringHex<=Math.max(0,npc.halfMove||0);
-      const movementLimit=canMoveAndFire
-        ? stepsToFiringHex
-        : Math.min(Math.max(0,npc.move||0),stepsToFiringHex);
+      const routeCost=combatPathMovementCost(npc,plan.path);
+      const canMoveAndFire=((npc.turnMoves||0)+routeCost)<=Math.max(0,npc.halfMove||0);
+      const movementLimit=Math.min(Math.max(0,(npc.move||0)-(npc.turnMoves||0)),routeCost);
 
       log(
         canMoveAndFire
@@ -16495,7 +16492,7 @@ async function juvenileRedDragonTurn(dragon,target){
   const steps=Math.max(0,path.length-1);
 
   if(steps>0){
-    await animateMobAlongPath(dragon,path,steps);
+    await animateMobAlongPath(dragon,path,Math.max(0,dragon.move-(dragon.turnMoves||0)));
 
     if(game.over) return;
     if(!dragon.alive){
@@ -16508,7 +16505,7 @@ async function juvenileRedDragonTurn(dragon,target){
     }
   }
 
-  if(steps<=dragon.halfMove){
+  if((dragon.turnMoves||0)<=dragon.halfMove){
     breathPlan=bestDragonBreathPlan(dragon);
 
     if(breathPlan){
@@ -16580,14 +16577,15 @@ async function repositoryCasterTurn(unit){
  const ids=unit.classId==='cleric'?unit.memorizedPriestSpellIds:unit.classId==='mage'?unit.memorizedSpellIds:null;
  if(!unit.repositoryMobId||!ids?.length||unit.fleeing)return false;
  const context=casterDecisionContext(unit),weaponScore=casterWeaponScore(unit,context),current=repositoryMobSpellChoice(unit,unit,context);
- const session=game,prior=unit.turnMoves||0,budget=Math.max(0,Math.floor((unit.move||0)-prior)),half=unit.halfMove??Math.floor((unit.move||0)/2);
+ const session=game,prior=unit.turnMoves||0,budget=Math.max(0,(unit.move||0)-prior),half=unit.halfMove??Math.floor((unit.move||0)/2);
  let best=current&&current.score>weaponScore?{choice:current,score:current.score,path:[{x:unit.x,y:unit.y}]}:null;
  const policy=unit.workshopBehavior||{},queue=[{x:unit.x,y:unit.y,path:[{x:unit.x,y:unit.y}]}],seen=new Set([key(unit.x,unit.y)]);
  const activeEnemies=context.enemies.filter(e=>!casterHelpless(e)),distance=p=>Math.min(20,...activeEnemies.map(e=>hexDistance(p,e)));
  const retreat=unit.hp/unit.maxHp<.35&&policy.retreat!==false&&policy.spellRisk!=='reckless'&&distance(unit)<=2;
  // Bounded local search; only pursue a concrete spell opportunity or a safer retreat.
  for(let i=0;i<queue.length&&i<192;i++){
-  const node=queue[i],steps=node.path.length-1,proxy={...unit,x:node.x,y:node.y};
+  const node=queue[i],steps=combatPathMovementCost(unit,node.path),proxy={...unit,x:node.x,y:node.y};
+  if(steps>budget)continue;
   if(steps){
    const choice=repositoryMobSpellChoice(unit,proxy,context),risk=typeof r220MobHazardCostAt==='function'?r220MobHazardCostAt(unit,node.x,node.y):0;
    const score=choice?choice.score-steps*3-(prior+steps>half?18:0)-risk:0;
@@ -16606,7 +16604,7 @@ async function repositoryCasterTurn(unit){
  explainCasterDecision(unit,best.retreat?'retreat to safer ground':best.choice.action.spellId+': '+best.choice.reason+(best.path.length>1?' after repositioning':''),context);
  if(best.path.length>1){setUnitActionBanner(unit,best.retreat?'Retreating':'Moving to cast '+getSpellEntry(best.choice.action.spellId).name);await animateMobAlongPath(unit,best.path,budget);
   if(game!==session||game.over||!unit.alive||unit.fled)return true;
-  unit.turnMoves=prior+Math.max(0,best.path.findIndex(p=>p.x===unit.x&&p.y===unit.y));
+  // The shared movement executor already recorded the actual points spent.
  }
  if(!best.retreat&&!areaEffectActionLostThisTurn(unit)&&(unit.turnMoves||0)<=half){
   // Re-evaluate after movement: deaths, occupancy and effects may have changed.
@@ -16741,10 +16739,9 @@ async function mobTurn(mob){
 
         if(plan?.path?.length>1){
           const stepsToFiringHex=plan.path.length-1;
-          const canMoveAndFire=stepsToFiringHex<=Math.max(0,mob.halfMove||0);
-          const movementLimit=canMoveAndFire
-            ? stepsToFiringHex
-            : Math.min(Math.max(0,mob.move||0),stepsToFiringHex);
+          const routeCost=combatPathMovementCost(mob,plan.path);
+          const canMoveAndFire=((mob.turnMoves||0)+routeCost)<=Math.max(0,mob.halfMove||0);
+          const movementLimit=Math.min(Math.max(0,(mob.move||0)-(mob.turnMoves||0)),routeCost);
 
           log(
             canMoveAndFire
@@ -16855,7 +16852,7 @@ async function mobTurn(mob){
   const steps=Math.max(0,path.length-1);
 
   if(steps>0){
-    await animateMobAlongPath(mob,path,steps);
+    await animateMobAlongPath(mob,path,Math.max(0,mob.move-(mob.turnMoves||0)));
 
     if(game.over) return;
 
@@ -16877,7 +16874,7 @@ async function mobTurn(mob){
   */
   if(
     canMeleeAttackTarget(mob,target) &&
-    steps<=mob.halfMove
+    (mob.turnMoves||0)<=mob.halfMove
   ){
     if(await maybeTriggerPlayerGuard(mob)){
       await sleep(Math.max(240,combatActionPauseRemaining()));
@@ -16905,7 +16902,7 @@ async function mobTurn(mob){
   */
   if(
     startingDistance>MOB_MISSILE_DEFAULT_DISTANCE &&
-    steps<=mob.halfMove &&
+    (mob.turnMoves||0)<=mob.halfMove &&
     mobCanMissileAttack(mob,target)
   ){
     log(

@@ -19,3 +19,12 @@ for(const service of ['animateEntitySteps','animateMobAlongPath'])for(const wate
  assert.equal(unit.x,waterCost===1.5?2:0);assert.equal(unit.turnMoves,waterCost===1.5?3:0);
 }
 console.log('PASS active AI movement owners spend fractional costs and reject over-head water');
+
+// Regression: AI movement points replenish each round, including friendly AI.
+{
+ const enemy={id:'orc',name:'Orc',alive:true,move:4,turnMoves:4},ally={id:'ally',name:'Ally',alive:true,move:4,turnMoves:3.5},player={id:'player',name:'Player',alive:true,type:'mage',move:6,turnMoves:6};
+ const c={game:{round:0,player,allies:[ally],enemies:[enemy]},advanceFirFires(){},expireTimedUnitEffects(){},isPlayerControlledUnit:u=>u===player,rollInitiative:()=>[{id:'orc',roll:1}],getUnitById:()=>enemy,activeEnemies:()=>[enemy],ui:{roundLabel:{},initiativeLabel:{}},log(){}};
+ vm.createContext(c);vm.runInContext(fs.readFileSync('js/combat-turn-flow.js','utf8'),c);c.beginTurn=()=>{};c.rollInitiative=()=>[{id:"orc",roll:1}];
+ for(let round=1;round<=4;round++){c.startRound();assert.equal(c.game.round,round);for(const unit of [player,ally,enemy])assert.equal(unit.turnMoves,0,'all controllers reset');enemy.turnMoves=3;ally.turnMoves=3.5;player.turnMoves=6;}
+}
+console.log('PASS movement replenishes for hostile AI, allied AI and player over consecutive rounds');

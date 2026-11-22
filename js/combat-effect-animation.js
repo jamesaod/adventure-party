@@ -59,6 +59,21 @@ function drawCombatArrowSilhouette(tail,tip,{tailHeight=16,tipHeight=16,wall=nul
   shape(tail,tip,false);ctx.restore();
 }
 
+// Drive the handoff from the projectile's own frame clock: no second animation loop.
+function createRangedFlightCamera(attacker,target,start,end){
+ if(typeof rangedFramingEnabled==='undefined'||rangedFramingEnabled||!attacker||!target)return null;
+ const from={x:camera.x,y:camera.y},a=hexCenter(attacker.x,attacker.y),b=hexCenter(target.x,target.y);
+ if(Math.hypot(a.x-b.x,a.y-b.y)<1)return null;
+ const combat=game,generation=++rangedCameraGeneration;
+ if(!rangedCameraReturn||rangedCameraReturn.game!==combat)rangedCameraReturn={game:combat,actor:attacker.id??attacker,zoom:battlefieldZoom};
+ return {cancelled:()=>game!==combat,at(t){
+  const progress=Math.max(0,Math.min(1,(t-.18)/.55)),ease=progress*progress*progress*(progress*(progress*6-15)+10);
+  if(generation===rangedCameraGeneration&&!rangedFramingEnabled){camera.x=from.x+(target.x-from.x)*ease;camera.y=from.y+(target.y-from.y)*ease;}
+  const currentA=hexCenter(attacker.x,attacker.y),currentB=hexCenter(target.x,target.y);
+  return {start:{x:start.x+currentA.x-a.x,y:start.y+currentA.y-a.y},end:{x:end.x+currentB.x-b.x,y:end.y+currentB.y-b.y}};
+ }};
+}
+
 async function animateArrowProjectile(attacker,defender,hit){
   const from=hexCenter(attacker.x,attacker.y);
   const to=hexCenter(defender.x,defender.y);
@@ -76,6 +91,7 @@ async function animateArrowProjectile(attacker,defender,hit){
     endPoint.y-startPoint.y
   );
 
+  const cameraFlight=typeof createRangedFlightCamera==='function'?createRangedFlightCamera(attacker,defender,startPoint,endPoint):null;
   const duration=combatEffectDuration(Math.max(
     130,
     Math.min(300,100+distance*0.22)
@@ -86,13 +102,13 @@ async function animateArrowProjectile(attacker,defender,hit){
 
   let ownedFx=null;
   while(true){
+    if(cameraFlight?.cancelled()){bowFlight?.stop();projectileFx=null;return {cancelled:true};}
     const elapsed=performance.now()-started;
     const t=Math.min(1,elapsed/duration);
 
     projectileFx=ownedFx={
       kind:"arrow",
-      start:startPoint,
-      end:endPoint,
+      ...(cameraFlight?cameraFlight.at(t):{start:startPoint,end:endPoint}),
       t,
       arcHeight:Math.max(7,Math.min(18,distance*0.035))
     };
@@ -119,19 +135,20 @@ async function animateSlingProjectile(attacker,defender,hit){
     : slingMissEndpoint(attacker,defender);
 
   const distance=Math.hypot(endPoint.x-startPoint.x,endPoint.y-startPoint.y);
+  const cameraFlight=typeof createRangedFlightCamera==='function'?createRangedFlightCamera(attacker,defender,startPoint,endPoint):null;
   const duration=combatEffectDuration(Math.max(150,Math.min(320,110+distance*0.28)));
   const arcHeight=Math.max(18,Math.min(34,12+distance*0.08));
   const started=performance.now();
 
   let ownedFx=null;
   while(true){
+    if(cameraFlight?.cancelled()){projectileFx=null;return {cancelled:true};}
     const elapsed=performance.now()-started;
     const t=Math.min(1,elapsed/duration);
 
     projectileFx=ownedFx={
       kind:"rock",
-      start:startPoint,
-      end:endPoint,
+      ...(cameraFlight?cameraFlight.at(t):{start:startPoint,end:endPoint}),
       t,
       arcHeight
     };

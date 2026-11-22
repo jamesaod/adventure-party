@@ -90,3 +90,19 @@ Final zoom headroom validation: frame submission ms [15.400000005960464,18.40000
 ### AI water routing verification (2026-11-22)
 
 The active R222 pursuit planner now trims a route by summed water movement cost, preserving fractional budgets, instead of slicing by hex count. Existing weighted searches already priced wading and rejected over-head steps; the execution guards remain authoritative. Added `test-combat-ai-water-pathing.mjs` against the registered production search/planner: cheaper bank detour, taller creature's direct crossing, detour around deep water, no route across an uninterrupted deep channel, and fractional/impassable route-prefix checks all pass. No swimming added.
+
+### Ranged framing OFF: launch-to-impact camera handoff (2026-11-22)
+
+Arrow and sling flight now holds the attacker for the opening 18%, eases to the target over the next 55%, and leaves the final 27% for the incoming missile/impact. The OFF-mode flight uses a 900 ms presentation baseline, scaled by existing combat effect timing. Endpoints are reprojected as the camera pans; zoom is unchanged and framing ON keeps its existing whole-path view. The existing next-turn return handles the subsequent actor. The projectile frame loop owns the pan; no extra animation scheduler. Changing framing cancels camera ownership without cancelling the attack; replacing the combat session cancels the old flight. Focused arrow/sling, six-rotation framing and next-turn return tests pass; user visual QA remains pending.
+
+- Correction: removed the 900 ms OFF-mode missile duration. Arrows and sling shots retain their original distance-based flight timing (arrow 130–300 ms, sling 150–320 ms before combat timing scaling). The camera handoff fits within that existing flight, without slowing projectiles. Camera tests now assert the original duration caps and pass.
+
+### Correct AI movement regression (2026-11-22)
+
+Fixed two regressions introduced by water movement accounting: AI `turnMoves` accumulated across rounds because only player-controlled units had reset logic, and melee/dragon callers supplied route hex count as the executor's movement-point budget. Every roster unit now resets movement at round start; melee/dragon execution receives remaining movement points and post-move attack eligibility uses actual spent points. Ranged/LOS repositioning budgets use summed route cost. Caster planning uses cost and no longer overwrites executor spending with hex count. Added a four-round reset regression for enemies, allied AI and player; updated caster fixtures to model executor-owned spending. Focused wading, active AI execution, route, caster and archer checks pass.
+
+### Settled corpse water placement (2026-11-22)
+
+Settled corpses now retain the center of their actual posed ground footprint in the existing waterline record. Water/bed depth and terrain slope sample that point rather than the old standing anchor. The point is reused across water revisions and view/tilt changes, avoiding feedback and extra per-frame mesh traversal; new deaths and repositioned units invalidate it. Living units retain their existing samples. Contact fringing still comes from real mesh/water intersections; simulated surface waves remain disabled.
+
+Local browser reproduction with the current Hill Giant: standing anchor water 0 m, resting footprint water 0.488 m; corrected bed drop 0.711 m and 533 waterline segments. Focused waterline, production placement, corpse motion and unit occlusion checks pass. Full combat regressions 219/222, with the existing capture-parity, surface-lighting fixture and old WebGL visibility-expectation failures unchanged. User visual QA remains pending; no publishing.

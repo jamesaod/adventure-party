@@ -42,3 +42,74 @@ assets/combat-units/
 /tools/tree-production/**/*.fbx
 /tools/tree-production/**/*.png
 /js/combat-webgl.water-reflections-backup.txt
+
+# Verified source assets kept in the external archive (docs/ASSET_ARCHIVE.md)
+/assets/models/orcs/new-orc/blender-turn-qa/new-orc-turn-correction.blend
+/assets/source-characters/tripo-elf-archer/Tripo-Elf-AccuRIG.ccProject
+/assets/source-characters/tripo-elf-archer/cc5-export/t.3dxProfile
+/assets/source-characters/tripo-elf-archer/cc5-export/t.fbx
+/assets/source-characters/tripo-elf-archer/cc5-export/t_01 Idle_Motion.3dxProfile
+/assets/source-characters/tripo-elf-archer/cc5-export/t_01 Idle_Motion.fbx
+/assets/source-characters/tripo-elf-archer/cc5-export/t_02 Jog_Motion.3dxProfile
+/assets/source-characters/tripo-elf-archer/cc5-export/t_02 Jog_Motion.fbx
+/assets/source-characters/tripo-elf-archer/cc5-export/t_03 One Handed Swing_Motion.3dxProfile
+/assets/source-characters/tripo-elf-archer/cc5-export/t_03 One Handed Swing_Motion.fbx
+/assets/source-characters/tripo-elf-archer/cc5-export/t_04a Bow Notch_Motion.3dxProfile
+/assets/source-characters/tripo-elf-archer/cc5-export/t_04a Bow Notch_Motion.fbx
+/assets/source-characters/tripo-elf-archer/cc5-export/t_04b Bow Shoot_Motion.3dxProfile
+/assets/source-characters/tripo-elf-archer/cc5-export/t_04b Bow Shoot_Motion.fbx
+/assets/source-characters/tripo-elf-archer/cc5-export/t_05 Death Forward_Motion.3dxProfile
+/assets/source-characters/tripo-elf-archer/cc5-export/t_05 Death Forward_Motion.fbx
+/assets/source-characters/tripo-elf-archer/cc5-export/t_06 Death Sword_Motion.3dxProfile
+/assets/source-characters/tripo-elf-archer/cc5-export/t_06 Death Sword_Motion.fbx
+/assets/source-characters/tripo-elf-archer/cc5-export/textures/t/t/tripo_node_30ca7bb2/tripo_mat_30ca7bb2/tripo_mat_30ca7bb2_metallic.png
+/assets/source-characters/tripo-elf-archer/cc5-export/textures/t/t/tripo_node_30ca7bb2/tripo_mat_30ca7bb2/tripo_mat_30ca7bb2_roughness.png
+/assets/source-characters/tripo-elf-archer/elf-reference-four-view.png
+/assets/source-characters/tripo-elf-archer/original-tripo/tripo_convert_30ca7bb2-b8e1-48fd-aaa0-24bfade708c8.fbm/tripo_rgb_ac9f0140-1b89-470b-8150-8b6f196c34d1.png
+/assets/source-characters/tripo-elf-archer/original-tripo/tripo_convert_30ca7bb2-b8e1-48fd-aaa0-24bfade708c8.fbx
+/assets/source-characters/tripo-orc-warrior-spiked-cap/Orc-Warrior-AccuRIG.ccProject
+/assets/source-characters/tripo-orc-warrior-spiked-cap/orc-warrior-spiked-cap-reference-four-view.png
+/assets/source-characters/tripo-orc-warrior-spiked-cap/original-tripo/tripo_convert_9cbf6c9a-3c43-445a-93b9-dd1b3b6e8f70.fbm/Color.png
+/assets/source-characters/tripo-orc-warrior-spiked-cap/original-tripo/tripo_convert_9cbf6c9a-3c43-445a-93b9-dd1b3b6e8f70.fbx
+/assets/source-equipment/flail-concept/ball-four-view-white.png
+/assets/source-equipment/flail-concept/handle-four-view-white.png
+/assets/source-equipment/orc-quiver/orc-quiver-four-view.png
+/assets/source-equipment/orc-quiver/source.zip
+/assets/source-equipment/orc-shield/orc-shield-four-view.png
+/assets/source-equipment/orc-shield/source.zip
+/docs/developed-tech/animated-knockback-2026-11-13.zip
+/tools/bow-sound-picker/originals/qubodup/qubodupImpactMeat01.ogg
+/tools/bow-sound-picker/originals/qubodup/qubodupImpactMeat02.ogg
+/tools/bow-sound-picker/originals/qubodup/qubodupImpactMetal.ogg
+/tools/bow-sound-picker/originals/qubodup/qubodupImpactStone.ogg
+/tools/bow-sound-picker/originals/qubodup/qubodupImpactWood.ogg
+/tools/bow-sound-picker/originals/sfxmint/sfxmint-arrow-impact-01.mp3
+/tools/bow-sound-picker/originals/sfxmint/sfxmint-arrow-impact-02.mp3
+/tools/bow-sound-picker/originals/sfxmint/sfxmint-arrow-impact-03.mp3
+/tools/bow-sound-picker/originals/stillnorth/Arrow Fletching.wav
+/tools/bow-sound-picker/originals/stillnorth/English Longbow Draw.wav
+/tools/bow-sound-picker/originals/stillnorth/English Longbow Nock Arrow.wav
+/tools/bow-sound-picker/originals/stillnorth/English Longbow Set Arrow.wav
+/tools/bow-sound-picker/originals/stillnorth/English Longbow Shoot.wav
+/tools/bow-sound-picker/originals/stillnorth/Scythian Recurve Arrow Approach.wav
+/tools/bow-sound-picker/originals/stillnorth/Scythian Recurve Arrow Pass.wav
+/tools/bow-sound-picker/originals/stillnorth/Scythian Recurve Arrow Passby.wav
+/tools/bow-sound-picker/originals/stillnorth/Scythian Recurve Draw.wav
+/tools/bow-sound-picker/originals/stillnorth/Scythian Recurve Heavy Arrow Approach.wav
+/tools/bow-sound-picker/originals/stillnorth/Scythian Recurve Heavy Arrow Pass.wav
+/tools/bow-sound-picker/originals/stillnorth/Scythian Recurve Heavy Arrow Passby.wav
+/tools/bow-sound-picker/originals/stillnorth/Scythian Recurve Nock Arrow.wav
+/tools/bow-sound-picker/originals/stillnorth/Scythian Recurve Set Arrow.wav
+/tools/bow-sound-picker/originals/stillnorth/Scythian Recurve Shoot.wav
+/tools/bow-sound-picker/originals/tinyworlds/gravel.ogg
+/tools/bow-sound-picker/originals/tinyworlds/leaves01.ogg
+/tools/bow-sound-picker/originals/tinyworlds/leaves02.ogg
+/tools/bow-sound-picker/originals/tinyworlds/mud02.ogg
+
+# Archived Meshy source reference images
+/assets/source-equipment/flail-concept/meshy-flail-handle-front.png
+/assets/source-equipment/flail-concept/meshy-flail-head-front.png
+/assets/source-equipment/battle-axe-concept/meshy-battle-axe-front.png
+/assets/source-equipment/orc-shield/meshy-orc-shield-front.png
+/assets/source-equipment/orc-quiver/meshy-orc-quiver-front.png
+/assets/source-equipment/elf-quiver/meshy-elf-quiver-front.png

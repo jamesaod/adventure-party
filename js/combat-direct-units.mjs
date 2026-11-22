@@ -1,7 +1,7 @@
 import {patchModelAppearanceShader} from './workshop-model-appearance.mjs';
 import {settledModelCrop} from './combat-settled-model-crop.mjs';
 import {giantDustAge,renderGiantDust} from './combat-giant-dust.mjs';
-import {cacheCorpseWaterline,cacheStandingWaterline,clearUnitWaterline,standingWaterlineEligible} from './combat-corpse-waterline.mjs?v=standing-fringe1';
+import {corpseGroundPoint,cacheCorpseWaterline,cacheStandingWaterline,clearUnitWaterline,standingWaterlineEligible} from './combat-corpse-waterline.mjs?v=standing-fringe1';
 import {lightingProfile,LIGHTING_GLSL,bindLightingProfile} from './combat-lighting-profile.mjs';
 import {installUnitSnowOcclusion,bindUnitSnowOcclusion,unitSnowGroundMatrix} from './combat-unit-snow-occlusion.mjs?v=natural-ac1';
 import {arrowScaleForFrame} from './arrow-visual-profile.mjs?v=R238C305';
@@ -282,4 +282,4 @@ function gpuOutline(gpu,image,entity,options){
  },{...options,shapeCache});
 }
 
-globalThis.adventurePartyDirectUnits={draw,gpuOutline,liveShadow,liveOutline,corpseSnowAmount,enabled:()=>true};
+globalThis.adventurePartyDirectUnits={draw,gpuOutline,liveShadow,liveOutline,corpseSnowAmount,corpseGroundPoint,enabled:()=>true};

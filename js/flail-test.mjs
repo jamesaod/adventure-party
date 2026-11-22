@@ -1,3 +1,4 @@
+import {createFlailChainGeometry} from './flail-chain.mjs';
 import {createFlailBodyContacts} from './flail-contact.mjs';
 import {readFlailTuning,writeFlailTuning} from './flail-tuning.mjs';
 import * as T from 'three';
@@ -13,7 +14,7 @@ const orbit=new OrbitControls(camera,renderer.domElement);orbit.target.set(0,1.2
 scene.add(new T.HemisphereLight(0xe5f3ff,0x554432,3));const light=new T.DirectionalLight(0xffffff,3);light.position.set(3,5,2);scene.add(light);scene.add(new T.GridHelper(8,32,0x587382,0x304653));
 const wood=new T.MeshStandardMaterial({color:0x825633,roughness:.8}),steel=new T.MeshStandardMaterial({color:0x9badb5,metalness:.65,roughness:.35});
 function rod(radius,mat){const m=new T.Mesh(new T.CylinderGeometry(radius,radius,1,10),mat);scene.add(m);return m}
-const handle=new T.Group(),chain=rod(.013,steel),ball=new T.Group();scene.add(handle,ball);handle.scale.set(.55,1,.55);ball.scale.setScalar(.30);
+const handle=new T.Group(),chain=new T.Mesh(createFlailChainGeometry(T),steel),ball=new T.Group();scene.add(handle,ball,chain);handle.scale.set(.55,1,.55);ball.scale.setScalar(.30);
 const hand=new T.Mesh(new T.SphereGeometry(.065,12,8),new T.MeshStandardMaterial({color:0xe5ae72}));scene.add(hand);
 let body,mixer,action,clip,gripBone,gripLocal,axisLocal,clips,grip,defaultGrip,readyPose=[],endPose=[];
 const recoveryDuration=.65;

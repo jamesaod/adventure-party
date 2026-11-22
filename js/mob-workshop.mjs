@@ -1,4 +1,4 @@
-import {createFlailPanel} from './workshop-flail.mjs?v=contact1';
+import {createFlailPanel} from './workshop-flail.mjs?v=loop1';
 let flailPanel=null;
 import {addSunnyCombatLighting,prepareSunnyCombatMaterials} from './workshop-sunny-lighting.mjs?v=uniform-sun-preview2';
 import {retargetKevinClip} from './kevin-animation-retarget.mjs';

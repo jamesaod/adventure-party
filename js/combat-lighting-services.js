@@ -17,6 +17,8 @@ function combatUnitStreamPresentation(entity){
  const motion=entity.walkPresentation,t=motion?Math.max(0,Math.min(1,motion.t)):0;
  const world=motion?worldPointForHex(motion.from.x+(motion.to.x-motion.from.x)*t,motion.from.y+(motion.to.y-motion.from.y)*t):worldPointForHex(entity.x,entity.y);
  if(!entity.alive&&entity.deathWorldOffset){const offset=corpsePresentationOffset(entity);world.x+=offset.x;world.y+=offset.y;}
+ const resting=!entity.alive&&globalThis.adventurePartyDirectUnits?.corpseGroundPoint?.(entity);
+ if(resting){world.x=resting.x;world.y=resting.y;}
  if(isIndoorWorldPoint(world))return {depth:0,water:0,drop:0};
  const sample=!entity.alive&&combatGpu.unitGroundSample?combatGpu.unitGroundSample(world.x,world.y):combatGpu.streamSample(world.x,world.y),smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
  const wear=Math.max(smooth(sample.depth/.14),smooth(sample.water/.02)),depth=sample.bedDepth??sample.depth*wear;

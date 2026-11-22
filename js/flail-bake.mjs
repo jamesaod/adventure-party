@@ -1,4 +1,4 @@
-import {resolveFlailContacts} from './flail-contact.mjs';
+import {resolveFlailContacts} from './flail-contact.mjs?v=skin3';
 // Deterministic offline bake. Metres, seconds, Y-up. No runtime physics.
 export function handlePose(t,{duration=1.2,plane='horizontal'}={}){
  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};

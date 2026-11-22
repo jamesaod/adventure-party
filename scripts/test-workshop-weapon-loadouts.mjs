@@ -48,3 +48,11 @@ assert.equal(adapter.recipe(unit).renderSettings.equipment.rightHand,'spear');
 assert.deepEqual(adapter.template.draft.weaponLoadouts,d.weaponLoadouts);
 console.log('PASS weighted weapon combinations: boundaries, guaranteed items, hand conflicts, totals, legacy defaults, per-instance AC/equipment, package persistence and battlefield recipe.');
 
+// A table can be valid by itself but conflict with guaranteed held inventory.
+const conflict=newDraft();
+conflict.inventoryItems=[item('hand-axe','main-hand'),item('shield-orc','off-hand')];
+conflict.weaponLoadouts={enabled:true,options:[{label:'Flail option',weight:100,items:[item('flail','main-hand'),item('shield-orc','off-hand')]}]};
+const conflictErrors=creatureIssues(conflict).errors;
+assert(conflictErrors.some(e=>e.includes('Hand Axe')&&e.includes('1.0 Flail')&&e.includes('In Inventory')));
+conflict.inventoryItems.forEach(i=>i.location='inventory');
+assert.deepEqual(creatureIssues(conflict).errors,[]);

@@ -1,0 +1,312 @@
+{
+  "version": 1,
+  "archive": "Full Repo Backups/adventure-party-20261122-110700/repo",
+  "verification": "SHA-256 verified against local Proton Drive backup before removal; cloud sync unverified",
+  "files": [
+    {
+      "path": "assets/models/orcs/new-orc/blender-turn-qa/new-orc-turn-correction.blend",
+      "bytes": 1608132,
+      "sha256": "b489b712792ce9656b0eb914684d975f33f2d2605bfd6c5949980a52e2db8f55"
+    },
+    {
+      "path": "assets/source-characters/tripo-elf-archer/Tripo-Elf-AccuRIG.ccProject",
+      "bytes": 6618038,
+      "sha256": "3e3ded084b5abf165a8d1dd568a077d0f9b7aadeb3a9e244508f3782e82f4535"
+    },
+    {
+      "path": "assets/source-characters/tripo-elf-archer/cc5-export/t.3dxProfile",
+      "bytes": 14496,
+      "sha256": "397386bc65c9303ea3f92e8d14e389b44025e873f5beb84b24b791f03a1ad378"
+    },
+    {
+      "path": "assets/source-characters/tripo-elf-archer/cc5-export/t.fbx",
+      "bytes": 3346448,
+      "sha256": "5c5f0e84f346fb99d05c77d2e997d76bb7813be91da1f2a14720d3dc17c26281"
+    },
+    {
+      "path": "assets/source-characters/tripo-elf-archer/cc5-export/t_01 Idle_Motion.3dxProfile",
+      "bytes": 14496,
+      "sha256": "397386bc65c9303ea3f92e8d14e389b44025e873f5beb84b24b791f03a1ad378"
+    },
+    {
+      "path": "assets/source-characters/tripo-elf-archer/cc5-export/t_01 Idle_Motion.fbx",
+      "bytes": 1916704,
+      "sha256": "29bfacf79bc16a5cca78b6fcc2409bc1d75683072ae44d3e2621814fbb9af37c"
+    },
+    {
+      "path": "assets/source-characters/tripo-elf-archer/cc5-export/t_02 Jog_Motion.3dxProfile",
+      "bytes": 14496,
+      "sha256": "397386bc65c9303ea3f92e8d14e389b44025e873f5beb84b24b791f03a1ad378"
+    },
+    {
+      "path": "assets/source-characters/tripo-elf-archer/cc5-export/t_02 Jog_Motion.fbx",
+      "bytes": 1248416,
+      "sha256": "a13a76bb29b722d591c7e616325f2cf7b2f5c5c0255e67ab2caca375d123c88b"
+    },
+    {
+      "path": "assets/source-characters/tripo-elf-archer/cc5-export/t_03 One Handed Swing_Motion.3dxProfile",
+      "bytes": 14496,
+      "sha256": "397386bc65c9303ea3f92e8d14e389b44025e873f5beb84b24b791f03a1ad378"
+    },
+    {
+      "path": "assets/source-characters/tripo-elf-archer/cc5-export/t_03 One Handed Swing_Motion.fbx",
+      "bytes": 1623344,
+      "sha256": "a6d3bdb1dbf00de3e7d2dfd5546184596230442a864e07f39326d506e2c649fc"
+    },
+    {
+      "path": "assets/source-characters/tripo-elf-archer/cc5-export/t_04a Bow Notch_Motion.3dxProfile",
+      "bytes": 14496,
+      "sha256": "397386bc65c9303ea3f92e8d14e389b44025e873f5beb84b24b791f03a1ad378"
+    },
+    {
+      "path": "assets/source-characters/tripo-elf-archer/cc5-export/t_04a Bow Notch_Motion.fbx",
+      "bytes": 1925136,
+      "sha256": "01b456414fd804b9bdb7170eab24f0b6351776f4037aad1a2b712c252d7a7bbf"
+    },
+    {
+      "path": "assets/source-characters/tripo-elf-archer/cc5-export/t_04b Bow Shoot_Motion.3dxProfile",
+      "bytes": 14496,
+      "sha256": "397386bc65c9303ea3f92e8d14e389b44025e873f5beb84b24b791f03a1ad378"
+    },
+    {
+      "path": "assets/source-characters/tripo-elf-archer/cc5-export/t_04b Bow Shoot_Motion.fbx",
+      "bytes": 1070992,
+      "sha256": "a6f2bd20440e809881067bf96947c40ba9e9e339e3a343ac67048c7c68f200e1"
+    },
+    {
+      "path": "assets/source-characters/tripo-elf-archer/cc5-export/t_05 Death Forward_Motion.3dxProfile",
+      "bytes": 14496,
+      "sha256": "397386bc65c9303ea3f92e8d14e389b44025e873f5beb84b24b791f03a1ad378"
+    },
+    {
+      "path": "assets/source-characters/tripo-elf-archer/cc5-export/t_05 Death Forward_Motion.fbx",
+      "bytes": 2503168,
+      "sha256": "39911428d808a7a4283e7bd1309b624e547e16dc40e53229bc74ff1524850202"
+    },
+    {
+      "path": "assets/source-characters/tripo-elf-archer/cc5-export/t_06 Death Sword_Motion.3dxProfile",
+      "bytes": 14496,
+      "sha256": "397386bc65c9303ea3f92e8d14e389b44025e873f5beb84b24b791f03a1ad378"
+    },
+    {
+      "path": "assets/source-characters/tripo-elf-archer/cc5-export/t_06 Death Sword_Motion.fbx",
+      "bytes": 1870544,
+      "sha256": "ccb9a7137f46ab8b8fc12dbcc7e8886b079f74c1e7385d9b5c3ed23e88a52d09"
+    },
+    {
+      "path": "assets/source-characters/tripo-elf-archer/cc5-export/textures/t/t/tripo_node_30ca7bb2/tripo_mat_30ca7bb2/tripo_mat_30ca7bb2_metallic.png",
+      "bytes": 120,
+      "sha256": "852834e1a70297d135a1940556f6ca12c23cce3c0f458e981384cfc6a74c11c9"
+    },
+    {
+      "path": "assets/source-characters/tripo-elf-archer/cc5-export/textures/t/t/tripo_node_30ca7bb2/tripo_mat_30ca7bb2/tripo_mat_30ca7bb2_roughness.png",
+      "bytes": 183,
+      "sha256": "a71a65d9d112bc8e405fe869ed34cb001cf97aaf75d7d56145e7d2af7017c9ca"
+    },
+    {
+      "path": "assets/source-characters/tripo-elf-archer/elf-reference-four-view.png",
+      "bytes": 1944778,
+      "sha256": "0ffc32685aeca70d3c19d90ca4d914dcd7c7345749c14d938c26497155142757"
+    },
+    {
+      "path": "assets/source-characters/tripo-elf-archer/original-tripo/tripo_convert_30ca7bb2-b8e1-48fd-aaa0-24bfade708c8.fbm/tripo_rgb_ac9f0140-1b89-470b-8150-8b6f196c34d1.png",
+      "bytes": 2116027,
+      "sha256": "022a16156cf67b7829f205fead280bd2f3b50cea8767a6b3af934370312265fa"
+    },
+    {
+      "path": "assets/source-characters/tripo-elf-archer/original-tripo/tripo_convert_30ca7bb2-b8e1-48fd-aaa0-24bfade708c8.fbx",
+      "bytes": 2541276,
+      "sha256": "031ecd5d872d67cb822917162f6991428e2cb427d7ba35d535978497d8f3a2c2"
+    },
+    {
+      "path": "assets/source-characters/tripo-orc-warrior-spiked-cap/Orc-Warrior-AccuRIG.ccProject",
+      "bytes": 4948200,
+      "sha256": "461f08a8117cc1240b4347baccd340980f81b85fc6749128def50da9d32045f3"
+    },
+    {
+      "path": "assets/source-characters/tripo-orc-warrior-spiked-cap/orc-warrior-spiked-cap-reference-four-view.png",
+      "bytes": 2024612,
+      "sha256": "f6d994d0948e9b49b45e59a34556a15f478cd1e4191cf5adb71ff98e434adfa6"
+    },
+    {
+      "path": "assets/source-characters/tripo-orc-warrior-spiked-cap/original-tripo/tripo_convert_9cbf6c9a-3c43-445a-93b9-dd1b3b6e8f70.fbm/Color.png",
+      "bytes": 1606781,
+      "sha256": "6cccd67e69d8b295bd884c4ef86aff7f1887bf5cc1c7579c3824990d659a6662"
+    },
+    {
+      "path": "assets/source-characters/tripo-orc-warrior-spiked-cap/original-tripo/tripo_convert_9cbf6c9a-3c43-445a-93b9-dd1b3b6e8f70.fbx",
+      "bytes": 2185356,
+      "sha256": "6c7223daa970dfc9e114669e1dcf1620ad172de4e1c21017dc118bdc56ae17b6"
+    },
+    {
+      "path": "assets/source-equipment/flail-concept/ball-four-view-white.png",
+      "bytes": 1566623,
+      "sha256": "dd8b4030841ad309eada08a8d17ae12d3069927640afee36bb28676327db616e"
+    },
+    {
+      "path": "assets/source-equipment/flail-concept/handle-four-view-white.png",
+      "bytes": 1168894,
+      "sha256": "3373f7a85297efc94cbaa5de1e943fe35631746b58b8cbf120f1970bf99106fc"
+    },
+    {
+      "path": "assets/source-equipment/orc-quiver/orc-quiver-four-view.png",
+      "bytes": 1824904,
+      "sha256": "c6ed52d0b7e77a38717731cc38a430fe15d43f0f03e218c679d59821271d33c2"
+    },
+    {
+      "path": "assets/source-equipment/orc-quiver/source.zip",
+      "bytes": 81048561,
+      "sha256": "e61e28cc9f0a059ac9493bb2806105bde21cf7a4e391e2159a5525221b1a0539"
+    },
+    {
+      "path": "assets/source-equipment/orc-shield/orc-shield-four-view.png",
+      "bytes": 2226202,
+      "sha256": "ecf50c90c1edf2a9a3fd56e8fa955337b0ac1ceadee15823c88d55913aa94cf2"
+    },
+    {
+      "path": "assets/source-equipment/orc-shield/source.zip",
+      "bytes": 99447598,
+      "sha256": "fb5a2750192f52d4f8bb315ad2dd1fbde23b31fbf5513fbb2a431fa8ef482fec"
+    },
+    {
+      "path": "docs/developed-tech/animated-knockback-2026-11-13.zip",
+      "bytes": 10993336,
+      "sha256": "b6a04051cf3214ec169965b14e9cbff83b273f9e6dd3fbdb29765f0ea257c0d7"
+    },
+    {
+      "path": "tools/bow-sound-picker/originals/qubodup/qubodupImpactMeat01.ogg",
+      "bytes": 9939,
+      "sha256": "1a3ef408f784204053bc1606c39bcad9dacce4bfb30f30980d0ba51ef1ca1379"
+    },
+    {
+      "path": "tools/bow-sound-picker/originals/qubodup/qubodupImpactMeat02.ogg",
+      "bytes": 9750,
+      "sha256": "44fb337b317e95c32531be17173b5a533e1513a80d5f889b477770a65fbc6b5e"
+    },
+    {
+      "path": "tools/bow-sound-picker/originals/qubodup/qubodupImpactMetal.ogg",
+      "bytes": 7518,
+      "sha256": "a76a4dd2ac5bf8df841a9af3c21fc55623900757556a64c2ff9804a70cd46786"
+    },
+    {
+      "path": "tools/bow-sound-picker/originals/qubodup/qubodupImpactStone.ogg",
+      "bytes": 7854,
+      "sha256": "d4d9026b983bfbe2fb54c6d767777d2ab63fced846d3529212350ced10c9aa9b"
+    },
+    {
+      "path": "tools/bow-sound-picker/originals/qubodup/qubodupImpactWood.ogg",
+      "bytes": 7615,
+      "sha256": "58aae44cb6edfe78d72a1854c83786fc8084ca87c6603d44905773e812cb101a"
+    },
+    {
+      "path": "tools/bow-sound-picker/originals/sfxmint/sfxmint-arrow-impact-01.mp3",
+      "bytes": 9238,
+      "sha256": "0d59d0b7d26d1140fb18828f9e26c94677612896b11f4711ce73d19d2f8b7538"
+    },
+    {
+      "path": "tools/bow-sound-picker/originals/sfxmint/sfxmint-arrow-impact-02.mp3",
+      "bytes": 10074,
+      "sha256": "a73b6be524774e673f5d72db99e8ff973a1e9239da6e7a362955d839934fb313"
+    },
+    {
+      "path": "tools/bow-sound-picker/originals/sfxmint/sfxmint-arrow-impact-03.mp3",
+      "bytes": 7148,
+      "sha256": "ee7d9720a75ba7faf3acb83dc35328447ff7528097012dde3985e7ed8d4ed8dd"
+    },
+    {
+      "path": "tools/bow-sound-picker/originals/stillnorth/Arrow Fletching.wav",
+      "bytes": 17953924,
+      "sha256": "d19db022f47e4d038b09ac68a9f43b1468bd831b14419219bf6b32cea93a7d9d"
+    },
+    {
+      "path": "tools/bow-sound-picker/originals/stillnorth/English Longbow Draw.wav",
+      "bytes": 16315012,
+      "sha256": "bba988c01dfe839aff995b6b05d8d432eeb339bd9761cf92be7321bc733f3bee"
+    },
+    {
+      "path": "tools/bow-sound-picker/originals/stillnorth/English Longbow Nock Arrow.wav",
+      "bytes": 3758212,
+      "sha256": "6db46e24f26ba2555049d1d9cc8d57a1fd217abfafa89a3048bb38c9ebb911d5"
+    },
+    {
+      "path": "tools/bow-sound-picker/originals/stillnorth/English Longbow Set Arrow.wav",
+      "bytes": 2252932,
+      "sha256": "2d46ee38cfddf8f92faadbef971ed9913b640cdd73a1b721ffe7ec127cbf7fb0"
+    },
+    {
+      "path": "tools/bow-sound-picker/originals/stillnorth/English Longbow Shoot.wav",
+      "bytes": 2305156,
+      "sha256": "c25684ccdab3eb13f17a0ffa637fbd175659d092665f16c0bce8510d46c4fbee"
+    },
+    {
+      "path": "tools/bow-sound-picker/originals/stillnorth/Scythian Recurve Arrow Approach.wav",
+      "bytes": 3730564,
+      "sha256": "8e0446848c35e86f603ddccbf138dddb0bded34574b657465f7ef78562c499ff"
+    },
+    {
+      "path": "tools/bow-sound-picker/originals/stillnorth/Scythian Recurve Arrow Pass.wav",
+      "bytes": 1603204,
+      "sha256": "386ef860049508743bbae3d85674733564a1a3c055a84530c55d3f529819bef3"
+    },
+    {
+      "path": "tools/bow-sound-picker/originals/stillnorth/Scythian Recurve Arrow Passby.wav",
+      "bytes": 2180740,
+      "sha256": "4cc5906589eb9faf13113c47693731574bc42740fc210754523f4e8c1be0433d"
+    },
+    {
+      "path": "tools/bow-sound-picker/originals/stillnorth/Scythian Recurve Draw.wav",
+      "bytes": 27191416,
+      "sha256": "b41781c926d358e6a259ea5e522b9730f857c8a0e65e28ff9ed632fdf598ce08"
+    },
+    {
+      "path": "tools/bow-sound-picker/originals/stillnorth/Scythian Recurve Heavy Arrow Approach.wav",
+      "bytes": 3529348,
+      "sha256": "1a53cac33edba65b213ffdaa23d769a04ea929065b428b63da4859497f2c5b77"
+    },
+    {
+      "path": "tools/bow-sound-picker/originals/stillnorth/Scythian Recurve Heavy Arrow Pass.wav",
+      "bytes": 2309764,
+      "sha256": "331f53a2e9ac334bca10bf80f5fc4fe51065ddeece3cc4ec3b231fcf9a7f25ec"
+    },
+    {
+      "path": "tools/bow-sound-picker/originals/stillnorth/Scythian Recurve Heavy Arrow Passby.wav",
+      "bytes": 1758340,
+      "sha256": "e983debc8d1e5b8e758266dd01c9ab40edb3837fb73303bf27f0df9ea3e544e0"
+    },
+    {
+      "path": "tools/bow-sound-picker/originals/stillnorth/Scythian Recurve Nock Arrow.wav",
+      "bytes": 2388100,
+      "sha256": "6aca733d0d2604f932046e265e8016f9ca4c1fbdb71e7c8682e4f23a90029401"
+    },
+    {
+      "path": "tools/bow-sound-picker/originals/stillnorth/Scythian Recurve Set Arrow.wav",
+      "bytes": 2876548,
+      "sha256": "c76e80bafdf490882e94b5a938ebc00ae69ef478b9f56a0dac593cecd5bf4101"
+    },
+    {
+      "path": "tools/bow-sound-picker/originals/stillnorth/Scythian Recurve Shoot.wav",
+      "bytes": 2369668,
+      "sha256": "8d95d06f0c7539f14b5a69fb2818ab42dc985b6966db9856a30a7767f11c259b"
+    },
+    {
+      "path": "tools/bow-sound-picker/originals/tinyworlds/gravel.ogg",
+      "bytes": 21087,
+      "sha256": "34e6057ec1581b5cb8802e4942952b00b1dac235bfcb0ed8cff0ceb15a3ebbbf"
+    },
+    {
+      "path": "tools/bow-sound-picker/originals/tinyworlds/leaves01.ogg",
+      "bytes": 11761,
+      "sha256": "93b3bbcd06380eec54335d1869924db6ff2cc6c1cb103502133d78484c5ca836"
+    },
+    {
+      "path": "tools/bow-sound-picker/originals/tinyworlds/leaves02.ogg",
+      "bytes": 11823,
+      "sha256": "477c35bfd3f740915b24f93cb66364523217692d2749057f9b8be162eb8209f4"
+    },
+    {
+      "path": "tools/bow-sound-picker/originals/tinyworlds/mud02.ogg",
+      "bytes": 9925,
+      "sha256": "354682c2cb340cd787d892d31beb87c45dda94ca6e8363b16828ab2f1d129b82"
+    }
+  ]
+}
