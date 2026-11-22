@@ -1,3 +1,17 @@
+// Bounded raster fallback: reuse the edge until artwork or displayed size changes.
+const mapUnitOutlineCache=new Map();
+function outlinedMapUnitSprite(source,width,height){
+ const zoom=typeof battlefieldZoom==='number'?battlefieldZoom:1,w=Math.max(1,Math.ceil(width*zoom)),h=Math.max(1,Math.ceil(height*zoom));
+ let entry=mapUnitOutlineCache.get(source);if(!entry||entry.w!==w||entry.h!==h){
+  const body=document.createElement('canvas');body.width=w+2;body.height=h+2;const b=body.getContext('2d');b.drawImage(source,1,1,w,h);
+  const edge=document.createElement('canvas');edge.width=w+2;edge.height=h+2;const e=edge.getContext('2d');
+  for(const [x,y]of [[-.5,0],[.5,0],[0,-.5],[0,.5]])e.drawImage(body,x,y);
+  e.globalCompositeOperation='source-in';e.fillStyle='rgba(3,4,5,.85)';e.fillRect(0,0,w+2,h+2);e.globalCompositeOperation='source-over';e.drawImage(body,0,0);
+  entry={w,h,image:edge};if(mapUnitOutlineCache.size>=32)mapUnitOutlineCache.delete(mapUnitOutlineCache.keys().next().value);mapUnitOutlineCache.set(source,entry);
+ }
+ return {image:entry.image,pad:1/zoom,width:width+2/zoom,height:height+2/zoom};
+}
+function drawOutlinedMapUnitSprite(source,x,y,width,height){const o=outlinedMapUnitSprite(source,width,height);ctx.drawImage(o.image,x-o.pad,y-o.pad,o.width,o.height);}
 /* Combat owner: combat-render-units.js. Classic-script boundary; shared engine state and
  * service dependencies are documented in docs/COMBAT_ARCHITECTURE.md.
  * Extracted without changing rule or presentation bodies. */
@@ -172,7 +186,7 @@ function drawSpriteFacing(image,c,drawW,drawH,facing,nativeFacing="right",entity
     if(spriteFilter)ctx.filter=spriteFilter;
     for(const offset of visualMirrorOffsets(Math.min(4,imageCount))){
       try{
-        if(!(typeof drawDirectCombatUnit==='function'&&drawDirectCombatUnit(renderSource,entity,{x:c.x+offset.x,y:c.y+offset.y},visualDrawW,visualDrawH,spriteAnchor,ctx.globalAlpha))&&(!gpuSprite||!drawExplorationGpuSprite(renderSource,entity,baseX+offset.x,baseY+offset.y,visualDrawW,visualDrawH)))ctx.drawImage(renderSource,baseX+offset.x,baseY+offset.y,visualDrawW,visualDrawH);
+        if(!(typeof drawDirectCombatUnit==='function'&&drawDirectCombatUnit(renderSource,entity,{x:c.x+offset.x,y:c.y+offset.y},visualDrawW,visualDrawH,spriteAnchor,ctx.globalAlpha))&&(!gpuSprite||!drawExplorationGpuSprite(renderSource,entity,baseX+offset.x,baseY+offset.y,visualDrawW,visualDrawH)))drawOutlinedMapUnitSprite(renderSource,baseX+offset.x,baseY+offset.y,visualDrawW,visualDrawH);
       }catch(error){
         console.error("Mirror Image sprite draw skipped.",error);
       }
@@ -196,7 +210,7 @@ function drawSpriteFacing(image,c,drawW,drawH,facing,nativeFacing="right",entity
   ctx.save();
   if(spriteFilter)ctx.filter=spriteFilter;
   try{
-    if(!(typeof drawDirectCombatUnit==='function'&&drawDirectCombatUnit(renderSource,entity,c,visualDrawW,visualDrawH,spriteAnchor,ctx.globalAlpha))&&(!gpuSprite||!drawExplorationGpuSprite(renderSource,entity,-Math.round(visualDrawW*spriteAnchor.x),-Math.round(visualDrawH*spriteAnchor.y),visualDrawW,visualDrawH)))ctx.drawImage(renderSource,-Math.round(visualDrawW*spriteAnchor.x),-Math.round(visualDrawH*spriteAnchor.y),visualDrawW,visualDrawH);
+    if(!(typeof drawDirectCombatUnit==='function'&&drawDirectCombatUnit(renderSource,entity,c,visualDrawW,visualDrawH,spriteAnchor,ctx.globalAlpha))&&(!gpuSprite||!drawExplorationGpuSprite(renderSource,entity,-Math.round(visualDrawW*spriteAnchor.x),-Math.round(visualDrawH*spriteAnchor.y),visualDrawW,visualDrawH)))drawOutlinedMapUnitSprite(renderSource,-Math.round(visualDrawW*spriteAnchor.x),-Math.round(visualDrawH*spriteAnchor.y),visualDrawW,visualDrawH);
   }catch(error){
     console.error("Sprite draw skipped because the image source is invalid.",error);
   }finally{ctx.restore();}

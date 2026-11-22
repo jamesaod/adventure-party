@@ -31,3 +31,9 @@ The combat settling/rolling path is a presentation approximation constrained by 
 
 Scatter, rolling, breath saves and half damage are user house rules, not claims about the published hill giant rules.
 Validation: complete suite 202/203 passed on the final run; the remaining boulder fixture lacked HEX_W after physical-width integration. Adding that fixture dependency and rerunning test-combat-boulders passed all its cases (203 tests passing across final run plus targeted rerun). Live headless combat loaded 12 rocks and a Hill Giant, picked up, threw, dealt exactly 8 damage for forced 4+4, and stopped at unit contact; no page or shader errors. Optional prepared-unit cache probes returned 404 and successfully fell back to source model preparation. Appearance approval remains with the user. No remote publication.
+
+## Release continuity and throw clipping — 20 November 2026
+
+The held stone's last visible centre is projected through the actual calibrated unit camera and mapped back to battlefield metres. Only the visible body pass records release poses; shadow/outline sampling cannot overwrite them. Both the combat flight and rock studio start from this position and orientation. Physics retains the exact initial state before its first fixed step. The throw animation keeps expanded render bounds after detaching its cargo, preventing the release event from abruptly cropping the follow-through.
+
+Validation: targeted boulder combat, physics, audio and direct-unit tests passed. Regressions cover six battlefield headings, initial flight transform equality, combat release origin and unchanged throw crop across detachment. A fresh headless run of giant-rock-test.html completed pickup, throw and landing without runtime errors; the last held/first flight screen-centre difference was zero pixels. Intermittent clipping outside the throw sequence has not been reproduced; user visual QA remains pending. Local only.

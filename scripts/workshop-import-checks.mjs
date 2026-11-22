@@ -1,3 +1,4 @@
+import {sampleWeaponLoadout} from '../js/workshop-weapon-loadouts.mjs';
 import {workshopPreparedSpells} from '../js/workshop-spells.mjs';
 import assert from 'node:assert/strict';
 import {createWorkshopRepositoryMob} from '../js/workshop-repository-mob.mjs';
@@ -21,8 +22,10 @@ export function quickCheckWorkshopUnit(pack){
   assert.equal(unit.lessThanOneHitDie,d.creature.combat.lessThanOneHitDie,'Sweep classification was lost');
   if(unit.lessThanOneHitDie)assert(unit.hitDiceValue<1,'Sweep classification did not reach combat');
  }
+ for(const [unit,roll] of [[low,0],[high,.999999999]]){const expected=sampleWeaponLoadout(d,()=>roll);for(const row of expected.inventory)assert(unit.inventory.some(item=>item.catalogItemId===row.id&&item.qty===row.quantity&&item.startingLocation===row.location),'Loadout item lost: '+row.id);assert.equal(unit.weaponLoadout,expected.label);}
  assert(low.hp<=high.hp,'HP endpoints are reversed');
  const recipe=adapter.recipe(low);
+ assert.deepEqual(recipe.renderSettings.workshopUnit.draft.modelAppearance,d.modelAppearance,'Model appearance was lost');
  assert.deepEqual(recipe.renderSettings.workshopUnit.draft.equipment,d.equipment,'Equipment fits were lost');
  const select=createWorkshopAnimationSelector(d,{random:()=>0});
  for(const slot of Object.keys(d.assignments).filter(slot=>d.assignments[slot]?.length)){
@@ -37,7 +40,7 @@ export function quickCheckWorkshopUnit(pack){
   state.carriedTreeLog={};
   assert.equal(select(state,base,base==='move'?.5:undefined,500).assignment?.clipId,d.assignments[armed][0].clipId,'Armed animation was lost');
  }
- return {hp:hitPointSummary(d.stats,d.creature.combat),sampleHp:[low.hp,high.hp],race:d.raceId,gender:d.gender,morale:low.morale,
+ return {weaponLoadouts:d.weaponLoadouts??null,modelAppearance:d.modelAppearance,hp:hitPointSummary(d.stats,d.creature.combat),sampleHp:[low.hp,high.hp],race:d.raceId,gender:d.gender,morale:low.morale,
   lessThanOneHitDie:low.lessThanOneHitDie,back:d.equipment.back,quiverArrows:savedFit(d,'back')?.arrows??null,
   bowTiming:d.assignments.bow?.[0]?.bowTiming??null,clips:d.clips.length};
 }

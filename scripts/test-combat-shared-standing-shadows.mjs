@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import * as THREE from '../assets/vendor/three/three.module.min.js';
+import {setDirectUnit} from '../js/combat-direct-units.mjs';
+const group=new THREE.Group();group.add(new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshStandardMaterial()));
+const camera=new THREE.OrthographicCamera(-2,2,2,-2,.1,100);camera.position.z=10;camera.updateMatrixWorld(true);
+const asset={group,camera,workshopSample(e){this.workshopPoseKey=e.pose||'ready';return !!e.moving;}};
+const image={};setDirectUnit(image,asset,0);
+const shadow=globalThis.adventurePartyDirectUnits.liveShadow;
+const a={alive:true},b={alive:true};const first=shadow(image,a,100);
+assert.equal(shadow(image,b,100),first,'matching standing actors share one immutable snapshot');
+assert.equal(shadow(image,a,100),first,'existing per-actor cache remains');
+assert.notEqual(shadow(image,{alive:true,pose:'attack'},100),first,'pose changes invalidate sharing');
+assert.notEqual(shadow(image,{alive:true,aimYawOffset:.2},100),first,'facing changes invalidate sharing');
+assert.notEqual(shadow(image,{alive:true,moving:true},100),first,'animated poses are not shared');
+assert.notEqual(shadow(image,{alive:true,carriedBoulder:{}},100),first,'individual attachments are not shared');
+camera.left=-3;camera.updateProjectionMatrix();assert.notEqual(shadow(image,{alive:true},100),first,'camera changes invalidate sharing');
+assert.equal(first.parts[0].matrix.elements[12],0,'later samples leave old snapshots intact');
+console.log('PASS standing shadow sharing, pose/facing/camera invalidation and animation/attachment exclusions');

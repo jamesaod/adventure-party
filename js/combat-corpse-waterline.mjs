@@ -1,30 +1,46 @@
 import * as THREE from '../assets/vendor/three/three.module.min.js';
 const records=new WeakMap();
-// Geometry is intersected only when a settled body or its water level changes.
+export function standingWaterlineEligible(entity){return !!entity?.alive&&!entity.fled&&!entity.walkPresentation;}
+// Cached actual mesh intersections, shared by settled bodies and stationary legs.
+// Walking discards its record so stopping always samples the new standing pose.
+export function clearUnitWaterline(entity){return entity?records.delete(entity):false;}
+export function cacheStandingWaterline(root,entity,matrix,factor,bedDepth,sample,revision,poseKey='held'){
+ if(!standingWaterlineEligible(entity))return clearUnitWaterline(entity);
+ return cacheWaterline(root,entity,matrix,factor,bedDepth,sample,revision,'standing',poseKey);
+}
 export function cacheCorpseWaterline(root,entity,matrix,factor,bedDepth,sample,revision){
  if(!entity||entity.alive!==false)return false;
- const key=[entity.deathPresentationStartedAt,entity.x,entity.y,bedDepth,factor,revision,...matrix.elements.map(v=>Math.round(v*1e5)/1e5),root.rotation.y].join(':');
- if(records.get(entity)?.key===key)return false;
+ return cacheWaterline(root,entity,matrix,factor,bedDepth,sample,revision,'corpse','settled');
+}
+function cacheWaterline(root,entity,matrix,factor,bedDepth,sample,revision,kind,poseKey){
+ const key=[kind,poseKey,entity.deathPresentationStartedAt,entity.x,entity.y,bedDepth,factor,revision,...matrix.elements.map(v=>Math.round(v*1e5)/1e5),...root.quaternion.toArray()].join(':');
+ if(records.get(entity)?.key===key&&records.get(entity)?.root===root)return false;
+ const prior=records.get(entity),geometryKey=[kind,poseKey,entity.deathPresentationStartedAt,entity.x,entity.y,bedDepth,factor,...matrix.elements.map(v=>Math.round(v*1e5)/1e5),...root.quaternion.toArray()].join(':');
+ const geometry=prior?.root===root&&prior.geometryKey===geometryKey?prior.geometry:[];
+ const reuseGeometry=geometry.length>0;
  const segments=[],p=new THREE.Vector3(),ground=new THREE.Vector3();
- root.updateMatrixWorld(true);
+ if(!reuseGeometry){root.updateMatrixWorld(true);
  root.traverseVisible(mesh=>{
   if(!mesh.isMesh||mesh.userData.corpseSnowShell)return;
   const g=mesh.geometry,pos=g?.attributes.position;if(!pos)return;
   const vertices=[];
   for(let i=0;i<pos.count;i++){
-   p.fromBufferAttribute(pos,i).applyMatrix4(mesh.matrixWorld);
+   mesh.getVertexPosition(i,p).applyMatrix4(mesh.matrixWorld);
    ground.set(p.x,0,p.z).applyMatrix4(matrix);
-   const w=sample(ground.x,ground.y);
-   vertices.push({x:ground.x,y:ground.y,h:p.y/factor-bedDepth-((w?.water||0)-(w?.depth||0)),wet:(w?.water||0)>.0005});
+   vertices.push({x:ground.x,y:ground.y,height:p.y/factor-bedDepth});
   }
-  const index=g.index,n=index?index.count:pos.count;
+  geometry.push({vertices,index:g.index,n:g.index?g.index.count:pos.count});
+ });}
+ for(const part of geometry){
+  const vertices=part.vertices.map(v=>{const w=sample(v.x,v.y);return {x:v.x,y:v.y,h:v.height-((w?.water||0)-(w?.depth||0)),wet:(w?.water||0)>.0005};});
+  const {index,n}=part;
   for(let i=0;i+2<n;i+=3){
    const v=[0,1,2].map(j=>vertices[index?index.getX(i+j):i+j]),hits=[];
    for(let j=0;j<3;j++){const a=v[j],b=v[(j+1)%3];if((a.h<0)===(b.h<0)||!a.wet&&!b.wet)continue;const t=a.h/(a.h-b.h);hits.push([a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t]);}
    if(hits.length===2)segments.push([...hits[0],...hits[1]]);
   }
- });
- records.set(entity,{key,segments});return true;
+ }
+ records.set(entity,{key,root,kind,segments,geometryKey,geometry});return true;
 }
 export function corpseWaterline(entity){return records.get(entity);}
 // A shared world-space distance mask: fixed 4 MiB, rebuilt only on record changes.
@@ -33,7 +49,13 @@ export function createCorpseWaterlineMask(){
  const ctx=canvas.getContext('2d'),texture=new THREE.CanvasTexture(canvas);texture.generateMipmaps=false;texture.minFilter=texture.magFilter=THREE.LinearFilter;
  let previous=[];
  function update(movers){
-  const next=movers.filter(m=>m.entity?.alive===false&&!m.entity.fled).map(m=>records.get(m.entity)).filter(Boolean);
+  const next=[];
+  for(const {entity} of movers){
+   if(!entity||entity.fled)continue;
+   if(entity.alive&&entity.walkPresentation){clearUnitWaterline(entity);continue;}
+   const record=records.get(entity);
+   if(record&&(entity.alive===false?record.kind==='corpse':standingWaterlineEligible(entity)&&record.kind==='standing'))next.push(record);
+  }
   if(next.length===previous.length&&next.every((r,i)=>r===previous[i]))return;
   previous=next;ctx.fillStyle='white';ctx.fillRect(0,0,1024,1024);
   const path=new Path2D(),scale=1024/128,unit=128/3;

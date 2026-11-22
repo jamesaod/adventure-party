@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import * as THREE from '../assets/vendor/three/three.module.min.js';
-import {cacheCorpseWaterline,corpseWaterline} from '../js/combat-corpse-waterline.mjs';
+import {cacheCorpseWaterline,corpseWaterline,cacheStandingWaterline,standingWaterlineEligible,createCorpseWaterlineMask} from '../js/combat-corpse-waterline.mjs';
 const root=new THREE.Group(),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-1,0,0,1,0,0,0,2,1],3));root.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial()));
 const entity={alive:false,x:0,y:0,deathPresentationStartedAt:1},matrix=new THREE.Matrix4();let calls=0;
 const sample=()=>{calls++;return {depth:0,water:1};};
@@ -10,3 +10,57 @@ const before=calls;assert.equal(cacheCorpseWaterline(root,entity,matrix,1,0,samp
 cacheCorpseWaterline(root,entity,matrix,1,0,()=>({depth:0,water:3}),2);assert.equal(corpseWaterline(entity).segments.length,0,'Submerged body has no boundary');
 cacheCorpseWaterline(root,entity,matrix,1,0,()=>({depth:0,water:0}),3);assert.equal(corpseWaterline(entity).segments.length,0,'Dry body has no boundary');
 console.log('PASS exact mesh waterline, cached sampling, changed water level, dry and fully submerged exclusion');
+
+// Two separated legs must retain two physical intersections, not a unit ellipse.
+const legs=new THREE.Group();
+for(const x of [-.3,.3]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.2,2,.2),new THREE.MeshBasicMaterial());leg.position.set(x,1,0);legs.add(leg);}
+const standing={alive:true,x:0,y:0};
+assert(standingWaterlineEligible(standing));
+assert(cacheStandingWaterline(legs,standing,matrix,1,0,sample,1,'ready'));
+const legRecord=corpseWaterline(standing);
+assert(legRecord.segments.length>0);
+assert(legRecord.segments.every(([ax,,bx])=>ax*bx>0),'No foam bridge across the gap between legs');
+const standingCalls=calls;
+assert.equal(cacheStandingWaterline(legs,standing,matrix,1,0,sample,1,'ready'),false);
+assert.equal(calls,standingCalls,'Stationary geometry is cached');
+assert(cacheStandingWaterline(legs,standing,matrix,1,0,sample,1,'new-ready'),'Changed pose invalidates intersection');
+
+// Use posed skinned vertices, not the unposed source positions.
+const skinGeometry=g.clone();
+skinGeometry.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(new Array(12).fill(0),4));
+skinGeometry.setAttribute('skinWeight',new THREE.Float32BufferAttribute([1,0,0,0,1,0,0,0,1,0,0,0],4));
+const skin=new THREE.SkinnedMesh(skinGeometry,new THREE.MeshBasicMaterial()),bone=new THREE.Bone();skin.add(bone);skin.bind(new THREE.Skeleton([bone]));bone.position.y=4;
+const rig=new THREE.Group();rig.add(skin);const posed={alive:true};
+cacheStandingWaterline(rig,posed,matrix,1,0,sample,1);
+assert.equal(corpseWaterline(posed).segments.length,0,'Raised posed geometry is above the water');
+
+let clears=0,strokes=0;
+globalThis.document={createElement:()=>({getContext:()=>({fillRect(){clears++;},stroke(){strokes++;}})})};
+globalThis.Path2D=class{moveTo(){}lineTo(){}};
+const mask=createCorpseWaterlineMask();mask.update([{entity:standing}]);
+const cachedClears=clears;mask.update([{entity:standing}]);assert.equal(clears,cachedClears);
+standing.walkPresentation={seconds:0};
+assert.equal(standingWaterlineEligible(standing),false);
+mask.update([{entity:standing}]);
+assert(clears>cachedClears,'Walking immediately removes the standing mask');
+assert.equal(corpseWaterline(standing),undefined,'Discard walking record to avoid stale waterline on stopping');
+assert.equal(cacheStandingWaterline(legs,standing,matrix,1,0,sample,1),false);
+delete standing.walkPresentation;standing.x=2;
+assert(cacheStandingWaterline(legs,standing,matrix,1,0,sample,1));mask.update([{entity:standing}]);
+assert(strokes>0);
+standing.fled=true;assert.equal(standingWaterlineEligible(standing),false);mask.update([{entity:standing}]);
+mask.dispose();
+console.log('PASS separated standing legs, skinned pose, cache reuse, walk exclusion, stopping and fled removal');
+
+// Rain changes water height without changing the posed model.
+let transformed=0;const mesh=root.children[0],originalVertex=mesh.getVertexPosition.bind(mesh);
+mesh.getVertexPosition=(i,out)=>{transformed++;return originalVertex(i,out);};
+const rainUnit={alive:true,x:0,y:0};
+cacheStandingWaterline(root,rainUnit,matrix,1,0,()=>({depth:0,water:.5}),10,'idle');
+const firstTransforms=transformed,oldSegments=JSON.stringify(corpseWaterline(rainUnit).segments);
+cacheStandingWaterline(root,rainUnit,matrix,1,0,()=>({depth:0,water:1}),11,'idle');
+assert.equal(transformed,firstTransforms,'Rain must reuse posed mesh vertices');
+assert.notEqual(JSON.stringify(corpseWaterline(rainUnit).segments),oldSegments,'Fringing still follows changing water height');
+cacheStandingWaterline(root,rainUnit,matrix,1,0,sample,12,'changed-pose');
+assert(transformed>firstTransforms,'A changed pose must rebuild transformed vertices');
+console.log('PASS rain reuses posed vertices while waterline and pose changes remain correct');

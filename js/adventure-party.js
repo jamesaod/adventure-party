@@ -4990,24 +4990,25 @@ let battlefieldRotationTween=null;
 let battlefieldRotationFrame=null;
 function rotateBattlefield(direction){
   if(!direction){
-    if(battlefieldRotationFrame!==null)cancelAnimationFrame(battlefieldRotationFrame);
+    if(battlefieldRotationFrame!==null)cancelCombatAnimationTick(battlefieldRotationFrame);
     battlefieldRotationFrame=null;battlefieldRotationTween=null;
     updateBattlefieldCompass();draw();return;
   }
   const target=(battlefieldRotationTween?.target??battlefieldRotation)+direction;
-  battlefieldRotationTween={from:battlefieldRotation,target,start:performance.now()};
+  battlefieldRotationTween={from:battlefieldRotation,target,start:performance.now(),game};
   hoverHex=null;
-  if(battlefieldRotationFrame===null)battlefieldRotationFrame=requestAnimationFrame(animateBattlefieldRotation);
+  if(battlefieldRotationFrame===null)battlefieldRotationFrame=requestCombatAnimationTick(animateBattlefieldRotation);
 }
 function animateBattlefieldRotation(now){
   battlefieldRotationFrame=null;
   const tween=battlefieldRotationTween;if(!tween)return;
-  const t=Math.max(0,Math.min(1,(now-tween.start)/400));
+  if(tween.game!==game){battlefieldRotationTween=null;return;}
+  const t=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.max(0,Math.min(1,(now-tween.start)/400));
   const eased=t*t*(3-2*t);
   battlefieldRotation=tween.from+(tween.target-tween.from)*eased;
   if(t===1){battlefieldRotation=((tween.target%6)+6)%6;battlefieldRotationTween=null;}
   updateBattlefieldCompass();draw();
-  if(battlefieldRotationTween)battlefieldRotationFrame=requestAnimationFrame(animateBattlefieldRotation);
+  if(battlefieldRotationTween)battlefieldRotationFrame=requestCombatAnimationTick(animateBattlefieldRotation);
 }
 function updateBattlefieldCompass(){
  const rose=document.getElementById('combatCompassRose'),bearing=(( -battlefieldRotation*60)%360+360)%360;
@@ -5015,15 +5016,19 @@ function updateBattlefieldCompass(){
  const status=document.getElementById('combatCompassStatus');if(status)status.textContent='MAP FACING '+String(Math.round(bearing)%360).padStart(3,'0')+'°';
 }
 
+let battlefieldZoomTween=null,battlefieldZoomFrame=null;
 function changeBattlefieldZoom(direction){
-  const next=Math.max(BATTLEFIELD_ZOOM_MIN,Math.min(
-    BATTLEFIELD_ZOOM_MAX,
-    Math.round((battlefieldZoom+direction*BATTLEFIELD_ZOOM_STEP)*10)/10
-  ));
-  if(next===battlefieldZoom) return;
-  battlefieldZoom=next;
-  hoverHex=null;
-  draw();
+ const next=Math.max(BATTLEFIELD_ZOOM_MIN,Math.min(BATTLEFIELD_ZOOM_MAX,Math.round(((battlefieldZoomTween?.target??battlefieldZoom)+direction*BATTLEFIELD_ZOOM_STEP)*1000)/1000));
+ if(next===(battlefieldZoomTween?.target??battlefieldZoom))return;
+ battlefieldZoomTween={from:battlefieldZoom,target:next,start:performance.now(),game};hoverHex=null;
+ if(battlefieldZoomFrame===null)battlefieldZoomFrame=requestCombatAnimationTick(animateBattlefieldZoom);
+}
+function animateBattlefieldZoom(now){
+ battlefieldZoomFrame=null;const tween=battlefieldZoomTween;if(!tween)return;
+ if(tween.game!==game){battlefieldZoomTween=null;return;}
+ const t=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.max(0,Math.min(1,(now-tween.start)/180));
+ battlefieldZoom=tween.from+(tween.target-tween.from)*t*t*(3-2*t);draw();
+ if(t===1)battlefieldZoomTween=null;else battlefieldZoomFrame=requestCombatAnimationTick(animateBattlefieldZoom);
 }
 
 // Battlefield text size is separate from map zoom and combat rules.
@@ -5524,19 +5529,24 @@ function updateFacingForStep(entity,dx,dy){
   return true;
 }
 
-let computerCameraTick=null,computerCameraTime=0,computerCameraFraming=false;
+let computerCameraTick=null,computerCameraTime=0,computerCameraFraming=false,computerCameraSample=null;
 function computerCameraEligible(unit){
  return !!unit&&!!unit.walkPresentation&&globalThis.adventurePartyWalkBusy===true&&(!isPlayerControlledUnit(unit)||isQuickCommandUnit(unit))&&unit.alive&&!unit.fled&&
   (unit.controller!=='mob'||mobPositionVisibleToFriendlyParty(unit));
 }
 function updateComputerCameraFollow(){
  const unit=activeUnit();
- if(computerCameraFraming||!computerCameraEligible(unit)||game?.over||currentScreen!=='combat'){computerCameraTime=0;return;}
+ if(computerCameraFraming||!computerCameraEligible(unit)||game?.over||currentScreen!=='combat'){computerCameraTime=0;computerCameraSample=null;return;}
  const now=performance.now(),dt=computerCameraTime?Math.min(.1,(now-computerCameraTime)/1000):1/60;computerCameraTime=now;
  const walk=unit.walkPresentation,t=walk?.t||0;
  const x=walk?walk.from.x+(walk.to.x-walk.from.x)*t:unit.x,y=walk?walk.from.y+(walk.to.y-walk.from.y)*t:unit.y;
  const blend=matchMedia('(prefers-reduced-motion: reduce)').matches?1:1-Math.exp(-12*dt);
- camera.x+=(x-camera.x)*blend;camera.y+=(y-camera.y)*blend;
+ // Integrate a moving target rather than treating each sample as a stationary jump.
+ const prior=computerCameraSample?.unit===unit?computerCameraSample:{x,y};
+ const decay=1-blend;
+ for(const axis of ['x','y']){const target=axis==='x'?x:y,velocity=(target-prior[axis])/dt;
+  camera[axis]=blend===1?target:target-velocity/12+(camera[axis]-prior[axis]+velocity/12)*decay;}
+ computerCameraSample={unit,x,y};
  if(Math.hypot(x-camera.x,y-camera.y)<.001){camera.x=x;camera.y=y;return;}
  if(computerCameraTick===null)computerCameraTick=requestCombatAnimationTick(()=>{computerCameraTick=null;if(currentScreen==='combat'&&game&&!game.over)draw();});
 }
@@ -5600,11 +5610,13 @@ function isEntityOnBattlefieldScreen(entity,padding=0){
 
 // Shared camera framing for missile and spell presentation; combat coordinates stay unchanged.
 let rangedCameraGeneration=0;
+let rangedCameraReturn=null;
 let rangedFramingEnabled=true;
 async function frameRangedAction(attacker,target,duration=700){
  if(!attacker||!target)return;
  if(!rangedFramingEnabled)return;
  const combat=game,generation=++rangedCameraGeneration;
+ if(!rangedCameraReturn||rangedCameraReturn.game!==game)rangedCameraReturn={game,actor:attacker.id??attacker,zoom:battlefieldZoom};
  const a=worldPointForHex(attacker.x,attacker.y),b=worldPointForHex(target.x,target.y);
  const span=battlefieldProjectVector({x:b.x-a.x,y:b.y-a.y});
  const width=BATTLEFIELD_LOGICAL_WIDTH,height=BATTLEFIELD_LOGICAL_HEIGHT;
@@ -5631,6 +5643,21 @@ async function frameRangedAction(attacker,target,duration=700){
   await new Promise(resolve=>window.requestCombatAnimationTick(resolve));
  }
  }finally{computerCameraFraming=false;}
+}
+async function restoreRangedCameraForTurn(actor,canFocus=true){
+ const saved=rangedCameraReturn;if(!saved)return false;
+ if(saved.game!==game){rangedCameraReturn=null;return false;}
+ if(saved.actor===(actor.id??actor))return true;
+ rangedCameraReturn=null;
+ if(typeof battlefieldZoomFrame!=='undefined'&&battlefieldZoomFrame!==null){cancelCombatAnimationTick(battlefieldZoomFrame);battlefieldZoomFrame=null;battlefieldZoomTween=null;}
+ const combat=game,generation=++rangedCameraGeneration,from={x:camera.x,y:camera.y,zoom:battlefieldZoom};
+ const to=canFocus?actor:camera,tx=to.x,ty=to.y,started=performance.now();hoverHex=null;computerCameraFraming=true;
+ try{while(game===combat&&!game.over&&generation===rangedCameraGeneration){
+  const t=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,Math.max(0,(performance.now()-started)/450)),ease=t*t*t*(t*(t*6-15)+10);
+  camera.x=from.x+(tx-from.x)*ease;camera.y=from.y+(ty-from.y)*ease;battlefieldZoom=from.zoom+(saved.zoom-from.zoom)*ease;draw();if(t===1)break;
+  await new Promise(resolve=>window.requestCombatAnimationTick(resolve));
+ }}finally{computerCameraFraming=false;}
+ return true;
 }
 async function focusRangedAttacker(attacker,settleMs=180,target=null){
  if(attacker&&target)faceEntityToward(attacker,target);
@@ -12604,7 +12631,7 @@ function makeLibraryMob(id,index,position){
   unit.attackBonus=strength.hit;unit.damageBonus=strength.damage;
   configureTreeHauler(unit);
  }
- syncFighterEquipment(unit);if(!unit.monsterBaselineId&&!Number.isFinite(unit.naturalArmorClass)&&!unit.inventory.some(i=>i.slot==='armor'&&i.equipped))unit.ac=unit.authoredBaseAc-(unit.inventory.some(i=>i.slot==='shield'&&i.equipped)?1:0);
+ syncFighterEquipment(unit);if(!unit.monsterBaselineId&&!Number.isFinite(unit.naturalArmorClass)&&!unit.inventory.some(i=>i.slot==='armor'&&i.equipped))unit.ac=unit.authoredBaseAc-(window.adventurePartyArmorRules.resolveArmorItem(unit.inventory.find(i=>i.slot==='shield'&&i.equipped),getArmorCatalogEntry)?.acBonus||0);
  unit.halfMove=Math.floor(unit.move/2);return unit;
 }
 function libraryTestPlayer(){
@@ -12620,7 +12647,7 @@ function makeOrc(index,position,templateId){
   authored.apply(unit,Math.random,templateId);
   if(templateId==="orc-archer"){unit.type="orc-archer";unit.id=`orc-archer-${String(index+1).padStart(2,"0")}`;}
   syncFighterEquipment(unit);
-  if(!unit.monsterBaselineId&&!Number.isFinite(unit.naturalArmorClass)&&!unit.inventory.some(i=>i.slot==='armor'&&i.equipped))unit.ac=unit.authoredBaseAc-(unit.inventory.some(i=>i.slot==="shield"&&i.equipped)?1:0);
+  if(!unit.monsterBaselineId&&!Number.isFinite(unit.naturalArmorClass)&&!unit.inventory.some(i=>i.slot==='armor'&&i.equipped))unit.ac=unit.authoredBaseAc-(window.adventurePartyArmorRules.resolveArmorItem(unit.inventory.find(i=>i.slot==='shield'&&i.equipped),getArmorCatalogEntry)?.acBonus||0);
   unit.halfMove=Math.floor(unit.move/2);
   return unit;
 }
@@ -13786,6 +13813,7 @@ async function castPreparedCombatSpell(action,targetHex,targetUnit){
   return resolvePreparedSpellAction(action,targetHex,targetUnit);
 }
 async function activateAimTarget(){
+  if(game?.over)return centerCameraOnAimHex();
   const actor=pendingAimAction?spellCasterForAction(pendingAimAction):activePlayerControlledUnit();
   if(typeof rejectWindowTarget==='function'&&rejectWindowTarget(actor,aimCursor))return false;
   if(!pendingAimAction&&aimMode&&actor?.rangedWeapon&&unitHasRangedWeaponInHand(actor)&&typeof fireAtEnvironmentHex==='function')return fireAtEnvironmentHex(actor,{...aimCursor});
@@ -15184,7 +15212,8 @@ function isSpellTargetingMode(){
 
 
 function enterAimMode(){
-  if(!game || game.over) return;
+  if(!game) return;
+  if(game.over)clearPendingAimAction(false);
 
   const actor=activeUnit() || game.player;
 
@@ -15199,7 +15228,7 @@ function enterAimMode(){
 }
 
 function centerCameraOnAimHex(){
-  if(!aimMode || !game || game.over) return false;
+  if(!aimMode || !game) return false;
   centerCameraOn(aimCursor);
   updateUi();
   draw();
@@ -17384,7 +17413,12 @@ async function selectCombatAiWeapon(unit){
  const preferRanged=(unit.id==='player'&&unit.name==='Dungeon Crawler Carl')||unit.workshopBehavior?.style==='melee'?false:!threatened;
  const selected=bestCombatWeapon(unit,preferRanged);
  const current=unit.inventory.find(i=>i.slot==='weapon'&&i.equipped)||null;
- if(current===selected)return;
+ if(current===selected){
+  const equipped=unit.inventory.map(item=>!!item.equipped);
+  syncFighterEquipment(unit);
+  if(unit.inventory.some((item,i)=>!!item.equipped!==equipped[i]))await markMobAppearanceDirty(unit);
+  return;
+ }
  for(const item of unit.inventory){if(item.slot==='weapon'||item.slot==='backup-weapon'){item.equipped=item===selected;if(item===selected)item.slot='weapon';}}
  syncFighterEquipment(unit);
  await markMobAppearanceDirty(unit);
@@ -17424,6 +17458,7 @@ function consumeMissileAmmo(unit){
 
 function syncFighterEquipment(fighter){
   if(!fighter) return;
+  window.adventurePartyAutoShield?.(fighter,{armorLookup:getArmorCatalogEntry});
 
   const inventory=Array.isArray(fighter.inventory) ? fighter.inventory : [];
   const weaponItem=inventory.find(item=>item.slot==="weapon" && item.equipped);
@@ -17902,12 +17937,12 @@ function updateUi(){
   if(aimButton){
     aimButton.hidden=spellTargeting || aimOnly;
     aimButton.classList.toggle("active",aimMode);
-    aimButton.disabled=!playerCanAct || spellCastInProgress;
+    aimButton.disabled=(!game.over&&!playerCanAct) || spellCastInProgress;
   }
 
   if(aimCenterButton){
     aimCenterButton.hidden=!aimMode;
-    aimCenterButton.disabled=!aimMode || game.over;
+    aimCenterButton.disabled=!aimMode;
     aimCenterButton.innerHTML='<span class="shortcut-key">C</span>ENTER';
     aimCenterButton.setAttribute(
       "aria-label",
@@ -18401,7 +18436,7 @@ let hiddenOutlineUnits=[],hiddenOutlineCapture=null;
 const hiddenOutlineCache=new WeakMap();
 function hiddenUnitOutlineFrame(image,width,height,flip,color){
   let cache=hiddenOutlineCache.get(image);if(!cache){cache=new Map();hiddenOutlineCache.set(image,cache);}
-  const zoom=typeof battlefieldZoom==='number'?battlefieldZoom:1,radius=1.5/zoom,pad=Math.ceil(2.6/zoom)+2;
+  const zoom=typeof battlefieldZoom==='number'?battlefieldZoom:1,radius=.5/zoom,pad=Math.ceil(2.6/zoom)+2;
   const id=[width,height,flip,color,pad,radius.toFixed(2)].join(':');if(cache.has(id))return cache.get(id);
   const shape=document.createElement('canvas');shape.width=Math.ceil(width)+pad*2;shape.height=Math.ceil(height)+pad*2;
   const c=shape.getContext('2d');c.save();if(flip){c.translate(shape.width,0);c.scale(-1,1);}c.drawImage(image,pad,pad,width,height);c.restore();
@@ -18410,7 +18445,7 @@ function hiddenUnitOutlineFrame(image,width,height,flip,color){
   for(let i=0;i<12;i++){const angle=i*Math.PI/6;t.drawImage(shape,Math.cos(angle)*radius,Math.sin(angle)*radius);}
   t.globalCompositeOperation='destination-out';t.drawImage(shape,0,0);t.globalCompositeOperation='source-over';
   const backing=document.createElement('canvas');backing.width=shape.width;backing.height=shape.height;const b=backing.getContext('2d');
-  for(let i=0;i<12;i++){const angle=i*Math.PI/6;b.drawImage(shape,Math.cos(angle)*2.6/zoom,Math.sin(angle)*2.6/zoom);}
+  // No broad backing halo: the obscured silhouette has one screen-pixel ring.
   b.globalCompositeOperation='destination-out';b.drawImage(shape,0,0);b.globalCompositeOperation='source-in';b.fillStyle=color;b.fillRect(0,0,backing.width,backing.height);b.globalCompositeOperation='source-atop';b.fillStyle='rgba(0,0,0,0.55)';b.fillRect(0,0,backing.width,backing.height);
   const result={ring,backing,pad};if(cache.size>=16)cache.delete(cache.keys().next().value);if(!image._liveUnitMask)cache.set(id,result);return result;
 }
@@ -21259,7 +21294,7 @@ function handleCombatKey(event){
     return;
   }
 
-  if(game && game.round===0){
+  if(game && !game.over && game.round===0){
     event.preventDefault();
 
     if(
@@ -21272,6 +21307,8 @@ function handleCombatKey(event){
 
     return;
   }
+
+  if(game?.round>0&&!game.over&&!combatManualTurnActive()&&!["q","c","i","r"].includes(keyLower)){event.preventDefault();return;}
 
   if(isSpellTargetingMode()){
     if(keyLower==="s" || event.key==="Enter" || event.key===" "){
@@ -21514,10 +21551,11 @@ canvas.addEventListener("wheel",(event)=>{
 },{passive:false});
 
 canvas.addEventListener("click",(event)=>{
-  if(currentScreen!=="combat" || game?.over) return;
+  if(currentScreen!=="combat" || !game) return;
+  if(game.over){if(aimMode){const p=canvasEventPoint(event),h=hexAtCanvasPoint(p.x,p.y);if(h&&inside(h.x,h.y)){aimCursor.x=h.x;aimCursor.y=h.y;centerCameraOnAimHex();}}return;}
 
   if(game.godTreeTool){const p=canvasEventPoint(event),h=hexAtCanvasPoint(p.x,p.y);if(h){const tree=game.testTrees?.find(t=>t.x===h.x&&t.y===h.y);if(tree)fellGodTree(tree);else setGodTreeStatus('Click a tree’s base hex.');}return;}
-  if(game?.round===0){
+  if(!combatManualTurnActive()){
     return;
   }
 
@@ -21560,9 +21598,16 @@ canvas.addEventListener("click",(event)=>{
 
 ui.restartButton.addEventListener("click",()=>newGame(selectedCombatCondition));
 
+// Manual commands cannot interrupt AI/Quick turns. Camera and Quick cancellation remain usable.
+combatScreen.addEventListener("click",event=>{
+ if(!event.target.closest?.("#aimButton,#doneButton,#waitButton,#guardButton,#castButton,#spellCastList"))return;
+ if(game?.over&&event.target.closest?.('#aimButton'))return;
+ if(game?.round>0&&!combatManualTurnActive()){event.preventDefault();event.stopImmediatePropagation();}
+},true);
+
 document.getElementById("aimButton").addEventListener("click",()=>{
   if(
-    game?.round===0 &&
+    game?.round===0 && !game.over &&
     (!combatOpeningSpeechDone || combatAwaitingStart)
   ){
     return;

@@ -1,0 +1,37 @@
+[
+  {
+    "path": "Orc-Warrior-AccuRIG.ccProject",
+    "bytes": 4948200,
+    "sha256": "461f08a8117cc1240b4347baccd340980f81b85fc6749128def50da9d32045f3"
+  },
+  {
+    "path": "orc-warrior-spiked-cap-reference-four-view.png",
+    "bytes": 2024612,
+    "sha256": "f6d994d0948e9b49b45e59a34556a15f478cd1e4191cf5adb71ff98e434adfa6"
+  },
+  {
+    "path": "README.txt",
+    "bytes": 532,
+    "sha256": "666385da7b640c8f1f2fdbfdfcbbaece01ec4c392c26162dcd6b9a9c84dbb970"
+  },
+  {
+    "path": "RIGGING-NOTES.txt",
+    "bytes": 1056,
+    "sha256": "8f0fae130a4d08a41451b9fcfb97cc31ba5fc1861936f0a400dc2c6d787e1dc6"
+  },
+  {
+    "path": "tripo_convert_9cbf6c9a-3c43-445a-93b9-dd1b3b6e8f70.zip",
+    "bytes": 3765359,
+    "sha256": "db4354aae431fb87c58e497f967eb5156370766c357ed17b889fc9aee818c952"
+  },
+  {
+    "path": "original-tripo/tripo_convert_9cbf6c9a-3c43-445a-93b9-dd1b3b6e8f70.fbx",
+    "bytes": 2185356,
+    "sha256": "6c7223daa970dfc9e114669e1dcf1620ad172de4e1c21017dc118bdc56ae17b6"
+  },
+  {
+    "path": "original-tripo/tripo_convert_9cbf6c9a-3c43-445a-93b9-dd1b3b6e8f70.fbm/Color.png",
+    "bytes": 1606781,
+    "sha256": "6cccd67e69d8b295bd884c4ef86aff7f1887bf5cc1c7579c3824990d659a6662"
+  }
+]

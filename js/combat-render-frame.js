@@ -1,34 +1,9 @@
-// Ray-marched local fog volumes: shared 3D noise, bounded count, no LOS changes.
-let forestMistEnabled=false,forestMistState=null;
-function forestMistActive(){return forestMistEnabled&&game?.condition==='grass'&&game?.session?.source==='combat-test';}
-function queueForestMist(actors,tiles){
- if(!forestMistActive()||!combatGpu)return;
- const revision=[combatGpu.unitWaterSurface?.revision,game.testTrees?.length].join(':');
- if(forestMistState?.game!==game||forestMistState.revision!==revision){
-  const patches=[];
-  for(let x=MAP_MIN_X;x<=MAP_MAX_X;x+=2)for(let y=MAP_MIN_Y;y<=MAP_MAX_Y;y+=2){
-   if(!inside(x,y))continue;const p=worldPointForHex(x,y),water=combatGpu.streamSample?.(p.x,p.y),river=water?.depth>.015;
-   const woodland=(game.testTrees||[]).some(t=>hexDistance(t,{x,y})<=3);
-   if(!river&&(!woodland||terrainRand(x,y,8301)>.24))continue;
-   patches.push({x,y,p,river,seed:terrainRand(x,y,8302),rank:terrainRand(x,y,8303)+(river?1:0)});
-  }
-  patches.sort((a,b)=>b.rank-a.rank);forestMistState={game,revision,patches:patches.filter((p,i,list)=>list.slice(0,i).every(q=>hexDistance(p,q)>=3)).slice(0,12)};
- }
- const now=performance.now()/1000,solar=globalThis.adventurePartySolar?.state?.();
- const lights=(prepareCombatProjectedShadows.sources||[]).slice(0,4).map(l=>({x:l.vector[0],y:l.vector[2],z:l.vector[1],color:(l.source?.color||[255,190,110]).map(v=>v/255*Math.min(4,l.power||1))}));
- for(const patch of forestMistState.patches){
-  if(!isHexOnBattlefieldScreen(patch.x,patch.y,HEX_W*4)||!isHexVisibleToFriendlyParty(patch.x,patch.y))continue;
-  const c=hexCenter(patch.x,patch.y);
-  actors.push({sortY:c.y+HEX_H*.5,sortX:c.x,gpuScenery:true,fn:()=>combatGpu.fogVolume({x:patch.p.x,y:patch.p.y,radius:3.2+patch.seed,height:patch.river?2.1:2.8,density:patch.river?.65:.4,time:now,solar,lights})});
- }
-}
-
 /* Combat owner: combat-render-frame.js. Classic-script boundary; shared engine state and
  * service dependencies are documented in docs/COMBAT_ARCHITECTURE.md.
  * Extracted without changing rule or presentation bodies. */
 
 let groundCoverAnimation=null;
-function hasEnvironmentAnimation(){return (game?.boulders||[]).some(r=>r.impactAt&&performance.now()-r.impactAt<3000)||forestMistActive()||combatGpu?.puddleEffectsActive?.()||(!!game?.testTrees?.length&&globalThis.adventurePartyTreeMotion?.active())||treeFallEntries().some(({state})=>!oakDebrisSettled(state))||combatGpu?.groundCover?.active||(globalThis.adventurePartySeasons?.getSeason()==='fall'&&game?.testTrees?.length&&combatFirTrees?.fallingLeafCount>0);}
+function hasEnvironmentAnimation(){return (game?.boulders||[]).some(r=>r.impactAt&&performance.now()-r.impactAt<3000)||combatGpu?.puddleEffectsActive?.()||(!!game?.testTrees?.length&&globalThis.adventurePartyTreeMotion?.active())||treeFallEntries().some(({state})=>!oakDebrisSettled(state))||combatGpu?.groundCover?.active||(globalThis.adventurePartySeasons?.getSeason()==='fall'&&game?.testTrees?.length&&combatFirTrees?.fallingLeafCount>0);}
 function ensureGroundCoverAnimation(){
  if(groundCoverAnimation!==null||!hasEnvironmentAnimation()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  groundCoverAnimation=requestCombatAnimationTick(()=>{groundCoverAnimation=null;if(currentScreen==='combat'&&game&&!game.over&&hasEnvironmentAnimation()){draw();ensureGroundCoverAnimation();}});
@@ -79,7 +54,7 @@ function draw(){
   timed('terrain',()=>{drawFloor();drawWallTestFloorPlan();});
   if(explorationTerrain){ctx.save();clipExplorationFloor();}
   timed('shadowDraw',()=>drawArchitecturalWallShadows());
-  if(explorationTerrain){ctx.restore();ctx.save();clipExplorationFloor();drawWallTestLineOfSightMask();ctx.restore();}
+  if(explorationTerrain)ctx.restore();
 
   /*
     R197: outline the union silhouette once before wall bodies enter the shared
@@ -93,7 +68,7 @@ function draw(){
 
   const actors=[];
  if(typeof queueCombatBoulders==='function')queueCombatBoulders(actors);
-  queueForestMist(actors,tiles);
+
   // Keep lethal targets visible while their queued death beat is pending;
   // only that beat changes their standing body to falling/prone scenery.
   for(const corpse of [game.player,...(game.allies||[]),...(game.enemies||[])])if(corpse&&deathPresentationActive(corpse)&&!corpse.fled&&shouldRenderUnitUnderPartyVisibility(corpse)){
@@ -256,13 +231,17 @@ function draw(){
   const outlineActors=orderActors?orderActors(actors,screenPointForWorld,u=>worldPointForHex(u.x,u.y),unitDepthSortPoint):actors;
   finishSection();
   const cover=combatGpu?.groundCover,puddleMovers=[];
+  combatGpu?.beginCoverActors?.(outlineActors);
   if(cover){
     finishSection=profile?.start('coverInputs')||(()=>{});
     const origin=screenPointForWorld({x:0,y:0});
     const movers=outlineActors.filter(a=>a.unit&&a.entity).map(a=>{const p=unitDepthSortPoint(a.entity),w=battlefieldProjectVector({x:p.x-origin.x,y:p.y-origin.y},true);{const direction=HEX_DIRS[facingDirectionIndex(a.entity)],forward=worldPointForHex(direction.x,direction.y);puddleMovers.push({entity:a.entity,corpse:!!a.groundCorpse,scale:enlargeVisualScale(a.entity),x:w.x,y:w.y,heading:Math.atan2(forward.y/.568329,forward.x)});}return [w.x,w.y,a.groundCorpse?.85:.40,a.groundCorpse?.94:.62];});
-    const spreadingCrowns=outlineActors.filter(a=>adventurePartyTreeEnvironment.isBroadleaf(a.tree)).map(a=>{
-      const center=hexCenter(a.tree.x,a.tree.y),radius=combatTreeCollision(a.tree.tileIndex,globalThis.adventurePartySeasons?.getSeason()||'summer').canopyRadius*(tileSet.treeDrawHeight||240)*treeSizeScale(a.tree)/210;
-      return {x:center.x,y:center.y,sortY:a.sortY,rx:radius,ry:radius*.568329};
+    // Ground-cover constraints must not change merely because a tree leaves view.
+    const spreadingCrowns=[...(game.firDecorations?.values()||[])].filter(tree=>adventurePartyTreeEnvironment.isBroadleaf(tree)).map(tree=>{
+      const center=hexCenter(tree.x,tree.y),sortOffset=tree.occupied?(tileSet.treeOccupiedSortOffset??-.25):(tileSet.treeBaseSortOffset??3);
+      const a={tree,sortY:center.y+sortOffset};
+      const radius=combatTreeCollision(a.tree.tileIndex,globalThis.adventurePartySeasons?.getSeason()||'summer').canopyRadius*(tileSet.treeDrawHeight||240)*treeSizeScale(a.tree)/210;
+      return {id:tree.x+','+tree.y,x:center.x,y:center.y,sortY:a.sortY,rx:radius,ry:radius*.568329};
     });
     const treeExclusions=[];
     for(const tree of game.firDecorations?.values()||[]){const profile=adventurePartyTreeEnvironment.treeExclusionProfile(tree);if(profile.radius>0)treeExclusions.push({...worldPointForHex(tree.x,tree.y),width:HEX_W,row:HEX_ROW,species:tree.species,...profile});}
@@ -275,8 +254,10 @@ function draw(){
   hiddenOutlineUnits=[];
   for(let actorIndex=0;actorIndex<outlineActors.length;actorIndex++){
     const actor=outlineActors[actorIndex];drawOakAirborneLeaves(tileSet,leafSortCursor,actor.sortY);leafSortCursor=actor.sortY;if(cover)timed('groundCover',()=>cover.drawUntil(actor.sortY));hiddenOutlineCapture=actor.unit?{index:actorIndex}:null;
+    combatGpu?.coverActor?.(actor.sortY);
     if(combatGpu&&!actor.gpuScenery)combatGpu.prepareOverlay();
     timed('actorDispatch',()=>{if(actor.wrapWeb&&hasWeb)drawMobWithWeb(actor.entity,actor.fn);else actor.fn();});
+    combatGpu?.coverActor?.(null);
   }
 
   drawOakAirborneLeaves(tileSet,leafSortCursor,1e9);
@@ -306,7 +287,7 @@ function draw(){
     a visible center reveals the complete hex, while an unseen center leaves the
     complete hex darkened. UI/message/text passes remain above the LOS mask.
   */
-  if(!explorationTerrain)drawWallTestLineOfSightMask();
+  // LOS shading is applied once to the completed scene below.
 
   /*
     R133: visible masonry is repainted after the LOS overlay. The darkness
@@ -316,10 +297,12 @@ function draw(){
   if(explorationTerrain)drawExplorationDarknessVolumes();
   else drawVisibleArchitecturalWallsOverLOS();
   finishSection();
-  timed('hiddenOutlines',()=>drawHiddenUnitOutlines(outlineActors));
+
 
   /* R170 weather is battlefield-only; UI text remains above it. */
   timed('weatherVfx',()=>drawWeatherVfx(performance.now()));
+  timed('visibilityOverlays',()=>drawExplorationVisibilityMask());
+  timed('hiddenOutlines',()=>drawHiddenUnitOutlines(outlineActors));
   finishSection=profile?.start('hudLabels')||(()=>{});
 
   /*
@@ -385,6 +368,3 @@ function drawTreeAirborneLeaves(tileSet,low,high,state,oak){
 
 function oakGroundLeafDeposits(tileSet){const sources=treeFallEntries().map(({tree,state})=>treeGroundLeafDeposits(tileSet,state,tree)).filter(Boolean);if(!game.allLeafSources||sources.length!==game.allLeafSources.length||sources.some((s,i)=>s!==game.allLeafSources[i])){game.allLeafSources=sources;game.allTreeLeafDeposits=sources.flat();}return game.allTreeLeafDeposits;}
 function drawOakAirborneLeaves(tileSet,low,high){for(const {tree,state} of treeFallEntries())drawTreeAirborneLeaves(tileSet,low,high,state,tree);}
-
-
-document.getElementById('forestMistToggle')?.addEventListener('change',event=>{forestMistEnabled=event.target.checked;if(game){draw();ensureGroundCoverAnimation();}});

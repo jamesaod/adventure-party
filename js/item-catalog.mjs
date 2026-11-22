@@ -795,7 +795,7 @@ export const ITEM_CATALOG=freezeRecord(installLowPolyWeapons({
   },
   "flail": {
     "id": "flail",
-    "name": "Flail",
+    "name": "1.0 Flail",
     "category": "weapon",
     "slot": "weapon",
     "rules": {
@@ -813,8 +813,9 @@ export const ITEM_CATALOG=freezeRecord(installLowPolyWeapons({
       "appearanceId": "flail",
       "studioId": "flail",
       "visualClass": "flail",
-      "representation": "optimized-gltf-v1",
-      "asset": "assets/models/weapons/batch-196/flail.glb",
+      "representation": "baked-chain-gltf-v1",
+      "presetRevision": 2,
+      "asset": "assets/models/weapons/flail-pieces/flail.glb",
       "attachment": "right-hand",
       "handsRequired": 1,
       "poseProfileId": "one-handed-swing",
@@ -825,10 +826,10 @@ export const ITEM_CATALOG=freezeRecord(installLowPolyWeapons({
       ],
       "grip": [
         0,
-        0.15,
+        0,
         0
       ],
-      "nativeScale": 0.539583,
+      "nativeScale": 1,
       "defaultSizePercent": 100,
       "position": [
         0.015,
@@ -845,10 +846,10 @@ export const ITEM_CATALOG=freezeRecord(installLowPolyWeapons({
         "sourceSha256": "b0806245e893f8466e680b6db2925f8ec8ef7975ff4de325be69f3934baa72c3"
       },
       "runtimeAsset": {
-        "bytes": 416084,
-        "sha256": "683728f5311725f44d23dc607d4d8275b1655cefa0eaa4e579f153073ac097eb",
-        "triangles": 4800,
-        "textureResolution": 256
+        "bytes": 6351476,
+        "sha256": "23385514d04ffe4f6a42f8674ed53f3b7ab554db0aacca09293f2d8e39048b9c",
+        "triangles": 994,
+        "textureResolution": 2048
       }
     }
   },

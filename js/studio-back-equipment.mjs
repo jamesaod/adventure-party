@@ -14,7 +14,7 @@ export function normalizeBackEquipment(value={}){
  const item=value.item??'none';
  if(!['none','auto'].includes(item)&&!backItem(item))throw Error('Unknown Back item: '+item);
  const sizePercent=value.sizePercent??100,position=value.position??[.14,.1,.16],rotation=value.rotation??[0,0,-15];
- if(!Number.isFinite(sizePercent)||sizePercent<25||sizePercent>200||
+ if(!Number.isFinite(sizePercent)||sizePercent<25||sizePercent>250||
   ![position,rotation].every(a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite)))throw Error('Invalid Back attachment fit.');
  return {item,sizePercent,position:[...position],rotation:[...rotation],arrows:normalizeQuiverArrows(value.arrows)};
 }

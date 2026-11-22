@@ -39,6 +39,16 @@ function drawExplorationBlackoutFloor(){
  if(typeof combatGpu!=='undefined'&&combatGpu){let black=drawExplorationBlackoutFloor.tile;if(!black){black=drawExplorationBlackoutFloor.tile=document.createElement('canvas');black.width=black.height=1;const c=black.getContext('2d');c.fillStyle='#000';c.fillRect(0,0,1,1);}combatGpu.surface(t.blackoutSpaces.map(s=>({points:s.polygon,uv:s.polygon.map(()=>[0,0])})),black,{dynamicLighting:false});}
  else{ctx.save();ctx.fillStyle='#000';for(const s of t.blackoutSpaces){const p=s.polygon.map(p=>screenPointForWorld(p));ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);for(const q of p.slice(1))ctx.lineTo(q.x,q.y);ctx.closePath();ctx.fill();}ctx.restore();}
 }
+// Retain world-space floor buffers beyond the viewport while panning.
+function retainedCombatFloorTiles(tiles,terrain){
+ const signature=[HEX_W,HEX_ROW,MAP_MIN_X,MAP_MAX_X,MAP_MIN_Y,MAP_MAX_Y].join(':');
+ let state=retainedCombatFloorTiles.state;
+ if(!state||state.terrain!==terrain||state.signature!==signature||tiles.some(t=>!state.keys.has(t.x+','+t.y))){
+  const padded=visibleHexes(192);
+  state=retainedCombatFloorTiles.state={terrain,signature,tiles:padded,keys:new Set(padded.map(t=>t.x+','+t.y))};
+ }
+ return state.tiles;
+}
 function drawExplorationGpuFloor(tiles){
  const explorationTerrain=typeof combatSceneTerrain==='undefined'?globalThis.explorationTerrain:combatSceneTerrain||globalThis.explorationTerrain;
  const explorationEncounter=typeof combatSceneContext==='undefined'?globalThis.explorationEncounter:combatSceneContext||globalThis.explorationEncounter;
@@ -62,7 +72,8 @@ function drawExplorationGpuFloor(tiles){
  }
  if(typeof r226LightningFx!=='undefined'&&r226LightningFx?.points)heat.push({keys:r226LightningFx.points.map(p=>p.x+','+p.y),rate:12});
  combatGpu.snowHeat?.(heat);
- const fragments=explorationFloorFragments(tiles);
+ const floorTiles=retainedCombatFloorTiles(tiles,t),resident=retainedCombatFloorTiles.state;
+ const fragments=resident.fragments||(resident.fragments=explorationFloorFragments(floorTiles));
  // Map row contents catch in-place terrain painting; terrain/fragment identity
  // catches structural rebuilds. Live lighting and visibility stay outside.
  const staticKey=JSON.stringify([map.grid,map.ground,map.environment,explorationEncounter.origin,explorationEncounter.synthetic,t.cellW,t.cellH,explorationGpuLighting?.world,api.SCENE_STYLE?.materials]);
@@ -167,7 +178,7 @@ function drawExplorationGpuSolids(solids,wall,visible,cacheOwner=wall){
    const exposure=explorationSurfaceExposure({x:(explorationEncounter.origin.x+mid.x/t.cellW)*cell,y:mid.h/35*api.SCENE_STYLE.wallMetres,z:(explorationEncounter.origin.z+mid.y/t.cellH)*cell},face.normal,lights,opened,true);
    return {...fragment,exposure};});cached.faces.set(faceKey,fragments);}
   const surfaces=fragments.map(fragment=>{
-   const exposure=fragment.exposure,hex=fragment.point,fragmentVisible=typeof explorationWallFragmentVisible==='function'?explorationWallFragmentVisible(fragment,face.normal,visible,wall):visible,visibility=fragmentVisible?explorationVisibilityAtHex(hex,sources,fragment.hex):.1;
+   const exposure=fragment.exposure,hex=fragment.point,fragmentVisible=typeof explorationWallFragmentVisible==='function'?explorationWallFragmentVisible(fragment,face.normal,visible,wall):visible,visibility=fragmentVisible?explorationVisibilityAtHex(hex,sources,fragment.hex):1;
    let flicker=0;if(fragmentVisible&&!dynamicLighting)for(const torch of t.torches||[]){const distance=hexDistance(torch,hex);if(distance<=torch.radiusHexes&&illuminationContributionFromSource(torch,hex.x,hex.y)>0)flicker+=(explorationTorchAnimation(torch).intensity-1)*(1-distance/(torch.radiusHexes+.45));}
    flicker=Math.max(-.15,Math.min(.15,flicker));
    const radiance=fragmentVisible&&!dynamicLighting?explorationSpellRadianceAtHex(hex,sources):[0,0,0],cap=wood?[117,79,42]:[110,104,91];
@@ -477,22 +488,20 @@ function drawExplorationDarknessVolumes(){
   for(const effect of game.areaEffects||[])if(effect?.type==='darkness')r222DrawDarknessVolume(effect);
 }
 function drawExplorationVisibilityMask(){
-  const architectural=typeof game==='undefined'||game?.condition==='wall';
-  if(!architectural&&!hasActiveObscuringLosVolume())return;
-  const observers=friendlyVisibilityObservers().map(observer=>({observer,context:observerVisibilityContext(observer)})).filter(e=>e.context||!architectural);
-  const mask=drawExplorationVisibilityMask.canvas||(drawExplorationVisibilityMask.canvas=document.createElement('canvas'));
-  const v=battlefieldViewportBounds(),left=Math.floor(v.left)-2,top=Math.floor(v.top)-2,width=Math.ceil(v.right-left)+2,height=Math.ceil(v.bottom-top)+2;
-  if(mask.width!==width||mask.height!==height){mask.width=width;mask.height=height;}
-  const target=mask.getContext('2d');target.clearRect(0,0,mask.width,mask.height);target.globalCompositeOperation='source-over';target.fillStyle='rgba(8,8,12,0.90)';target.fillRect(0,0,mask.width,mask.height);
-  target.save();target.translate(-left,-top);target.globalCompositeOperation='destination-out';target.fillStyle='#000';
-  if(!architectural)target.fillRect(left,top,width,height);
-  else for(const entry of observers)if(tracePolygonOnContext(target,entry.context.polygon.map(point=>screenPointForWorld(point))))target.fill();
-  // Obscuring spell volumes retain their tactical visibility behavior.
-  if(hasActiveObscuringLosVolume()){
-    target.globalCompositeOperation='source-over';target.fillStyle='#08080c';
-    for(const tile of visibleHexes())if(observers.every(e=>obscuringVolumeBlocksLineBetweenHexes(e.observer,tile))&&tracePolygonOnContext(target,hexScreenVertices(tile.x,tile.y)))target.fill();
-  }
-  target.restore();target.globalCompositeOperation='source-over';ctx.drawImage(mask,left,top);
+ if(!game||(game.condition!=='wall'&&!hasActiveObscuringLosVolume()))return;
+ const observers=friendlyVisibilityObservers(),openOutdoors=observers.some(o=>typeof outdoorLosPair==='function'&&outdoorLosPair(o,o));
+ const spaces=typeof architecturalSpaces==='undefined'?[]:architecturalSpaces;
+ if(openOutdoors&&!spaces.some(s=>s.environment==='indoor'))return;
+ const polygons=observers.map(o=>wallTestVisibilityPolygonWorld(o,'los',true)).filter(p=>p.length>=3).map(p=>p.map(point=>screenPointForWorld(point)));
+ const v=battlefieldViewportBounds(),left=Math.floor(v.left)-2,top=Math.floor(v.top)-2,width=Math.ceil(v.right-left)+2,height=Math.ceil(v.bottom-top)+2;
+ const key=JSON.stringify([left,top,width,height,polygons,openOutdoors,openOutdoors?spaces:null]);let cached=drawExplorationVisibilityMask.cached;
+ if(!cached||cached.key!==key){const mask=cached?.mask||document.createElement('canvas');if(mask.width!==width||mask.height!==height){mask.width=width;mask.height=height;}
+  const target=mask.getContext('2d');target.clearRect(0,0,width,height);target.globalCompositeOperation='source-over';target.fillStyle='rgba(0,0,0,.5)';
+  if(openOutdoors){target.save();target.translate(-left,-top);for(const space of spaces){target.globalCompositeOperation=space.environment==='indoor'?'source-over':'destination-out';if(tracePolygonOnContext(target,space.polygon.map(p=>screenPointForWorld(p))))target.fill();}target.restore();}else target.fillRect(0,0,width,height);
+  target.save();target.translate(-left,-top);target.globalCompositeOperation='destination-out';target.fillStyle='#000';for(const polygon of polygons)if(tracePolygonOnContext(target,polygon))target.fill();target.restore();target.globalCompositeOperation='source-over';
+  cached=drawExplorationVisibilityMask.cached={key,mask};
+ }
+ ctx.drawImage(cached.mask,left,top);
 }
 // A separate floor-only distance layer. Architecture/creature concealment stays in LOS.
 function drawDistanceVisibilityLayer(tiles){
@@ -644,11 +653,19 @@ function drawExplorationIlluminationLayer(gpuOnly=false){
     const v=battlefieldWorldViewport(),origin=explorationEncounter.origin;
     b={left:Math.max(mapBounds.left,Math.floor(origin.x+v.left/explorationTerrain.cellW)-1),right:Math.min(mapBounds.right,Math.ceil(origin.x+v.right/explorationTerrain.cellW)+1),top:Math.max(mapBounds.top,Math.floor(origin.z+v.top/explorationTerrain.cellH)-1),bottom:Math.min(mapBounds.bottom,Math.ceil(origin.z+v.bottom/explorationTerrain.cellH)+1)};
   }
+  // Retain a bounded lighting region through small camera pans.
+  const priorRegion=drawExplorationIlluminationLayer.region;
+  if(priorRegion?.terrain===explorationTerrain&&b.left>=priorRegion.bounds.left&&b.right<=priorRegion.bounds.right&&b.top>=priorRegion.bounds.top&&b.bottom<=priorRegion.bounds.bottom)b=priorRegion.bounds;
+  else {b={left:Math.max(mapBounds.left,b.left-2),right:Math.min(mapBounds.right,b.right+2),top:Math.max(mapBounds.top,b.top-2),bottom:Math.min(mapBounds.bottom,b.bottom+2)};drawExplorationIlluminationLayer.region={terrain:explorationTerrain,bounds:b};}
   const left=(b.left-explorationEncounter.origin.x-.5)*explorationTerrain.cellW,top=(b.top-explorationEncounter.origin.z-.5)*explorationTerrain.cellH;
   const spanWidth=(b.right-b.left+1)*explorationTerrain.cellW,spanHeight=(b.bottom-b.top+1)*explorationTerrain.cellH,origin=screenPointForWorld({x:left,y:top});
   // Illumination varies smoothly; keep a bounded screen-space light map.
   // Material textures and architectural silhouettes retain their full detail.
-  const sampleWorld=12/(typeof battlefieldZoom==='number'?battlefieldZoom:1);
+  const requestedZoom=typeof battlefieldZoom==='number'?battlefieldZoom:1;
+  // Resolution buckets avoid a new light-map allocation at every tween sample.
+  let resolution=drawExplorationIlluminationLayer.resolution;
+  if(!resolution||requestedZoom>resolution||requestedZoom<resolution*.5)resolution=drawExplorationIlluminationLayer.resolution=Math.ceil(requestedZoom*1.25*2)/2;
+  const sampleWorld=12/resolution;
   const width=Math.ceil(spanWidth/sampleWorld),height=Math.ceil(spanHeight/sampleWorld);
   const shadowRevision=typeof explorationWallGroundShadows==='function'?explorationWallGroundShadows()?.revision||0:0;
   const cacheKey=JSON.stringify([shadowRevision,lights,left,top,width,height,explorationEncounter.scope,explorationEncounter.openDoors,(typeof explorationVisualDaylight==='function'?explorationVisualDaylight():explorationDaylight())?.revision||0]);

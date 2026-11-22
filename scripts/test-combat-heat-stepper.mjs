@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {createHeatStepper} from '../js/combat-heat-stepper.mjs';
+const stepper=createHeatStepper(),calls=[],heat=[{keys:['a','b','c'],rate:.4},{keys:['a'],rate:.2}];
+const apply=(keys,amount)=>calls.push({keys,amount});
+assert.equal(stepper.step(heat,0,apply),0);
+assert.equal(stepper.step(heat,.99,apply),0);
+assert.equal(stepper.step(heat,1,apply),1);
+assert.deepEqual(calls[0].keys,['a']);assert.ok(Math.abs(calls[0].amount-(1-Math.exp(-.6)))<1e-9);
+assert.equal(stepper.step(heat,1.01,apply),1);assert.deepEqual(calls[1].keys,['b']);
+assert.equal(stepper.step([],2,apply),0);
+stepper.clear();assert.equal(stepper.step(heat,100,apply),0);
+console.log('PASS coarse heat cadence, one-hex budget, overlapping rates, expiry and reset');

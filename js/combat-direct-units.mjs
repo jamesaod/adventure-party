@@ -1,5 +1,7 @@
+import {patchModelAppearanceShader} from './workshop-model-appearance.mjs';
+import {settledModelCrop} from './combat-settled-model-crop.mjs';
 import {giantDustAge,renderGiantDust} from './combat-giant-dust.mjs';
-import {cacheCorpseWaterline} from './combat-corpse-waterline.mjs?v=1';
+import {cacheCorpseWaterline,cacheStandingWaterline,clearUnitWaterline,standingWaterlineEligible} from './combat-corpse-waterline.mjs?v=standing-fringe1';
 import {lightingProfile,LIGHTING_GLSL,bindLightingProfile} from './combat-lighting-profile.mjs';
 import {installUnitSnowOcclusion,bindUnitSnowOcclusion,unitSnowGroundMatrix} from './combat-unit-snow-occlusion.mjs?v=natural-ac1';
 import {arrowScaleForFrame} from './arrow-visual-profile.mjs?v=R238C305';
@@ -22,12 +24,12 @@ const finalizer=typeof FinalizationRegistry==='function'?new FinalizationRegistr
 }):null;
 
 export function isShieldSurface(object){for(let node=object;node;node=node.parent)if(node.userData?.studioShield||node.userData?.combatShieldSurface||/shield/i.test(node.name||''))return true;return false;}
-function prepareDirectMaterial(m){
+export function prepareDirectMaterial(m){
   // Retain authored material values; shared controls set the matte bounds.
   m.userData.saturation={value:1};
   bindLightingProfile(m);
 
-  m.onBeforeCompile=shader=>{shader.uniforms.unitSaturation=m.userData.saturation;shader.uniforms.apMaterial=m.userData.apMaterial;shader.uniforms.apLight=m.userData.apLight;
+  m.onBeforeCompile=shader=>{patchModelAppearanceShader(shader,m);shader.uniforms.unitSaturation=m.userData.saturation;shader.uniforms.apMaterial=m.userData.apMaterial;shader.uniforms.apLight=m.userData.apLight;
     shader.fragmentShader=LIGHTING_GLSL+'uniform float unitSaturation;\n'+shader.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))),diffuseColor.rgb,unitSaturation);').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=max(apMaterial.x,roughnessFactor);').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n metalnessFactor=min(apMaterial.y,metalnessFactor);');
     // Standard, Lambert, Phong and Toon share ReflectedLight, but only
     // Standard declares totalDiffuse. Unlit bow/arrow helpers must retain
@@ -37,7 +39,7 @@ function prepareDirectMaterial(m){
     if(m.userData.combatShieldSurface){shader.uniforms.shieldNoSpecular={get value(){return globalThis.adventurePartyShieldSpecularTest===false?0:1;}};
      shader.fragmentShader='uniform float shieldNoSpecular;\n'+shader.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n reflectedLight.directSpecular*=mix(1.,apMaterial.z,shieldNoSpecular);reflectedLight.indirectSpecular*=mix(1.,apMaterial.z,shieldNoSpecular);');}
   };
-  m.customProgramCacheKey=()=>'direct-unit-lighting-389-'+!!m.userData.combatShieldSurface;
+  m.customProgramCacheKey=()=>'direct-unit-lighting-389-tone1-'+!!m.userData.combatShieldSurface+'|'+!!m.userData.workshopModelAppearance;
   m.userData.baseColor=m.color.clone();m.userData.baseOpacity=m.opacity;installUnitSnowOcclusion(m);
 }
 export function restoreDirectMaterials(root){root.traverse(object=>{if(!object.isMesh)return;object.frustumCulled=false;const materials=[object.material].flat();for(const m of materials){if(isShieldSurface(object))m.userData.combatShieldSurface=true;prepareDirectMaterial(m);}const resource={geometry:object.geometry,materials};resources.add(resource);finalizer?.register(object,resource);});}
@@ -53,7 +55,7 @@ export function captureDirectUnit(root,camera,{shareTextures=false}={}){
     const matrix=new THREE.Matrix4().multiplyMatrices(inverse,object.matrixWorld),p=new THREE.Vector3();
     for(let i=0;i<position.count;i++){object.getVertexPosition(i,p).applyMatrix4(matrix);position.setXYZ(i,p.x,p.y,p.z);}
     geometry.deleteAttribute('skinIndex');geometry.deleteAttribute('skinWeight');geometry.morphAttributes={};
-    geometry.computeVertexNormals();geometry.computeBoundingSphere();
+    geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();
     const shadow=captureShadowGeometry(object,matrix);if(shadow)registerShadowGeometry(geometry,shadow);
     const originals=Array.isArray(object.material)?object.material:[object.material];
     const materials=originals.map(source=>{
@@ -68,6 +70,7 @@ export function captureDirectUnit(root,camera,{shareTextures=false}={}){
       m.emissiveIntensity=source.emissiveIntensity??1;m.aoMapIntensity=source.aoMapIntensity??1;
       m.visible=source.visible;
       if(!shareTextures){if(m.map)m.map.needsUpdate=true;if(m.alphaMap)m.alphaMap.needsUpdate=true;}
+      if(source.userData.workshopModelAppearance)m.userData.workshopModelAppearance=structuredClone(source.userData.workshopModelAppearance);
       m.userData.combatShieldSurface=!!source.userData.combatShieldSurface||isShieldSurface(object);
       prepareDirectMaterial(m);
       return m;
@@ -84,7 +87,7 @@ export function captureDirectUnit(root,camera,{shareTextures=false}={}){
 export function setDirectUnit(image,asset,yaw){frames.set(image,{asset,yaw});}
 export function directUnitFrame(image){return frames.get(image);}
 
-const scene=new THREE.Scene(),ambient=new THREE.HemisphereLight(0xdce8ff,0x655a43,1),sun=new THREE.DirectionalLight(0xfff1d7,1);
+const scene=new THREE.Scene(),ambient=new THREE.HemisphereLight(0xdce8ff,0x655a43,1),sun=new THREE.AmbientLight(0xfff1d7,1);
 const lights=Array.from({length:4},()=>new THREE.PointLight(0xffffff,0));
 scene.add(ambient,sun,...lights);
 function draw(gpu,image,options){
@@ -99,9 +102,23 @@ function draw(gpu,image,options){
   const dustActive=giantDustAge(options.entity,now)!==null;
   if(dustActive)options.requestMotionFrame?.();
   const submit=dustActive?(cb,bounds,burn,weaponFlame)=>gpu.treeScene(cb,{unit:true,bounds,burn,weaponFlame}):gpu.unitScene.bind(gpu);
+  let settledBounds=null;
+  const cached=options.entity&&settledCorpses.get(options.entity);
+  // Animated death and fire retain the generous fallback.
+  // Only settled, unmodified geometry can use a cached local box safely.
+  if(options.entity?.alive===false&&cached?.source===frame.asset&&cached.started===options.entity.deathPresentationStartedAt&&!options.entity.fireDeath&&!burn&&!weaponFlame&&!dustActive){
+    const posed=sampleDirectPose(frame,options.entity,undefined,now,width);
+        const camera=posed.asset.camera;camera.updateMatrixWorld(true);
+    const factor=options.pixelsPerMetre*(camera.top-camera.bottom)/height/Math.sqrt(1-camera.matrixWorld.elements[6]**2);
+    // Four snow-cap coats lift at most .0508 m; include .06 m in every direction
+    // to remain conservative under corpse slope, before the shell is prepared.
+    const snowPadding=cached.asset.corpseSnow?.value>0&&Number.isFinite(factor)?factor*.06:0;
+    settledBounds=settledModelCrop(posed.asset.group,camera,options,snowPadding);
+  }
   const result=submit((renderer,view)=>{
     // Shared rigs must be sampled when the batch executes, not when queued.
     const {asset,yaw,animating}=sampleDirectPose(frame,options.entity,options.walkSeconds,undefined,width);
+    asset.captureBoulder?.(options.entity,options);
     if(animating)options.requestMotionFrame?.();
     setCorpseSnowWater(asset.corpseSnow,options.stream?.water||0);
     if(asset.corpseSnow?.value>0&&!asset.corpseSnowPrepared){
@@ -118,7 +135,7 @@ function draw(gpu,image,options){
     camera.top=original.top+(top-(view.crop?.y||0))/scaleY;camera.bottom=camera.top-(view.crop?.height||view.height)/scaleY;camera.updateProjectionMatrix();
     const profile=lightingProfile(options.lightingProfile);
     const rotation=options.rotation||0,c=Math.cos(rotation),s=Math.sin(rotation);
-    const d=solar?.direction||{x:0,y:1,z:0};sun.position.set(c*d.x-s*d.z,d.y,s*d.x+c*d.z);
+    // Experimental uniform solar fill on units only; local point lights remain directional.
     sun.intensity=outdoor?2.2*(solar?.daylight??1)*profile.sun:0;
     ambient.intensity=Math.max(.015,ambientPercent/100*(outdoor?(solar?.sky??1):1)*.65*profile.sky);
     // Units/metre are derived from the same captured frame and standing height
@@ -142,6 +159,10 @@ function draw(gpu,image,options){
     if(asset.workshopPoseKey==='settled'&&options.outdoor!==false)pressCorpseIntoSnow(asset.group,options.entity,snowGroundMatrix);
     if(asset.workshopPoseKey==='settled'&&options.outdoor!==false&&gpu.corpseWaterSample){
       if(cacheCorpseWaterline(asset.group,options.entity,snowGroundMatrix,factor,options.stream?.depth||0,gpu.corpseWaterSample,[gpu.unitWaterSurface?.revision,gpu.unitWaterSurface?.level].join(':')))options.requestMotionFrame?.();
+    }else if(standingWaterlineEligible(options.entity)&&options.walkSeconds===undefined&&options.outdoor!==false&&gpu.corpseWaterSample&&(gpu.unitWaterSurface?.active||options.stream?.water>0)){
+      if(cacheStandingWaterline(asset.group,options.entity,snowGroundMatrix,factor,options.stream?.depth||0,gpu.corpseWaterSample,[gpu.unitWaterSurface?.revision,gpu.unitWaterSurface?.level].join(':'),asset.workshopPoseKey||frame.yaw))options.requestMotionFrame?.();
+    }else if(clearUnitWaterline(options.entity)){
+      options.requestMotionFrame?.();
     }
     const snowTint=asset.corpseSnow?.value>0?corpseSnowTint(asset.corpseSnow.value):null;
     const snowLight=asset.corpseSnow?.value>0?snowAmbientDisplay((options.snowGroundLight||[0,0,0]).map((v,i)=>v*snowTint[i])):null;
@@ -160,7 +181,7 @@ function draw(gpu,image,options){
     }finally{scene.remove(asset.group);}
     document.documentElement.dataset.directUnitTriangles=String(asset.triangles);
     return true;
-  },(dustActive||options.entity?.carriedTreeLog)?{x:x-width*(anchor.x+1),y:y-height*(anchor.y+1),width:width*3,height:height*3}:{x:x-width*anchor.x,y:y-height*anchor.y,width,height},burn,weaponFlame,settledCorpseImage(frame,{...options,waterSurfaceRevision:[gpu.unitWaterSurface?.revision,gpu.unitWaterSurface?.level,options.stream?.depth],snowSurfaceRevision:gpu.unitSnowSurface?gpu.unitSnowRevision:null}));
+  },settledBounds||((dustActive||options.entity?.alive===false||options.entity?.treeInteraction||options.entity?.carriedTreeLog||options.entity?.carriedBoulder)?{x:x-width*(anchor.x+1),y:y-height*(anchor.y+1),width:width*3,height:height*3}:{x:x-width*anchor.x,y:y-height*anchor.y,width,height}),burn,weaponFlame,settledCorpseImage(frame,{...options,waterSurfaceRevision:[gpu.unitWaterSurface?.revision,gpu.unitWaterSurface?.level,options.stream?.depth],snowSurfaceRevision:gpu.unitSnowSurface?gpu.unitSnowRevision:null}));
   return result===true;
 }
 // Zero means uncapped: sample the elapsed-time pose on every display frame.
@@ -211,11 +232,14 @@ export function sampleDirectPose(frame,entity,walkSeconds=entity?.walkPresentati
   asset.group.quaternion.premultiply(eased);
  }
  asset.group.updateMatrixWorld(true);
+ asset.captureBoulder?.(entity);
  return {asset,yaw,animating:animating||(deathProgress>0&&deathProgress<1),live:!!asset.workshopSample||asset!==frame.asset};
 }
 let maskRenderer;
 const maskScene=new THREE.Scene(),maskMaterial=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide});
 const liveShadowCache=new WeakMap();
+// Standing instances share immutable bone/transform snapshots, not actor state.
+const sharedStandingShadows=new WeakMap();
 function liveShadow(image,entity,width){
  const frame=frames.get(image);if(!frame)return null;
  // Prepared standing poses must use the same geometry/camera as the body too.
@@ -224,7 +248,15 @@ function liveShadow(image,entity,width){
  const time=entity?.walkPresentation?modelPoseSeconds(entity.walkPresentation.seconds):(pose.animating?modelPoseSeconds(Math.max(0,performance.now()-entity.deathPresentationStartedAt)/1000):'held');
  const key=[pose.yaw,...pose.asset.group.quaternion.toArray(),pose.asset.workshopPoseKey??time,entity?.deathPresentationStartedAt].join(':');
  const cached=entity&&liveShadowCache.get(entity);if(cached?.key===key&&cached.asset===pose.asset)return cached.geometry;
- const geometry=perf.measure('shadowSnapshot',()=>snapshotGpuCaster(pose.asset.group,pose.asset.camera));
+ const share=entity?.alive&&!pose.animating&&!entity.treeHauler&&!entity.treeInteraction&&!entity.carriedTreeLog&&!entity.carriedBoulder;
+ let shared=share?sharedStandingShadows.get(pose.asset):null;
+ const sharedKey=share?[key,...pose.asset.camera.projectionMatrix.elements,...pose.asset.camera.matrixWorldInverse.elements].join(':'):null;
+ let geometry=shared?.get(sharedKey);
+ if(geometry){shared.delete(sharedKey);shared.set(sharedKey,geometry);perf.count('sharedStandingShadowHits');}
+ else{
+  geometry=perf.measure('shadowSnapshot',()=>snapshotGpuCaster(pose.asset.group,pose.asset.camera));
+  if(share){if(!shared){shared=new Map();sharedStandingShadows.set(pose.asset,shared);}shared.set(sharedKey,geometry);if(shared.size>24)shared.delete(shared.keys().next().value);}
+ }
  if(entity)liveShadowCache.set(entity,{key,asset:pose.asset,geometry});
  return geometry;
 }
@@ -251,4 +283,3 @@ function gpuOutline(gpu,image,entity,options){
 }
 
 globalThis.adventurePartyDirectUnits={draw,gpuOutline,liveShadow,liveOutline,corpseSnowAmount,enabled:()=>true};
-

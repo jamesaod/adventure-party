@@ -46,6 +46,7 @@ export function workshopCombatFits(draft,inventory=workshopCombatInventory(draft
     const slot=row.type==='Shield'?'shield':row.startingLocation==='off-hand'?'off':'main';
     const fit=savedFit(draft,slot,id);
     if(fit)fits[slot]=fit;
+    else if(slot==='shield')fits.shield={leftHandShield:id};
   }
   return fits;
 }
@@ -67,7 +68,7 @@ export function instantiateWorkshopCombat(draft,{id,random=Math.random}={}) {
     classId:draft.classes?.[0]?.id||'none',level:draft.classes?.[0]?.level||1,
     saves:{death:c.combat.savePoison,wand:c.combat.saveWand,poly:c.combat.savePetrification,
       breath:c.combat.saveBreath,spell:c.combat.saveSpell},
-    inventory:workshopCombatInventory(draft),conditions:[],
+    weaponLoadout:instance.weaponLoadout,inventory:workshopCombatInventory({...draft,inventoryItems:instance.inventory}),conditions:[],
     workshopDefinition:clone(c)};
 }
 

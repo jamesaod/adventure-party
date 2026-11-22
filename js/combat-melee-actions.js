@@ -161,7 +161,8 @@ async function resolveMeleeHit(attacker,defender,options={}){
     return {hit:false,killed:false,damage:0,blockedByWall:true};
   }
 
-  centerCameraOn(defender);
+  // Keep both participants centered instead of jumping to the defender.
+  centerCameraOn({x:(attacker.x+defender.x)/2,y:(attacker.y+defender.y)/2});
   draw();
 
   const position=

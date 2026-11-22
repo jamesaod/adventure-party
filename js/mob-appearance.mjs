@@ -1,4 +1,4 @@
-import {isSharedWorkshopTemplate} from './immutable-workshop-template.mjs';
+import {isSharedWorkshopTemplate,workshopTemplateIdentity} from './immutable-workshop-template.mjs';
 import {ITEM_CATALOG} from './item-catalog.mjs?v=R238C204';
 import { studioWeapon } from './studio-equipment.mjs?v=R238C204';
 import { studioShield } from './studio-shield.mjs?v=R238C204';
@@ -166,11 +166,11 @@ function canonical(value) {
   return JSON.stringify(value);
 }
 
-const sharedWorkshopKeys=new WeakMap();
 function compactWorkshopSettings(settings){
  const unit=settings?.workshopUnit;if(!isSharedWorkshopTemplate(unit))return settings;
- let key=sharedWorkshopKeys.get(unit);if(!key){const text=canonical(unit);let h=2166136261;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619);}key='runtime-workshop-v1-'+text.length+'-'+(h>>>0).toString(16);sharedWorkshopKeys.set(unit,key);}
- return {...settings,workshopUnit:{contentKey:key}};
+ // The repository shares one immutable template across every matching unit.
+ // Avoid walking/stringifying millions of animation values at combat entry.
+ return {...settings,workshopUnit:{runtimeIdentity:workshopTemplateIdentity(unit)}};
 }
 export function appearanceCacheKey(recipe) {
   // Deterministic non-cryptographic key suitable for an in-memory/browser cache namespace.

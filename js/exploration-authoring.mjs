@@ -33,7 +33,7 @@ export function terrainTransitionSample(id='terrain-path-sample'){
  for(let x=2;x<=6;x++)paintGround(map,x,4,'dirt');
  for(let x=11;x<=14;x++)paintGround(map,x,11,'dirt');
  map.start={x:11,z:13,facing:0};map.entrances=[{id:'entry',name:'Path entrance',...map.start}];
- map.encounters=[{id:'path-patrol',name:'Path patrol',mobId:'orc-male-uniformed',count:2,spawnX:8,spawnZ:8,cells:[{x:11,z:10}],trigger:'enter',repeatable:false}];
+ map.encounters=[{id:'path-patrol',name:'Path patrol',mobId:'orc-warrior',count:2,spawnX:8,spawnZ:8,cells:[{x:11,z:10}],trigger:'enter',repeatable:false}];
  return map;
 }
 
@@ -168,5 +168,5 @@ export function deleteSelectedEncounters(map,keys){
 export function quarterTowerSample(id='quarter-tower'){
  const m=blankEdgeMap(id,'Wooden round tower');m.grid=Array.from({length:16},()=> '#'.repeat(16));m.edges=[];
  for(const [x,z,corner] of [[7,7,'nw'],[8,7,'ne'],[8,8,'se'],[7,8,'sw']]){m.grid[z]=m.grid[z].slice(0,x)+'.'+m.grid[z].slice(x+1);paintQuarter(m,x,z,corner,'wood');paintCeiling(m,x,z,'wood');paintAmbientLight(m,x,z,100);}
- m.start={x:7,z:8,facing:0};m.entrances=[{id:'entry',name:'Tower floor',...m.start}];m.encounters=[{id:'tower-patrol',name:'Tower patrol',mobId:'orc-male-uniformed',count:1,spawnX:8,spawnZ:7,cells:[{x:7,z:7}],trigger:'enter',repeatable:false}];return m;
+ m.start={x:7,z:8,facing:0};m.entrances=[{id:'entry',name:'Tower floor',...m.start}];m.encounters=[{id:'tower-patrol',name:'Tower patrol',mobId:'orc-warrior',count:1,spawnX:8,spawnZ:7,cells:[{x:7,z:7}],trigger:'enter',repeatable:false}];return m;
 }

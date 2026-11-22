@@ -2,6 +2,10 @@
 
 Current runbook — updated 16 November 2026. This is the maintained procedure; the [development history](history/TREE_PRODUCTION_WORKFLOW_2026-11-15.md) preserves earlier experiments and superseded fixes. Keep work local until publication is requested. Visual approval belongs to the user.
 
+## Display naming
+
+Player-facing tree and tree-club names must omit specimen numbers (for example, White Oak Tree Club). Use descriptive variants such as Tall or Broad when needed. Keep specimen numbers in stable IDs, filenames and production provenance only; never renumber IDs to change a display label. Apply this rule to all future tree assets.
+
 ## Repeatable workflow for all tree work
 
 1. Identify the exact specimen, species, source SPM, seed, seasonal siblings, ground datum, dimensions and runtime registry entry. Research botanical references for new species; distinguish targets from measured geometry.

@@ -26,11 +26,13 @@ try{
  const repeat=await importWorkshopMob(zip,{root});assert.equal(repeat.status,'unchanged');assert.equal(repeat.backup,null);assert.equal(repeat.modelReused,true);assert.equal((await stat(modelPath)).mtimeMs,modelTime);
  await assert.rejects(importWorkshopMob(zip,{root,newId:'import-fixture'}),/already exists/);
  // New fields travel through the real validators and combat adapter, without broad test-suite runs.
- const tuned=structuredClone(pack.draft);tuned.publishedSource={id:'import-fixture'};tuned.raceId='elf';tuned.gender='female';
+ const tuned=structuredClone(pack.draft);tuned.weaponLoadouts={enabled:true,options:[{label:'Carried sword',weight:40,items:[{id:'short-sword',quantity:1,location:'back'}]},{label:'No extra weapons',weight:60,items:[]}]};tuned.modelAppearance={hue:45,contrast:1.25,brightness:.8};tuned.publishedSource={id:'import-fixture'};tuned.raceId='elf';tuned.gender='female';
  Object.assign(tuned.creature.combat,{hpMode:'range',hpRangeMin:1,hpRangeMax:4,hpRangeModifier:1,lessThanOneHitDie:true});
  tuned.equipment.back='auto';saveFit(tuned,'back',{item:'auto',sizePercent:100,position:[0,0,0],rotation:[0,0,0],arrows:{count:9,widthPercent:35,spacingPercent:50,position:[0,.05,0],rotation:[0,0,0]}});
  const oldPackage=await readFile(join(root,packagePath)),oldSource=await readFile(join(root,sourcePath)),oldManifest=await readFile(join(root,'data/mob-library.json'));
  await archive(tuned);const updated=await importWorkshopMob(zip,{root});
+ assert.deepEqual(updated.checks.weaponLoadouts,tuned.weaponLoadouts);assert.deepEqual((await read(packagePath)).draft.weaponLoadouts,tuned.weaponLoadouts);
+ assert.deepEqual(updated.checks.modelAppearance,tuned.modelAppearance);assert.deepEqual((await read(packagePath)).draft.modelAppearance,tuned.modelAppearance);
  assert.equal(updated.status,'replaced');assert.equal(updated.id,'import-fixture');assert(updated.modelReused);assert.equal(updated.checks.morale,13);assert.deepEqual(updated.checks.sampleHp,[2,5]);assert(updated.checks.lessThanOneHitDie);assert.equal(updated.checks.quiverArrows.count,9);
  assert.equal((await stat(modelPath)).mtimeMs,modelTime,'Replacement skips unchanged model writes');assert.deepEqual(await readFile(join(root,'data/mob-library.json')),oldManifest,'Replacement preserves the exact manifest');
  assert.deepEqual(await readFile(join(root,updated.backup,packagePath)),oldPackage);assert.deepEqual(await readFile(join(root,updated.backup,sourcePath)),oldSource);

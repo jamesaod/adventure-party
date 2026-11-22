@@ -1,6 +1,8 @@
+// Disable surface waves only; shoreline and object-contact fringing remain animated.
+const WATER_WAVES_ENABLED=false;
+import {createCoverDepthMask,coverDepthRequested} from './combat-cover-depth.mjs';
 import {STREAM_SHADOW_GLSL,streamShadowUniforms,updateStreamShadowUniforms} from './combat-stream-shadows.mjs';
-import {createVolumetricFog} from './combat-volumetric-fog.mjs?v=1';
-import {createCorpseWaterlineMask} from './combat-corpse-waterline.mjs?v=1';
+import {createCorpseWaterlineMask} from './combat-corpse-waterline.mjs?v=standing-fringe1';
 import {solarState,solarPalette} from './solar-clock.mjs?v=R238C380';
 import {createTransientTarget} from './combat-transient-target.mjs';
 import {createGpuSurface,GPU_SURFACE_DECLARATIONS,GPU_SURFACE_SETUP} from './combat-gpu-surface.mjs';
@@ -170,12 +172,13 @@ const fragmentShader=`
     soil+=vec3(.035,.042,.045)*pool;
     // Small world-space wave slopes, filtered at distance. Reflection stays in
     // the existing floor pass; no scene capture or additional geometry.
+    float waveStrength=streamMotion.z*${WATER_WAVES_ENABLED ? '1.' : '0.'};
     float travel=streamMotion.x*streamMotion.y;
     float phaseA=(channel.b-travel)*9.+sin(channel.a*5.)*.7;
     float phaseB=(channel.b-travel*.73)*17.+channel.a*7.;
-    if(channel.g>0.&&streamMotion.y>0.&&streamMotion.z>0.){
+    if(channel.g>0.&&streamMotion.y>0.&&waveStrength>0.){
      float flow=sin(phaseA)*.6/(1.+pow(fwidth(phaseA),2.))+sin(phaseB)*.4/(1.+pow(fwidth(phaseB),2.));
-     soil+=vec3(.027,.033,.036)*flow*streamMotion.z*smoothstep(.015,.25,channel.g)*pool;
+     soil+=vec3(.027,.033,.036)*flow*waveStrength*smoothstep(.015,.25,channel.g)*pool;
     }
     // Two virtual foam sheets: angled patterns with independent vertical
     // oscillations. Depth confines their intersections to the wet bank.
@@ -185,7 +188,7 @@ const fragmentShader=`
     vec2 corpseUv=waterWorld/128.+.5;
     if(all(greaterThanEqual(corpseUv,vec2(0.)))&&all(lessThanEqual(corpseUv,vec2(1.)))){
      float corpseDistance=texture2D(corpseWaterlineMask,corpseUv).r*.25;contactDistance=corpseDistance;
-     if(corpseDistance<.20)shoreDistance=min(shoreDistance,corpseDistance*2.);
+     if(corpseDistance<.20)shoreDistance=min(shoreDistance,corpseDistance*1.25);
     }
     float fringeTime=streamMotion.x*max(.35,streamMotion.y)*2.;
     vec2 fringePoint=waterWorld;
@@ -205,10 +208,11 @@ const fragmentShader=`
     float fringeMask=max(step(.001,channel.g),1.-step(.3,contactDistance))*pool*(1.-smoothstep(.20,.28,shoreDistance));
     float fringe=clamp(fringeBandA*fringeBreakA*fringeFilterA+fringeBandB*fringeBreakB*fringeFilterB,0.,1.)*fringeMask*min(1.,streamMotion.z*2.);
     // Foam receives ordinary scene lighting, never an emissive white outline.
-    soil=mix(soil,vec3(.48,.53,.50),fringe*.30);
+    float contactFoam=1.-smoothstep(.14,.20,contactDistance);
+    soil=mix(soil,vec3(.48,.53,.50),fringe*mix(.30,.48,contactFoam));
     // Differentiate the sine analytically, not its sampled height: adjacent
     // fragments retain smooth normals instead of sharing a stepped quad slope.
-    vec2 waveScreen=(cos(phaseA)*.006*vec2(dFdx(phaseA),dFdy(phaseA))/(1.+pow(fwidth(phaseA),2.))+cos(phaseB)*.003*vec2(dFdx(phaseB),dFdy(phaseB))/(1.+pow(fwidth(phaseB),2.)))*streamMotion.z;
+    vec2 waveScreen=(cos(phaseA)*.006*vec2(dFdx(phaseA),dFdy(phaseA))/(1.+pow(fwidth(phaseA),2.))+cos(phaseB)*.003*vec2(dFdx(phaseB),dFdy(phaseB))/(1.+pow(fwidth(phaseB),2.)))*waveStrength;
     float determinant=waterDx.x*waterDy.y-waterDx.y*waterDy.x;
     vec2 waterSlope=abs(determinant)>.00000001?vec2(waveScreen.x*waterDy.y-waveScreen.y*waterDx.y,waterDx.x*waveScreen.y-waterDy.x*waveScreen.x)/determinant:vec2(0.);
     if(pool>0.)for(int i=0;i<${PUDDLE_RING_LIMIT};i++){if(i>=puddleRingCount)break;vec4 ring=puddleRings[i];vec2 delta=(vWorld-ring.xy)/groundWearScale;float distance=length(delta),offset=distance-ring.z;float band=exp(-pow(offset/.035,2.));soil+=vec3(.09,.105,.11)*(1.-smoothstep(.008,.025,abs(offset)))*ring.w*pool;waterSlope+=delta/max(.001,distance)*(-offset/.035)*band*ring.w*.12;}
@@ -355,6 +359,8 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
  const gpuPerf=createGpuPerformance(gl);globalThis.adventurePartyGpuPerformance=gpuPerf;
  renderer.setClearColor(0x08080c,1);renderer.toneMapping=THREE.NoToneMapping;
  renderer.debug.onShaderError=(gl,program,vertex,fragment)=>{throw Error('Combat shader compilation failed: '+gl.getProgramInfoLog(program)+' '+gl.getShaderInfoLog(vertex)+' '+gl.getShaderInfoLog(fragment));};
+ const coverDepth=coverDepthRequested()?createCoverDepthMask(renderer):null;
+ let rasterBackdrop=false,suppressCoverDepth=false;
  const camera=new THREE.OrthographicCamera(0,1080,0,600,-1,1),scene=new THREE.Scene();
  const rasterTexture=new THREE.CanvasTexture(raster);
  // Match existing artwork/display RGB arithmetic; no second gamma conversion.
@@ -425,8 +431,8 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
  // Keep Canvas 2D for sprite/VFX/UI authoring; flush only when it actually drew.
  const canvasMethods=new Map();
  const context=new Proxy(raw,{get(target,key){const value=Reflect.get(target,key,target);if(typeof value!=='function')return value;if(canvasMethods.has(key))return canvasMethods.get(key);const method=(...args)=>{if(drawing.has(key)){flushUnits();if(raw.globalCompositeOperation!=='source-over')prepareBackdrop();dirty=true;}return value.apply(target,args);};canvasMethods.set(key,method);return method;},set(target,key,value){Reflect.set(target,key,value,target);return true;}});
- function clearRaster(){raw.save();raw.setTransform(1,0,0,1,0,0);raw.clearRect(0,0,raster.width,raster.height);raw.restore();dirty=false;}
- function paint(mesh,category='Other surfaces'){scene.add(mesh);const label=mesh===quad||mesh===treeComposite?'Composite':category;perf.count('draws:'+label);perf.measure(label==='Composite'?'composite':'surfaceDraw',()=>gpuPerf.measure(category==='Ground cover'?(mesh.userData.coverKind===0||mesh.userData.coverKind===3?'Cover: grass':mesh.userData.coverKind>=4?'Cover: leaves':'Cover: debris'):label,()=>renderer.render(scene,camera)));scene.remove(mesh);}
+ function clearRaster(){raw.save();raw.setTransform(1,0,0,1,0,0);raw.clearRect(0,0,raster.width,raster.height);raw.restore();dirty=false;rasterBackdrop=false;}
+ function paint(mesh,category='Other surfaces'){scene.add(mesh);const label=mesh===quad||mesh===treeComposite?'Composite':category;perf.count('draws:'+label);perf.measure(label==='Composite'?'composite':'surfaceDraw',()=>gpuPerf.measure(category==='Ground cover'?(mesh.userData.coverKind===0||mesh.userData.coverKind===3?'Cover: grass':mesh.userData.coverKind>=4?'Cover: leaves':'Cover: debris'):label,()=>renderer.render(scene,camera)));scene.remove(mesh);if(coverDepth?.active&&!suppressCoverDepth&&category!=='Ground cover'&&mesh!==burnEffect.mesh&&!(mesh===quad&&rasterBackdrop))perf.measure('coverDepthMask',()=>gpuPerf.measure('Cover depth mask',()=>coverDepth.capture(mesh,camera)));}
  function prepareOverlay(){ /* Source-over overlays need no GPU readback. */ }
  function prepareBackdrop(){
   if(!needsBackdrop||lost||disposed)return;
@@ -435,7 +441,7 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
   // Seed their batch with the current GPU scene so those operations retain
   // their exact semantics. Call before installing an effect's local clip.
   raw.save();raw.setTransform(1,0,0,1,0,0);raw.globalAlpha=1;raw.globalCompositeOperation='copy';raw.filter='none';raw.shadowBlur=0;raw.shadowColor='transparent';
-  perf.count('gpuToCanvasCopies');perf.measure('backdropCopy',()=>raw.drawImage(canvas,0,0));raw.restore();needsBackdrop=false;
+  perf.count('gpuToCanvasCopies');perf.measure('backdropCopy',()=>raw.drawImage(canvas,0,0));raw.restore();needsBackdrop=false;rasterBackdrop=true;
  }
  function texture(image,repeat=false){
   if(image.isTexture)return image;
@@ -485,17 +491,19 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
  const waterContacts=new Float32Array(WATER_CONTACT_LIMIT*4),waterContactAxes=new Float32Array(WATER_CONTACT_LIMIT*2);let waterContactCount=0;
  const puddles=new CombatPuddleEffects({step:(x,y,entity,f)=>{const unit=f.grassUnit||128/3,squash=f.grassSquash||.568329,wear=1-groundWear.coverage(x,y,unit,squash),depth=f.grass?-groundWear.elevation(x,y,unit,squash):0;const kind=globalThis.combatFootstepSurface?.({kind:f.groundKind||'grass',wear,wetness:wetBasins.wet,water:waterAt(x,y,unit,squash)?.water??Math.max(0,wetBasins.water-.1524+depth)});if(kind)globalThis.adventurePartyTerrainStep?.(kind,entity);},waterAt,permanent:()=>stream.settings.enabled,elevation:groundWear.elevation,water:()=>wetBasins.water,visible:f=>{const h=f.snowHex?.split(',').map(Number);return !h||globalThis.isHexVisibleToFriendlyParty?.(...h)!==false;}}),puddleParticles=createPuddleParticles(),puddleRings=new Float32Array(PUDDLE_RING_LIMIT*4);
  let firOutlineWidth=.75,defaultTreeOutlineOpacity=.83;const defaultTreeOutlineColor=[.025,.055,.015];
- const groundCover=createGroundCover({renderer,tuning:{grassCoverage:groundCoverage,groundElevation,groundWater:(x,y,unit,squash)=>streamAt(x,y,unit,squash).water},snow,texture,paint,flush,markBackdrop:()=>{needsBackdrop=true;}});
- const volumetricFog=createVolumetricFog();
+ const groundCover=createGroundCover({renderer,depthMask:coverDepth,tuning:{grassCoverage:groundCoverage,groundElevation,groundWater:(x,y,unit,squash)=>streamAt(x,y,unit,squash).water},snow,texture,paint,flush,markBackdrop:()=>{needsBackdrop=true;}});
  const api={
+  beginCoverActors(actors){if(coverDepth){flush();coverDepth.begin(canvas.width,canvas.height,actors);}},
+  coverActor(sortY){if(coverDepth?.active){flush();coverDepth.actor(sortY);}},
+  coverDepthDiagnostics(){return coverDepth?.diagnostics()||{mode:"legacy",active:false};},
   groundCover,
-  fogVolume(options){if(lost||disposed||!frameOpen)return;flush();if(volumetricFog.configure(options,view)){perf.measure('volumetricFog',()=>paint(volumetricFog.mesh,'Volumetric fog'));needsBackdrop=true;}},
   stampBoulderGround(a,b,radius,depth,profile){groundWear.stamp(a,b,radius,depth,profile);groundCover.invalidate();},
   resetBoulderGround(){groundWear.reset();groundCover.invalidate();},
   setStreamScene(id){if(streamScene!==id){streamScene=id;streamPath=null;streamOptions={...STREAM_DEFAULTS,...id?.streamSettings};configureStream();groundCover.invalidate();}},
   configureStream(options){const revision=stream.revision;configureStream(options);if(stream.revision!==revision)groundCover.invalidate();},
   streamState:()=>({...stream.settings,speed:streamOptions.speed,ripple:streamOptions.ripple,rockCount:0,revision:stream.revision,path:stream.path}),
   streamSample:streamAt,
+  get waterMovementRevision(){return stream.revision;},
   unitGroundSample(x,y){const channel=streamAt(x,y);if(channel.depth>.001)return {...channel,bedDepth:-groundElevation(x,y,128/3,.568329)};const depth=-groundWear.elevation(x,y);return {depth,bedDepth:depth,water:Math.max(0,wetBasins.water-.1524+depth)};},
   get unitWaterSurface(){return {stream:streamMap,bounds:stream.bounds,enabled:stream.settings.enabled,basins:groundWear.mask,level:wetBasins.water,revision:stream.revision+groundWear.revision,active:stream.settings.enabled||wetBasins.water>0};},
   setTerrainTuning(options){groundCover.setTuning(options.grass);firOutlineWidth=options.outline.width;defaultTreeOutlineOpacity=options.outline.opacity;defaultTreeOutlineColor.splice(0,3,...options.outline.color);},
@@ -548,7 +556,7 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
      let samples=unit?unitAntialiasing().samples:treeAntialiasing().samples;
      if(cache&&corpseSamples)samples=Math.max(0,...corpseSamples.filter(n=>n<=samples));
      if(!unit&&treeTarget.samples!==samples){treeTarget.dispose();treeTarget.samples=samples;}
-     if((firOutline||woodMask)&&bounds){const pad=2/view.zoom;bounds={x:bounds.x-pad,y:bounds.y-pad,width:bounds.width+pad*2,height:bounds.height+pad*2};}
+     if((unit||firOutline||woodMask)&&bounds){const pad=2/view.zoom;bounds={x:bounds.x-pad,y:bounds.y-pad,width:bounds.width+pad*2,height:bounds.height+pad*2};}
      const {crop,targetWidth,targetHeight}=modelPixelCrop(bounds,view,canvas.width,canvas.height);
      if(targetWidth<=0||targetHeight<=0){perf.count('offscreenModelPassesSkipped');return true;}
      const imageKey=cache&&JSON.stringify([cache.key,view.zoom,view.anchor,view.width,view.height,crop,canvas.width,canvas.height]);
@@ -559,10 +567,11 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
      else if(particles)renderTarget=particleTargets.get(targetWidth,targetHeight,samples);
      else if(bounds)renderTarget=unitTargets.get(targetWidth,targetHeight,samples);
      else if(treeTarget.width!==targetWidth||treeTarget.height!==targetHeight)treeTarget.setSize(targetWidth,targetHeight);
-     treeCompositeMaterial.uniforms.firOutline.value=firOutline&&!unit;treeCompositeMaterial.uniforms.snowOutline.value=unit?0:snowOutline;
-     treeCompositeMaterial.uniforms.outlineOpacity.value=defaultTreeOutlineOpacity*Math.max(0,Math.min(1,outlineFade));
-     treeCompositeMaterial.uniforms.outlineColor.value.fromArray(outlineColor||defaultTreeOutlineColor);
-     treeCompositeMaterial.uniforms.outlineStep.value.set(firOutlineWidth/crop.width,firOutlineWidth/crop.height);
+     treeCompositeMaterial.uniforms.firOutline.value=unit||firOutline;treeCompositeMaterial.uniforms.snowOutline.value=unit?0:snowOutline;
+     treeCompositeMaterial.uniforms.outlineOpacity.value=unit?.85:defaultTreeOutlineOpacity*Math.max(0,Math.min(1,outlineFade));
+     treeCompositeMaterial.uniforms.outlineColor.value.fromArray(unit?[.012,.015,.018]:(outlineColor||defaultTreeOutlineColor));
+     // Half a display pixel, antialiased and independent of world zoom.
+     treeCompositeMaterial.uniforms.outlineStep.value.set((unit?.5:firOutlineWidth)/crop.width,(unit?.5:firOutlineWidth)/crop.height);
      treeCompositeMaterial.uniforms.artwork.value=renderTarget.texture;
      treeCompositeMaterial.uniforms.rect.value.set(crop.x,crop.y,crop.width,crop.height);treeCompositeMaterial.uniforms.viewport.value.set(view.width,view.height);
      perf.count(unit?'unitTargetPixels':'treeTargetPixels',targetWidth*targetHeight);
@@ -585,7 +594,7 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
      }
      // Render targets contain linear, premultiplied coverage. Tone-map once,
      // after resolving MSAA, then composite without dark fringes at the leaves.
-     treeCompositeMaterial.uniforms.displaySpace.value=displaySpace||!!renderTarget.userData?.corpseDisplaySpace;renderer.setRenderTarget(target);if(burn){burnEffect.update({texture:renderTarget.texture,crop,...burn},view);paint(burnEffect.mesh);}paint(treeComposite);if(bladeTexture){burnEffect.update({texture:bladeTexture,crop,...weaponFlame,scale:weaponFlame.scale*view.zoom},view);paint(burnEffect.mesh);perf.count('weaponFlameComposites');}return result;
+     treeCompositeMaterial.uniforms.displaySpace.value=displaySpace||!!renderTarget.userData?.corpseDisplaySpace;renderer.setRenderTarget(target);if(burn){burnEffect.update({texture:renderTarget.texture,crop,...burn},view);paint(burnEffect.mesh);}suppressCoverDepth=particles;try{paint(treeComposite);}finally{suppressCoverDepth=false;}if(bladeTexture){burnEffect.update({texture:bladeTexture,crop,...weaponFlame,scale:weaponFlame.scale*view.zoom},view);paint(burnEffect.mesh);perf.count('weaponFlameComposites');}return result;
    }finally{renderer.setRenderTarget(target);renderer.toneMapping=tone;renderer.toneMappingExposure=exposure;renderer.shadowMap.enabled=shadows;renderer.setClearColor(clearColor,clearAlpha);needsBackdrop=true;}
    });
   },
@@ -595,7 +604,7 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
    if(lost||disposed)return false;
    wetBasins.update(performance.now(),globalThis.getWeatherSnapshot?.(),globalThis.document?.visibilityState==='hidden');
    puddles.begin(performance.now(),globalThis.getWeatherSnapshot?.(),{hidden:globalThis.document?.visibilityState==='hidden',snow:snow.hasCoverage});puddleRings.fill(0);for(let i=0;i<puddles.rings.length;i++){const p=puddles.rings[i];puddleRings.set([p.x,p.y,.02+p.reach*p.age/p.life,(1-p.age/p.life)*(p.strength??.75)],i*4);}
-   gpuPerf.begin();if(!nextView.profileStarted)perf.begin();const finishGpuSetup=perf.start('gpuSetup');view=nextView;groundCover.begin(view);snow.begin();projectedShadows.begin();lighting=null;slot=0;frameOpen=true;needsBackdrop=false;clearRaster();renderer.info.reset();
+   gpuPerf.begin();if(!nextView.profileStarted)perf.begin();const finishGpuSetup=perf.start('gpuSetup');view=nextView;coverDepth?.reset();groundCover.begin(view);snow.begin();projectedShadows.begin();lighting=null;slot=0;frameOpen=true;needsBackdrop=false;clearRaster();renderer.info.reset();
    const width=canvas.width,height=canvas.height;
    if(width>renderer.capabilities.maxTextureSize||height>renderer.capabilities.maxTextureSize)throw Error('Combat resolution exceeds this device’s graphics limits.');
    if(raster.width!==width||raster.height!==height){rasterTexture.dispose();raster.width=width;raster.height=height;}
@@ -674,7 +683,7 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
   orderSurfaceActors,
   diagnostics(){return {backend:'three-webgl2',targetPool:unitTargets.stats(),particleTarget:particleTargets.stats(),woodTarget:woodTargets.stats(),corpseImageCache:corpseImages.stats(),groundCover:groundCover.diagnostics(),contextLost:lost,drawCalls:renderer.info.render.calls,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures};},
   dispose(){if(disposed)return;disposed=true;canvas.removeEventListener('webglcontextlost',lostListener);canvas.removeEventListener('webglcontextrestored',restoredListener);
-   volumetricFog.dispose();corpseWaterlineMask.dispose();streamShoreMap.dispose();streamMap.dispose();puddleParticles.dispose();groundWear.dispose();groundCover.dispose();weaponFlameMask.dispose();weaponFlameTargets.dispose();fireballEffect.dispose();burnSmoke.dispose();burnEffect.dispose();gpuPerf.dispose();pendingUnits=[];outlines.dispose();snow.dispose();projectedShadows.dispose();records.forEach(release);textures.forEach(t=>t.dispose());treeTarget.dispose();woodTargets.dispose();particleTargets.dispose();unitTargets.dispose();corpseScratch.dispose();corpseImages.clear();treeCompositeMaterial.dispose();quadGeometry.dispose();quadMaterial.dispose();rasterTexture.dispose();maskTexture.dispose();renderer.dispose();}
+   coverDepth?.dispose();corpseWaterlineMask.dispose();streamShoreMap.dispose();streamMap.dispose();puddleParticles.dispose();groundWear.dispose();groundCover.dispose();weaponFlameMask.dispose();weaponFlameTargets.dispose();fireballEffect.dispose();burnSmoke.dispose();burnEffect.dispose();gpuPerf.dispose();pendingUnits=[];outlines.dispose();snow.dispose();projectedShadows.dispose();records.forEach(release);textures.forEach(t=>t.dispose());treeTarget.dispose();woodTargets.dispose();particleTargets.dispose();unitTargets.dispose();corpseScratch.dispose();corpseImages.clear();treeCompositeMaterial.dispose();quadGeometry.dispose();quadMaterial.dispose();rasterTexture.dispose();maskTexture.dispose();renderer.dispose();}
  };
  return api;
 }

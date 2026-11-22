@@ -30,7 +30,7 @@ async function startCombatSession(scenario,{isCurrent=()=>true}={}){
  if(scenario.source==='combat-test' && scenario.condition==='grass'){
   const familyIds=scenario.treeFamilyIds||['white-oak','sugar-maple','sugar-maple-tall','sugar-maple-broad','american-beech','sweet-birch'];const assetKey=familyIds?[...new Set(familyIds)].sort().join('|'):'all';
   combatTreeAssets??=(await import('./combat-asset-cache.mjs')).createAssetCache();
-  combatFirTreesLoading=combatTreeAssets.select(assetKey,()=>import('./combat-fir-trees.mjs?v=tree-angles1').then(module=>module.createCombatFirTrees({familyIds,includeFirs:false})));
+  combatFirTreesLoading=combatTreeAssets.select(assetKey,()=>import('./combat-fir-trees.mjs?v=broadleaf-fire1').then(module=>module.createCombatFirTrees({familyIds,includeFirs:false})));
   const trees=await combatFirTreesLoading;if(!trees||generation!==combatSessionGeneration||!isCurrent())return false;combatFirTrees=trees;trees.activate?.();
  }
  if(generation!==combatSessionGeneration||!isCurrent())return false;
@@ -106,5 +106,6 @@ function createCombatGame(condition,{player,allies,enemies},scenario={}){
       : null
   };
 }
+
 
 

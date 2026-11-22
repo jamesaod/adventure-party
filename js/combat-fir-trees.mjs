@@ -1,3 +1,5 @@
+import {createBroadleafFire} from './combat-broadleaf-fire.mjs';
+import {bindBranchPatchWater} from "./branch-patch-water.mjs";
 import {createBareBranchSnowState,installBareBranchSnow} from './bare-branch-snow.mjs';
 import {createResourceOwner} from './combat-resource-owner.mjs';
 import {treeCollision} from './tree-collision.mjs?v=continuous1';
@@ -125,7 +127,8 @@ export async function createCombatFirTrees({familyIds,includeFirs=true}={}){
       for(let i=0;i<pos.count;i+=Math.max(1,Math.floor(pos.count/256))){const point=new THREE.Vector3().fromBufferAttribute(pos,i).applyMatrix4(mesh.matrixWorld);if(point.y>8)samples.push(point);}
     });return samples;
   });
-  const fireParticlesGpu=createTreeFireParticles(particleCount),flames=fireParticlesGpu.mesh;
+  const fireParticlesGpu=createTreeFireParticles(particleCount);let flames=fireParticlesGpu.mesh;const broadleafFire=await createBroadleafFire();
+  for(const family of loadedFamilies)for(let i=0;i<3;i++)broadleafFire.prepare(models[family.base+i]);
   // Immutable bounds are prepared once, not by projecting every vertex per sun update.
   const treeBounds=models.map(model=>{
     const healthy=new THREE.Box3(),bare=new THREE.Box3();model.updateMatrixWorld(true);
@@ -230,7 +233,7 @@ export async function createCombatFirTrees({familyIds,includeFirs=true}={}){
     }
     for(const material of sharedMaterials.values()){
       material.userData.healthyColor??=material.color.clone();
-      if(burning&&material.alphaTest>0)material.color.setRGB(0,0,0);
+      if(burning&&material.alphaTest>0)material.color.copy(material.userData.healthyColor).multiplyScalar(family ? .48 : 0);
       else if(burnt&&material.alphaTest<=0)material.color.setRGB(.012,.010,.008);
       else material.color.copy(material.userData.healthyColor);
     }
@@ -247,7 +250,10 @@ export async function createCombatFirTrees({familyIds,includeFirs=true}={}){
     if(!direct)renderer.setSize(384,512,false);
     camera.left=-78.75;camera.right=78.75;camera.top=183.75;camera.bottom=-26.25;camera.updateProjectionMatrix();
     if(burning&&!burnt){
-      fireParticlesGpu.update({samples:anchors[variant],yaw:model.rotation.y,phase:firePhaseValue,time:performance.now()/1000,count:fireParticles});scene.add(flames);
+      if(family&&!falling&&localVariant<=7){
+       flames=broadleafFire.update(models[variant],camera,{yaw:model.rotation.y,viewRotation,phase:firePhaseValue,time:motionTime??performance.now()/1000,wind:Math.max(0,Math.min(1,globalThis.getWeatherSnapshot?.()?.amounts?.wind||0)),count:fireParticles});
+      }else{flames=fireParticlesGpu.mesh;fireParticlesGpu.update({samples:anchors[variant],yaw:model.rotation.y,phase:firePhaseValue,time:performance.now()/1000,count:fireParticles});}
+      scene.add(flames);
     }
     if(direct){
       const turning=Math.abs(viewRotation-Math.round(viewRotation))>1e-8;
@@ -256,9 +262,11 @@ export async function createCombatFirTrees({familyIds,includeFirs=true}={}){
       const boundsKey=[variant,rotation,burnt,burning,falling].join(':');
       let extent=turning?null:projectedBounds.get(boundsKey);
       if(!extent){extent=treeScreenBounds(falling?oakFall.bounds:motionBounds[variant][burnt?'bare':'healthy'],camera.matrixWorldInverse,rotation*Math.PI/6,burning&&!burnt);if(!turning)projectedBounds.set(boundsKey,extent);}
+      if(burning&&!burnt&&family&&!falling){const pad=broadleafFire.padding(models[variant]);extent={x:extent.x-pad,y:extent.y-pad,width:extent.width+pad*2,height:extent.height+pad*2};}
       const leafPad=localVariant===6?8*direct.scale:0;
       const bounds={x:direct.center.x+extent.x*direct.scale-leafPad,y:direct.center.y+extent.y*direct.scale-leafPad,width:extent.width*direct.scale+leafPad*2,height:extent.height*direct.scale+leafPad*2};
       try{direct.host.treeScene((gpu,view)=>{
+        if(falling&&!particlePass)bindBranchPatchWater(model,camera,direct,view);
         const scale=direct.scale*view.zoom,cx=view.anchor.x+(direct.center.x-view.anchor.x)*view.zoom,cy=view.anchor.y+(direct.center.y-view.anchor.y)*view.zoom;
         camera.left=((view.crop?.x||0)-cx)/scale;camera.right=camera.left+(view.crop?.width||view.width)/scale;camera.top=(cy-(view.crop?.y||0))/scale;camera.bottom=camera.top-(view.crop?.height||view.height)/scale;camera.updateProjectionMatrix();
         // Start compiling hidden landing meshes and their wood masks during the fall,
@@ -310,8 +318,8 @@ export async function createCombatFirTrees({familyIds,includeFirs=true}={}){
     const body=get(variant,rotation,{solar:solarState(0),ambient:0,burnt}).body;silhouetteCache.set(key,body);return body;
   }
   function collectResources(){for(const model of models.filter(Boolean))resources.track(model);for(const f of familyFalls.values()){resources.track(f.group);resources.track(f.particleGroup);for(const r of f.resources)resources.own(r);}for(const f of familyLeaves.values())resources.track(f.mesh);resources.track(blurScene);resources.own(shadowMaterial);resources.own(shadowTarget);}
-  function dispose(){if(disposed)return;disposed=true;for(const caps of snowCaps.filter(Boolean))caps.dispose();collectResources();clearDirectShadows();woodMask.dispose();fireParticlesGpu.dispose();resources.dispose();sun.shadow.dispose();renderer.domElement.removeEventListener('webglcontextlost',onContextLost);renderer.domElement.removeEventListener('webglcontextrestored',onContextRestored);renderer.dispose();treeMotion.reset();if(globalThis.adventurePartyTreeMotion===treeMotion)delete globalThis.adventurePartyTreeMotion;for(const c of [cache,shadowCache,silhouetteCache,projectedBounds])c.clear();}
-  return {cloneFallenLog(base,state){const f=broadleafForVariant(base);return familyFalls.get(f.base).cloneLog(state,5+resolveVariant(base)-f.base);},activate(){if(disposed)throw Error('Tree assets disposed');globalThis.adventurePartyTreeMotion=treeMotion;},dispose,get disposed(){return disposed;},prepareFallState(base,state){const f=broadleafForVariant(base);return familyFalls.get(f.base).prepareState(state,5+resolveVariant(base)-f.base);},loadedFamilyIds:loadedFamilies.map(f=>Object.keys(BROADLEAF_FAMILIES).find(id=>BROADLEAF_FAMILIES[id]===f)),motionDiagnostics:()=>treeMotion.diagnostics(),bareSnowDiagnostics:()=>({tracked:bareSnowState.size,amount:bareBranchSnow.value}),debrisFootprints(delta,base=5){const family=broadleafForVariant(base);return treeCollision(base,getSeason(),delta).capsules;},fallingBranchCount:8,fallingLeafCount:[...familyLeaves.values()].reduce((n,f)=>n+f.count,0),seasonalVariant:(base=5)=>resolveVariant(base),canopyRadius(variant){const b=treeBounds[resolveVariant(variant)]?.healthy;return b?Math.max(b.max.x-b.min.x,b.max.z-b.min.z)/2:0;},get:(...args)=>perf.measure('treePipeline',()=>get(...args)),silhouette,clearDirectShadows,setLiveLighting(value){liveLighting=!!value;cache.clear();},get liveLighting(){return liveLighting;}};
+  function dispose(){if(disposed)return;disposed=true;for(const caps of snowCaps.filter(Boolean))caps.dispose();collectResources();clearDirectShadows();woodMask.dispose();fireParticlesGpu.dispose();broadleafFire.dispose();resources.dispose();sun.shadow.dispose();renderer.domElement.removeEventListener('webglcontextlost',onContextLost);renderer.domElement.removeEventListener('webglcontextrestored',onContextRestored);renderer.dispose();treeMotion.reset();if(globalThis.adventurePartyTreeMotion===treeMotion)delete globalThis.adventurePartyTreeMotion;for(const c of [cache,shadowCache,silhouetteCache,projectedBounds])c.clear();}
+  return {cloneFallenLog(base,state){const f=broadleafForVariant(base);return familyFalls.get(f.base).cloneLog(state,5+resolveVariant(base)-f.base);},activate(){if(disposed)throw Error('Tree assets disposed');globalThis.adventurePartyTreeMotion=treeMotion;},dispose,get disposed(){return disposed;},prepareFallState(base,state){const f=broadleafForVariant(base);return familyFalls.get(f.base).prepareState(state,5+resolveVariant(base)-f.base);},loadedFamilyIds:loadedFamilies.map(f=>Object.keys(BROADLEAF_FAMILIES).find(id=>BROADLEAF_FAMILIES[id]===f)),fireDiagnostics:()=>broadleafFire.diagnostics(),motionDiagnostics:()=>treeMotion.diagnostics(),bareSnowDiagnostics:()=>({tracked:bareSnowState.size,amount:bareBranchSnow.value}),debrisFootprints(delta,base=5){const family=broadleafForVariant(base);return treeCollision(base,getSeason(),delta).capsules;},fallingBranchCount:8,fallingLeafCount:[...familyLeaves.values()].reduce((n,f)=>n+f.count,0),seasonalVariant:(base=5)=>resolveVariant(base),canopyRadius(variant){const b=treeBounds[resolveVariant(variant)]?.healthy;return b?Math.max(b.max.x-b.min.x,b.max.z-b.min.z)/2:0;},get:(...args)=>perf.measure('treePipeline',()=>get(...args)),silhouette,clearDirectShadows,setLiveLighting(value){liveLighting=!!value;cache.clear();},get liveLighting(){return liveLighting;}};
 }
 
 function addCanopyExposure(geometry){
@@ -323,5 +331,7 @@ function addCanopyExposure(geometry){
   for(let i=0;i<positions.count;i++)exposure[i]=THREE.MathUtils.smoothstep(Math.hypot(positions.getX(i),positions.getZ(i))/Math.max(1,radii[bandAt(positions.getY(i))]),.15,.9);
   geometry.setAttribute('canopyExposure',new THREE.BufferAttribute(exposure,1));
 }
+
+
 
 

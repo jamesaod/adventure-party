@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import {autoEquipBestShield,weaponHands} from '../js/auto-shield.mjs';
+import * as armorRules from '../js/armor-rules.mjs?v=R238C274';
+const weapon=(id='sword-short')=>({slot:'weapon',equipped:true,catalogWeaponId:id,name:id});
+const shield=(name,acBonus=1,coverage=1)=>({name,slot:'shield',qty:1,equippable:true,acBonus,maxProtectedAttacksPerRound:coverage});
+const small=shield('small'),large=shield('large',1,3),magic=shield('magic',3,1),unit={classId:'fighter',inventory:[weapon(),small,large,magic]};
+assert.equal(autoEquipBestShield(unit),magic);assert.equal(unit.inventory.filter(i=>i.slot==='shield'&&i.equipped).length,1);
+magic.qty=0;assert.equal(autoEquipBestShield(unit),large);
+const tie=shield('tie',1,3);unit.inventory.push(tie);assert.equal(autoEquipBestShield(unit),large,'stable tie');
+unit.inventory[0]=weapon('sword-two-handed');assert.equal(autoEquipBestShield(unit),null);assert.ok(!large.equipped);
+unit.inventory[0]=weapon();assert.equal(autoEquipBestShield(unit),large,'return to melee restores best shield');
+unit.classId='mage';assert.equal(autoEquipBestShield(unit),null);assert.ok(!large.equipped);
+unit.classes=[{id:'fighter'},{id:'mage'}];assert.equal(autoEquipBestShield(unit),large,'multiclass retains permitted shield use');
+const off={slot:'weapon',startingLocation:'off-hand',equipped:true};unit.inventory.push(off);autoEquipBestShield(unit);assert.equal(off.equipped,false,'shield replaces off-hand weapon');
+assert.equal(weaponHands({catalogItemId:'recurve-bow'}),2);assert.equal(weaponHands({catalogWeaponId:'pole-arm'}),2);assert.equal(weaponHands({catalogWeaponId:'sword-scimitar'}),1);assert.equal(weaponHands({}),null);
+const source=readFileSync(new URL('../js/adventure-party.js',import.meta.url),'utf8');
+const extract=(start,end)=>source.slice(source.indexOf(start),source.indexOf(end,source.indexOf(start)));
+const context=vm.createContext({window:{adventurePartyAutoShield:autoEquipBestShield,adventurePartyArmorRules:armorRules},getWeaponCatalogEntry:()=>({damageSM:'1d6'}),getMissileCatalogEntry:()=>null,getArmorCatalogEntry:()=>null,syncRepositoryMissileEquipment:()=>{},dexterityAdjustments:()=>({defensive:0}),clamp:(n,a,b)=>Math.min(b,Math.max(a,n)),unit:{classId:'fighter',stats:{dex:10,str:10},inventory:[weapon(),shield('magic',3)]}});
+vm.runInContext(extract('function calculateArmorClass(unit){','function armorClassBreakdown(unit){')+extract('function syncFighterEquipment(fighter){','async function toggleInventoryEquip(index){')+'\nsyncFighterEquipment(unit);',context);
+assert.equal(context.unit.ac,7,'actual equipment sync selects shield before AC calculation');
+console.log('Automatic shield ranking, ties, hand constraints, class eligibility, switching and runtime AC passed');
+
+const aiContext=vm.createContext({unit:{inventory:[weapon(),shield('carried',2)]},hostileCombatantsFor:()=>[],canMeleeReach:()=>false,bestCombatWeapon:u=>u.inventory[0],syncFighterEquipment:u=>autoEquipBestShield(u),markMobAppearanceDirty:async()=>{aiContext.refreshes++;},refreshes:0});
+vm.runInContext(extract('async function selectCombatAiWeapon(unit){','function syncRepositoryMissileEquipment(unit){'),aiContext);
+await vm.runInContext('selectCombatAiWeapon(unit)',aiContext);assert.equal(aiContext.unit.inventory[1].equipped,true);assert.equal(aiContext.refreshes,1);
+await vm.runInContext('selectCombatAiWeapon(unit)',aiContext);assert.equal(aiContext.refreshes,1,'unchanged shield does not reload visual');

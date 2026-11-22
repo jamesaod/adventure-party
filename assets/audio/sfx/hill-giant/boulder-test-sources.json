@@ -1,0 +1,15 @@
+{
+  "source": "https://sounddino.com/en/effects/catapult/",
+  "providedBy": "user",
+  "purpose": "Local giant rock sound audition",
+  "files": [
+    {
+      "file": "boulder-flight-test.mp3",
+      "sha256": "9259fa210400e7a92bcc488bee0a815861685c12ec2a55d9f7143936ce4b47b0"
+    },
+    {
+      "file": "boulder-impact-test.mp3",
+      "sha256": "9d7024eb96e70b9bde26ebeabe8465c07fb20f1f1fa91e2360b9c2ad26fcbe74"
+    }
+  ]
+}

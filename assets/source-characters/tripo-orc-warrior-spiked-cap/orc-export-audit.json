@@ -1,0 +1,327 @@
+{
+  "motions": [
+    {
+      "name": "AxeStance",
+      "frames": [
+        1.0,
+        367.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "Bayonet_Stab",
+      "frames": [
+        1.0,
+        197.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "Boxing",
+      "frames": [
+        1.0,
+        129.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "Goalie_Throw",
+      "frames": [
+        1.0,
+        231.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "Great_Sword_Casting",
+      "frames": [
+        1.0,
+        289.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "Great_Sword_Idle",
+      "frames": [
+        1.0,
+        121.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "Great_Sword_Slash_01",
+      "frames": [
+        1.0,
+        77.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "Great_Sword_Slash_02",
+      "frames": [
+        1.0,
+        109.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "GreatSwordWalk",
+      "frames": [
+        1.0,
+        83.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "Magic_Heal",
+      "frames": [
+        1.0,
+        161.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "PickUpKneeling",
+      "frames": [
+        1.0,
+        117.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "PushEnter",
+      "frames": [
+        1.0,
+        41.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "PushExit",
+      "frames": [
+        1.0,
+        73.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "Rifle_Aim_To_Down",
+      "frames": [
+        1.0,
+        91.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "Stabbing",
+      "frames": [
+        1.0,
+        129.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "Standing_2h_Cast_Spell_01",
+      "frames": [
+        1.0,
+        131.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "Standing_2h_Magic_Attack_04",
+      "frames": [
+        1.0,
+        201.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "Standing_Aim_Recoil",
+      "frames": [
+        1.0,
+        43.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "Standing_Death_Forward_01",
+      "frames": [
+        1.0,
+        191.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "Standing_Idle",
+      "frames": [
+        1.0,
+        361.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "Standing_React_Death_Forward",
+      "frames": [
+        1.0,
+        221.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "Standing_Torch_Idle_01",
+      "frames": [
+        1.0,
+        487.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "Swagger",
+      "frames": [
+        1.0,
+        221.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "Sword_And_Shield_Death",
+      "frames": [
+        1.0,
+        235.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "Sword_And_Shield_Idle",
+      "frames": [
+        1.0,
+        221.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "Sword_And_Shield_Run",
+      "frames": [
+        1.0,
+        43.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "Sword_And_Shield_Slash",
+      "frames": [
+        1.0,
+        91.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "Two_Handed_Sword_Death",
+      "frames": [
+        1.0,
+        145.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "UAL1Idle",
+      "frames": [
+        1.0,
+        151.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "UAL1Jog",
+      "frames": [
+        1.0,
+        57.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "UAL2BowNotch",
+      "frames": [
+        1.0,
+        151.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "UAL2BowShoot",
+      "frames": [
+        1.0,
+        41.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "Unarmed_Idle_01",
+      "frames": [
+        1.0,
+        697.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "walking_test",
+      "frames": [
+        1.0,
+        71.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    },
+    {
+      "name": "WalkLoop",
+      "frames": [
+        1.0,
+        81.0
+      ],
+      "fps": 60,
+      "restMatrixError": 0.00014533847570419312
+    }
+  ],
+  "geometry": [
+    {
+      "name": "tripo_node_9cbf6c9a",
+      "triangles": 14767
+    }
+  ],
+  "method": "CC5 retargeting; direct same-skeleton animation packaging; no decimation",
+  "triangles": 14767
+}

@@ -1,3 +1,8 @@
+// Experiment: outdoors is open visibility; interior/cross-boundary LOS stays intact.
+function outdoorLosPair(source,target){
+ return !!source&&!!target&&typeof isIndoorWorldPoint==='function'&&
+ !isIndoorWorldPoint(worldPointForHex(source.x,source.y))&&!isIndoorWorldPoint(worldPointForHex(target.x,target.y));
+}
 /* Combat owner: combat-visibility.js. Classic-script boundary; shared engine state and
  * service dependencies are documented in docs/COMBAT_ARCHITECTURE.md.
  * Extracted without changing rule or presentation bodies. */
@@ -26,7 +31,7 @@ function hexLineCells(a,b){
 }
 
 function lineOfSightBlockedBetweenHexes(source,target){
-  if(architecturalWallBlocksLOS(source,target)){
+  if(!outdoorLosPair(source,target)&&architecturalWallBlocksLOS(source,target)){
     return true;
   }
 
@@ -190,6 +195,7 @@ function observerVisibilityContext(observer){
 }
 
 function isHexCenterInsideObserverLosCone(observer,x,y,context=null){
+  if(outdoorLosPair(observer,{x,y})&&inside(x,y))return true;
   if(!observer || !inside(x,y)) return false;
   if(observer.x===x && observer.y===y) return true;
 
@@ -305,8 +311,8 @@ function castVisibilityRay(origin,angle,segments){
   return best;
 }
 
-function wallTestVisibilityPolygonWorld(observer,mode="los"){
-  if(!observer || game?.condition!=="wall") return [];
+function wallTestVisibilityPolygonWorld(observer,mode="los",presentationOnly=false){
+  if(!observer || (game?.condition!=="wall"&&!presentationOnly)) return [];
 
   let cache=wallTestVisibilityPolygonWorld.cache;
   if(!cache||cache.walls!==architecturalWalls){cache={walls:architecturalWalls,observers:new WeakMap()};wallTestVisibilityPolygonWorld.cache=cache;}

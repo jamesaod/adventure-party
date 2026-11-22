@@ -276,3 +276,12 @@ Wizard scenario tuning (2026-11-17): 16 deterministic rule/turn scenarios plus b
 - Giant in-place corpse policy lives in combat-environment-state.js / triggerDeathFx; articulated end-of-clip settling lives in giant-corpse-settle.mjs via Workshop grounding. Existing corpse caching and terrain slope owners remain authoritative. Older-body layering uses orderSurfaceActors; no corpse is displaced.
 
 19 November 2026: Hill Giant boulder combat is owned by combat-boulders.js and combat-boulder-rules.mjs; presentation uses combat-boulder-render.mjs and the existing tree-hauler animation adapter. See COMBAT_BOULDERS.md for house rules, test results and test-map placement scope.
+
+## Standing water contact fringe (2026-11-20)
+
+The existing world-space corpse waterline mask also holds actual posed-mesh intersections for stationary living units. Skin deformation is evaluated before intersecting the water surface; separate legs retain separate contours. Walking units are excluded using walkPresentation, and their records are discarded immediately so stopping samples the new stance. Fled units, dry surfaces, and fully submerged meshes produce no contact boundary. Root/pose, placement and water revisions invalidate the cached intersection; unchanged standing poses reuse it. No additional render pass or animation loop is introduced.
+
+Contact fringe distance scaling changes from 2.0 to 1.25 (60% wider), and its maximum foam blend rises from 0.30 to 0.48. Shoreline-only foam retains its previous width and blend. Existing walking splash/ripple behavior is unchanged. Focused automated checks cover separated legs, posed skinning, stationary reuse and walking/stopping transitions; visual acceptance remains with the user. Local only.
+
+### Corpse crop correction (20 November 2026)
+Direct dead-unit submissions now use the existing expanded model crop (three times the standing frame in both dimensions, same center and anchor), throughout death and settlement. The prior standing-frame crop cut prone bodies at certain view angles, including cached corpse images. Model size, pose, camera projection and terrain placement are unchanged; ordinary living units retain compact bounds. Actual Orc Warrior death-clip geometry was checked at 11 times per clip and 24 angles (528 combinations): 164 exceeded the old frame; all fit the expanded crop (maximum normalized extent 1.6053, new limit 3). Regression covers dead-unit bounds and unchanged living bounds. Audit: work/corpse-crop in the Adventure Party Development workspace.

@@ -1,4 +1,10 @@
+- Rigging efficiency (2026-11-21): follow the Efficient rigging and import process section in docs/HUMANOID_RIG_PIPELINE.md. Reuse verified masters/scripts; prefer supported automation; pass a small hand-pose export before full-library export; use the standard importer and focused checks. Assess stylized anatomy/mesh quality, not species labels; record verified recipes and avoid repeated UI/full rebuild work.
+
+- Finger rigging acceptance (2026-11-21): read the Orc Warrior repair section in docs/HUMANOID_RIG_PIPELINE.md before fitting/importing humanoid hands. Require palm/dorsal idle and grip inspection before full motion export, fresh characterization when bind edits break curl, and final-GLB local edge-stretch checks after four-weight reduction. Joint positions and finite whole-body bounds are insufficient. Verified new master and reproduction are linked there.
+
 # Adventure Party — Session Start and Repository Workflow
+
+- Engine naming (2026-11-20): The engine is named Elemental Plane Engine. Adventure Party is the current game project. Use the engine name in engine branding and documentation.
 
 - Tree work entry point (2026-11-16): read docs/TREE_PRODUCTION_WORKFLOW.md and docs/TREE_AS_CLUB.md before tree authoring or integration. One SpeedTree club per individual specimen; shared physical size in Workshop/combat; one-hand carry, two-hand attack. Correct club source conversion uses 64/3.048 (MOB display calibration), not 64/1.524. Refresh calibrated parent transforms before measuring body height. Preserve native sources, materials and saved grips; record tests and user visual QA separately. Keep local until asked to publish.
 
@@ -229,3 +235,10 @@ Rev 245: portal-daylight.mjs derives diffuse sky apertures and attenuated indoor
 Rev 246: experimental Outdoor / sky floor uses generated short grass in exploration and combat; indoor stone stays unchanged. Grass repeats once per authored three-metre square and uses runtime filtering. Load grass only for maps containing outdoor floor. Worn variant/provenance retained under assets/textures/exploration; no new map schema. See docs/COMBAT_LIGHTING_QA.md.
 
 - Persistent user-requested to-do notes: consult docs/USER_FOLLOW_UPS.md when discussing follow-ups or next steps; add newly requested notes there. Notes alone are not implementation authorization.
+
+- Asset reference image default (2026-11-22): use a clean, plain white background for all future asset cards and four-view sheets. No parchment, decorative borders, gradients or background texture unless the user explicitly requests otherwise. Preserve consistent front/back/left/right views and generate separately articulated parts on separate cards.
+
+
+- Process continuity (2026-11-22): James expects established workflows to be retained and reused, especially the existing TWO-STAGE Meshy prompt format. Do not substitute single-stage prompts or invent a replacement template and call it the established process. Search saved workflow records and available conversation history before asking him to repeat instructions. The exact two-stage template was not recovered in the 2026-11-22 repository search; this remains an explicit knowledge gap, not permission to assume its contents. Once recovered or supplied, save the exact approved template in the repository and link it here. Asset reference cards default to clean white backgrounds; independently articulated parts use separate four-view cards.
+
+- Weapon display naming (2026-11-22): Label the new flail '1.0 Flail'. Prefix newly added weapon display names with '1.0 ' until the user designates otherwise. Preserve stable item IDs and do not retroactively rename other existing weapons.

@@ -27,3 +27,31 @@ assert.equal(pose.group.children[0].geometry.attributes.position.getY(0),2);
 assert.equal(pose.group.children[0].geometry.attributes.skinWeight,undefined);
 assert.equal(skin.geometry.attributes.position.getY(0),0,'Source model must remain untouched');
 console.log('PASS direct-model pose deformation, placement, shared facings, original assets and sprite fallback');
+
+// A throw retains the same crop when the carried rock is detached.
+const entity={alive:true,treeInteraction:{name:'Boulder_Throw'},carriedBoulder:{}};
+const options={entity,x:500,y:400,width:120,height:160,anchor:{x:.5,y:.9}};
+let submitted;const gpu={unitScene(_draw,bounds){submitted=bounds;return true;}};
+globalThis.adventurePartyDirectUnits.draw(gpu,a,options);const heldBounds={...submitted};
+delete entity.carriedBoulder;
+globalThis.adventurePartyDirectUnits.draw(gpu,a,options);
+assert.deepEqual(submitted,heldBounds,'Release must not shrink the throwing giant crop');
+assert.equal(submitted.width,360);assert.equal(submitted.height,480);
+console.log('PASS throw follow-through crop retained after release');
+
+// Prone bodies rotate beyond their standing frame. Use the same enlarged crop
+// during falling and after settlement, including the retained corpse image.
+const corpse={alive:false,deathPresentationStartedAt:0};
+for(const yaw of [0,Math.PI/3,Math.PI/2,Math.PI]){
+ const image={};setDirectUnit(image,captured,yaw);
+ globalThis.adventurePartyDirectUnits.draw(gpu,image,{...options,entity:corpse});
+ assert.equal(submitted.width,options.width*3);
+ assert.equal(submitted.height,options.height*3);
+ const center={x:submitted.x+submitted.width/2,y:submitted.y+submitted.height/2};
+ assert.equal(center.x,options.x+options.width*(.5-options.anchor.x));
+ assert.equal(center.y,options.y+options.height*(.5-options.anchor.y));
+}
+globalThis.adventurePartyDirectUnits.draw(gpu,a,{...options,entity:{alive:true}});
+assert.equal(submitted.width,options.width,'Ordinary living units retain their compact crop');
+assert.equal(submitted.height,options.height);
+console.log('PASS corpse crop across view angles, unchanged anchor and compact living bounds');

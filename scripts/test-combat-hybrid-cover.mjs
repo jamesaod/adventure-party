@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {canopyPlacements} from '../js/grass-canopy.mjs';
+import {coverHash,coverContains} from '../js/combat-ground-cover.mjs';
+import {DEFAULTS,exportPreset,importPreset} from '../js/terrain-lab-preset.mjs';
+const face=(a,b)=>({grass:true,snowEligible:1,grassUnit:1,grassSquash:1,points:[{x:a,y:-6},{x:b,y:-6},{x:b,y:6},{x:a,y:6}]});
+const settings={canopyEnabled:true,fastGroundCover:true},sample=f=>canopyPlacements(f,settings,coverHash,coverContains);
+const fast=sample(face(-6,6)),dense=canopyPlacements(face(-6,6),{canopyEnabled:true},coverHash,coverContains);
+assert(fast.length<dense.length/10&&fast.length>dense.length/20);
+assert.deepEqual([...sample(face(-6,0)),...sample(face(0,6))].map(p=>p.key).sort(),fast.map(p=>p.key).sort());
+assert.deepEqual(sample(face(-6,6)),fast);
+assert.equal(canopyPlacements(face(-6,6),{...settings,groundWater:()=>1},coverHash,coverContains).length,0);
+assert.equal(importPreset(exportPreset({...DEFAULTS,fastGroundCover:true})).fastGroundCover,true);
+assert.equal(DEFAULTS.fastGroundCover,false);
+console.log('PASS hybrid density reduction, deterministic clipping, water exclusion and optional preset round-trip');

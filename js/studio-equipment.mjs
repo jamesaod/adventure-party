@@ -1,3 +1,4 @@
+import {createFlailVisual} from './flail-visual.mjs';
 import {EQUIPMENT_POSITION_LIMITS} from './equipment-position-limits.mjs';
 import {muteBowLeather} from './muted-bow-leather.mjs';
 import {createBowString} from './procedural-bow-string.mjs?v=R238C312';
@@ -114,7 +115,7 @@ const upgraded=Object.values(ITEM_CATALOG).filter(i=>i.slot==='weapon'&&i.appear
 const upgradedPresets=new Map(upgraded.map(i=>[i.appearance.studioId,Object.freeze(catalogWeaponPreset(i))]));
 export const STUDIO_WEAPONS=Object.freeze([...LEGACY_STUDIO_WEAPONS.map(w=>upgradedPresets.get(w.id)||w),...Array.from(upgradedPresets.values()).filter(w=>!LEGACY_STUDIO_WEAPONS.some(old=>old.id===w.id))]);
 export const EQUIPMENT_LIMITS = Object.freeze({
-  sizePercent: Object.freeze({ min: 25, max: 200, step: 5 }),
+  sizePercent: Object.freeze({ min: 25, max: 250, step: 5 }),
   position: EQUIPMENT_POSITION_LIMITS,
   rotation: Object.freeze({ min: -180, max: 180, step: 1 }),
   secondaryGripOffsetInches: Object.freeze({ min: -5, max: 5, step: 0.25 })
@@ -526,11 +527,12 @@ export function createWeaponAttachment(THREE, hand, model, settings, options = {
     socket.quaternion.copy(weaponGripQuaternion(THREE, normalized.rotation, weapon.primaryAxis, normalized.shaftRollDegrees));
     socket.scale.setScalar(weapon.nativeScale * normalized.sizePercent / 100);
     // Workshop source rigs may be authored in centimeters rather than meters.
-    // Keep equipment dimensions in world meters, while retaining the hand rotation.
+    // Keep physical dimensions in Workshop metres or calibrated combat units.
     let root=hand;while(root&&!root.userData.workshopPhysicalEquipment)root=root.parent;
     if(root){
       const inherited=hand.getWorldScale(new THREE.Vector3());
-      for(const axis of ['x','y','z'])if(Number.isFinite(inherited[axis])&&Math.abs(inherited[axis])>1e-8)socket.scale[axis]/=Math.abs(inherited[axis]);
+      const metresToWorld=root.userData.workshopEquipmentMetresToWorld??1;
+      for(const axis of ['x','y','z'])if(Number.isFinite(inherited[axis])&&Math.abs(inherited[axis])>1e-8)socket.scale[axis]*=metresToWorld/Math.abs(inherited[axis]);
     }
     attachment.secondaryGripOffsetInches = [...normalized.secondaryGripOffsetInches];
     socket.updateWorldMatrix(true, true);
@@ -545,8 +547,10 @@ export function createWeaponAttachment(THREE, hand, model, settings, options = {
   attachment.getArrowPickup=()=>bowString?.getPickup()||null;
   attachment.detach=()=>{bowString?.dispose();socket.removeFromParent();};
   attachment.setDrawn(false);
+  attachment.flail=weapon.id==='flail'?createFlailVisual(THREE,model):null;
   attachment.update = update;
   update(value);
+  attachment.flail?.rest();
   return attachment;
 }
 function captureBonePose(model) {
@@ -638,7 +642,7 @@ export function createStudioEquipment({ THREE, loadAsset, disposeObject, onChang
     model?.updateWorldMatrix(true, true);
     return true;
   }
-  function applyConstraints() {
+  function applyConstraints() { attachment?.flail?.rest();
     if (disposed || offHand) return constraint;
     if (attachment?.weapon?.handsRequired !== 2 || !attachment.weapon.secondaryGrip) {
       constraint = { active: false, solved: false, error: null };
@@ -656,3 +660,4 @@ export function createStudioEquipment({ THREE, loadAsset, disposeObject, onChang
   const withWorldPosition=(axis,value)=>({...normalize(settings),position:setWorldGripAxis(THREE,handFor(studioWeapon(settings.rightHand)),settings.position,axis,value)});
   return { setDrawn: value => attachment?.setDrawn(value), setBowState: state => attachment?.setBowState(state), getArrowPickup:()=>attachment?.getArrowPickup()||null, snapshot, select, setModel, restoreConstraints, applyConstraints, dispose, worldPosition, withWorldPosition, getAttachmentSocket: () => attachment?.socket || null };
 }
+

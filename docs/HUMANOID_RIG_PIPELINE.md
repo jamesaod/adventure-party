@@ -85,3 +85,103 @@ This is a first pass, not a promise that every humanoid rig will be zero-touch.
 - The current production-style proof path is an offline bake: exact UAL donor + untouched target + known-good same-exporter T-pose reference + preservation tests. **Load animation FBX** remains available for ad hoc experiments.
 
 The target architecture is **model + semantic rig profile + generic animation family + equipment profile**, with model-specific corrections stored as data.
+
+## Orc Warrior finger repair and acceptance gate (21 November 2026)
+
+The new spiked-cap Orc Warrior initially failed: nearest-finger weights made a
+1.76 mm palm edge stretch to 35.87 mm in idle (20.37x), and repositioned finger
+joints retained incorrect motion curl. Joint-coordinate agreement and finite
+whole-body bounds did not establish quality. Earlier v2 completion claims are
+superseded.
+
+The repair uses topology-connected continuous palm/finger weights, then fresh
+CC5 Humanoid characterization from the fitted neutral skeleton with a mapping-only
+profile. Do not reuse stale T-pose rotations after fitting. A small native grip
+export must pass before exporting the full animation library. When temporarily
+prefixing bones to avoid CC5 preset auto-detection, strip that prefix from every
+animation channel as well as bones and weight groups during packaging.
+
+Inspect BOTH hands from palm and dorsal views in neutral, relaxed idle and grip;
+reject spikes, inverted webbing and wrong-direction curl. Inspect the final GLB,
+not only the native master: four-influence truncation introduced an additional
+small bow-pose discontinuity here, repaired by a common four-weight blend on the
+affected edge and its UV duplicates. That correction is model-specific.
+
+The final validator checks local hand-edge stretch at 61 samples of each of 35
+clips (2,135 poses), plus bindings, finite geometry, textures and neutral size.
+This mesh's regression limit is 3x for edges over 0.1 mm in its hand region;
+maximum observed 2.98x. Numerical checks complement visual inspection; they do
+not prove anatomical quality or every-frame/equipment contact correctness.
+
+Reproduction and evidence:
+`C:/Users/james/OneDrive/Documents/ChatGPT/_Adventure Party Development_/work/orc-warrior-v2/RIGGING-NOTES.txt`
+Native master: `Orc-Warrior-v2-Repaired.ccProject` in that folder.
+Build, normalization, four-weight correction, validation and packaging scripts:
+`C:/Users/james/OneDrive/Documents/ChatGPT/_Adventure Party Development_/work/v3/`.
+
+Installed locally through the standard importer; all 30 authored clip identities,
+timings and other settings preserved; live verification passed. Asset SHA-256:
+`7f70d6497667bfa6d340774599af5124fb93a04a87407f53583366d873c3950c`.
+Backup: `.local/workshop-imports/2026-11-21T19-51-18.199Z-orc-warrior-67e98c1c`.
+No push/deploy. Gameplay and weapon-contact QA remain with the user.
+
+
+## Efficient rigging and import process (21 November 2026)
+
+Treat routine import, new rig authoring, and failed-rig repair as distinct tasks.
+A ready, validated asset uses the standard importer directly. A new mesh first
+needs anatomy/bind/weight checks. Do not repeat an entire authoring investigation
+for a routine replacement, or describe repair time as ordinary import cost.
+
+1. Read the existing recipe and locate the latest verified native master,
+   scripts, mapping profile and validation evidence before experimenting.
+2. Preflight the actual mesh: neutral A/T pose, separated limbs/fingers, thumb
+   direction, usable joint topology, proportions and garment intersections.
+   Assess risk from anatomy and mesh quality, not the creature's race label.
+3. Prefer supported APIs/CLI/scripts for repeatable operations: weight audits,
+   conversion, channel-name normalization, packaging, validation and import.
+   Use native UI only where needed. Reuse verified export settings and motion
+   lists. During UI work follow the applicable computer-use observation rules;
+   reduce unnecessary actions rather than skipping required visual inspection.
+   Target modal dialogs by their own window when parent-window activation fails.
+4. Validate a small diagnostic export FIRST: neutral, relaxed idle and closed
+   grip, both hands/palm/dorsal views. Fix weights and characterization here.
+   Do not run full animation exports while that gate fails.
+5. Save/reopen the accepted native master, then export the full motion library
+   once. Re-export only when a source change or demonstrated failure requires it.
+6. Run the established packaging scripts and focused final-GLB deformation
+   checks, including the runtime influence limit. Inspect relevant closeups.
+   Numeric tests cannot replace visual assessment of curl, webbing and spikes.
+7. Use scripts/import-workshop-mob.mjs with the existing stable ID and live URL.
+   Once its checks pass, do not run unrelated broad engine suites for a
+   content-only import. Preserve authored settings and backups; keep local.
+8. Record the accepted recipe, source/master/output paths, failures to avoid,
+   precise validation results and remaining gameplay QA. Record major stage
+   timings when practical so subsequent bottlenecks are measurable. Do not
+   invent expected completion times or treat unmeasured cost savings as proven.
+
+When a test fails, isolate its cause and use the smallest discriminating check.
+Avoid repeated full rebuilds, screenshot polling without an expected change,
+large diagnostic dumps, and changing several rigging variables at once. Reuse
+existing working scripts before creating another implementation. Gate asset
+installation on the actual final artifact, not a successful intermediate.
+
+### Stylized humanoids and expected effort
+
+Working hypothesis: an orc with exaggerated hands, short/thick digits, unusual
+thumb angle, broad shoulders or a hunched stance may require more fitting than
+a conventionally proportioned human or elf. This is anatomical deviation from
+the rig/motion reference, not an inherent limitation of the category 'orc'.
+A clean humanoid orc can be easier than a poorly posed or poorly modeled human.
+Pointed ears alone do not change the limb/hand rig. Facial rigging is separate.
+
+Reallusion recommends A/T poses and permits manual body/finger-guide correction:
+https://manual.reallusion.com/Character-Creator-4/Content/ENU/4.2/09-AccuRIG/Quick-Guide-Using-AccuRIG.htm
+Thumb direction and joint placement are explicit hand-rigging concerns:
+https://manual.reallusion.com/ActorCore-AccuRIG-1/Content/ENU/1.1/07-Hand-Rig/Setting-and-Mirroring-Joints.htm
+These sources support anatomy/pose preflight; they do not establish a measured
+orc-versus-human difficulty ranking. In this Orc Warrior incident, demonstrated
+causes were our weight assignment, characterization reference and export weight
+reduction. Do not excuse those implementation/acceptance failures as species
+complexity or assume every future orc requires the same model-specific repair.
+

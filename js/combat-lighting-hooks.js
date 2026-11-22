@@ -59,6 +59,7 @@ function drawExplorationGpuSprite(source,entity,x,y,width,height){
  const explorationTerrain=typeof combatSceneTerrain==='undefined'?globalThis.explorationTerrain:combatSceneTerrain||globalThis.explorationTerrain;
  const explorationEncounter=typeof combatSceneContext==='undefined'?globalThis.explorationEncounter:combatSceneContext||globalThis.explorationEncounter;
  if(!explorationGpuLighting||!entity)return false;
+ const outlined=outlinedMapUnitSprite(source,width,height);source=outlined.image;x-=outlined.pad;y-=outlined.pad;width=outlined.width;height=outlined.height;
  const motion=entity.walkPresentation,t=motion?Math.max(0,Math.min(1,motion.t)):0,world=motion?worldPointForHex(motion.from.x+(motion.to.x-motion.from.x)*t,motion.from.y+(motion.to.y-motion.from.y)*t):worldPointForHex(entity.x,entity.y);if(!entity.alive&&entity.deathWorldOffset){const offset=corpsePresentationOffset(entity);world.x+=offset.x;world.y+=offset.y;}const point=explorationGpuPoint(world),exposure=explorationSurfaceExposure({x:point[0],y:0,z:point[2]},{x:0,y:1,z:0},[],new Set(explorationEncounter.openDoors));
  const transform=ctx.getTransform(),sx=BATTLEFIELD_LOGICAL_WIDTH/canvas.width,sy=BATTLEFIELD_LOGICAL_HEIGHT/canvas.height;
  const points=[[x,y],[x+width,y],[x+width,y+height],[x,y+height]].map(([a,b])=>({x:(transform.a*a+transform.c*b+transform.e)*sx,y:(transform.b*a+transform.d*b+transform.f)*sy}));

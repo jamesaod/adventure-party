@@ -1,3 +1,4 @@
+import {EQUIPMENT_POSITION_LIMITS} from './equipment-position-limits.mjs';
 import {worldGripPosition,setWorldGripAxis,applyEquipmentMaterialOverrides} from './equipment-adjustments.mjs?v=R238C176';
 import { itemCatalogEntry } from './item-catalog.mjs?v=R238C204';
 import { findHumanoidBone, analyzeHumanoidRig } from './humanoid-rig.mjs?v=R238C101';
@@ -36,8 +37,8 @@ const SHIELD_ALIASES=Object.freeze({
 
 export const SHIELD_MODEL_UNITS_PER_INCH=0.9774781465530396/76;
 export const SHIELD_LIMITS=Object.freeze({
-  sizePercent:Object.freeze({min:25,max:200,step:5}),
-  position:Object.freeze({min:-1,max:1,step:0.005}),
+  sizePercent:Object.freeze({min:25,max:250,step:5}),
+  position:EQUIPMENT_POSITION_LIMITS,
   rotation:Object.freeze({min:-180,max:180,step:1}),
   distanceInches:Object.freeze({min:-3,max:6,step:0.25}),
   forearmSlideInches:Object.freeze({min:-8,max:8,step:0.25}),
@@ -130,6 +131,14 @@ export function createShieldAttachment(THREE,hand,model,settings){
     );
     socket.quaternion.copy(baseRotation).premultiply(roll);
     socket.scale.setScalar(shield.nativeScale*normalized.sizePercent/100);
+    // Match weapon attachments: source rigs may use centimetres, while the
+    // Workshop and combat supply physical equipment dimensions in metres.
+    let root=hand;while(root&&!root.userData.workshopPhysicalEquipment)root=root.parent;
+    if(root){
+      const inherited=hand.getWorldScale(new THREE.Vector3());
+      const metresToWorld=root.userData.workshopEquipmentMetresToWorld??1;
+      for(const axis of ['x','y','z'])if(Number.isFinite(inherited[axis])&&Math.abs(inherited[axis])>1e-8)socket.scale[axis]*=metresToWorld/Math.abs(inherited[axis]);
+    }
     socket.updateWorldMatrix(true,true);
   }
   update(value);

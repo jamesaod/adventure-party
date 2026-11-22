@@ -74,8 +74,8 @@ console.log('PASS continuous multi-hex speed, pose phase and no catch-up after i
  const movement=fs.readFileSync('js/combat-movement.js','utf8');
  const start=movement.indexOf('let heldCombatMove='),end=movement.indexOf('async function tryPlayerMove(',start);
  const unit={id:'friendly',x:0,y:0,alive:true};let steps=0;
- const ctx={clickMovementRunning:false,game:{active:unit.id,over:false},activePlayerControlledUnit:()=>unit,draw:()=>{},tryPlayerMove:async(dx,dy,options)=>{assert.equal(options.continuous,true);unit.x+=dx;steps++;if(steps===2)vm.runInContext('releaseKeyboardCombatMove()',ctx);}};
- vm.createContext(ctx);vm.runInContext(movement.slice(start,end),ctx);
+ const ctx={isQuickCommandUnit:()=>false,quickCommandRunning:false,clickMovementRunning:false,game:{round:1,active:unit.id,over:false},activePlayerControlledUnit:()=>unit,draw:()=>{},tryPlayerMove:async(dx,dy,options)=>{assert.equal(options.continuous,true);unit.x+=dx;steps++;if(steps===2)vm.runInContext('releaseKeyboardCombatMove()',ctx);}};
+ vm.createContext(ctx);vm.runInContext(movement.slice(movement.indexOf('function combatManualTurnActive'),movement.indexOf('function combatMovementSelectionActive')),ctx);vm.runInContext(movement.slice(start,end),ctx);
  await vm.runInContext('beginKeyboardCombatMove("KeyD",1,0)',ctx);
  assert.equal(steps,2);assert.equal(unit.x,2);assert.equal(unit.walkPresentation,undefined);
 }

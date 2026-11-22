@@ -74,3 +74,5 @@ Persistent notes requested by James. Add new requested follow-ups here; retain c
   - Suggested first proof: one boulder, one giant, one lift/throw sequence and one newly exposed rain-fillable dirt hole. This is a deferred idea, not authorization to implement. References: COMBAT_WET_BASINS.md, COMBAT_PUDDLE_EFFECTS.md, TREE_AS_CLUB.md.
 
 - Local proof added 2026-11-19 after James supplied five Meshy boulders and explicitly chose the pickup/throw proof: see BOULDER_PICKUP_PROOF.md and boulder-pickup-test.html. Asset conversion, stable-object pickup/flight/landing, shallow dirt holes and shared water are implemented in the isolated lab. Production combat integration remains pending; the original idea is not marked complete.
+
+- [ ] **Fire visual pass — requested 20 November 2026:** After the performance pass, improve fire appearance, especially tree fires. Audit trunk/branch/crown attachment, flame silhouette and occlusion, smoke/embers and burn transitions, with GPU overdraw measurements. Performance/cache, Giant armed locomotion and boulder missile-feedback fixes are documented in PERFORMANCE_PASS_2026_11_20.md. Fire appearance remains pending.

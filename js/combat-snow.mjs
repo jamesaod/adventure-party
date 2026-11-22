@@ -1,3 +1,4 @@
+import {createHeatStepper} from './combat-heat-stepper.mjs';
 import {SNOW_PARTICLE_LIMIT,SNOW_KICKUP_LIMIT,snowfallParticleRate} from './combat-snow-density.mjs';
 import {updateSnowKickup,clearSnowKickup} from './combat-snow-kickup.mjs';
 import {createFootprintLayer,clearCorpseDepressions,clearSnowFootprints,setFootprintCells,meltFootprints} from './combat-snow-footprints.mjs?v=giant-snow1';
@@ -14,7 +15,7 @@ import * as THREE from '../assets/vendor/three/three.module.min.js';
 export function createSnowAccumulation(renderer){
  const target=new THREE.WebGLRenderTarget(1024,1024,{depthBuffer:false,stencilBuffer:false});
  const bounds=new THREE.Vector4(-2048,-2048,4096,4096),scene=new THREE.Scene(),camera=new THREE.Camera();
- const coats=createSnowCoatCoverage(),depositionClock=createSnowDepositionClock();let coatGroundReady=false;
+ const heatStepper=createHeatStepper(),coats=createSnowCoatCoverage(),depositionClock=createSnowDepositionClock();let coatGroundReady=false;
  let waterSource=null,waterMaskDirty=true;
  const waterMask=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1,THREE.RGBAFormat);waterMask.minFilter=waterMask.magFilter=THREE.NearestFilter;waterMask.needsUpdate=true;
  const waterGeometry=new THREE.PlaneGeometry(2,2),waterMaterial=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,toneMapped:false,blending:THREE.CustomBlending,blendEquation:THREE.MinEquation,blendEquationAlpha:THREE.MinEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneFactor,uniforms:{mask:{value:waterMask}},vertexShader:'varying vec2 uvMask;void main(){uvMask=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D mask;varying vec2 uvMask;void main(){gl_FragColor=texture2D(mask,uvMask);}'}),waterScene=new THREE.Scene();waterScene.add(new THREE.Mesh(waterGeometry,waterMaterial));
@@ -43,9 +44,10 @@ export function createSnowAccumulation(renderer){
  const meltMesh=new THREE.Mesh(meltGeometry,meltMaterial),meltScene=new THREE.Scene();meltMesh.frustumCulled=false;meltScene.add(meltMesh);
  let hasCoverage=false,surfaceRevision=0;
  let fullFaces=null,heat=[],pendingMelt=[],pendingFeather=[],landed=[];
- function melt(keys,amount){if(amount<=0)return;surfaceRevision++;coats.melt(keys,amount);meltFootprints(keys,amount);meltCorpseSnow(keys,amount);const vertices=[];for(const key of new Set(keys)){snowState.melt(key,amount);const cell=snowState.hexes.get(key);if(cell)for(const t of cell.triangles)for(const p of [t.a,t.b,t.c])vertices.push(p.x,p.y,0);}if(!vertices.length)return;perf.count('snowMeltPasses');meltGeometry.dispose();meltGeometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));meltMaterial.uniforms.amount.value=amount;const old=renderer.getRenderTarget();renderer.setRenderTarget(target);renderer.render(meltScene,camera);renderer.setRenderTarget(old);}
+ function melt(keys,amount){if(amount<=0)return;meltCorpseSnow(keys,amount);if(!hasCoverage&&coats.progress<=0&&!coats.hasDepth)return;surfaceRevision++;coats.melt(keys,amount);meltFootprints(keys,amount);const vertices=[];for(const key of new Set(keys)){snowState.melt(key,amount);const cell=snowState.hexes.get(key);if(cell)for(const t of cell.triangles)for(const p of [t.a,t.b,t.c])vertices.push(p.x,p.y,0);}if(!vertices.length)return;perf.count('snowMeltPasses');meltGeometry.dispose();meltGeometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));meltMaterial.uniforms.amount.value=amount;const old=renderer.getRenderTarget();renderer.setRenderTarget(target);renderer.render(meltScene,camera);renderer.setRenderTarget(old);}
 
  function adjustDepth(inches){
+  if(inches===0)return; // A zero adjustment must not scan/reupload the entire snow field.
   const delta=inches*.0254/SNOW_LAYER_METRES,field=coats.adjustDepth(delta);uploadCoats(field);
   for(const cell of snowState.hexes.values()){const t=cell.triangles[0],x=(t.a.x+t.b.x+t.c.x)/3,y=(t.a.y+t.b.y+t.c.y)/3;cell.amount=Math.min(1,snowDepthMetres(coats.sampleDepthWorld(x,y))/SNOW_LAYER_METRES);}
   adjustCorpseSnow(snowState.hexes,delta);depositionClock.prime(coats.coverage.texels);hasCoverage=coats.progress>0;surfaceRevision++;
@@ -70,7 +72,7 @@ export function createSnowAccumulation(renderer){
  }
  let accumulationClock=0,earnedSnow=0,corpseSnowSeconds=0;
  let particles=[],faces=[],last=0,credit=0,revision=-1,identity=null,ready=false;
- function clear(){if(globalThis.adventurePartySnow){const prior=globalThis.adventurePartySnow.branchClock;globalThis.adventurePartySnow.branchClock={seconds:0,epoch:(prior?.epoch||0)+1};}warmGrains=[];warmGrainTimes.clear();clearSnowKickup();surfaceRevision++;depositionClock.clear();clearSnowFootprints();footprints.update(0,true);resetCorpseSnow();hasCoverage=false;const old=renderer.getRenderTarget(),color=renderer.getClearColor(new THREE.Color()),alpha=renderer.getClearAlpha();renderer.setRenderTarget(target);renderer.setClearColor(0,0);renderer.clear();renderer.setRenderTarget(old);renderer.setClearColor(color,alpha);particles=[];landed=[];batch.clear();coats.clear();credit=0;accumulationClock=0;earnedSnow=0;corpseSnowSeconds=0;snowState.clear();if(fullFaces)snowState.update(fullFaces);ready=true;}
+ function clear(){heatStepper.clear();if(globalThis.adventurePartySnow){const prior=globalThis.adventurePartySnow.branchClock;globalThis.adventurePartySnow.branchClock={seconds:0,epoch:(prior?.epoch||0)+1};}warmGrains=[];warmGrainTimes.clear();clearSnowKickup();surfaceRevision++;depositionClock.clear();clearSnowFootprints();footprints.update(0,true);resetCorpseSnow();hasCoverage=false;const old=renderer.getRenderTarget(),color=renderer.getClearColor(new THREE.Color()),alpha=renderer.getClearAlpha();renderer.setRenderTarget(target);renderer.setClearColor(0,0);renderer.clear();renderer.setRenderTarget(old);renderer.setClearColor(color,alpha);particles=[];landed=[];batch.clear();coats.clear();credit=0;accumulationClock=0;earnedSnow=0;corpseSnowSeconds=0;snowState.clear();if(fullFaces)snowState.update(fullFaces);ready=true;}
  return {setWaterSource(source){waterSource=source;waterMaskDirty=true;},sampleGround:(x,y)=>coats.sampleDepthWorld(x,y),get surfaceRevision(){return `${surfaceRevision}/${snowFootprintRevision()}/${snowShelterRevision()}`;},texture:target.texture,texelSize,footprintTexture:footprints.texture,hasTracksForHex:key=>footprints.hasHex(key),bounds,hexes:snowState.hexes,get hasCoverage(){return hasCoverage;},get coatCoverage(){return coats.coverage;},get coatProgress(){return coats.progress;},get hasDepth(){return coats.hasDepth;},
  scene(id,extent){if(id!==identity){identity=id;clearCorpseDepressions();resetCorpseSnow(true);fullFaces=null;coatGroundReady=false;pendingMelt=[];pendingFeather=[];heat=[];if(extent)bounds.fromArray(extent);
   const width=Math.min(4096,Math.max(512,Math.ceil(bounds.z/256)*512)),height=Math.min(4096,Math.max(512,Math.ceil(bounds.w/256)*512));
@@ -98,7 +100,7 @@ export function createSnowAccumulation(renderer){
  }
  for(const request of pendingMelt)melt(request.keys,request.amount);pendingMelt=[];
  for(const request of pendingFeather){uploadCoats(coats.featherMelt(request.keys,request.radius,request.squash));surfaceRevision++;}pendingFeather=[];
- for(const source of heat)melt(source.keys,1-Math.exp(-source.rate*dt));
+ heatStepper.step(heat,now/1000,melt);
  accumulationClock+=dt;
  // Smaller retained batches spread deposition work across presentation frames.
  if(accumulationClock>=.05){

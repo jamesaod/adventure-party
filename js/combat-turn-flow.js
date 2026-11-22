@@ -123,9 +123,10 @@ async function beginUnitTurn(){
     the active initiative actor. Camera focus is earned by LOS or a successful
     party Listen check during movement.
   */
-  if(actor.controller!=="mob" || mobPositionVisibleToFriendlyParty(actor)){
-    centerCameraOn(actor);
-  }
+  const canFocusActor=actor.controller!=="mob"||mobPositionVisibleToFriendlyParty(actor);
+  const cameraHandled=typeof restoreRangedCameraForTurn==='function'?await restoreRangedCameraForTurn(actor,canFocusActor):false;
+  if(game!==visualCheckGame||game.over||game.turnIndex!==visualCheckTurn)return;
+  if(canFocusActor&&!cameraHandled)centerCameraOn(actor);
 
   refreshTurnBanner();
   updateUi();

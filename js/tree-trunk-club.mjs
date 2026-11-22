@@ -9,7 +9,7 @@ export function harvestedTreeClubScale(lengthMetres,sizePercent=75){
 }
 export const TREE_TRUNK_CLUB={id:'tree-trunk-club',name:'Tree as Club',category:'weapon',slot:'weapon',rules:{catalogWeaponId:'club',baseName:'Club',handsRequired:2,poseProfileId:'two-handed-swing',damageType:'bludgeoning',damageSM:'1d6',damageL:'1d3',attackTypes:['B'],encumbrance:0},physical:{calibratedLengthInches:476.0325893642396,status:'White Oak central trunk at 75% source dimensions; giant carrying capacity remains provisional.'},appearance:{appearanceId:'tree-trunk-club',studioId:'tree-trunk-club',visualClass:'club',representation:'source-gltf-v1',asset:TREE_CLUB_ASSET,attachment:'right-hand',secondaryAttachment:'left-hand',handsRequired:2,poseProfileId:'two-handed-swing',primaryAxis:[0,1,0],grip:[0,0,0],secondaryGrip:[0,.5,0],nativeScale:1,defaultSizePercent:75,position:[.015,.05,.005],rotationDegrees:[-90,0,0],presetRevision:100}};
 export const INDIVIDUAL_TREE_CLUBS=INDIVIDUAL_TREE_CLUB_ASSETS.map(record=>({
- ...TREE_TRUNK_CLUB,id:record.id,name:record.name,tree:record,
+ ...TREE_TRUNK_CLUB,id:record.id,name:record.name.replace(/\bTree\s+\d+\s+Club\b/g,'Tree Club'),tree:record,
  physical:{calibratedLengthInches:record.lengthMetres/.0254,status:'Individual SpeedTree trunk at standing-tree combat scale.'},
  appearance:{...TREE_TRUNK_CLUB.appearance,appearanceId:record.id,studioId:record.id,asset:record.asset,
  runtimeAsset:{sha256:record.sha256},defaultSizePercent:100,secondaryGrip:record.secondaryGrip,inchesPerLocalUnit:1/.0254}

@@ -11,11 +11,12 @@ export function canopySample(x,y){
 }
 export function canopyPlacements(face,tuning,hash,contains){
  if(!tuning.canopyEnabled||!face.grass||face.snowEligible<=0||face.points.length<3)return [];
+ const step=tuning.fastGroundCover?.26:CANOPY_STEP;
  const unit=face.grassUnit||128/3,squash=face.grassSquash||.568329,p=face.points,out=[];
- const x0=Math.floor(Math.min(...p.map(v=>v.x/unit))/CANOPY_STEP),x1=Math.ceil(Math.max(...p.map(v=>v.x/unit))/CANOPY_STEP);
- const y0=Math.floor(Math.min(...p.map(v=>v.y/(unit*squash)))/CANOPY_STEP),y1=Math.ceil(Math.max(...p.map(v=>v.y/(unit*squash)))/CANOPY_STEP);
+ const x0=Math.floor(Math.min(...p.map(v=>v.x/unit))/step),x1=Math.ceil(Math.max(...p.map(v=>v.x/unit))/step);
+ const y0=Math.floor(Math.min(...p.map(v=>v.y/(unit*squash)))/step),y1=Math.ceil(Math.max(...p.map(v=>v.y/(unit*squash)))/step);
  for(let gx=x0;gx<=x1;gx++)for(let gy=y0;gy<=y1;gy++){
-  const mx=(gx+.1+.8*hash(gx,gy,80))*CANOPY_STEP,my=(gy+.1+.8*hash(gx,gy,81))*CANOPY_STEP,x=mx*unit,y=my*unit*squash,c=canopySample(mx,my);
+  const mx=(gx+.1+.8*hash(gx,gy,80))*step,my=(gy+.1+.8*hash(gx,gy,81))*step,x=mx*unit,y=my*unit*squash,c=canopySample(mx,my);
   if(hash(gx,gy,82)>=c.coverage||!contains(p,x,y))continue;
   if(tuning.groundWater?.(x,y,unit,squash)>.02)continue;
   if(tuning.grassCoverage&&hash(gx,gy,83)>=tuning.grassCoverage(x,y,unit,squash))continue;

@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';import vm from 'node:vm';
+const source=fs.readFileSync('js/adventure-party.js','utf8');let now=0,reduced=false,callbacks=[];
+const c=vm.createContext({game:{},performance:{now:()=>now},matchMedia:()=>({matches:reduced}),requestCombatAnimationTick:f=>{callbacks.push(f);return f;},cancelCombatAnimationTick:f=>{callbacks=callbacks.filter(x=>x!==f);},draw(){},hoverHex:null,document:{getElementById:()=>null}});
+vm.runInContext(source.slice(source.indexOf('let battlefieldZoom=1;'),source.indexOf('// Battlefield text size')),c);
+const value=expression=>vm.runInContext(expression,c),step=t=>{now=t;const list=callbacks;callbacks=[];list.forEach(f=>f(t));};
+c.changeBattlefieldZoom(1);assert.equal(value('battlefieldZoom'),1);step(90);assert(value('battlefieldZoom')>1&&value('battlefieldZoom')<1.1);step(180);assert.equal(value('battlefieldZoom'),1.1);
+c.changeBattlefieldZoom(1);c.changeBattlefieldZoom(1);step(360);assert.equal(value('battlefieldZoom'),1.3);
+c.rotateBattlefield(1);step(560);assert(value('battlefieldRotation')>5&&value('battlefieldRotation')<6);step(760);assert.equal(value('battlefieldRotation'),0);
+reduced=true;c.changeBattlefieldZoom(-1);step(761);assert.equal(value('battlefieldZoom'),1.2);
+c.rotateBattlefield(1);c.game={};step(762);assert.equal(value('battlefieldRotation'),0,'Old scene cannot continue rotating');
+console.log('PASS shared-scheduler zoom/rotation, repeated input, reduced motion and scene cancellation');

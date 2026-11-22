@@ -1,3 +1,22 @@
+// Water costs use stable channel depth, never animated ripples. No swimming.
+function combatWadingHeight(unit){
+ const inches=Number(unit?.heightInches)>0?Number(unit.heightInches):72;
+ const effect=typeof getUnitEffect==='function'?getUnitEffect(unit,'enlarge'):null;
+ return inches*.0254*Math.max(1,Number(effect?.data?.sizeMultiplier)||Number(effect?.data?.damageMultiplier)||1);
+}
+function combatWadingCost(depth,height){const ratio=Math.max(0,depth)/height;return ratio>=1?Infinity:ratio>=.8?3:ratio>=.5?2:ratio>=.25?1.5:1;}
+function combatWaterStepCost(unit,from,to,facing=null){
+ if(!unit||typeof combatGpu==='undefined'||!combatGpu?.streamSample)return 1;
+ const height=combatWadingHeight(unit),offsets=typeof footprintOffsetsForFacing==='function'?footprintOffsetsForFacing(unit,facing??facingDirectionIndex(unit)):[{x:0,y:0}];let cost=1;
+ for(const offset of offsets)for(let i=0;i<=8;i++){
+  const t=i/8,p=worldPointForHex(from.x+(to.x-from.x)*t+offset.x,from.y+(to.y-from.y)*t+offset.y);
+  if(typeof isIndoorWorldPoint==='function'&&isIndoorWorldPoint(p))continue;
+  cost=Math.max(cost,combatWadingCost(combatGpu.streamSample(p.x,p.y).water||0,height));
+ }
+ return cost;
+}
+function combatWaterRevision(){return typeof combatGpu==='undefined'?0:combatGpu?.waterMovementRevision||0;}
+
 // Tactical selection is contextual; movement remains authoritative on integer hexes.
 let clickMovementRunning=false;
 function combatManualTurnActive(){
@@ -22,20 +41,21 @@ function combatGridHexInRange(x,y){
  return rangedAiRangeBandFrom(unit,unit,cell).band!=='OUT';
 }
 function combatReachableMovement(unit){
- const budget=Math.max(0,Math.floor((unit.move||0)-(unit.turnMoves||0)));
- const signature=[game.treeFallRevision,treeFallEntries().map(({state})=>oakDebrisSettled(state)).join(','),game.oakFallTest,game.oakFallTest?.startedAt,(typeof oakDebrisSettled==='function'?oakDebrisSettled(game.oakFallTest):game.oakFallTest?.settled),unit.id,unit.x,unit.y,unit.facingHex,budget,...allUnits().map(u=>[u.id,u.x,u.y,u.facingHex,u.alive,u.fled].join(':'))].join('|');
+ const budget=Math.max(0,(unit.move||0)-(unit.turnMoves||0));
+ const signature=[combatWaterRevision(),combatWadingHeight(unit),game.treeFallRevision,treeFallEntries().map(({state})=>oakDebrisSettled(state)).join(','),game.oakFallTest,game.oakFallTest?.startedAt,(typeof oakDebrisSettled==='function'?oakDebrisSettled(game.oakFallTest):game.oakFallTest?.settled),unit.id,unit.x,unit.y,unit.facingHex,budget,...allUnits().map(u=>[u.id,u.x,u.y,u.facingHex,u.alive,u.fled].join(':'))].join('|');
  const cache=combatReachableMovement.cache;
  if(cache&&cache.game===game&&cache.signature===signature&&cache.walls===architecturalWalls)return cache.cells;
- const start={x:unit.x,y:unit.y,facingHex:facingDirectionIndex(unit),steps:0,parent:null},queue=[start],cells=new Map(),seen=new Set();
+ const start={x:unit.x,y:unit.y,facingHex:facingDirectionIndex(unit),steps:0,parent:null},queue=[start],cells=new Map(),seen=new Map();
  const rotates=unitFootprintDefinition(unit).rotates;
  for(let i=0;i<queue.length&&i<24000;i++){
-  const node=queue[i],id=key(node.x,node.y);if(!cells.has(id))cells.set(id,node);
+  let best=i;for(let j=i+1;j<queue.length;j++)if(queue[j].steps<queue[best].steps)best=j;[queue[i],queue[best]]=[queue[best],queue[i]];
+  const node=queue[i],id=key(node.x,node.y);if(!cells.has(id)||cells.get(id).steps>node.steps)cells.set(id,node);
   if(node.steps>=budget)continue;
   for(let facing=0;facing<HEX_DIRS.length;facing++){
-   const d=HEX_DIRS[facing],next={x:node.x+d.x,y:node.y+d.y,facingHex:rotates?facing:node.facingHex,steps:node.steps+1,parent:node};
+   const d=HEX_DIRS[facing],next={x:node.x+d.x,y:node.y+d.y,facingHex:rotates?facing:node.facingHex,steps:node.steps+combatWaterStepCost(unit,node,{x:node.x+d.x,y:node.y+d.y},rotates?facing:node.facingHex),parent:node};
    const state=key(next.x,next.y)+':'+next.facingHex;
-   if(seen.has(state)||unitTransitionBlocked(unit,node,next,next.facingHex))continue;
-   seen.add(state);queue.push(next);
+   if(next.steps>budget||(seen.get(state)??Infinity)<=next.steps||unitTransitionBlocked(unit,node,next,next.facingHex))continue;
+   seen.set(state,next.steps);queue.push(next);
   }
  }
  combatReachableMovement.cache={game,signature,walls:architecturalWalls,cells};return cells;
@@ -66,7 +86,7 @@ function combatWalkCurveClear(unit,curve,facing){
   for(const o of offsets)for(let k=0;k<9;k++){
    const angle=k*Math.PI/4,dy=k===8?0:Math.sin(angle)*radius/.8660254,dx=k===8?0:Math.cos(angle)*radius-dy/2;
    const q={x:p.x+o.x+dx,y:p.y+o.y+dy},cell=roundedMovementHex(q);
-   if(!inside(cell.x,cell.y)||isWall(cell.x,cell.y)||isFirBlockedHex(cell.x,cell.y,unit)||occupiedByAnyUnit(cell.x,cell.y,unit.id))return false;
+   if(combatWaterStepCost(unit,q,q)>1||!inside(cell.x,cell.y)||isWall(cell.x,cell.y)||isFirBlockedHex(cell.x,cell.y,unit)||occupiedByAnyUnit(cell.x,cell.y,unit.id))return false;
    if(architecturalWallBlocksWorldLine(worldPointForHex(p.x+o.x,p.y+o.y),worldPointForHex(q.x,q.y),'movement'))return false;
    if(k===8&&previous&&typeof oakDebrisBlocksStep==='function'&&oakDebrisBlocksStep({x:previous.x+o.x,y:previous.y+o.y},{x:p.x+o.x,y:p.y+o.y},unit))return false;
    if(previous&&architecturalWallBlocksWorldLine(worldPointForHex(previous.x+o.x+dx,previous.y+o.y+dy),worldPointForHex(q.x,q.y),'movement'))return false;
@@ -80,7 +100,7 @@ function prepareCombatWalkPath(unit,path,maxSteps=path.length-1){
  if(route.length<2)return route;
  // Rounding is conservative for rotating large footprints: preserve their
  // validated turn locations until a continuous turning footprint is available.
- const rotating=unitFootprintDefinition(unit).rotates;
+ const rotating=unitFootprintDefinition(unit).rotates||route.slice(1).some((p,i)=>combatWaterStepCost(unit,route[i],p)>1);
  for(const strength of (rotating?[0]:[.32,.24,.16,.08,0])){
   const points=route.map((p,i)=>i&&i<route.length-1?{x:p.x+strength*(route[i-1].x+route[i+1].x-2*p.x),y:p.y+strength*(route[i-1].y+route[i+1].y-2*p.y)}:{x:p.x,y:p.y});
   let clear=true;
@@ -275,6 +295,7 @@ function unitTransitionBlocked(unit,from,to,facingHex=null){
   const destinationFacing=Number.isInteger(facingHex) ? facingHex
     : rotates && (from.x!==to.x || from.y!==to.y) ? hexDirectionIndexToward(from,to)
     : fromFacing;
+  if(!Number.isFinite(combatWaterStepCost(unit,from,to,destinationFacing)))return true;
   if(!canUnitStandAt(unit,to.x,to.y,destinationFacing)) return true;
   if(rotates && !canUnitRotateAt(unit,from.x,from.y,destinationFacing,fromFacing)) return true;
 
@@ -285,7 +306,7 @@ function unitTransitionBlocked(unit,from,to,facingHex=null){
 
 function pathToNearestRangedFiringHex(unit,{avoidThreatened=true}={}){
   if(!unit?.alive || unit.fled || !unit.rangedWeapon) return null;
-  if(unitFootprintDefinition(unit).rotates){
+  if(unit){
     const result=searchRotatingFootprintPath(unit,unit,{
       goal:proxy=>!(avoidThreatened && rangedAiPositionThreatened(proxy,proxy)) && bestRangedAiTargetFrom(proxy,proxy)
     });
@@ -369,7 +390,7 @@ async function animateAiAlongPath(unit,path,maxSteps){
     unit,
     steps,
     ()=>path[index++] || null,
-    105
+    105,maxSteps
   );
 
   return steps;
@@ -378,14 +399,14 @@ async function animateAiAlongPath(unit,path,maxSteps){
 // Held keyboard movement uses the same continuous segment clock as AI paths.
 let heldCombatMove=null,keyboardCombatMoveRunning=false;
 async function beginKeyboardCombatMove(code,dx,dy){
-  if(clickMovementRunning)return;
+  if(!combatManualTurnActive()||clickMovementRunning)return;
   heldCombatMove={code,dx,dy};
   if(keyboardCombatMoveRunning)return;
   const unit=activePlayerControlledUnit(),session=game;
   if(!unit)return;
   keyboardCombatMoveRunning=true;
   try{
-    while(heldCombatMove && game===session && !game.over && game.active===unit.id && unit.alive){
+    while(heldCombatMove && combatManualTurnActive() && game===session && !game.over && game.active===unit.id && unit.alive){
       const direction=heldCombatMove,x=unit.x,y=unit.y;
       await tryPlayerMove(direction.dx,direction.dy,{continuous:true});
       if(unit.x===x && unit.y===y)break;
@@ -408,7 +429,7 @@ async function tryPlayerMove(dx,dy,{continuous=false,walkCurve=null}={}){
 
   const nx=p.x+dx;
   const ny=p.y+dy;
-  const moveCost=1;
+  const moveCost=combatWaterStepCost(p,p,{x:nx,y:ny},hexDirectionIndexToward(p,{x:nx,y:ny}));
 
   if(isWall(nx,ny) || architecturalWallBlocksStep(p,{x:nx,y:ny})){ log("Movement blocked by wall.","system"); return; }
 
@@ -430,6 +451,7 @@ async function tryPlayerMove(dx,dy,{continuous=false,walkCurve=null}={}){
     return;
   }
 
+  if(!Number.isFinite(moveCost)){log("Water is too deep to walk through.","system");return;}
   if(occupiedByAnyUnit(nx,ny,p.id)){ log("That hex is occupied.","system"); return; }
   if(unitTransitionBlocked(p,p,{x:nx,y:ny})){
     log("Movement blocked: the complete footprint cannot turn or fit there.","system");
@@ -507,15 +529,17 @@ function passableForPath(x,y,mover,target){
 }
 
 function searchRotatingFootprintPath(mover,start,{goal=null,score=null,maxSteps=Infinity}={}){
+  const rotates=unitFootprintDefinition(mover).rotates;
   const first={x:start.x,y:start.y,facingHex:facingDirectionIndex(mover),steps:0};
   const nodeKey=node=>`${node.x},${node.y},${node.facingHex}`;
   const queue=[first];
-  const seen=new Set([nodeKey(first)]);
+  const seen=new Map([[nodeKey(first),0]]);
   const parents=new Map();
   let best=first;
   let bestScore=score ? score({...mover,...first}) : Infinity;
   let value=null;
   for(let cursor=0;cursor<queue.length && cursor<24000;cursor++){
+    let bestIndex=cursor;for(let j=cursor+1;j<queue.length;j++)if(queue[j].steps<queue[bestIndex].steps)bestIndex=j;[queue[cursor],queue[bestIndex]]=[queue[bestIndex],queue[cursor]];
     const current=queue[cursor];
     const proxy={...mover,...current};
     const match=goal?.(proxy);
@@ -527,10 +551,10 @@ function searchRotatingFootprintPath(mover,start,{goal=null,score=null,maxSteps=
     if(current.steps>=maxSteps) continue;
     for(let facing=0;facing<HEX_DIRS.length;facing++){
       const dir=HEX_DIRS[facing];
-      const next={x:current.x+dir.x,y:current.y+dir.y,facingHex:facing,steps:current.steps+1};
+      const next={x:current.x+dir.x,y:current.y+dir.y,facingHex:rotates?facing:current.facingHex,steps:current.steps+combatWaterStepCost(mover,current,{x:current.x+dir.x,y:current.y+dir.y},facing)};
       const id=nodeKey(next);
-      if(seen.has(id) || unitTransitionBlocked(mover,current,next,facing)) continue;
-      seen.add(id);
+      if(next.steps>maxSteps||(seen.get(id)??Infinity)<=next.steps || unitTransitionBlocked(mover,current,next,facing)) continue;
+      seen.set(id,next.steps);
       parents.set(id,current);
       queue.push(next);
     }
@@ -543,7 +567,7 @@ function searchRotatingFootprintPath(mover,start,{goal=null,score=null,maxSteps=
 }
 
 function pathToAdjacent(start,target,mover){
-  if(mover && unitFootprintDefinition(mover).rotates){
+  if(mover){
     return searchRotatingFootprintPath(mover,start,{goal:proxy=>canMeleeReach(proxy,target)}).path;
   }
   if(canMeleeReach(start,target)){
@@ -816,7 +840,7 @@ function pathToClosestReachable(start,target,mover,maxSteps){
 
 async function clickPathStep(targetHex){
  const p=activePlayerControlledUnit(),session=game;
- if(game?.over||!p||game.active!==p.id||!p.alive||aimMode||clickMovementRunning||p.walkPresentation||isCombatActionPauseActive())return;
+ if(!combatManualTurnActive()||game?.over||!p||game.active!==p.id||!p.alive||aimMode||clickMovementRunning||p.walkPresentation||isCombatActionPauseActive())return;
  const enemy=enemyAtHex(targetHex.x,targetHex.y);
  if(enemy&&canMeleeReach(p,enemy)){
   const contact=occupiedHexes(enemy).find(c=>hexDistance(p,c)===1&&!architecturalWallBlocksStep(p,c));
@@ -831,7 +855,7 @@ async function clickPathStep(targetHex){
  clickMovementRunning=true;
  try{
   for(const next of route.slice(1)){
-   if(game!==session||game.over||game.active!==p.id||!p.alive||p.fled||aimMode)break;
+   if(!combatManualTurnActive()||game!==session||game.over||game.active!==p.id||!p.alive||p.fled||aimMode)break;
    if(unitTransitionBlocked(p,p,next,next.facingHex))break;
    const x=p.x,y=p.y;
    await tryPlayerMove(next.x-x,next.y-y,{continuous:true,walkCurve:next.walkCurve});
@@ -897,7 +921,8 @@ function fleeStep(unit,threat){
   return options[0] || null;
 }
 
-async function animateEntitySteps(entity,steps,stepProvider,delay=145){
+async function animateEntitySteps(entity,steps,stepProvider,delay=145,movementBudget=steps){
+  let spent=0;movementBudget=Math.min(movementBudget,Number.isFinite(entity.move)?Math.max(0,entity.move-(entity.turnMoves||0)):movementBudget);
   try{
   const senseContext=createHiddenMobMovementSenseContext();
 
@@ -916,6 +941,8 @@ async function animateEntitySteps(entity,steps,stepProvider,delay=145){
       return false;
     }
 
+    const waterCost=next.escape?1:combatWaterStepCost(entity,entity,next);
+    if(!Number.isFinite(waterCost)||spent+waterCost>movementBudget)return false;
     if(next.escape){
       /*
         The edge-crossing attempt is itself leaving a threatened hex,
@@ -1014,6 +1041,7 @@ async function animateEntitySteps(entity,steps,stepProvider,delay=145){
 
 
     if(!entity.alive||game.over)return false;
+    spent+=waterCost;entity.turnMoves=(entity.turnMoves||0)+waterCost;
     entity.x=next.x;
     entity.y=next.y;
 
@@ -1074,6 +1102,7 @@ async function animateEntitySteps(entity,steps,stepProvider,delay=145){
 }
 
 async function animateMobAlongPath(mob,path,maxSteps){
+  let spent=0;const budget=Math.min(maxSteps,Number.isFinite(mob.move)?Math.max(0,mob.move-(mob.turnMoves||0)):maxSteps);
   path=prepareCombatWalkPath(mob,path,maxSteps);
   try{
   const steps=Math.min(maxSteps,Math.max(0,path.length-1));
@@ -1082,6 +1111,8 @@ async function animateMobAlongPath(mob,path,maxSteps){
   for(let i=1;i<=steps;i++){
     if(game.over || !mob.alive || mob.fled) return false;
 
+    const waterCost=combatWaterStepCost(mob,mob,path[i]);
+    if(!Number.isFinite(waterCost)||spent+waterCost>budget)return false;
     if(unitTransitionBlocked(mob,mob,path[i])) return false;
 
     const canLeave=await performLeavingHexFreeAttacks(mob,path[i],()=>{if(unitTransitionBlocked(mob,mob,path[i]))return false;updateFacingForStep(mob,path[i].x-mob.x,path[i].y-mob.y);return mobMovementPresentationMode(mob,path[i],senseContext)==='visible'?presentWalkTestStep(mob,path[i],true):true;});
@@ -1106,6 +1137,7 @@ async function animateMobAlongPath(mob,path,maxSteps){
 
 
     if(!mob.alive||game.over)return false;
+    spent+=waterCost;mob.turnMoves=(mob.turnMoves||0)+waterCost;
     mob.x=path[i].x;
     mob.y=path[i].y;
 

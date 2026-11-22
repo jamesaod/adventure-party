@@ -1,3 +1,4 @@
+import {installBranchPatchWater} from "./branch-patch-water.mjs";
 import * as T from '../assets/vendor/three/three.module.min.js';
 // Baked once per specimen/limb, reused for every fall. No frame-time readback.
 export const DEBRIS_PATCH_SEGMENTS=8,DEBRIS_FLATTEN=.12;
@@ -24,6 +25,7 @@ export function bakeDebrisPatch(renderer,mesh,rest,size=256){
  const map=new T.DataTexture(color,size,size);map.colorSpace=T.SRGBColorSpace;map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter;map.generateMipmaps=true;map.needsUpdate=true;
  const relief=new T.DataTexture(height,size,size);relief.magFilter=relief.minFilter=T.LinearFilter;relief.needsUpdate=true;
  const patch=new T.Mesh(debrisPatchGeometry(box,height,size),new T.MeshStandardMaterial({map,bumpMap:relief,bumpScale:h*DEBRIS_FLATTEN,roughness:1,alphaTest:.15,side:T.DoubleSide}));
- patch.name='Settled_branch_patch';patch.userData.debrisPatch=true;patch.visible=false;patch.receiveShadow=true;patch.castShadow=false;patch.frustumCulled=false;
+ installBranchPatchWater(patch.material);patch.name='Settled_branch_patch';patch.userData.debrisPatch=true;patch.visible=false;patch.receiveShadow=true;patch.castShadow=false;patch.frustumCulled=false;
  return patch;
 }
+

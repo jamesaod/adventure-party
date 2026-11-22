@@ -7,12 +7,25 @@ export function isWorkshopLocomotionClip(draft,clip){
 }
 
 // Root travel belongs to combat movement. Preserve authored limb translations.
-export function removeWorkshopRootTravel(clip, model) {
+export function removeWorkshopRootTravel(clip, model, {locomotion=false}={}) {
  const roots=new Set([model.uuid]);
  model.traverse(node=>{if(node.isBone&&!node.parent?.isBone)roots.add(node.uuid);});
  for(const track of clip.tracks){
   if(!track.name.endsWith('.position')||!roots.has(track.name.slice(0,-9)))continue;
   for(let i=0;i<track.values.length;i+=3){track.values[i]=track.values[0];track.values[i+2]=track.values[2];}
+ }
+ // CC5 stores locomotion beneath a separate root. Remove cycle drift only.
+ if(locomotion){
+  const hips=semanticBoneMap(model).get('hips');
+  const track=hips&&clip.tracks.find(t=>t.name===hips.uuid+'.position');
+  if(track&&track.times.length>1&&hips.parent){
+   hips.parent.updateWorldMatrix(true,false);
+   const matrix=hips.parent.matrixWorld,inverse=matrix.clone().invert(),first=model.position.clone().fromArray(track.values,0).applyMatrix4(matrix),last=model.position.clone().fromArray(track.values,track.values.length-3).applyMatrix4(matrix);
+   const drift=last.sub(first);drift.y=0;
+   const local=first.clone().add(drift).applyMatrix4(inverse).sub(first.clone().applyMatrix4(inverse));
+   const begin=track.times[0],duration=track.times[track.times.length-1]-begin;
+   if(duration>0)for(let i=0;i<track.times.length;i++){const t=(track.times[i]-begin)/duration;track.values[i*3]-=local.x*t;track.values[i*3+1]-=local.y*t;track.values[i*3+2]-=local.z*t;}
+  }
  }
  return clip;
 }
@@ -54,3 +67,4 @@ export function createWorkshopGrounding(THREE,model,group){
   }
  };
 }
+

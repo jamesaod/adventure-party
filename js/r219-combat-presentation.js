@@ -172,7 +172,8 @@ function r219AutomatedStepDelay(mode,baseDelay){
     : delay;
 }
 
-AdventurePartyCombatServices.register('animateEntitySteps','r219-combat-presentation.js:174:animateEntitySteps',async function(entity,steps,stepProvider,delay=145){
+AdventurePartyCombatServices.register('animateEntitySteps','r219-combat-presentation.js:174:animateEntitySteps',async function(entity,steps,stepProvider,delay=145,movementBudget=steps){
+  let spent=0;movementBudget=Math.min(movementBudget,Number.isFinite(entity.move)?Math.max(0,entity.move-(entity.turnMoves||0)):movementBudget);
   try{
   const senseContext=createHiddenMobMovementSenseContext();
 
@@ -191,6 +192,8 @@ AdventurePartyCombatServices.register('animateEntitySteps','r219-combat-presenta
       return false;
     }
 
+    const waterCost=next.escape?1:(typeof combatWaterStepCost==='function'?combatWaterStepCost(entity,entity,next):1);
+    if(!Number.isFinite(waterCost)||spent+waterCost>movementBudget)return false;
     if(next.escape){
       const canLeave=await performLeavingHexFreeAttacks(
         entity,
@@ -300,6 +303,7 @@ AdventurePartyCombatServices.register('animateEntitySteps','r219-combat-presenta
     // presentation before committing the integer gameplay coordinates.
 
 
+    spent+=waterCost;entity.turnMoves=(entity.turnMoves||0)+waterCost;
     entity.x=next.x;
     entity.y=next.y;
 
@@ -368,6 +372,7 @@ AdventurePartyCombatServices.register('animateEntitySteps','r219-combat-presenta
 });
 
 AdventurePartyCombatServices.register('animateMobAlongPath','r219-combat-presentation.js:370:animateMobAlongPath',async function(mob,path,maxSteps){
+  let spent=0;const budget=Math.min(maxSteps,Number.isFinite(mob.move)?Math.max(0,mob.move-(mob.turnMoves||0)):maxSteps);
   path=prepareCombatWalkPath(mob,path,maxSteps);
   try{
   const steps=
@@ -380,6 +385,8 @@ AdventurePartyCombatServices.register('animateMobAlongPath','r219-combat-present
       return false;
     }
 
+    const waterCost=typeof combatWaterStepCost==='function'?combatWaterStepCost(mob,mob,path[i]):1;
+    if(!Number.isFinite(waterCost)||spent+waterCost>budget)return false;
     if(unitTransitionBlocked(mob,mob,path[i])){
       return false;
     }
@@ -409,6 +416,7 @@ AdventurePartyCombatServices.register('animateMobAlongPath','r219-combat-present
 
 
 
+    spent+=waterCost;mob.turnMoves=(mob.turnMoves||0)+waterCost;
     mob.x=path[i].x;
     mob.y=path[i].y;
 

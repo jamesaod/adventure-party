@@ -46,3 +46,14 @@ assert(!isWorkshopLocomotionClip({assignments:{}},{id:'attack',name:'Great Sword
 for(let loop=0;loop<4;loop++)for(const y of [-3,-1,0,2,0]){grounding.reset();hips.position.y=y;grounding.apply();assert(Math.abs(feet[0].getWorldPosition(point).y-4)<1e-6);}
 grounding.reset();assert.equal(model.position.y,0);
 console.log('PASS saved Great Sword Walk identification, armed walk assignment, and repeated below-ground/root-loop correction without drift');
+
+// Nested CC5 hips are Z-up in their parent's frame: preserve height and sway,
+// remove only net horizontal cycle travel, and do not alter action clips.
+const ccModel=new THREE.Group(),ccRoot=new THREE.Bone(),ccHip=new THREE.Bone();ccRoot.name='RL_BoneRoot';ccHip.name='CC_Base_Hip';ccModel.add(ccRoot);ccRoot.add(ccHip);ccRoot.rotation.x=-Math.PI/2;ccModel.updateMatrixWorld(true);
+const ccClip=new THREE.AnimationClip('Great Sword Walk',1,[new THREE.VectorKeyframeTrack(ccHip.uuid+'.position',[0,.5,1],[0,0,40,20,-30,43,35,-72,40])]);
+const untouched=ccClip.clone();removeWorkshopRootTravel(untouched,ccModel);assert.deepEqual([...untouched.tracks[0].values],[...ccClip.tracks[0].values],'Non-locomotion actions preserve hip translations');
+removeWorkshopRootTravel(ccClip,ccModel,{locomotion:true});const values=ccClip.tracks[0].values;
+for(const k of [0,1])assert(Math.abs(values[k]-values[6+k])<1e-5,'No horizontal jump at cycle reset');
+assert(Math.abs(values[5]-43)<1e-5,'Vertical bob is preserved in parent-local Z');
+assert(Math.abs(values[3]-2.5)<1e-5&&Math.abs(values[4]-6)<1e-5,'Cyclic sway is preserved');
+console.log('PASS nested CC5 locomotion drift, Z-up vertical motion, sway and action isolation');
