@@ -113,3 +113,10 @@ assets/combat-units/
 /assets/source-equipment/orc-shield/meshy-orc-shield-front.png
 /assets/source-equipment/orc-quiver/meshy-orc-quiver-front.png
 /assets/source-equipment/elf-quiver/meshy-elf-quiver-front.png
+
+# Full-resolution source reference cards archived in Proton
+/assets/source-equipment/axe-1/*.png
+/assets/source-equipment/longbow-1/*.png
+/assets/source-equipment/spear-1/*.png
+/assets/source-equipment/voulge-guisarme-1/*.png
+/assets/source-equipment/voulge-guisarme-concept/*.png

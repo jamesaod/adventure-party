@@ -1,3 +1,4 @@
+import {MESHY_WEAPONS_1} from './meshy-weapons-1-assets.mjs';
 import {LOW_POLY_WEAPON_ASSETS as assets} from './low-poly-weapon-assets.mjs';
 export const WEAPON_MODEL_REVISION=100;
 // Unit-length +Y assets. Native lengths use the existing Studio calibration.
@@ -42,6 +43,25 @@ export function installLowPolyWeapons(catalog){
    ...(hands===2&&!bow&&id!=='crossbow'?{secondaryGrip:[0,Math.max(.04,gripY-.12),0]}:{}),
    ...(bow?{drawnAsset:assets[mesh+'_1'].asset,attachmentHand:'left'}:{}),
    ...(id==='flaming-sword-5'||id==='long-sword'?{flameSpan:{base:[0,.29,0],tip:[0,.98,0]}}:{})};
+ }
+ // User-authored 1.0 equipment; retain older weapon IDs and saved fits.
+ for(const [id,name,base,length,grip] of [['spear-1','1.0 Spear','spear',91.7,.35],['axe-1','1.0 Axe','battle-axe',30,.18]]){
+  const item=add(id,name,base,{handsRequired:1});const a=MESHY_WEAPONS_1[id];
+  item.physical={authoredLengthInches:id==='axe-1'?30:null,calibratedLengthInches:length,status:id==='axe-1'?'User specified 30 inches.':'Provisional existing spear length; user may adjust.'};
+  item.appearance={appearanceId:id,studioId:id,visualClass:base==='spear'?'spear':'battle-axe',representation:'source-gltf-v1',asset:`assets/models/weapons/meshy-1/${id}.glb`,runtimeAsset:a,source:{originalFilename:a.originalFilename,originalSha256:a.originalSha256},attachment:'right-hand',handsRequired:1,poseProfileId:base==='spear'?'one-handed-thrust':'one-handed-swing',primaryAxis:[0,1,0],grip:[0,grip,0],nativeScale:length/77.8,defaultSizePercent:100,position:[.015,.05,.005],rotationDegrees:[-90,0,0],presetRevision:WEAPON_MODEL_REVISION};
+ }
+ {
+  const id='voulge-guisarme-1',a=MESHY_WEAPONS_1[id];
+  const item=add(id,'1.0 Voulge-Guisarme','lucerne-hammer',{catalogWeaponId:null,baseName:'Guisarme-voulge',handsRequired:2,damageSM:'2d4',damageL:'2d4',damageType:'piercing/slashing',encumbrance:15,cost:'8 gp',size:'L',speedFactor:10,setAgainstCharge:false});
+  item.physical={authoredLengthInches:null,calibratedLengthInches:84,status:'Provisional 7-foot fit; adjust size and grip per model.'};
+  item.appearance={...item.appearance,appearanceId:id,studioId:id,asset:`assets/models/weapons/meshy-1/${id}.glb`,runtimeAsset:a,source:{originalFilename:a.originalFilename,originalSha256:a.originalSha256},representation:'source-gltf-v1',handsRequired:2,poseProfileId:'two-handed-swing',primaryAxis:[0,1,0],grip:[0,.35,0],secondaryGrip:[0,.20,0],nativeScale:84/77.8,rotationDegrees:[-90,0,0],presetRevision:WEAPON_MODEL_REVISION};
+ }
+ {
+  const id='longbow-1',a=MESHY_WEAPONS_1[id];
+  const item=add(id,'1.0 Longbow','longbow');
+  item.physical={authoredLengthInches:null,calibratedLengthInches:70,status:'Provisional 70-inch longbow; grip and scale remain adjustable.'};
+  item.appearance={...item.appearance,appearanceId:id,studioId:id,asset:`assets/models/weapons/meshy-1/${id}.glb`,runtimeAsset:a,source:{originalFilename:a.originalFilename,originalSha256:a.originalSha256},grip:a.grip,nativeScale:70/77.8,attachment:'left-hand',attachmentHand:'left',poseProfileId:'bow',presetRevision:WEAPON_MODEL_REVISION};
+  delete item.appearance.drawnAsset;
  }
  catalog['arrow']={id:'arrow',name:'Arrow',category:'item',slot:'inventory',rules:{catalogWeaponId:'arrows',damageSM:'1d6',damageL:'1d6'},appearance:null,modelAsset:assets.arrow_1.asset};
  catalog['empty-quiver']={id:'empty-quiver',name:'Empty Quiver',category:'item',slot:'inventory',rules:{},appearance:null,modelAsset:assets.quiver.asset};

@@ -1,0 +1,24 @@
+{
+  "bytes": 22492076,
+  "sha256": "3dc48f02fdd9b0c2c1e4d4d777e9a260c9ae2edf5590d2b35764326b45d51ce7",
+  "triangles": 2328,
+  "textureResolution": [
+    4096,
+    4096
+  ],
+  "bounds": {
+    "min": [
+      -0.1749849021434784,
+      0.0,
+      -0.03826115280389786
+    ],
+    "max": [
+      0.1749849021434784,
+      1.0,
+      0.03826115280389786
+    ]
+  },
+  "originalFilename": "Meshy_AI_medieval_battle_axe_1123000534_image-to-3d-texture_fbx.zip",
+  "originalBytes": 46692968,
+  "originalSha256": "f82f609a9d0850d16b7c8d0dd6989cd291c59c2071a60115f6f06fcfb28756c0"
+}

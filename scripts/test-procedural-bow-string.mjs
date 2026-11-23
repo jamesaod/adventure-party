@@ -6,8 +6,8 @@ registerHooks({resolve(specifier,context,next){return specifier==='three'?{url:n
 const {GLTFLoader}=await import('../assets/vendor/three/addons/loaders/GLTFLoader.js');
 import {createWeaponAttachment,studioWeapon} from '../js/studio-equipment.mjs';
 import {createBowString} from '../js/procedural-bow-string.mjs';
-for(const id of ['bow_1','bow_2']){
- const b=readFileSync(`assets/models/weapons/low-poly-medieval/${id}-morph.glb`);
+for(const id of ['bow_1','bow_2','longbow-1']){
+ const b=readFileSync(id==='longbow-1'?'assets/models/weapons/meshy-1/longbow-1.glb':`assets/models/weapons/low-poly-medieval/${id}-morph.glb`);
  const gltf=await new GLTFLoader().register(()=>({name:"headless-test-material",loadMaterial:()=>Promise.resolve(new THREE.MeshStandardMaterial())})).parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');
  const rig=new THREE.Group(),left=new THREE.Bone(),right=new THREE.Bone();left.name='LeftHand';right.name='RightHand';rig.add(left,right);left.add(gltf.scene);
  let bow;gltf.scene.traverse(o=>{if(o.userData.bowStringAnchors)bow=o;});assert.ok(bow);
