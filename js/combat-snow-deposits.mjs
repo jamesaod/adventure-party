@@ -3,7 +3,7 @@ export const SNOW_GRAIN_MASS=.18;
 export const SNOW_GRAIN_INTEGRAL=2.3;
 export function createSnowDepositBatch(limit=32768,{grainScale=1}={}){
  const positions=new Float32Array(limit*3),coats=new Float32Array(limit*2);let credit=0;
- return {positions,coats,
+ return {positions,coats,get wanted(){return Math.min(limit,Math.floor(credit));},consume(count){credit=Math.max(0,credit-count);},
   clear(){credit=0;},
   add(amount,area,texelArea){credit+=Math.max(0,amount)*Math.max(0,area)/Math.max(1e-8,texelArea)/SNOW_GRAIN_INTEGRAL*grainScale;},
   take(spawn,landed=[],random=Math.random,deposit=null){

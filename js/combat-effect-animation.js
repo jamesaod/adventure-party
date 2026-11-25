@@ -1,3 +1,65 @@
+// Physical units: feet and seconds. Lower-angle, drag-free ballistic solution.
+function solveMissileFlight(distance,startHeight,endHeight,speed){
+ const g=32.174,d=Math.max(.001,distance),dy=endHeight-startHeight,v2=speed*speed;
+ const disc=v2*v2-g*(g*d*d+2*dy*v2);
+ if(!Number.isFinite(disc)||disc<0)return null;
+ // Rationalized low root avoids cancellation on short, level shots.
+ const slope=(g*d*d+2*dy*v2)/(d*(v2+Math.sqrt(disc)));
+ const angle=Math.atan(slope),seconds=d/(speed*Math.cos(angle));
+ return {angle,seconds,distance:d,startHeight,endHeight,speed,gravity:g};
+}
+function missileSpeedFeet(unit,kind='arrow'){
+ if(kind==='rock')return 160;
+ return /crossbow|direct-fire/i.test([unit?.missileCatalogId,unit?.rangedWeapon,unit?.weaponPoseProfileId,unit?.equipment?.poseProfileId].join(' '))?400:225;
+}
+function missilePixelsPerFoot(){return (globalThis.AdventurePartyArrowVisual?.pixelsPerMetre||20)*.3048;}
+function missileHeightFeet(unit){return Math.max(.5,(unit?.heightInches||72)/12*.75);}
+function missileDistanceFeet(from,to){
+ const a=worldPointForHex(from.x,from.y),b=worldPointForHex(to.x,to.y),squash=HEX_ROW/(HEX_W*Math.sqrt(3)/2);
+ return Math.hypot(b.x-a.x,(b.y-a.y)/squash)/HEX_W*TACTICAL_FEET_PER_HEX;
+}
+function prepareRangedAim(unit,target,duration,kind='arrow'){
+ if(!unit||!target)return;
+ const flight=solveMissileFlight(missileDistanceFeet(unit,target),missileHeightFeet(unit),target.environmentImpact?(target.environmentImpact.height||0)/missilePixelsPerFoot():target.alive==null&&!target.heightInches?0:missileHeightFeet(target),missileSpeedFeet(unit,kind));
+ unit.rangedAim=flight?{angle:flight.angle,started:performance.now(),releaseAt:performance.now()+duration}:null;
+}
+function missileFlightPlan(attacker,defender,start,end,endHeight,kind){
+ const ppf=missilePixelsPerFoot(),startHeight=missileHeightFeet(attacker);
+ // Ground-plane length is independent of camera rotation/zoom. Scattered
+ // endpoints retain their own distance, including shots into empty ground.
+ const from=hexCenter(attacker.x,attacker.y),to=hexCenter(defender.x,defender.y);
+ const a=battlefieldProjectVector({x:start.x-from.x,y:start.y-from.y+startHeight*ppf},true);
+ const b=battlefieldProjectVector({x:end.x-to.x,y:end.y-to.y+endHeight*ppf},true);
+ const aw=worldPointForHex(attacker.x,attacker.y),bw=worldPointForHex(defender.x,defender.y),squash=HEX_ROW/(HEX_W*Math.sqrt(3)/2);
+ const distance=Math.hypot(bw.x+b.x-aw.x-a.x,(bw.y+b.y-aw.y-a.y)/squash)/HEX_W*TACTICAL_FEET_PER_HEX;
+ const flight=solveMissileFlight(distance,startHeight,endHeight,missileSpeedFeet(attacker,kind));
+ // Admission ranges are normally inside ballistic reach; never invent a
+ // higher launch speed for an impossible shot.
+ if(!flight)return null;
+ return {...flight,arcHeight:flight.gravity*flight.seconds*flight.seconds/8*ppf};
+}
+function missileArcAt(fx,t){return fx.ballistic?4*t*(1-t)*(fx.arcHeight||0):Math.sin(Math.PI*t)*(fx.arcHeight||0);}
+function missileAngleAt(fx,t){return Math.atan2(fx.end.y-fx.start.y-(fx.ballistic?4*(1-2*t)*(fx.arcHeight||0):Math.PI*Math.cos(Math.PI*t)*(fx.arcHeight||0)),fx.end.x-fx.start.x);}
+
+// Clip the trail to the distance actually flown, following the same arc as
+// the missile. Walking backward stops at release, never behind the shooter.
+function missileTrailPoints(fx,t,offset,maxLength=96){
+ const end=Math.max(0,Math.min(1,t)),points=[];
+ if(!end)return points;
+ const point=u=>({x:fx.start.x+(fx.end.x-fx.start.x)*u,y:fx.start.y+(fx.end.y-fx.start.y)*u-missileArcAt(fx,u)});
+ let previous=point(end),distance=0;
+ for(let i=1;i<=24;i++){
+  const next=point(end*(1-i/24)),length=Math.hypot(next.x-previous.x,next.y-previous.y);
+  if(length>0){
+   const from=Math.max(offset,distance),to=Math.min(offset+maxLength,distance+length);
+   const interpolate=d=>({x:previous.x+(next.x-previous.x)*(d-distance)/length,y:previous.y+(next.y-previous.y)*(d-distance)/length});
+   if(to>from){if(!points.length)points.push(interpolate(from));points.push(interpolate(to));}
+  }
+  distance+=length;if(distance>=offset+maxLength)break;previous=next;
+ }
+ return points;
+}
+
 /* Presentation dependencies: playBowReleaseSound/playBowImpactSound in bow-audio.js;
  * presentCombatFrame in the shared scheduler bridge. No independent frame loop.
  */
@@ -32,23 +94,10 @@ function combatArrowShadowPoint(screen,elevation=0,wall=null){
 function drawCombatArrowSilhouette(tail,tip,{tailHeight=16,tipHeight=16,wall=null}={}){
   const visual=globalThis.AdventurePartyArrowVisual;
   function shape(a,b,isShadow){
+    const image=isShadow?visual.shadowImage:visual.image;if(!image)return;
     const dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy)||1;
-    const ux=dx/length,uy=dy/length,nx=-uy,ny=ux;
-    ctx.strokeStyle=isShadow?'rgba(0,0,0,.38)':visual.wood;ctx.lineWidth=visual.shaftWidth;
-    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
-    ctx.strokeStyle=isShadow?'rgba(0,0,0,.38)':visual.feather;ctx.lineWidth=visual.featherStroke;
-    // Long, narrow vanes hug the rear of the shaft instead of flaring into a V.
-    ctx.beginPath();
-    for(const side of [-1,1]){
-      ctx.moveTo(a.x+ux*visual.featherStart+nx*side*(visual.featherWidth-visual.featherStroke)/2,a.y+uy*visual.featherStart+ny*side*(visual.featherWidth-visual.featherStroke)/2);
-      ctx.lineTo(a.x+ux*(visual.featherStart+visual.featherLength)+nx*side*(visual.featherWidth-visual.featherStroke)/2,a.y+uy*(visual.featherStart+visual.featherLength)+ny*side*(visual.featherWidth-visual.featherStroke)/2);
-    }
-    ctx.stroke();
-    ctx.fillStyle=isShadow?'rgba(0,0,0,.38)':visual.head;
-    ctx.beginPath();ctx.moveTo(b.x+ux*visual.headLength,b.y+uy*visual.headLength);
-    ctx.lineTo(b.x+nx*visual.headWidth/2,b.y+ny*visual.headWidth/2);
-    ctx.lineTo(b.x-nx*visual.headWidth/2,b.y-ny*visual.headWidth/2);
-    ctx.closePath();ctx.fill();
+    ctx.save();ctx.translate(a.x,a.y);ctx.rotate(Math.atan2(dy,dx));if(isShadow)ctx.globalAlpha*=.38;
+    ctx.drawImage(image,0,-length/8,length,length/4);ctx.restore();
   }
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
   if(typeof combatGpu!=='undefined'&&combatGpu?.projectedShadows){if(wall)queueCombatArrowGpuShadow(tail,tip,{tailHeight,tipHeight,wall});}
@@ -78,13 +127,20 @@ async function animateArrowProjectile(attacker,defender,hit){
   const from=hexCenter(attacker.x,attacker.y);
   const to=hexCenter(defender.x,defender.y);
 
-  const startPoint=attacker.bowReleaseScreenPoint||{x:from.x,y:from.y-16};
+  const startPoint=attacker.bowReleaseScreenPoint||{x:from.x,y:from.y-missileHeightFeet(attacker)*missilePixelsPerFoot()};
   delete attacker.bowReleaseScreenPoint;
 
   const environmentImpact=defender.environmentImpact||(!hit&&typeof resolveEnvironmentArrow==='function'?resolveEnvironmentArrow(attacker,defender):null);
-  const endPoint=environmentImpact?environmentArrowScreen(environmentImpact):hit
-    ? {x:to.x,y:to.y-15}
+  let endPoint=environmentImpact?environmentArrowScreen(environmentImpact):hit
+    ? {x:to.x,y:to.y-missileHeightFeet(defender)*missilePixelsPerFoot()}
     : arrowMissEndpoint(attacker,defender);
+
+  let planned=null;
+  if(hit&&!environmentImpact&&globalThis.adventurePartyDirectUnits?.prepareArrowImpact){
+    const a=worldPointForHex(attacker.x,attacker.y),b=worldPointForHex(defender.x,defender.y);
+    planned=globalThis.adventurePartyDirectUnits.prepareArrowImpact(defender,{point:endPoint,worldDirection:{x:b.x-a.x,y:b.y-a.y},angle:0});
+    if(planned)endPoint=planned.point;
+  }
 
   const distance=Math.hypot(
     endPoint.x-startPoint.x,
@@ -92,10 +148,11 @@ async function animateArrowProjectile(attacker,defender,hit){
   );
 
   const cameraFlight=typeof createRangedFlightCamera==='function'?createRangedFlightCamera(attacker,defender,startPoint,endPoint):null;
-  const duration=combatEffectDuration(Math.max(
-    130,
-    Math.min(300,100+distance*0.22)
-  ));
+  const endHeight=environmentImpact?(environmentImpact.height||0)/missilePixelsPerFoot():missileHeightFeet(defender);
+  const flight=missileFlightPlan(attacker,defender,startPoint,endPoint,endHeight,'arrow');
+  if(!flight)return {cancelled:true};
+  const duration=flight.seconds*1000;
+  if(environmentImpact)environmentImpact.flightAngle=Math.atan2(flight.speed*Math.sin(flight.angle)-flight.gravity*flight.seconds,flight.speed*Math.cos(flight.angle));
 
   const bowFlight=playBowReleaseSound(attacker);
   const started=performance.now();
@@ -110,7 +167,7 @@ async function animateArrowProjectile(attacker,defender,hit){
       kind:"arrow",
       ...(cameraFlight?cameraFlight.at(t):{start:startPoint,end:endPoint}),
       t,
-      arcHeight:Math.max(7,Math.min(18,distance*0.035))
+      arcHeight:flight.arcHeight,ballistic:true,startHeight:flight.startHeight*missilePixelsPerFoot(),endHeight:flight.endHeight*missilePixelsPerFoot()
     };
 
     await presentCombatFrame();
@@ -126,18 +183,24 @@ async function animateArrowProjectile(attacker,defender,hit){
   if(!hit)playBowImpactSound(attacker,false);
   if(environmentImpact)await finishEnvironmentArrow(attacker,environmentImpact);
   await presentCombatFrame();
+  if(hit&&!environmentImpact){
+    const a=worldPointForHex(attacker.x,attacker.y),b=worldPointForHex(defender.x,defender.y);
+    return {impact:{planned,point:{...ownedFx.end},worldDirection:{x:b.x-a.x,y:b.y-a.y},angle:Math.atan2(flight.speed*Math.sin(flight.angle)-flight.gravity*flight.seconds,flight.speed*Math.cos(flight.angle))}};
+  }
 }
 
 async function animateSlingProjectile(attacker,defender,hit){
-  const startPoint=slingLaunchPoint(attacker);
+  const ground=hexCenter(attacker.x,attacker.y);
+  const startPoint={x:ground.x,y:ground.y-missileHeightFeet(attacker)*missilePixelsPerFoot()};
   const endPoint=hit
-    ? slingImpactPoint(defender)
+    ? {x:hexCenter(defender.x,defender.y).x,y:hexCenter(defender.x,defender.y).y-missileHeightFeet(defender)*missilePixelsPerFoot()}
     : slingMissEndpoint(attacker,defender);
 
   const distance=Math.hypot(endPoint.x-startPoint.x,endPoint.y-startPoint.y);
   const cameraFlight=typeof createRangedFlightCamera==='function'?createRangedFlightCamera(attacker,defender,startPoint,endPoint):null;
-  const duration=combatEffectDuration(Math.max(150,Math.min(320,110+distance*0.28)));
-  const arcHeight=Math.max(18,Math.min(34,12+distance*0.08));
+  const flight=missileFlightPlan(attacker,defender,startPoint,endPoint,hit?missileHeightFeet(defender):0,'rock');
+  if(!flight)return {cancelled:true};
+  const duration=flight.seconds*1000,arcHeight=flight.arcHeight;
   const started=performance.now();
 
   let ownedFx=null;
@@ -150,7 +213,7 @@ async function animateSlingProjectile(attacker,defender,hit){
       kind:"rock",
       ...(cameraFlight?cameraFlight.at(t):{start:startPoint,end:endPoint}),
       t,
-      arcHeight
+      arcHeight,ballistic:true
     };
 
     await presentCombatFrame();

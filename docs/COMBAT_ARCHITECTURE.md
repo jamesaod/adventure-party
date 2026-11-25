@@ -285,3 +285,13 @@ Contact fringe distance scaling changes from 2.0 to 1.25 (60% wider), and its ma
 
 ### Corpse crop correction (20 November 2026)
 Direct dead-unit submissions now use the existing expanded model crop (three times the standing frame in both dimensions, same center and anchor), throughout death and settlement. The prior standing-frame crop cut prone bodies at certain view angles, including cached corpse images. Model size, pose, camera projection and terrain placement are unchanged; ordinary living units retain compact bounds. Actual Orc Warrior death-clip geometry was checked at 11 times per clip and 24 angles (528 combinations): 164 exceeded the old frame; all fit the expanded crop (maximum normalized extent 1.6053, new limit 3). Regression covers dead-unit bounds and unchanged living bounds. Audit: work/corpse-crop in the Adventure Party Development workspace.
+
+### Combat review fixes — 24 November 2026 (local)
+
+- Ground cover does not submit retained batches when the current frame has no eligible floor/settings or no prepared instances. Cached placements remain reusable when grass returns. Covers grass-to-indoor/empty transitions, scene changes and toggling without changing vegetation density or appearance.
+- GPU timing drops pending/current query handles and old history on context loss. The renderer explicitly notifies the profiler on loss/restoration; restoration reacquires the optional timing extension. Invalid pre-loss queries cannot fill the pending queue permanently. Rendering continues when the extension is unavailable.
+- Added test-combat-ground-cover-lifecycle.mjs and test-combat-gpu-performance.mjs. Focused checks passed; Node 24 combat regression discovery passed 242/242. GPU recovery was tested with a context-generation mock, not a live hardware context-loss test. User visual QA remains pending. Local only; no push or publication.
+
+### Combat graphics baseline — 24 November 2026 (local)
+Added scripts/benchmark-combat-graphics.cjs and a fixed 40-tree fixture. See docs/COMBAT_GRAPHICS_BENCHMARKS.md and docs/benchmarks/combat-graphics-2026-11-24.json. Five production-renderer presentation workloads, two repeats, 1,800 sampled frames; zero page errors and unchanged runtime source fingerprint. Explicit startup snow reset, actual coat sampling, phase-specific GPU diagnostics, and isolated browser contexts. No rendering behavior change or publication. User visual QA remains separate.
+

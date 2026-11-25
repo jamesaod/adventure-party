@@ -183,6 +183,8 @@ async function finishEnvironmentArrow(attacker,impact){
     candidateQueueCombatBeat(target,{category:'direct-result',text:'Stray arrow misses',meta:{outcome:'miss'}});return;
    }
    const bow=getMissileCatalogEntry(attacker.missileCatalogId||'bow-long'),damage=Math.max(1,rollDiceExpression(damageExpressionForSize(bow,target)).total+physicalDamageEffectModifier(attacker,'missile'));
+   const origin=worldPointForHex(attacker.x,attacker.y),destination=worldPointForHex(target.x,target.y);
+   globalThis.adventurePartyDirectUnits?.embedArrow?.(target,{point:environmentArrowScreen(impact),worldDirection:{x:destination.x-origin.x,y:destination.y-origin.y},angle:impact.flightAngle||0});
    window.AdventurePartyCombatResults?.physicalHit?.(attacker,target,damage);target.hp=Math.max(0,target.hp-damage);candidateWithDamageBeatContext({category:'direct-damage',source:attacker.name},()=>onUnitDamaged(target,damage));
    log('Stray arrow: '+attacker.name+' hits '+target.name+' for '+damage+' (−6 test penalty).','system');
    if(target.hp<=0){target.alive=false;playAgonySound(target);playDeathSound(target);triggerDeathFx(target);if(target.controller==='mob')markEnemyNeutralized(target);}
@@ -195,17 +197,14 @@ async function finishEnvironmentArrow(attacker,impact){
 // Retained ground arrows belong to the bare-ground surface, below accumulated snow.
 function drawGroundArrowSurface(arrow){
  if(typeof combatGpu==="undefined"||!combatGpu?.surface)return false;
- let image=drawGroundArrowSurface.image;
- if(!image){image=document.createElement('canvas');image.width=128;image.height=32;const c=image.getContext('2d'),v=globalThis.AdventurePartyArrowVisual;
- c.strokeStyle=v.wood;c.lineWidth=6.8;c.beginPath();c.moveTo(8,16);c.lineTo(110,16);c.stroke();
- c.strokeStyle=v.feather;c.lineWidth=4;for(const y of [11,21]){c.beginPath();c.moveTo(9,y);c.lineTo(32,y);c.stroke();}
- c.fillStyle=v.head;c.beginPath();c.moveTo(125,16);c.lineTo(110,10);c.lineTo(110,22);c.closePath();c.fill();drawGroundArrowSurface.image=image;}
+ const image=globalThis.AdventurePartyArrowVisual?.image;if(!image)return false;
  const squash=environmentSquash(),length=Math.hypot(arrow.direction.x,arrow.direction.y/squash)||1,ux=arrow.direction.x/length,uy=arrow.direction.y/length,nx=-uy/squash,ny=ux*squash;
- const tail={x:arrow.x-arrow.direction.x*16,y:arrow.y-arrow.direction.y*16},tip={x:arrow.x+ux*2,y:arrow.y+uy*2},half=2;
- const points=[{x:tail.x-nx*half,y:tail.y-ny*half,elevation:.05},{x:tip.x-nx*half,y:tip.y-ny*half,elevation:.05},{x:tip.x+nx*half,y:tip.y+ny*half,elevation:.05},{x:tail.x+nx*half,y:tail.y+ny*half,elevation:.05}];
+ const descent=Number.isFinite(arrow.flightAngle)?Math.max(0,-arrow.flightAngle):0,reach=16*Math.cos(descent),rise=16*Math.sin(descent);
+ const tail={x:arrow.x-arrow.direction.x*reach,y:arrow.y-arrow.direction.y*reach},tip={x:arrow.x+ux*2,y:arrow.y+uy*2},half=2;
+ const points=[{x:tail.x-nx*half,y:tail.y-ny*half,elevation:.05+rise},{x:tip.x-nx*half,y:tip.y-ny*half,elevation:.05},{x:tip.x+nx*half,y:tip.y+ny*half,elevation:.05},{x:tail.x+nx*half,y:tail.y+ny*half,elevation:.05+rise}];
  // Each corner rests on the same bed field as the rendered stream. The
  // water mask hides submerged fragments instead of floating the decal on top.
- for(const point of points){if(typeof isIndoorWorldPoint==='function'&&isIndoorWorldPoint(point))continue;const bed=combatGpu.unitGroundSample?.(point.x,point.y);if(bed)point.elevation=.05-(bed.bedDepth??bed.depth??0)*10;}
+ for(const point of points){if(typeof isIndoorWorldPoint==='function'&&isIndoorWorldPoint(point))continue;const bed=combatGpu.unitGroundSample?.(point.x,point.y);if(bed)point.elevation-=(bed.bedDepth??bed.depth??0)*10;}
  const brightness=Math.max(.25,Math.min(1,combatSpriteBrightness({...arrow.hex,alive:true})));
  combatGpu.surface([{points,uv:[[0,1],[1,1],[1,0],[0,0]],snowEligible:0,multiply:[brightness,brightness,brightness]}],image,{groundArrow:true,category:'Other surfaces'});return true;
 }
@@ -244,7 +243,7 @@ async function fireAtEnvironmentHex(actor,hex){
  const range=longbowRangeBand(actor,hex);if(range.penalty===null){setCombatMessage('Out of missile range.');return false;}
  const candidate=unitAtHex(hex.x,hex.y),target=candidate&&isHexVisibleToFriendlyParty(candidate.x,candidate.y)?candidate:null;environmentActionInProgress=true;
  try{if(target&&target.id!==actor.id){const result=await longbowAttack(actor,target);if(result?.blockedByObstacle||result?.outOfRange||result?.outOfAmmo||result?.blockedBySlow)return false;}else{
-   const impact=resolveEnvironmentArrow(actor,hex,{empty:true});await focusRangedAttacker(actor,180,hex);updateFacingForStep(actor,hex.x-actor.x,hex.y-actor.y);await prepareUnitAttackWindup(actor,{bowAudio:true});
+   const impact=resolveEnvironmentArrow(actor,hex,{empty:true});await focusRangedAttacker(actor,180,hex);updateFacingForStep(actor,hex.x-actor.x,hex.y-actor.y);await prepareUnitAttackWindup(actor,{bowAudio:true,target:{...hex,environmentImpact:impact}});
    if(!consumeMissileAmmo(actor)){setCombatMessage('Out of ammunition.');return false;}triggerUnitAttackPose(actor);breakInvisibility(actor,'firing a missile');
    await animateArrowProjectile(actor,{...hex,environmentImpact:impact},false);log(`${actor.name} fires at hex ${hex.x},${hex.y}.`,'system');}
   actor.shotsRemaining=Math.max(0,actor.shotsRemaining-1);if(!actor.shotsRemaining){actor.attacksRemaining=0;exitAimMode(false,false);endTurn();}updateUi();draw();return true;

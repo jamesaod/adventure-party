@@ -148,12 +148,14 @@ export function clipShadowTriangleAtLight(points,uv,lightHeight){
 }
 
 export function createProjectedShadowPass({renderer,camera,texture,flush,getView,getSnow=()=>null,getStream=()=>null,onPaint}){
+ const shadowMaterial=(parameters,gpu=false,skinned=false)=>renderer.combatMaterials?.projectedShadow?.(parameters,gpu,skinned)||new THREE.ShaderMaterial(parameters);
+ const resolveMaterial=parameters=>renderer.combatMaterials?.shadowResolve?.(parameters)||new THREE.ShaderMaterial(parameters);
  const solidMask=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);solidMask.needsUpdate=true;
  const palettes=new Map(),identityBones=new Float32Array(new THREE.Matrix4().elements);let paletteFrame=0;
  const scene=new THREE.Scene(),records=[],batches=new Map(),ids=new WeakMap();let lighting={solar:null,sources:[]};let sequence=0,slot=0,receiver=null,stats={batches:0,triangles:0};
  let retainedMaskKey=null,retainedTriangles=0;
  const maskTarget=new THREE.WebGLRenderTarget(1,1,{depthBuffer:false,stencilBuffer:false});
- const maskQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:{...streamShadowUniforms(THREE),snowMask:{value:null},snowBounds:{value:new THREE.Vector4()},inverseView:{value:new THREE.Matrix3()},viewport:{value:new THREE.Vector2()},viewAnchor:{value:new THREE.Vector2()},viewZoom:{value:1},snowGround:{value:false},mask:{value:maskTarget.texture},texel:{value:new THREE.Vector2(1,1)},localShadow:{value:false}},
+ const maskQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),resolveMaterial({uniforms:{...streamShadowUniforms(THREE),snowMask:{value:null},snowBounds:{value:new THREE.Vector4()},inverseView:{value:new THREE.Matrix3()},viewport:{value:new THREE.Vector2()},viewAnchor:{value:new THREE.Vector2()},viewZoom:{value:1},snowGround:{value:false},mask:{value:maskTarget.texture},texel:{value:new THREE.Vector2(1,1)},localShadow:{value:false}},
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:projectedShadowComposite,transparent:true,depthTest:false,depthWrite:false}));
  maskQuad.frustumCulled=false;
@@ -211,13 +213,14 @@ export function createProjectedShadowPass({renderer,camera,texture,flush,getView
     if(!reuse){
     renderer.setRenderTarget(maskTarget);renderer.setClearColor(0,0);renderer.clear(true,false,false);
     for(const batch of group){
+    const skinLayout=!!(renderer.combatMaterials?.projectedShadow&&batch.part?.bones);
     let record=records[slot++];
-    if(record&&record.gpu!==!!batch.gpu){release(record);records[slot-1]=record=null;}
-    if(!record){const geometry=new THREE.BufferGeometry(),material=new THREE.ShaderMaterial({vertexShader:batch.gpu?gpuCasterVertex(projectedShadowVertex):projectedShadowVertex,fragmentShader:batch.gpu?projectedShadowFragment.replace('varying vec3 vGround;','varying vec3 vProjected;').replace('void main(){','void main(){vec3 vGround=light.w>.5?vec3(vProjected.x/vProjected.y,0.,vProjected.z/vProjected.y):vProjected;'):projectedShadowFragment,
+    if(record&&(record.gpu!==!!batch.gpu||record.skinLayout!==skinLayout)){release(record);records[slot-1]=record=null;}
+    if(!record){const geometry=new THREE.BufferGeometry(),material=shadowMaterial({vertexShader:batch.gpu?gpuCasterVertex(projectedShadowVertex):projectedShadowVertex,fragmentShader:batch.gpu?projectedShadowFragment.replace('varying vec3 vGround;','varying vec3 vProjected;').replace('void main(){','void main(){vec3 vGround=light.w>.5?vec3(vProjected.x/vProjected.y,0.,vProjected.z/vProjected.y):vProjected;'):projectedShadowFragment,
       uniforms:{casterModel:{value:new THREE.Matrix4()},captureCamera:{value:new THREE.Matrix4()},frameToWorld:{value:new THREE.Matrix4()},bindMatrix:{value:new THREE.Matrix4()},bindMatrixInverse:{value:new THREE.Matrix4()},hasSkin:{value:false},bonePalette:{value:null},bonePaletteHeight:{value:1},strength:{value:1},shadowPixelScale:{value:1},lightPower:{value:1},lightRange:{value:1},solarAmbient:{value:new THREE.Vector2()},fillCount:{value:0},fillPosition:{value:new Float32Array(128)},fillRange:{value:new Float32Array(32)},light:{value:new THREE.Vector4()},receiverPlane:{value:new THREE.Vector4()},worldScale:{value:new THREE.Vector3()},combatView:{value:new THREE.Matrix3()},anchor:{value:new THREE.Vector2()},zoom:{value:1},
        artwork:{value:null},receiverMask:{value:null},maskBounds:{value:new THREE.Vector4()},texel:{value:new THREE.Vector2()},softness:{value:1},wallReceiver:{value:false},wallSpan:{value:new THREE.Vector4()},wallHeight:{value:3.5}},
-      side:THREE.DoubleSide,forceSinglePass:true,blending:THREE.CustomBlending,blendEquation:THREE.MaxEquation,blendEquationAlpha:THREE.MaxEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,transparent:true,depthTest:false,depthWrite:false,toneMapped:false});
-     const mesh=new THREE.Mesh(geometry,material);mesh.frustumCulled=false;record={geometry,material,mesh,gpu:!!batch.gpu};records[slot-1]=record;}
+      side:THREE.DoubleSide,forceSinglePass:true,blending:THREE.CustomBlending,blendEquation:THREE.MaxEquation,blendEquationAlpha:THREE.MaxEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,transparent:true,depthTest:false,depthWrite:false,toneMapped:false},batch.gpu,skinLayout);
+     const mesh=new THREE.Mesh(geometry,material);mesh.frustumCulled=false;record={geometry,material,mesh,gpu:!!batch.gpu,skinLayout};records[slot-1]=record;}
     if(batch.gpu){
      const part=batch.part,u=record.material.uniforms;
      if(record.source!==part.geometry){record.geometry.dispose();record.geometry=part.geometry.clone();record.mesh.geometry=record.geometry;record.mesh.updateMorphTargets();record.source=part.geometry;}

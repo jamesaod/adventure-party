@@ -1,3 +1,6 @@
+import {createCombatTreeRenderer} from './combat-tree-renderer.mjs';
+import {createTreeBlurMaterial,createTreeShadowMaterial} from './combat-tree-shadow-materials.mjs';
+import {installCombatTreeFoliage} from './combat-tree-foliage-material.mjs';
 import {createBroadleafFire} from './combat-broadleaf-fire.mjs';
 import {bindBranchPatchWater} from "./branch-patch-water.mjs";
 import {createBareBranchSnowState,installBareBranchSnow} from './bare-branch-snow.mjs';
@@ -20,7 +23,7 @@ import {solarState,solarPalette,solarAmbient} from './solar-clock.mjs?v=R238C380
 
 // Render models only when their view or lighting changes. Combat retains its
 // existing foot-sorted composition and frame scheduler.
-export async function createCombatFirTrees({familyIds,includeFirs=true}={}){
+export async function createCombatFirTrees({familyIds,includeFirs=true,backend}={}){
   const loadedFamilies=requestedTreeFamilies(familyIds),resources=createResourceOwner();
   let disposed=false;
   const loader=new GLTFLoader(),woodMask=createTreeWoodMask(),treeMotion=createTreeMotion({publish:false});
@@ -30,7 +33,7 @@ export async function createCombatFirTrees({familyIds,includeFirs=true}={}){
   for(const family of loadedFamilies){const broadleafModels=await Promise.all(family.models.map(async id=>{const model=(await loader.loadAsync(broadleafAsset(id+'.gltf',family))).scene;model.userData.broadleaf=true;model.userData.species=family.species;return model;}));broadleafModels.forEach((model,i)=>models[family.base+i]=model);}
   for(const model of models.filter(Boolean))resources.track(model);
   const resolveVariant=variant=>{const family=broadleafForVariant(variant);return family&&variant===family.base?family.base+({fall:1,winter:2}[getSeason()]??0):variant;};
-  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
+  const renderDevice=await createCombatTreeRenderer({backend}),renderer=renderDevice.renderer;
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure=1.15;
@@ -68,28 +71,8 @@ export async function createCombatFirTrees({familyIds,includeFirs=true}={}){
           // Resolved MSAA targets are composited as premultiplied coverage.
           // Premultiply fractional needle alpha before resolving, avoiding bright fringes.
           original.premultipliedAlpha=true;
-          original.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-          original.onBeforeCompile=shader=>{
-            shader.uniforms.foliageFill=fill;shader.uniforms.snowCoverage=snowCoverage;
-            shader.uniforms.foliageReflectivity=foliageReflectivity;
-            // Apply the foliage ceiling after tone mapping, in display color.
-            if(!model.userData.broadleaf)shader.fragmentShader=shader.fragmentShader.replace('#include <colorspace_fragment>',
-              '#include <colorspace_fragment>\ngl_FragColor.rgb=min(gl_FragColor.rgb,mix(vec3(0.36,0.72,0.24),vec3(1.0),snowMask));');
-            shader.vertexShader='varying vec3 vSnowNormal; attribute float canopyExposure; varying float vCanopyExposure;\n'+shader.vertexShader;
-            shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCanopyExposure=canopyExposure;vSnowNormal=normalize(mat3(modelMatrix)*normal);');
-            shader.fragmentShader='uniform float snowCoverage; varying vec3 vSnowNormal; uniform float foliageReflectivity; uniform float foliageFill; varying float vCanopyExposure;\n'+shader.fragmentShader;
-            shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nfloat snowMask=smoothstep(0.0,0.15,snowCoverage)*smoothstep(1.0-snowCoverage,1.18-snowCoverage,abs(normalize(vSnowNormal).y)*0.65+vCanopyExposure*0.35); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.82,0.88,0.94),snowMask);');
-            shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_begin>',
-              THREE.ShaderChunk.lights_fragment_begin
-                // Use full cached self-shadow strength on direct sunlight.
-                // Foliage-only local diffuse response; sunlight and bark keep their lighting.
-                .replace('getPointLightInfo( pointLight, geometryPosition, directLight );',
-                  'getPointLightInfo( pointLight, geometryPosition, directLight ); directLight.color *= 0.5;'));
-            // Ambient canopy fill is independent of direct-sun visibility; no extra shadow lookup.
-            shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_end>',
-              '#include <lights_fragment_end>\nreflectedLight.directSpecular *= foliageReflectivity; reflectedLight.indirectSpecular *= foliageReflectivity; reflectedLight.indirectDiffuse *= mix(0.16,0.55,vCanopyExposure); reflectedLight.indirectDiffuse += diffuseColor.rgb * mix(0.025,0.08,vCanopyExposure) * foliageFill;');
-          };
-          original.customProgramCacheKey=()=> model.userData.broadleaf?'combat-oak-foliage-v1':'combat-fir-foliage-canopy-shading-v2';
+          original.map.anisotropy=Math.min(8,(renderer.getMaxAnisotropy?.()??renderer.capabilities.getMaxAnisotropy()));
+          installCombatTreeFoliage(original,{fill,snowCoverage,foliageReflectivity,broadleaf:!!model.userData.broadleaf});
         }else{
           installBareBranchSnow(original,bareBranchSnow);
           // Darken bark albedo once per shared material; direct light still shades it.
@@ -144,26 +127,11 @@ export async function createCombatFirTrees({familyIds,includeFirs=true}={}){
   const motionBounds=treeBounds.map(b=>({healthy:b.healthy.clone().expandByScalar(22),bare:b.bare.clone().expandByScalar(22)}));
   const projectedBounds=new Map();
   const shadowTarget=new THREE.WebGLRenderTarget(16,16,{depthBuffer:false,stencilBuffer:false});
-  const blurMaterial=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,transparent:false,
-    uniforms:{source:{value:null},step:{value:new THREE.Vector2()}},
-    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
-    fragmentShader:`uniform sampler2D source;uniform vec2 step;varying vec2 vUv;
-      void main(){float a=texture2D(source,vUv).a*.25;
-        a+=(texture2D(source,vUv+vec2(step.x,0.)).a+texture2D(source,vUv-vec2(step.x,0.)).a+texture2D(source,vUv+vec2(0.,step.y)).a+texture2D(source,vUv-vec2(0.,step.y)).a)*.125;
-        a+=(texture2D(source,vUv+step).a+texture2D(source,vUv-step).a+texture2D(source,vUv+vec2(step.x,-step.y)).a+texture2D(source,vUv+vec2(-step.x,step.y)).a)*.0625;
-        gl_FragColor=vec4(0.,0.,0.,a);}`
-  });
-  const blurScene=new THREE.Scene(),blurCamera=new THREE.Camera();blurScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),blurMaterial));
+  const blurMaterial=createTreeBlurMaterial();
+  const blurScene=new THREE.Scene(),blurCamera=new THREE.OrthographicCamera(-1,1,1,-1,0,1);blurScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),blurMaterial));
   const shadowCache=new Map();let shadowState='';
   const shadowDirection={value:new THREE.Vector3()};
-  const shadowMaterial=new THREE.ShaderMaterial({
-    uniforms:{sunDirection:shadowDirection,...treeMotion.uniforms},side:THREE.DoubleSide,depthTest:false,depthWrite:false,
-    vertexShader:TREE_MOTION_GLSL+`uniform vec3 sunDirection;
-      void main(){vec4 p=modelMatrix*vec4(treeDeform(position),1.0);
-        p.xz-=max(0.0,p.y)*sunDirection.xz/max(.08,sunDirection.y);p.y=0.0;
-        gl_Position=projectionMatrix*viewMatrix*p;}`,
-    fragmentShader:'void main(){gl_FragColor=vec4(0.0,0.0,0.0,1.0);}'
-  });
+  const shadowMaterial=createTreeShadowMaterial(shadowDirection,treeMotion.uniforms);
   const directGroundCache=new Map(),directSelfCache=new Map(),silhouetteCache=new Map();let directSunKey='';
   const shadowTemplate=sun.shadow;
   function clearDirectShadows(base=null){
@@ -198,7 +166,8 @@ export async function createCombatFirTrees({familyIds,includeFirs=true}={}){
   const cache=new Map();let fallWarmups=new WeakMap();let stateKey='',lost=false;
   const onContextLost=event=>{event.preventDefault();lost=true;fallWarmups=new WeakMap();clearDirectShadows();cache.clear();shadowCache.clear();};renderer.domElement.addEventListener('webglcontextlost',onContextLost);
   const onContextRestored=()=>{lost=false;clearDirectShadows();cache.clear();shadowCache.clear();window.dispatchEvent(new Event('adventure-party:solar-change'));};renderer.domElement.addEventListener('webglcontextrestored',onContextRestored);
-  function get(variant,rotation,{solar=solarState(12),ambient=100,viewRotation=0,instanceKey="",snowAmount=0,snowGroundLight=null,burnt=false,burning=false,fireParticles=192,firePhaseValue=0,direct=null,fallState=null,motionSource=null,motionTime=undefined,lights=[]}={}){
+  const unsubscribeLost=renderDevice.subscribeLost(()=>{lost=true;fallWarmups=new WeakMap();clearDirectShadows();cache.clear();shadowCache.clear();});
+  function get(variant,rotation,{solar=solarState(12),ambient=100,viewRotation=0,instanceKey="",snowAmount=0,snowBranchClock=globalThis.adventurePartySnow?.branchClock,snowGroundLight=null,burnt=false,burning=false,fireParticles=192,firePhaseValue=0,direct=null,fallState=null,motionSource=null,motionTime=undefined,lights=[]}={}){
     variant=resolveVariant(variant);
     const family=broadleafForVariant(variant),localVariant=family?5+variant-family.base:variant,oakFall=familyFalls.get(family?.base),fallingLeaves=familyLeaves.get(family?.base);
     const motionStamp=treeMotion.update({time:motionTime,source:motionSource,height:treeBounds[variant].healthy.max.y/.18,yaw:(rotation+viewRotation*2)*Math.PI/6,enabled:!!direct&&!fallState&&!!family&&localVariant<=7});
@@ -206,7 +175,7 @@ export async function createCombatFirTrees({familyIds,includeFirs=true}={}){
     const falling=!!(fallState&&family&&variant<=family.base+2&&direct),phase=falling?oakFall.update(fallState,localVariant,fallState.renderNow??performance.now(),!!direct.ground,(.78+.22*solar.daylight)*Math.pow(Math.max(0,ambient/100*solar.sky),1/2.2)):null;
     if(falling&&Number.isFinite(fallState.fallYaw))rotation=(fallState.fallYaw-viewRotation*Math.PI/3)/(Math.PI/6);
     const bare=(!!family&&localVariant===7)||burnt;
-    const branchAmount=bareSnowState.update(instanceKey+':'+(family?.base??variant),bare&&!burning&&!falling,globalThis.adventurePartySnow?.branchClock);
+    const branchAmount=bareSnowState.update(instanceKey+':'+(family?.base??variant),bare&&!burning&&!falling,snowBranchClock);
     bareBranchSnow.value=direct?.ground?0:branchAmount;
     const capAmount=burning||burnt?0:Math.floor(Math.max(0,Math.min(1,snowAmount))*400)/400;
     firDisplaySpace.value=capAmount>0;
@@ -269,13 +238,15 @@ export async function createCombatFirTrees({familyIds,includeFirs=true}={}){
         if(falling&&!particlePass)bindBranchPatchWater(model,camera,direct,view);
         const scale=direct.scale*view.zoom,cx=view.anchor.x+(direct.center.x-view.anchor.x)*view.zoom,cy=view.anchor.y+(direct.center.y-view.anchor.y)*view.zoom;
         camera.left=((view.crop?.x||0)-cx)/scale;camera.right=camera.left+(view.crop?.width||view.width)/scale;camera.top=(cy-(view.crop?.y||0))/scale;camera.bottom=camera.top-(view.crop?.height||view.height)/scale;camera.updateProjectionMatrix();
+        if(!particlePass)gpu.combatPrepareTreeShadows?.(scene,camera,sun);
         // Start compiling hidden landing meshes and their wood masks during the fall,
         // before their first visible frame at impact. compileAsync visits hidden meshes.
         if(falling&&!particlePass){let warmed=fallWarmups.get(gpu);if(!warmed){warmed=new Set();fallWarmups.set(gpu,warmed);}const warmKey=variant+':'+(fallState.breakType||'torn');if(!warmed.has(warmKey)){warmed.add(warmKey);Promise.all([gpu.compileAsync(scene,camera)]).catch(error=>{warmed.delete(warmKey);console.warn('Tree landing shader preparation failed',error);});}}
-        const casts=sun.castShadow;if(particlePass)sun.castShadow=false;try{gpu.render(scene,camera);}finally{sun.castShadow=casts;}
-      },{particles:particlePass,bounds,woodMask:null,firOutline:false,outlineFade:model.userData.broadleaf&&getSeason()==='fall'?THREE.MathUtils.smoothstep(solar.daylight,0,.65):1,outlineColor:model.userData.broadleaf&&getSeason()==='fall'?family?.outline:null,displaySpace:firDisplaySpace.value,snowOutline:Math.min(1,capAmount*2)*Math.min(1,Math.max(...(snowGroundLight||[Math.pow(Math.max(0,ambient/100*solar.sky),1/2.2)])))});}finally{sun.shadow=shadowTemplate;scene.remove(flames);scene.remove(model);}
+        const casts=sun.castShadow;if(particlePass)sun.castShadow=false;try{gpu.render(scene,camera);}finally{sun.castShadow=casts;}return true;
+      },{cache:globalThis.adventurePartyTreeImageCacheEnabled!==false&&!falling&&!burning&&motionStamp===null&&localVariant!==6?{kind:'tree',owner:instanceKey+':'+variant,key:JSON.stringify([stateKey,key,lightKey,rotation,burnt])}:null,particles:particlePass,bounds,woodMask:null,firOutline:false,outlineFade:model.userData.broadleaf&&getSeason()==='fall'?THREE.MathUtils.smoothstep(solar.daylight,0,.65):1,outlineColor:model.userData.broadleaf&&getSeason()==='fall'?family?.outline:null,displaySpace:firDisplaySpace.value,snowOutline:Math.min(1,capAmount*2)*Math.min(1,Math.max(...(snowGroundLight||[Math.pow(Math.max(0,ambient/100*solar.sky),1/2.2)])))});}finally{sun.shadow=shadowTemplate;scene.remove(flames);scene.remove(model);}
       return {direct:true};
     }
+    renderer.combatPrepareTreeShadows?.(scene,camera,sun);
     renderer.render(scene,camera);scene.remove(flames);
     const body=document.createElement('canvas');body.width=384;body.height=512;
     body.getContext('2d').drawImage(renderer.domElement,0,0);
@@ -318,7 +289,7 @@ export async function createCombatFirTrees({familyIds,includeFirs=true}={}){
     const body=get(variant,rotation,{solar:solarState(0),ambient:0,burnt}).body;silhouetteCache.set(key,body);return body;
   }
   function collectResources(){for(const model of models.filter(Boolean))resources.track(model);for(const f of familyFalls.values()){resources.track(f.group);resources.track(f.particleGroup);for(const r of f.resources)resources.own(r);}for(const f of familyLeaves.values())resources.track(f.mesh);resources.track(blurScene);resources.own(shadowMaterial);resources.own(shadowTarget);}
-  function dispose(){if(disposed)return;disposed=true;for(const caps of snowCaps.filter(Boolean))caps.dispose();collectResources();clearDirectShadows();woodMask.dispose();fireParticlesGpu.dispose();broadleafFire.dispose();resources.dispose();sun.shadow.dispose();renderer.domElement.removeEventListener('webglcontextlost',onContextLost);renderer.domElement.removeEventListener('webglcontextrestored',onContextRestored);renderer.dispose();treeMotion.reset();if(globalThis.adventurePartyTreeMotion===treeMotion)delete globalThis.adventurePartyTreeMotion;for(const c of [cache,shadowCache,silhouetteCache,projectedBounds])c.clear();}
+  function dispose(){if(disposed)return;disposed=true;for(const caps of snowCaps.filter(Boolean))caps.dispose();collectResources();clearDirectShadows();woodMask.dispose();fireParticlesGpu.dispose();broadleafFire.dispose();resources.dispose();sun.shadow.dispose();renderer.domElement.removeEventListener('webglcontextlost',onContextLost);renderer.domElement.removeEventListener('webglcontextrestored',onContextRestored);unsubscribeLost();renderDevice.dispose();treeMotion.reset();if(globalThis.adventurePartyTreeMotion===treeMotion)delete globalThis.adventurePartyTreeMotion;for(const c of [cache,shadowCache,silhouetteCache,projectedBounds])c.clear();}
   return {cloneFallenLog(base,state){const f=broadleafForVariant(base);return familyFalls.get(f.base).cloneLog(state,5+resolveVariant(base)-f.base);},activate(){if(disposed)throw Error('Tree assets disposed');globalThis.adventurePartyTreeMotion=treeMotion;},dispose,get disposed(){return disposed;},prepareFallState(base,state){const f=broadleafForVariant(base);return familyFalls.get(f.base).prepareState(state,5+resolveVariant(base)-f.base);},loadedFamilyIds:loadedFamilies.map(f=>Object.keys(BROADLEAF_FAMILIES).find(id=>BROADLEAF_FAMILIES[id]===f)),fireDiagnostics:()=>broadleafFire.diagnostics(),motionDiagnostics:()=>treeMotion.diagnostics(),bareSnowDiagnostics:()=>({tracked:bareSnowState.size,amount:bareBranchSnow.value}),debrisFootprints(delta,base=5){const family=broadleafForVariant(base);return treeCollision(base,getSeason(),delta).capsules;},fallingBranchCount:8,fallingLeafCount:[...familyLeaves.values()].reduce((n,f)=>n+f.count,0),seasonalVariant:(base=5)=>resolveVariant(base),canopyRadius(variant){const b=treeBounds[resolveVariant(variant)]?.healthy;return b?Math.max(b.max.x-b.min.x,b.max.z-b.min.z)/2:0;},get:(...args)=>perf.measure('treePipeline',()=>get(...args)),silhouette,clearDirectShadows,setLiveLighting(value){liveLighting=!!value;cache.clear();},get liveLighting(){return liveLighting;}};
 }
 

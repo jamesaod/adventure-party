@@ -11,7 +11,7 @@ const read=async p=>JSON.parse(await readFile(join(root,p),'utf8'));
 const exists=async p=>access(join(root,p)).then(()=>true,()=>false);
 const draft=newDraft();draft.name='Import fixture';draft.creature={combat:{naturalArmorClass:4},behavior:{spellRole:'controller',spellSpending:'conserve',spellRisk:'balanced',spellFriendlyFire:'permitted',spellExplain:true}};draft.model={id:'fixture-model',file:'fixture.glb'};draft.checks={ground:true,equipment:true};
 draft.clips=[{id:'clip',name:'Fixture',duration:2,data:{duration:2,tracks:[{name:'hips.quaternion',type:'quaternion',times:[0,2],values:[0,0,0,1,0,0,0,1]}]}}];
-for(const slot of ['idle','move','armed-idle','armed-move','one-handed-swing','death','bow'])assignClip(draft,slot,{clipId:'clip',start:0,end:2,speed:1,loop:false,...(slot==='bow'?{bowTiming:{draw:.5,release:1.5}}:{})});
+for(const slot of ['flail-idle','flail-move','flail','one-handed-thrust-idle','two-handed-spear-idle','idle','move','bow-idle','bow-move','direct-fire-idle','direct-fire-move','two-handed-spear','polearm','one-handed-swing','death','bow'])assignClip(draft,slot,{clipId:'clip',start:0,end:2,speed:1,loop:false,...(slot==='bow'?{bowTiming:{draw:.5,release:1.5}}:{})});
 function glb(){let s=JSON.stringify({asset:{version:'2.0'},nodes:[{name:'hips'}]});s+=' '.repeat((4-s.length%4)%4);const b=new Uint8Array(20+s.length),v=new DataView(b.buffer);v.setUint32(0,0x46546c67,true);v.setUint32(4,2,true);v.setUint32(8,b.length,true);v.setUint32(12,s.length,true);v.setUint32(16,0x4e4f534a,true);b.set(strToU8(s),20);return b;}
 const bytes=glb(),zip=join(root,'fixture.zip'),packagePath='data/mobs/import-fixture.workshop-unit.json',sourcePath='assets/workshop-units/import-fixture/source-workshop.zip';
 const archive=async (d=draft,model=bytes)=>writeFile(zip,zipSync({'workshop.json':strToU8(JSON.stringify(d)),'model.bin':model},{mtime:new Date('2020-01-01T00:00:00Z')}));
@@ -31,7 +31,7 @@ try{
  tuned.equipment.back='auto';saveFit(tuned,'back',{item:'auto',sizePercent:100,position:[0,0,0],rotation:[0,0,0],arrows:{count:9,widthPercent:35,spacingPercent:50,position:[0,.05,0],rotation:[0,0,0]}});
  const oldPackage=await readFile(join(root,packagePath)),oldSource=await readFile(join(root,sourcePath)),oldManifest=await readFile(join(root,'data/mob-library.json'));
  await archive(tuned);const updated=await importWorkshopMob(zip,{root});
- assert.deepEqual(updated.checks.weaponLoadouts,tuned.weaponLoadouts);assert.deepEqual((await read(packagePath)).draft.weaponLoadouts,tuned.weaponLoadouts);
+ assert.deepEqual((await read(packagePath)).draft.assignments,tuned.assignments,'Weapon assignments survive export/import');assert.deepEqual(updated.checks.weaponLoadouts,tuned.weaponLoadouts);assert.deepEqual((await read(packagePath)).draft.weaponLoadouts,tuned.weaponLoadouts);
  assert.deepEqual(updated.checks.modelAppearance,tuned.modelAppearance);assert.deepEqual((await read(packagePath)).draft.modelAppearance,tuned.modelAppearance);
  assert.equal(updated.status,'replaced');assert.equal(updated.id,'import-fixture');assert(updated.modelReused);assert.equal(updated.checks.morale,13);assert.deepEqual(updated.checks.sampleHp,[2,5]);assert(updated.checks.lessThanOneHitDie);assert.equal(updated.checks.quiverArrows.count,9);
  assert.equal((await stat(modelPath)).mtimeMs,modelTime,'Replacement skips unchanged model writes');assert.deepEqual(await readFile(join(root,'data/mob-library.json')),oldManifest,'Replacement preserves the exact manifest');

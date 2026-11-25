@@ -99,5 +99,125 @@ export const MESHY_WEAPONS_1 = {
       0.5038944278892717,
       -0.0001488197790183078
     ]
+  },
+  "shortsword-1": {
+    "bytes": 39841244,
+    "sha256": "16a4b531599d28a847230072c1ab716b2754113d3eec24fa5e5f5d674f5c5299",
+    "triangles": 985,
+    "textureResolution": [
+      4096,
+      4096
+    ],
+    "bounds": {
+      "min": [
+        -0.1198664978146553,
+        0.0,
+        -0.030030999332666397
+      ],
+      "max": [
+        0.1198664978146553,
+        1.0,
+        0.030030999332666397
+      ]
+    },
+    "originalFilename": "Meshy_AI_medieval_shortsword_textured_20261123_texture_fbx.zip",
+    "originalBytes": 61631102,
+    "originalSha256": "5712c6cf130889ee5b719e9241de9b56df32d6aaa9122b6835d8d77580f6e171"
+  },
+  "longsword-1": {
+    "bytes": 34016060,
+    "sha256": "8f9ea92ca9b1402c7aeb407fc84101f17c7d97f7088b2b53751254253ae8b0d6",
+    "triangles": 974,
+    "textureResolution": [
+      4096,
+      4096
+    ],
+    "bounds": {
+      "min": [
+        -0.10982358455657959,
+        0.0,
+        -0.021633388474583626
+      ],
+      "max": [
+        0.10982358455657959,
+        1.0,
+        0.021633388474583626
+      ]
+    },
+    "originalFilename": "Meshy_AI_medieval_longsword_1k_20261123_texture_remesh_tri_fbx.zip",
+    "originalBytes": 70778296,
+    "originalSha256": "ed49a389c6e9ff8f47a2aa50aab1f8ca93d46902b03e0a1c3c000da693a732a6"
+  },
+  "arrow-1": {
+    "bytes": 2571820,
+    "sha256": "687e5201c054b56c4eea5bd9532ee7452efacf7699e8ce2c786f862579d181a9",
+    "triangles": 230,
+    "textureResolution": [
+      2048,
+      2048
+    ],
+    "bounds": {
+      "min": [
+        -0.029502132907509804,
+        0.0,
+        -0.03001544624567032
+      ],
+      "max": [
+        0.029502132907509804,
+        1.0,
+        0.03001544624567032
+      ]
+    },
+    "originalFilename": "Meshy_AI_medieval_arrow_lowpoly_20261123_texture_fbx.zip",
+    "originalBytes": 5139720,
+    "originalSha256": "aa50fb3b9aeff22bfcc86c44fdb97179812de9ec3bcf0265ba44cc122d80bd49"
+  },
+  "crossbow-bolt-1": {
+    "bytes": 43722572,
+    "sha256": "aec01ffaec1e110260ed645c7091495947fe126449a0de53b97cb3f41f9a6ccd",
+    "triangles": 91758,
+    "textureResolution": [
+      4096,
+      4096
+    ],
+    "bounds": {
+      "min": [
+        -0.09512154012918472,
+        0.0,
+        -0.023527683690190315
+      ],
+      "max": [
+        0.09512154012918472,
+        1.0,
+        0.023527683690190315
+      ]
+    },
+    "originalFilename": "Meshy_AI_Crossbow_Bolt_20261123_image-to-3d-texture_fbx.zip",
+    "originalBytes": 65422061,
+    "originalSha256": "c6dfe354945bf7cf8305e0250a85dbe09686565da3c1a4628891baf399e21b2e"
+  },
+  "light-crossbow-1": {
+    "bytes": 3410920,
+    "sha256": "662681e795039bc1390e3662fb825285ec876a9a853b62de31a1d4720d089d35",
+    "triangles": 1007,
+    "textureResolution": [
+      2048,
+      2048
+    ],
+    "bounds": {
+      "min": [
+        -0.566763699054718,
+        0.0,
+        -0.04104052484035492
+      ],
+      "max": [
+        0.566763699054718,
+        1.0,
+        0.04104052484035492
+      ]
+    },
+    "originalFilename": "Meshy_AI_medieval_light_crossbow_20261123_texture_fbx.zip",
+    "originalBytes": 6779052,
+    "originalSha256": "f44add0f6143b56733fcae6411df97347b8501c25f9c1e25d5e2f8bd499bf91b"
   }
 };

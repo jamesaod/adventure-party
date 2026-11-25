@@ -402,9 +402,11 @@ async function activateLauncherSelection(){
     setLauncherMenu(target,{focus:true});return;
   }
   if(target==="equipment-library"){globalThis.adventurePartyUiAudio?.prepareNavigation('open');window.location.assign("./equipment-library.html");return;}
+  if(target==="combat-webgpu"){window.location.assign("./combat-webgpu-test.html");return;}
   if(target==="terrain-lab"){window.location.assign("./terrain-lab.html");return;}
   if(target==="combat-map"){globalThis.adventurePartyUiAudio?.prepareNavigation('open');window.location.assign("./combat-map-editor.html");return;}
   if(target==="combat"){
+    if(new URLSearchParams(location.search).get("combatRenderer")==="webgpu"){const {combatBackendEntry}=await import("./combat-render-backend.mjs");location.assign(combatBackendEntry(location.href,"webgl"));return;}
     showCombatConditions();
     return;
   }
@@ -1541,12 +1543,12 @@ async function presentCombatFrame(){
 }
 addEventListener('visibilitychange',()=>combatFrames?.wake());
 async function ensureCombatRenderer(){
- if(!combatGpuReady)combatGpuReady=Promise.all([import("./combat-webgl.mjs?v=scroll-pacing1"),import("./combat-frame-scheduler.mjs?v=R238C395")]).then(([{createCombatRenderer},{createCombatFrameScheduler}])=>{
+ if(!combatGpuReady)combatGpuReady=import('./combat-render-backend.mjs').then(({combatRenderBackend,combatRendererModule})=>Promise.all([import(combatRendererModule(combatRenderBackend(location.search))),import("./combat-frame-scheduler.mjs?v=R238C395")])).then(async([{createCombatRenderer},{createCombatFrameScheduler}])=>{
   const status=document.createElement("div");status.setAttribute("role","alert");status.hidden=true;
   status.style.cssText="position:absolute;inset:0;z-index:30;background:#08080cee;color:#ffe4a0;padding:24px;place-content:center;text-align:center";
   status.textContent="Graphics connection lost. Waiting for the browser to restore combat…";
   canvas.parentElement.append(status);
-  combatGpu=createCombatRenderer(canvas,combatRaster,{onLost:()=>{canvas.parentElement.append(status);status.hidden=false;status.style.display="grid";},onRestored:()=>{status.hidden=true;status.style.display="none";if(typeof combatFirTrees!=='undefined')combatFirTrees?.clearDirectShadows?.();draw();}});
+  try{combatGpu=await createCombatRenderer(canvas,combatRaster,{onLost:()=>{canvas.parentElement.append(status);status.hidden=false;status.style.display="grid";},onRestored:()=>{status.hidden=true;status.style.display="none";if(typeof combatFirTrees!=='undefined')combatFirTrees?.clearDirectShadows?.();draw();}});}catch(error){status.remove();throw error;}
   ctx=combatGpu.context;
   combatFrames=createCombatFrameScheduler({fps:0,presentationActive:()=>currentScreen==='combat'&&!!game&&!game.over&&!computerCameraFraming&&computerCameraEligible(activeUnit())&&!matchMedia('(prefers-reduced-motion: reduce)').matches,render:()=>{draw();canvas.dataset.frameStats=JSON.stringify(combatFrames.diagnostics());if(new URLSearchParams(location.search).has('combatDiagnostics'))canvas.dataset.combatDiagnostics=JSON.stringify({round:game?.round,active:game?.active,quick:quickCommandRunning,pause:combatActionPauseRemaining(),walk:!!globalThis.adventurePartyWalkBusy,spell:spellCastInProgress,beatActive:typeof candidateCombatBeatActive!=='undefined'&&candidateCombatBeatActive,units:allUnits().map(u=>({id:u.id,hp:u.hp,alive:u.alive,pose:u.poseName,until:u.poseUntil,attacks:u.attacksRemaining}))});},enabled:()=>!!game&&["combat","spell-preview"].includes(currentScreen)});
   return combatGpu;
@@ -2090,6 +2092,9 @@ updateWeatherTestControls();
 
 // Streak-only presentation; ground rings and splash particles retain their original owners.
 const rainStreakSprites=new Map();let rainStreakLast=null,rainStreakDrift=0;
+const rainStreakSeeds=[];
+function rainStreakSeed(i){return rainStreakSeeds[i]??=( {r0:weatherHash(i+11.3),r1:weatherHash(i+91.7),r2:weatherHash(i+213.1),glint:.7+.3*weatherHash(i+74.1)} );}
+
 function rainStreakSprite(tone){
  if(rainStreakSprites.has(tone))return rainStreakSprites.get(tone);
  const image=document.createElement('canvas');image.width=8;image.height=64;const brush=image.getContext('2d');
@@ -2118,9 +2123,7 @@ function drawRainWeather(now,severity){
   ctx.fillRect(0,0,width,height);
   ctx.lineCap="butt";
   for(let i=0;i<count;i++){
-    const r0=weatherHash(i+11.3);
-    const r1=weatherHash(i+91.7);
-    const r2=weatherHash(i+213.1);
+    const {r0,r1,r2,glint}=rainStreakSeed(i);
     const depth=0.55+r2*0.75;
     const fallSpeed=(0.20+r1*0.11)*depth*(0.85+severity.intensity*0.35);
     const driftSpeed=drift*.001*depth;
@@ -2131,7 +2134,7 @@ function drawRainWeather(now,severity){
     const lineDx=length*(driftSpeed/motionMagnitude);
     const lineDy=length*(fallSpeed/motionMagnitude);
     // Soft cached artwork: no per-drop gradients, lights, collision tests or new frame loop.
-    const glint=.7+.3*weatherHash(i+74.1);
+    
     ctx.save();ctx.translate(x,y);ctx.rotate(-Math.atan2(lineDx,lineDy));
     ctx.globalAlpha=(.09+.23*daylight)*glint*(.6+.4*severity.intensity);
     const streakWidth=1.1+1.15*r2;
@@ -2912,11 +2915,12 @@ function setTemporaryUnitPose(unit,poseName,durationMs=null){
 
 // Start an optional visual wind-up; the attack resolver can await this so
 // damage and hit effects happen after the preparation pose, not during it.
-async function prepareUnitAttackWindup(unit,{bowAudio=false}={}){
+async function prepareUnitAttackWindup(unit,{bowAudio=false,target=null,projectileKind="arrow"}={}){
   const definition=unitPoseDefinition(unit);
   if(!unit || !definition?.directionalSprites?.windup ||
     !Object.values(definition.directionalSprites.windup).some(frame=>frame?.image)) return;
   const duration=Math.max(0,Math.min(definition.actionProfileId==="bow"?60000:1500,definition.windupDurationMs ?? 250));
+  if(target)prepareRangedAim(unit,target,duration,projectileKind);
   if(!setTemporaryUnitPose(unit,"windup",duration)) return;
   unit.attackWindupPending=true;
   const drawSound=bowAudio?playBowDrawSound(unit,duration,definition.bowDrawDelayMs):null;
@@ -3389,7 +3393,7 @@ function liveFirTreeRender(tileSet,decoration,direct=null){
     burning:game.firFireStates?.[key(decoration.x,decoration.y)]?.state==='burning',
     firePhaseValue:terrainRand(decoration.x,decoration.y,911),fireParticles:Math.max(1,Math.min(192,Math.floor(2048/Math.max(1,firFireLightSources().length)))),
     motionTime:game.treeMotionTime,motionSource:(()=>{const p=worldPointForHex(decoration.x,decoration.y);return {x:p.x,z:p.y/.568329};})(),
-    snowAmount,snowGroundLight,fallState:adventurePartyTreeEnvironment.isBroadleaf(decoration)?treeFallFor(decoration):null,
+    snowAmount,snowBranchClock:combatGpu?.snowBranchClock?.(),snowGroundLight,fallState:adventurePartyTreeEnvironment.isBroadleaf(decoration)?treeFallFor(decoration):null,
     burnt:game.firFireStates?.[key(decoration.x,decoration.y)]?.state==="burnt",instanceKey:decoration.x+":"+decoration.y,lights:firTreeLocalLights(decoration)
   });
 }
@@ -13300,10 +13304,10 @@ function makeWallTestKoboldArmy(count=10,bodyguardCount=3,slingerCount=3){
   ];
 }
 
-function makeStudioTestMob(mobType,index,position){
+function makeStudioTestMob(mobType,index,position,validatedMobTypes=null){
   if(mobType.startsWith('mob:')){
     const id=mobType.slice(4);
-    if(!window.adventurePartyRepositoryMobs.choices().some(([key])=>key===mobType))throw Error('This MOB is disabled or was deleted. Return to encounter setup.');
+    if(!(validatedMobTypes?validatedMobTypes.has(mobType):window.adventurePartyRepositoryMobs.choices().some(([key])=>key===mobType)))throw Error('This MOB is disabled or was deleted. Return to encounter setup.');
     return makeLibraryMob(id,index,position);
   }
   switch(mobType){
@@ -17471,6 +17475,8 @@ function syncFighterEquipment(fighter){
     ];
     fighter.weaponDamageSM=baseWeapon?.damageSM || weaponItem.damageSM || "1d2";
     fighter.weaponDamageL=baseWeapon?.damageL || weaponItem.damageL || fighter.weaponDamageSM;
+    const spear=window.adventurePartySpear?.wielding(fighter,weaponItem);
+    if(spear){fighter.weaponDamageSM=spear.damageSM;fighter.weaponDamageL=spear.damageL;}
     fighter.weaponEncumbrance=baseWeapon?.encumbrance ?? weaponItem.encumbrance ?? 0;
     fighter.weaponHitBonus=weaponItem.magicHitBonus ?? weaponItem.hitBonus ?? 0;
     fighter.weaponDamageBonus=weaponItem.magicDamageBonus ?? weaponItem.damageBonus ?? 0;
@@ -18290,9 +18296,11 @@ function drawHpBar(entity,color,overlay=false){
   const c=combatUnitTextAnchor(entity);
   const width=Math.max(34,Number(entity.hpBarWidth)||(unitFootprintCellCount(entity)>1?64:34));
   const ratio=Math.max(0,Math.min(1,entity.hp/entity.maxHp));
-  const px=Math.max(4,Math.min(BATTLEFIELD_LOGICAL_WIDTH-width-4,c.x-width/2));
+  const px=c.x-width/2;
   // Keep the bar above the text line rather than overprinting damage numbers.
-  const py=Math.max(4,c.y-22);
+  const py=c.y-22;
+  // Indicators follow their units; off-screen bars are not edge markers.
+  if(px+width<0||px>BATTLEFIELD_LOGICAL_WIDTH||py+4<0||py>BATTLEFIELD_LOGICAL_HEIGHT)return;
   ctx.save();ctx.setTransform(BATTLEFIELD_RENDER_DENSITY,0,0,BATTLEFIELD_RENDER_DENSITY,0,0);
   ctx.fillStyle='#17151a';ctx.fillRect(px,py,width,4);
   ctx.fillStyle=color;ctx.fillRect(px,py,Math.round(width*ratio),4);
@@ -18921,7 +18929,7 @@ function drawProjectileFx(){
 
   const x=start.x + (end.x-start.x)*t;
   const yLinear=start.y + (end.y-start.y)*t;
-  const y=yLinear - Math.sin(Math.PI*t)*effectiveArcHeight;
+  const y=yLinear - missileArcAt(projectileFx,t);
 
   ctx.save();
   if(projectileFx.kind==="magic-missile")ctx.globalAlpha*=.5;
@@ -19217,8 +19225,23 @@ function drawProjectileFx(){
     }
 
     ctx.restore();
+  }else if(projectileFx.kind==="arrow"||projectileFx.kind==="rock"){
+    // Build only the section of trail the missile has actually traversed.
+    const points=missileTrailPoints(projectileFx,t,projectileFx.kind==="arrow"?16:4.5);
+    if(points.length>1){
+      const near=points[0],far=points[points.length-1];
+      const fade=ctx.createLinearGradient(near.x,near.y,far.x,far.y);
+      fade.addColorStop(0,"rgba(214,198,156,0.5)");
+      fade.addColorStop(1,"rgba(214,198,156,0)");
+      // Fractional canvas strokes use coverage antialiasing; round joins avoid
+      // sharp seams between sampled arc segments. Raster compositing is linear.
+      ctx.strokeStyle=fade;ctx.lineWidth=1;ctx.lineCap="round";ctx.lineJoin="round";
+      ctx.beginPath();ctx.moveTo(near.x,near.y);
+      for(let i=1;i<points.length;i++)ctx.lineTo(points[i].x,points[i].y);
+      ctx.stroke();
+    }
   }else{
-    /* Smooth trail retained for ordinary non-Fireball projectiles. */
+    /* Other effects retain their existing trail. */
     ctx.strokeStyle="rgba(214,198,156,0.55)";
     ctx.lineWidth=2;
     ctx.beginPath();
@@ -19252,10 +19275,7 @@ function drawProjectileFx(){
     projectileFx.kind==="flame-arrow" ||
     projectileFx.kind==="acid-arrow"
   ){
-    const angle=Math.atan2(
-      end.y-start.y,
-      end.x-start.x
-    );
+    const angle=missileAngleAt(projectileFx,t);
 
     const isFlame=
       projectileFx.kind==="flame-arrow";
@@ -19314,9 +19334,9 @@ function drawProjectileFx(){
     }
 
     drawCombatArrowSilhouette(
-      {x:x-Math.cos(angle)*9,y:y-Math.sin(angle)*9},
-      {x:x+Math.cos(angle)*9,y:y+Math.sin(angle)*9},
-      {tailHeight:16+Math.sin(Math.PI*t)*effectiveArcHeight,tipHeight:16+Math.sin(Math.PI*t)*effectiveArcHeight}
+      {x:x-Math.cos(angle)*16,y:y-Math.sin(angle)*16},
+      {x,y},
+      {tailHeight:(projectileFx.startHeight??16)*(1-t)+(projectileFx.endHeight??16)*t+missileArcAt(projectileFx,t),tipHeight:(projectileFx.startHeight??16)*(1-t)+(projectileFx.endHeight??16)*t+missileArcAt(projectileFx,t)}
     );
   }else if(projectileFx.kind==="fireball"){
     /* Fireball head/trail were already drawn above. */

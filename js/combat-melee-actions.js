@@ -143,6 +143,8 @@ function resolveChillTouchOnHit(attacker,defender){
 
 function meleeDamageExpression(attacker,defender){
   if(hillGiantWieldsTreeClub(attacker))return '2d6';
+  const spear=window.adventurePartySpear?.wielding(attacker);
+  if(spear)return damageExpressionForSize(spear,defender);
   const catalogEntry=getWeaponCatalogEntry(attacker?.weaponCatalogId);
   if(catalogEntry) return damageExpressionForSize(catalogEntry,defender);
 

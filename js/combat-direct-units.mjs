@@ -1,13 +1,19 @@
+import {presentationOwnerFor} from './combat-presentation-owner.mjs';
+import {captureUnitPresentation} from './combat-unit-presentation.mjs';
+import {usesDirectionalUnitSun,unitSunDirection} from './combat-giant-sun.mjs';
+import {createEmbeddedArrowSystem,findEmbeddedArrowHit} from './combat-embedded-arrows.mjs';
+import {createArrowModel} from './arrow-model.mjs';
+import {createRangedAim,rangedAimWeight} from './combat-ranged-aim.mjs';
 import {patchModelAppearanceShader} from './workshop-model-appearance.mjs';
 import {settledModelCrop} from './combat-settled-model-crop.mjs';
 import {giantDustAge,renderGiantDust} from './combat-giant-dust.mjs';
-import {corpseGroundPoint,cacheCorpseWaterline,cacheStandingWaterline,clearUnitWaterline,standingWaterlineEligible} from './combat-corpse-waterline.mjs?v=standing-fringe1';
+import {corpseGroundBlend,corpseGroundPoint,cacheCorpseWaterline,cacheStandingWaterline,clearUnitWaterline,standingWaterlineEligible} from './combat-corpse-waterline.mjs?v=standing-fringe1';
 import {lightingProfile,LIGHTING_GLSL,bindLightingProfile} from './combat-lighting-profile.mjs';
 import {installUnitSnowOcclusion,bindUnitSnowOcclusion,unitSnowGroundMatrix} from './combat-unit-snow-occlusion.mjs?v=natural-ac1';
 import {arrowScaleForFrame} from './arrow-visual-profile.mjs?v=R238C305';
 import {hasFlamingSword} from './combat-weapon-flame.mjs?v=R238C299';
 import {sampleSnowFootfalls,pressCorpseIntoSnow} from './combat-snow-footprints.mjs?v=giant-snow1';
-import {setCorpseSnowWater,renderCorpseSnowLayers,prepareCorpseSnow,updateCorpseSnowMap,registerCorpseSnow,snowAmbientDisplay,corpseSnowTint} from './combat-corpse-snow.mjs?v=natural-ac1';
+import {setCorpseSnowWater,renderCorpseSnowLayers,prepareCorpseSnow,updateCorpseSnowMap,registerCorpseSnow,snowAmbientDisplay,corpseSnowTint,corpseSnowOutline} from './combat-corpse-snow.mjs?v=natural-ac1';
 import {warmBowMaterials} from './equipment-visual-states.mjs';
 import {shadowGeometryFor,registerShadowGeometry,captureShadowGeometry} from './combat-shadow-geometry.mjs';
 import {snapshotGpuCaster} from './combat-gpu-casters.mjs';
@@ -76,7 +82,7 @@ export function captureDirectUnit(root,camera,{shareTextures=false}={}){
       return m;
     });
     const mesh=new THREE.Mesh(geometry,Array.isArray(object.material)?materials:materials[0]);
-    mesh.userData.combatShieldSurface=isShieldSurface(object);mesh.frustumCulled=false;group.add(mesh);triangles+=(geometry.index?.count||position.count)/3;
+    mesh.userData.embeddedArrow=!!object.userData.embeddedArrow;mesh.userData.combatShieldSurface=isShieldSurface(object);mesh.frustumCulled=false;group.add(mesh);triangles+=(geometry.index?.count||position.count)/3;
     const resource={geometry,materials,sharedTextures:shareTextures};resources.add(resource);
     // The token holds resources, never the mesh itself.
     finalizer?.register(mesh,resource);
@@ -87,9 +93,33 @@ export function captureDirectUnit(root,camera,{shareTextures=false}={}){
 export function setDirectUnit(image,asset,yaw){frames.set(image,{asset,yaw});}
 export function directUnitFrame(image){return frames.get(image);}
 
-const scene=new THREE.Scene(),ambient=new THREE.HemisphereLight(0xdce8ff,0x655a43,1),sun=new THREE.AmbientLight(0xfff1d7,1);
+let embeddedTemplate;
+const embeddedArrows=createEmbeddedArrowSystem(()=>{
+ if(!embeddedTemplate){embeddedTemplate=createArrowModel(THREE);embeddedTemplate.traverse(o=>{if(o.isMesh){prepareDirectMaterial(o.material);o.frustumCulled=false;o.userData.embeddedArrow=true;}});}
+ return embeddedTemplate.clone(true);
+});
+const arrowImpactViews=new WeakMap();
+function embedArrow(entity,impact,preview=false){
+ const saved=arrowImpactViews.get(entity);if(!saved||!impact||!entity?.alive)return false;
+ const {frame,options,view}=saved,{asset}=sampleDirectPose(frame,entity,undefined,undefined,options.width),camera=asset.camera;
+ const groundOptions={...options,y:options.y-(options.stream?.drop||0)};
+ const matrix=unitSnowGroundMatrix(camera,groundOptions,view),m=matrix.elements,det=m[0]*m[9]-m[8]*m[1];
+ if(Math.abs(det)<1e-10)return false;
+ const delta=impact.worldDirection;
+ const direction=new THREE.Vector3((m[9]*delta.x-m[8]*delta.y)/det,0,(-m[1]*delta.x+m[0]*delta.y)/det);
+ if(direction.lengthSq()<1e-12)return false;
+ direction.y=Math.hypot(direction.x,direction.z)*Math.tan(impact.angle||0);direction.normalize();
+ const ndc=new THREE.Vector2((impact.point.x-options.x+options.width*options.anchor.x)/options.width*2-1,1-(impact.point.y-options.y+options.height*options.anchor.y)/options.height*2);
+ const planned=impact.planned;
+ const hit=planned?.entity===entity&&planned.root===asset.group?planned.hit:findEmbeddedArrowHit(asset.group,camera,ndc,direction);
+ if(preview){if(!hit)return null;const p=hit.point.clone().project(camera);return {entity,root:asset.group,hit,point:{x:options.x-options.width*options.anchor.x+(p.x+1)*options.width/2,y:options.y-options.height*options.anchor.y+(1-p.y)*options.height/2}};}
+ const added=embeddedArrows.add(asset.group,entity,hit,direction,arrowScaleForFrame(camera,options.width)*.8);
+ if(added){embeddedArrows.sync(asset.group,entity);options.requestMotionFrame?.();}
+ return added;
+}
+const scene=new THREE.Scene(),ambient=new THREE.HemisphereLight(0xdce8ff,0x655a43,1),sun=new THREE.AmbientLight(0xfff1d7,1),giantSun=new THREE.DirectionalLight(0xfff1d7,0);
 const lights=Array.from({length:4},()=>new THREE.PointLight(0xffffff,0));
-scene.add(ambient,sun,...lights);
+scene.add(ambient,sun,giantSun,giantSun.target,...lights);
 function draw(gpu,image,options){
   const frame=frames.get(image);if(!frame||!gpu?.unitScene)return false;
 
@@ -115,7 +145,30 @@ function draw(gpu,image,options){
     const snowPadding=cached.asset.corpseSnow?.value>0&&Number.isFinite(factor)?factor*.06:0;
     settledBounds=settledModelCrop(posed.asset.group,camera,options,snowPadding);
   }
-  const result=submit((renderer,view)=>{
+  const owner=presentationOwnerFor(gpu),captured=captureUnitPresentation(options);
+  const command={gpu,owner,actor:owner.actor(options.entity),model:owner.model(frame),
+    presentation:{data:captured.data,local:{requestMotionFrame:captured.local.requestMotionFrame}},now,weaponFlame};
+  const result=submit((renderer,view)=>executeDirectUnitCommand(command,renderer,view),settledBounds||((dustActive||options.entity?.alive===false||options.entity?.treeInteraction||options.entity?.carriedTreeLog||options.entity?.carriedBoulder)?{x:x-width*(anchor.x+1),y:y-height*(anchor.y+1),width:width*3,height:height*3}:{x:x-width*anchor.x,y:y-height*anchor.y,width,height}),burn,weaponFlame,settledCorpseImage(frame,{...options,waterSurfaceRevision:[gpu.unitWaterSurface?.revision,gpu.unitWaterSurface?.level,options.stream?.depth],snowSurfaceRevision:gpu.unitSnowSurface?gpu.unitSnowRevision:null}));
+  return result===true;
+}
+// Main-thread resource owner. Only presentation.data is transferable; actor/rig
+// ownership and side effects remain local until their worker protocol is defined.
+function executeDirectUnitCommand(command,renderer,view){
+ const {gpu,owner,actor,model,presentation,now,weaponFlame}=command;
+ const frame=owner.resolve(model,'model'),entity=owner.resolve(actor,'actor');
+ if(!frame||(actor&&!entity))return false;
+ const handlers={
+  motion:()=>presentation.local.requestMotionFrame?.(),
+  groundRig:unit=>gpu.trackGroundFootfalls?.(unit),
+  groundFootfall:(unit,point)=>gpu.groundFootfall?.(unit,point.x,point.y),
+  bowRelease:(unit,point)=>{if(unit)unit.bowReleaseScreenPoint=point;}
+ };
+ // Apply synchronously in the existing order. The message itself contains no
+ // callbacks or live objects; an asynchronous transport is not enabled yet.
+ const emit=(type,payload=null)=>owner.receive(owner.event(actor,type,payload),handlers);
+ const options={...presentation.data,entity,requestMotionFrame:()=>emit('motion')};
+ const {x,y,width,height,anchor,solar,ambientPercent,outdoor,localLights,opacity=1,saturation=1}=options;
+
     // Shared rigs must be sampled when the batch executes, not when queued.
     const {asset,yaw,animating}=sampleDirectPose(frame,options.entity,options.walkSeconds,undefined,width);
     asset.captureBoulder?.(options.entity,options);
@@ -136,7 +189,9 @@ function draw(gpu,image,options){
     const profile=lightingProfile(options.lightingProfile);
     const rotation=options.rotation||0,c=Math.cos(rotation),s=Math.sin(rotation);
     // Experimental uniform solar fill on units only; local point lights remain directional.
-    sun.intensity=outdoor?2.2*(solar?.daylight??1)*profile.sun:0;
+    const directionalSun=usesDirectionalUnitSun(options.entity),sunPower=outdoor?2.2*(solar?.daylight??1)*profile.sun:0;
+    sun.intensity=directionalSun?0:sunPower;giantSun.intensity=directionalSun?sunPower:0;
+    giantSun.position.set(...unitSunDirection(solar,rotation)).normalize().multiplyScalar(100);
     ambient.intensity=Math.max(.015,ambientPercent/100*(outdoor?(solar?.sky??1):1)*.65*profile.sky);
     // Units/metre are derived from the same captured frame and standing height
     // used by sprites; light coordinates are supplied in physical metres.
@@ -147,12 +202,13 @@ function draw(gpu,image,options){
     });
     asset.group.updateMatrixWorld(true);
     if(weaponFlame){weaponFlame.root=asset.group;weaponFlame.camera=camera;}
-    sampleSnowFootfalls(asset.group,options.entity,{...options,y:options.y-(options.stream?.drop||0),poseSeconds:modelPoseSeconds(now/1000),modelUnitsPerMetre:factor,onGroundRig:()=>gpu.trackGroundFootfalls?.(options.entity),onGroundFootfall:(x,y)=>gpu.groundFootfall?.(options.entity,x,y)},view,original);
+    sampleSnowFootfalls(asset.group,options.entity,{...options,y:options.y-(options.stream?.drop||0),poseSeconds:modelPoseSeconds(now/1000),modelUnitsPerMetre:factor,onGroundRig:()=>emit('groundRig'),onGroundFootfall:(x,y)=>emit('groundFootfall',{x,y})},view,original);
     asset.group.traverse(node=>{
       if(!node.userData.drawnArrow||!node.visible||!options.entity)return;
       const tip=node.localToWorld(new THREE.Vector3(0,1,0)).project(original);
-      options.entity.bowReleaseScreenPoint={x:x-width*anchor.x+(tip.x+1)*width/2,y:y-height*anchor.y+(1-tip.y)*height/2};
+      emit('bowRelease',{x:x-width*anchor.x+(tip.x+1)*width/2,y:y-height*anchor.y+(1-tip.y)*height/2});
     });
+    if(options.entity)arrowImpactViews.set(options.entity,{frame,options:{...options},view:{matrix:[...view.matrix]}});
     const groundOptions=options.stream?.drop?{...options,y:options.y-options.stream.drop}:options;
     const snowSurface=options.entity&&options.outdoor!==false?gpu.unitSnowSurface:null;
     if(snowSurface||gpu.unitWaterSurface?.active||options.stream?.water>0||asset.workshopPoseKey==='settled')unitSnowGroundMatrix(original,groundOptions,view,snowGroundMatrix);
@@ -171,7 +227,7 @@ function draw(gpu,image,options){
       bindUnitSnowOcclusion(m,snowSurface,snowGroundMatrix,factor,!!options.entity&&options.outdoor!==false,options.stream?.water||0,gpu.unitWaterSurface,options.stream?.depth||0);
       if(m.userData.corpseSnowMetres)m.userData.corpseSnowMetres.value=factor;
       if(snowLight&&m.userData.corpseSnowGroundDisplay)m.userData.corpseSnowGroundDisplay.value.copy(snowLight);
-      m.color.copy(m.userData.baseColor);if(options.entity&&!options.entity.alive)m.color.multiplyScalar(options.stream?.wetShade??1);if(options.entity?.fireDeath&&!options.entity.alive)m.color.multiplyScalar(.045);m.userData.saturation.value=options.entity?.fireDeath&&!options.entity.alive?0:saturation;
+      m.color.copy(m.userData.baseColor);if(options.entity?.fireDeath&&!options.entity.alive)m.color.multiplyScalar(.045);m.userData.saturation.value=options.entity?.fireDeath&&!options.entity.alive?0:saturation;
       m.opacity=m.userData.baseOpacity*opacity;const transparent=!!m.userData.corpseSnowShell||m.opacity<1||m.userData.baseOpacity<1;if(m.transparent!==transparent){m.transparent=transparent;m.needsUpdate=true;}
     }});
     scene.add(asset.group);try{
@@ -179,10 +235,9 @@ function draw(gpu,image,options){
       const target=renderer.getRenderTarget();if(target){target.userData??={};target.userData.corpseDisplaySpace=!!asset.corpseSnowPrepared;}
       if(!renderGiantDust(renderer,scene,camera,asset,options.entity,now,factor,ambient,sun))renderCorpseSnowLayers(renderer,scene,camera,asset.group,asset.corpseSnow?.value||0);
     }finally{scene.remove(asset.group);}
-    document.documentElement.dataset.directUnitTriangles=String(asset.triangles);
+    gpu.reportUnitTriangles?.(asset.triangles);
     return true;
-  },settledBounds||((dustActive||options.entity?.alive===false||options.entity?.treeInteraction||options.entity?.carriedTreeLog||options.entity?.carriedBoulder)?{x:x-width*(anchor.x+1),y:y-height*(anchor.y+1),width:width*3,height:height*3}:{x:x-width*anchor.x,y:y-height*anchor.y,width,height}),burn,weaponFlame,settledCorpseImage(frame,{...options,waterSurfaceRevision:[gpu.unitWaterSurface?.revision,gpu.unitWaterSurface?.level,options.stream?.depth],snowSurfaceRevision:gpu.unitSnowSurface?gpu.unitSnowRevision:null}));
-  return result===true;
+
 }
 // Zero means uncapped: sample the elapsed-time pose on every display frame.
 export const MODEL_ANIMATION_FPS=0;
@@ -193,14 +248,16 @@ export function corpseSnowAmount(entity){const cached=settledCorpses.get(entity)
 export function settledCorpseImage(frame,options){
  const e=options.entity,c=settledCorpses.get(e);
  if(giantDustAge(e,performance.now())!==null)return null;
+ if(options.stream?.settling)return null;
  if(!e||e.alive||!c||c.source!==frame.asset||c.started!==e.deathPresentationStartedAt)return null;
  const {x,y,width,height,anchor,rotation,solar,ambientPercent,outdoor,localLights,opacity=1,saturation=1,snowGroundLight}=options;
- return {owner:c.asset,key:JSON.stringify([frame.yaw,globalThis.adventurePartyUnitViewYawOffset?.()||0,e.aimYawOffset||0,e.deathRotationDelta||0,e.corpseGroundPlane,
-  x,y,width,height,anchor,rotation,solar,ambientPercent,outdoor,localLights,opacity,saturation,options.pixelsPerMetre,!!e.fireDeath,c.asset.corpseSnow?.value||0,snowGroundLight,options.snowSurfaceRevision,options.waterSurfaceRevision,options.stream?.wetShade,options.lightingProfile,globalThis.adventurePartyShieldSpecularTest])};
+ return {owner:c.asset,outlineColor:corpseSnowOutline(c.asset.corpseSnow?.value||0,snowGroundLight||[0,0,0]),key:JSON.stringify([frame.yaw,globalThis.adventurePartyUnitViewYawOffset?.()||0,e.aimYawOffset||0,e.deathRotationDelta||0,e.corpseGroundPlane,
+  x,y,width,height,anchor,rotation,solar,ambientPercent,outdoor,localLights,opacity,saturation,options.pixelsPerMetre,!!e.fireDeath,c.asset.corpseSnow?.value||0,snowGroundLight,options.snowSurfaceRevision,options.waterSurfaceRevision,options.stream?.wetShade,options.lightingProfile,usesDirectionalUnitSun(e),globalThis.adventurePartyShieldSpecularTest])};
 }
 // Share animation sampling across body, shadow and occluded outline passes.
 export function sampleDirectPose(frame,entity,walkSeconds=entity?.walkPresentation?.seconds,now=performance.now(),width){
  let asset=frame.asset,animating=false;
+ if(!asset.workshopSample)asset.rangedAimController?.restore();
  const corpse=entity&&!entity.alive&&Number.isFinite(entity.deathPresentationStartedAt);
  const cached=corpse&&settledCorpses.get(entity);
  const frozen=cached&&cached.source===frame.asset&&cached.started===entity.deathPresentationStartedAt;
@@ -211,7 +268,14 @@ export function sampleDirectPose(frame,entity,walkSeconds=entity?.walkPresentati
   asset=asset.deathActions;const time=entity.deathPresentationStartedAt+modelPoseSeconds(Math.max(0,now-entity.deathPresentationStartedAt)/1000)*1000;const prior=asset.lastPose;
   if(prior?.entity===entity&&prior.time===time)animating=prior.animating;else{animating=perf.measure('poseSampling',()=>asset.sample(entity,time));asset.lastPose={entity,time,animating};perf.count('poseSamples');}
  }else if(walkSeconds!==undefined&&asset.walk){asset=asset.walk;const time=modelPoseSeconds(walkSeconds);if(asset.lastPose?.time!==time){perf.measure('poseSampling',()=>asset.sample(time));asset.lastPose={time};perf.count('poseSamples');}animating=true;}
+ if(!asset.workshopSample&&entity?.rangedAim){
+  asset.rangedAimController??=createRangedAim(THREE,asset.group);
+  asset.rangedAimController.restore();
+  asset.rangedAimController.apply(entity,now,/crossbow/i.test(entity.missileCatalogId||'')?'direct-fire':/sling/i.test(entity.missileCatalogId||'')?'sling':'bow');
+  animating=animating||rangedAimWeight(entity,now)>0;
+ }
  const deathProgress=entity&&!entity.alive ? (globalThis.adventurePartyCorpseProgress?.(entity,now)||0) : 0;
+ if(!frozen)embeddedArrows.sync(asset.group,entity);
  if(corpse&&!frozen&&!animating&&deathProgress>=1){
   const source=asset;
   asset=perf.measure('corpseBake',()=>captureDirectUnit(source.group,source.camera,{shareTextures:true}));
@@ -236,6 +300,11 @@ export function sampleDirectPose(frame,entity,walkSeconds=entity?.walkPresentati
  return {asset,yaw,animating:animating||(deathProgress>0&&deathProgress<1),live:!!asset.workshopSample||asset!==frame.asset};
 }
 let maskRenderer;
+// The selected backend supplies this renderer before the synchronous mask path.
+export function installLiveOutlineRenderer(renderer){
+ const previous=maskRenderer;maskRenderer=renderer;previous?.dispose();
+ return ()=>{if(maskRenderer===renderer)maskRenderer=undefined;renderer.dispose();};
+}
 const maskScene=new THREE.Scene(),maskMaterial=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide});
 const liveShadowCache=new WeakMap();
 // Standing instances share immutable bone/transform snapshots, not actor state.
@@ -246,9 +315,9 @@ function liveShadow(image,entity,width){
  // Older saved 2D shadow captures can have a different pose or scale.
  const pose=sampleDirectPose(frame,entity,undefined,undefined,width);
  const time=entity?.walkPresentation?modelPoseSeconds(entity.walkPresentation.seconds):(pose.animating?modelPoseSeconds(Math.max(0,performance.now()-entity.deathPresentationStartedAt)/1000):'held');
- const key=[pose.yaw,...pose.asset.group.quaternion.toArray(),pose.asset.workshopPoseKey??time,entity?.deathPresentationStartedAt].join(':');
+ const key=[pose.yaw,...pose.asset.group.quaternion.toArray(),pose.asset.workshopPoseKey??time,entity?.deathPresentationStartedAt,embeddedArrows.revision(entity)].join(':');
  const cached=entity&&liveShadowCache.get(entity);if(cached?.key===key&&cached.asset===pose.asset)return cached.geometry;
- const share=entity?.alive&&!pose.animating&&!entity.treeHauler&&!entity.treeInteraction&&!entity.carriedTreeLog&&!entity.carriedBoulder;
+ const share=!embeddedArrows.revision(entity)&&entity?.alive&&!pose.animating&&!entity.treeHauler&&!entity.treeInteraction&&!entity.carriedTreeLog&&!entity.carriedBoulder;
  let shared=share?sharedStandingShadows.get(pose.asset):null;
  const sharedKey=share?[key,...pose.asset.camera.projectionMatrix.elements,...pose.asset.camera.matrixWorldInverse.elements].join(':'):null;
  let geometry=shared?.get(sharedKey);
@@ -274,7 +343,7 @@ function gpuOutline(gpu,image,entity,options){
  const frame=frames.get(image);if(!frame||!gpu?.unitOutline)return false;
  const {pad,width,height}=options,pose=sampleDirectPose(frame,entity,undefined,undefined,width),original=pose.asset.camera;
  original.updateMatrixWorld(true);
- const shapeCache=pose.animating?null:{owner:pose.asset,key:[pose.asset.workshopPoseKey||'held',pose.yaw,...pose.asset.group.quaternion.toArray(),width,height,pad,...original.projectionMatrix.elements,...original.matrixWorld.elements].join(':')};
+ const shapeCache=pose.animating?null:{owner:pose.asset,key:[pose.asset.workshopPoseKey||'held',embeddedArrows.revision(entity),pose.yaw,...pose.asset.group.quaternion.toArray(),width,height,pad,...original.projectionMatrix.elements,...original.matrixWorld.elements].join(':')};
  return gpu.unitOutline(renderer=>{
   const camera=original.clone(),dx=(camera.right-camera.left)/width*pad,dy=(camera.top-camera.bottom)/height*pad;
   camera.left-=dx;camera.right+=dx;camera.top+=dy;camera.bottom-=dy;camera.updateProjectionMatrix();
@@ -282,4 +351,4 @@ function gpuOutline(gpu,image,entity,options){
  },{...options,shapeCache});
 }
 
-globalThis.adventurePartyDirectUnits={draw,gpuOutline,liveShadow,liveOutline,corpseSnowAmount,corpseGroundPoint,enabled:()=>true};
+globalThis.adventurePartyDirectUnits={prepareArrowImpact:(entity,impact)=>embedArrow(entity,impact,true),embedArrow,clearEmbeddedArrows:entity=>{embeddedArrows.clear(entity);arrowImpactViews.delete(entity);},draw,gpuOutline,liveShadow,liveOutline,corpseSnowAmount,corpseGroundPoint,corpseGroundBlend,enabled:()=>true};

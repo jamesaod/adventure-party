@@ -164,8 +164,11 @@ function checkCombatVictory(){
 function deployConfiguredCombatMobs(condition,player,{autonomous=false}={}){
   const allies=[],enemies=[];
   let index=0;
-  for(const group of readCombatMobRoster())for(let n=0;n<group.count;n++){
-    const mob=makeStudioTestMob(group.type,index,{x:0,y:0});
+  // Validate this synchronous deployment once, not the entire animation
+  // library again for every individual actor in the already validated roster.
+  const roster=readCombatMobRoster(),validatedMobTypes=new Set(roster.map(group=>group.type));
+  for(const group of roster)for(let n=0;n<group.count;n++){
+    const mob=makeStudioTestMob(group.type,index,{x:0,y:0},validatedMobTypes);
     mob.id='roster-'+group.type+'-'+(++index);
     const friendly=group.faction==='friendly';
     mob.faction=friendly?'player':'enemy';mob.controller=friendly?'player':'mob';
@@ -252,6 +255,7 @@ function newGame(condition=selectedCombatCondition,scenario={}){
   game=createCombatGame(condition,{player,allies,enemies},{...scenario,source:scenario.source||(explorationEncounter?'exploration':'combat-test'),studioSpriteTest:!autonomous&&!scenario.roster&&selectedMobEncounter==='studio-kobold'});
 
   for(const unit of [player,...allies,...enemies]){
+    globalThis.adventurePartyDirectUnits?.clearEmbeddedArrows?.(unit);
     delete unit.giantClubProneDeath;delete unit.corpsePlacementDurationMs;delete unit.corpseGroundPlane;delete unit.corpseDropInPlace;delete unit.deathImpactOccluder;
     if(!Object.prototype.hasOwnProperty.call(unit,"heightInches")){
       unit.heightInches=unit.type==="fighter" ? 76 : null;

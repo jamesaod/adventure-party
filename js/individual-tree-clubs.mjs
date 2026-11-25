@@ -3,7 +3,7 @@ export const INDIVIDUAL_TREE_CLUB_ASSETS=[
   {
     "id": "tree-05-club",
     "tileIndex": 5,
-    "name": "White Oak Tree Club",
+    "name": "1.0 White Oak Tree Club",
     "source": "WhiteOak_Individual05_Club.spm",
     "sourceObjSha256": "1fc0def5bd1a379c9d96b6a08f1fa1f77867097aa39569562a16c48dd21ef7f5",
     "asset": "assets/models/weapons/tree-as-club/individuals/tree-05-club.glb",
@@ -27,7 +27,7 @@ export const INDIVIDUAL_TREE_CLUB_ASSETS=[
   {
     "id": "tree-11-club",
     "tileIndex": 11,
-    "name": "Sugar Maple Tree Club",
+    "name": "1.0 Sugar Maple Tree Club",
     "source": "SugarMaple_Individual11_Club.spm",
     "sourceObjSha256": "d971f920b2338b3028800bde9cef2f5004d79a324bc0edb3397d9b82d201032a",
     "asset": "assets/models/weapons/tree-as-club/individuals/tree-11-club.glb",
@@ -51,7 +51,7 @@ export const INDIVIDUAL_TREE_CLUB_ASSETS=[
   {
     "id": "tree-17-club",
     "tileIndex": 17,
-    "name": "Tall Sugar Maple Tree Club",
+    "name": "1.0 Tall Sugar Maple Tree Club",
     "source": "SugarMaple_Individual17_Club.spm",
     "sourceObjSha256": "c9c8e273a680e05a240b7a4a9b85772402aa8368659ac9d9cdb34dc678cc6a67",
     "asset": "assets/models/weapons/tree-as-club/individuals/tree-17-club.glb",
@@ -75,7 +75,7 @@ export const INDIVIDUAL_TREE_CLUB_ASSETS=[
   {
     "id": "tree-23-club",
     "tileIndex": 23,
-    "name": "Broad Sugar Maple Tree Club",
+    "name": "1.0 Broad Sugar Maple Tree Club",
     "source": "SugarMaple_Individual23_Club.spm",
     "sourceObjSha256": "69487cd4df7a8c24cbc53204b286e2fb2e08879767ea36294eaa28889ec05280",
     "asset": "assets/models/weapons/tree-as-club/individuals/tree-23-club.glb",
@@ -99,7 +99,7 @@ export const INDIVIDUAL_TREE_CLUB_ASSETS=[
   {
     "id": "tree-29-club",
     "tileIndex": 29,
-    "name": "American Beech Tree Club",
+    "name": "1.0 American Beech Tree Club",
     "source": "AmericanBeech_Individual29_Club.spm",
     "sourceObjSha256": "447dbc5d890ad8eaeb8465a9c4010290487547cf7faf4fa59b0e32438790bc73",
     "asset": "assets/models/weapons/tree-as-club/individuals/tree-29-club.glb",
@@ -123,7 +123,7 @@ export const INDIVIDUAL_TREE_CLUB_ASSETS=[
   {
     "id": "tree-35-club",
     "tileIndex": 35,
-    "name": "Sweet Birch Tree Club",
+    "name": "1.0 Sweet Birch Tree Club",
     "source": "SweetBirch_Individual35_Club.spm",
     "sourceObjSha256": "5297e906df379fa4546a98b9cacca9ff41bef9b8b4e0a1de18ac5481b83705fd",
     "asset": "assets/models/weapons/tree-as-club/individuals/tree-35-club.glb",

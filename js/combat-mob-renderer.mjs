@@ -1,3 +1,4 @@
+import {createCombatCaptureRenderer} from './combat-capture-renderer.mjs';
 import {markFlamingBlade} from './combat-weapon-flame.mjs?v=R238C299';
 import {loadCombatModel} from './combat-model-source.mjs';
 import {plantStandingFeet} from './standing-foot-contact.mjs';
@@ -186,15 +187,15 @@ function quantizedCanvas(source,width,height,style,{flipY=true}={}){
   return canvas;
 }
 
-function frameCanvases(renderer,target,scene,camera,turntable,yaw,frame,style,bandedLighting,shading,preparedShadow){
+export async function frameCanvases(capture,target,scene,camera,turntable,yaw,frame,style,bandedLighting,shading,preparedShadow){
+  const renderer=capture.renderer;
   turntable.rotation.y=yaw;
   renderer.setRenderTarget(target);
   renderer.setClearColor(0x000000,0);
   renderer.clear(true,true,true);
   bandedLighting.render(renderer,scene,camera,shading);
 
-  const raw=new Uint8Array(frame.width*frame.height*4);
-  renderer.readRenderTargetPixels(target,0,0,frame.width,frame.height,raw);
+  const raw=await capture.readPixels(target,frame.width,frame.height);
 
   // Preserve the high-resolution editor image, but convert the physical
   // outline to this frame's pixel density.
@@ -287,7 +288,7 @@ export async function generateCombatSpriteSet(recipe,{onProgress}={}){
   // Match the Studio's source WebGL antialiasing before native-size
   // downsampling. The battlefield pixels must come from the same capture
   // resolution and silhouette detail as the saved Studio test.
-  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:false,powerPreference:'high-performance'});
+  const capture=await createCombatCaptureRenderer(),renderer=capture.renderer;
   renderer.setPixelRatio(1);
   renderer.setSize(frame.width,frame.height,false);
   renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -345,8 +346,8 @@ export async function generateCombatSpriteSet(recipe,{onProgress}={}){
       shadowTimings.push({pose:capture,...preparedShadow.stats});
       for(const facing of HEX_FACINGS){
         await progress(`Rendering ${poseLabel} — facing ${facing.id}`,'Creating the matching sprite and shadow geometry so the unit looks correct when the map rotates.');
-        const rendered=frameCanvases(
-          renderer,target,scene,camera,turntable,facing.yawRadians,frame,style,bandedLighting,recipe.renderSettings?.lighting?.shading,preparedShadow
+        const rendered=await frameCanvases(
+          capture,target,scene,camera,turntable,facing.yawRadians,frame,style,bandedLighting,recipe.renderSettings?.lighting?.shading,preparedShadow
         );
         const file=`${capture}-${facing.id.toLowerCase()}.png`;
         const src=rendered.sourceCanvas.toDataURL('image/png');
@@ -384,7 +385,7 @@ export async function generateCombatSpriteSet(recipe,{onProgress}={}){
     mixer.stopAllAction();
     bandedLighting.dispose();
     target.dispose();
-    renderer.dispose();
+    capture.dispose();
   }
 
   document.documentElement.dataset.shadowPreparation=JSON.stringify({model:recipe.model?.url||recipe.mob?.type,poses:shadowTimings,shadowPreparationMs:shadowTimings.reduce((sum,p)=>sum+p.preparationMs,0),spriteSetMs:performance.now()-generationStarted});

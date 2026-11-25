@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {combatRenderBackend,combatRendererModule,combatBackendEntry} from '../js/combat-render-backend.mjs';
+assert.equal(combatRenderBackend(''),'webgl');assert.equal(combatRenderBackend('?combatRenderer=webgpu'),'webgpu');
+assert.throws(()=>combatRenderBackend('?combatRenderer=unknown'));
+assert.match(combatRendererModule('webgl'),/combat-webgl/);assert.match(combatRendererModule('webgpu'),/combat-webgpu/);
+const url=new URL(combatBackendEntry('http://localhost/candidate/combat-webgpu-test.html?testMob=orc#old','webgpu'));
+assert.equal(url.pathname,'/candidate/index.html');assert.equal(url.searchParams.get('testMob'),'orc');assert.equal(url.searchParams.get('combatSetup'),'1');assert.equal(url.searchParams.get('combatRenderer'),'webgpu');assert.equal(url.hash,'');
+const repo=new URL('../',import.meta.url),entry=fs.readFileSync(new URL('combat-webgpu-test.html',repo),'utf8');
+assert.ok(!entry.includes('combat-webgpu-test.mjs'),'No independent game entry');
+const runtime=fs.readFileSync(new URL('js/combat-runtime.js',repo),'utf8');assert.match(runtime,/await ensureCombatRenderer\(\)/,'Shared session waits for chosen renderer');
+assert.ok(!fs.existsSync(new URL('js/combat-webgpu-rules.mjs',repo)),'No substitute combat rules');
+console.log('Shared combat backend selection passed.');

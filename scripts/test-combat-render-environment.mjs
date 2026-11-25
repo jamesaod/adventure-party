@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {captureRenderEnvironment} from '../js/combat-render-environment.mjs';
+import {createPresentationFrameQueue} from '../js/combat-presentation-frame-queue.mjs';
+const input={time:1000,hidden:false,reducedMotion:true,groundCoverEnabled:true,weather:{amounts:{wind:.5}},solar:{direction:{x:1,y:2,z:3}}};
+const captured=captureRenderEnvironment(input);input.weather.amounts.wind=1;input.solar.direction.x=9;
+assert.equal(captured.weather.amounts.wind,.5);assert.equal(captured.solar.direction.x,1);assert.deepEqual(structuredClone(captured),captured);
+assert.throws(()=>captureRenderEnvironment(),/snapshot/);assert.throws(()=>captureRenderEnvironment({...input,time:NaN}),/snapshot/);
+const sent=[],queue=createPresentationFrameQueue({session:'a',send:packet=>sent.push(packet)});
+queue.submit(captured);queue.submit({...captured,time:2});queue.submit({...captured,time:3});
+assert.equal(sent.length,1);assert.equal(queue.inFlight,1);assert.equal(queue.pending,3);
+assert(!queue.complete({session:'old',sequence:1}));assert(!queue.complete({session:'a',sequence:2}));
+assert(queue.complete({session:'a',sequence:1}));assert.equal(sent.length,2);assert.equal(sent[1].snapshot.time,3);
+assert(!queue.complete({session:'a',sequence:1}));assert(queue.complete({session:'a',sequence:3}));
+queue.close();assert(!queue.submit(captured));assert(!queue.complete({session:'a',sequence:3}));
+const failed=createPresentationFrameQueue({session:'b',send:()=>{throw Error('transport failed');}});
+assert.throws(()=>failed.submit(captured),/transport failed/);assert(!failed.submit(captured));
+console.log('PASS detached environment, bounded latest-frame queue, stale/duplicate acknowledgements and transport failure');

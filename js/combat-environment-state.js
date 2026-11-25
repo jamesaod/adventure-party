@@ -465,8 +465,6 @@ function sampleCorpseOffset(unit){
 function corpseGroundSlope(unit){
  if(!unit||unit.alive||typeof combatGpu==='undefined'||!combatGpu?.unitGroundSample)return null;
  const p=worldPointForHex(unit.x,unit.y),o=unit.deathWorldOffset||{x:0,y:0};p.x+=o.x;p.y+=o.y;
- const resting=globalThis.adventurePartyDirectUnits?.corpseGroundPoint?.(unit);
- if(resting){p.x=resting.x;p.y=resting.y;}
  if(typeof isIndoorWorldPoint==='function'&&isIndoorWorldPoint(p))return null;
  const revision=combatGpu.unitWaterSurface?.revision,cache=unit.corpseGroundPlane;
  if(cache&&cache.x===p.x&&cache.y===p.y&&cache.revision===revision)return cache;

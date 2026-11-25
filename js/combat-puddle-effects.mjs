@@ -5,13 +5,20 @@ function contains(points,x,y){let odd=false;for(let i=0,j=points.length-1;i<poin
 // Fixed budgets; no map-wide simulation, independent timer or per-drop mesh.
 export class CombatPuddleEffects {
  constructor({elevation,water,waterAt=null,permanent=()=>false,visible=()=>true,random=Math.random,step=()=>{}}={}){this.waterAt=waterAt;this.permanent=permanent;this.step=step;this.elevation=elevation;this.water=water;this.visible=visible;this.random=random;this.identity=null;this.reset();}
- reset(){this.faceIndexes=new Map();this.rings=[];this.particles=[];this.faces=[];this.stepFaces=[];this.contacts=new WeakMap();this.rigContacts=new WeakMap();this.waterSteps=new WeakMap();this.wetUnits=0;this.idleHits=0;this.last=null;this.credit=0;this.elapsed=0;this.rainHits=0;this.footHits=0;}
+ reset(){this.faceBounds=new WeakMap();this.faceIndexes=new Map();this.rings=[];this.particles=[];this.faces=[];this.stepFaces=[];this.contacts=new WeakMap();this.rigContacts=new WeakMap();this.waterSteps=new WeakMap();this.wetUnits=0;this.idleHits=0;this.last=null;this.credit=0;this.elapsed=0;this.rainHits=0;this.footHits=0;}
  scene(id){if(id!==this.identity){this.identity=id;this.reset();}}
  collect(faces){for(const cache of this.faceIndexes.values())cache.frameFaces=null;for(const f of faces)if(f.snowEligible>0&&(f.grass||f.groundKind==='dirt'))this.stepFaces.push(f);for(const f of faces)if(f.grass&&f.snowEligible>0&&(f.visibility??1)>.1001)this.faces.push(f);}
  sampleFace(f,x,y){
   if(!f||!contains(f.points,x,y)||!this.visible(f))return null;
-  const unit=f.grassUnit||128/3,squash=f.grassSquash||.568329,depth=-this.elevation(x,y,unit,squash),local=this.waterAt?.(x,y,unit,squash),water=local?local.water:basinWaterDepth(depth,this.water());
+  const unit=f.grassUnit||128/3,squash=f.grassSquash||.568329,local=this.waterAt?.(x,y,unit,squash),water=local?local.water:basinWaterDepth(-this.elevation(x,y,unit,squash),this.water());
   return water>.002?{face:f,x,y,unit,squash,height:local?local.height:this.water()-BASIN_MAX_METRES,visibility:f.visibility??1}:null;
+ }
+ bounds(face){
+  const key=face._groundKey,cached=key!==undefined&&this.faceBounds.get(face);
+  if(cached&&cached.key===key)return cached;
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  for(const p of face.points){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y);}
+  const bounds={key,minX,minY,maxX,maxY};if(key!==undefined)this.faceBounds.set(face,bounds);return bounds;
  }
  candidates(kind,x,y){
   const faces=this[kind];let cache=this.faceIndexes.get(kind);
@@ -19,7 +26,7 @@ export class CombatPuddleEffects {
    if(!faces.every(f=>f._groundKey!==undefined))return faces; // arbitrary callers may mutate polygons
    if(!cache||faces.length!==cache.faces.length||faces.some((f,i)=>f!==cache.faces[i])){
     const grid=new Map(),size=128;
-    for(const f of faces){let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;for(const p of f.points){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y);}for(let ix=Math.floor(minX/size);ix<=Math.floor(maxX/size);ix++)for(let iy=Math.floor(minY/size);iy<=Math.floor(maxY/size);iy++){const key=ix+','+iy;if(!grid.has(key))grid.set(key,[]);grid.get(key).push(f);}}
+    for(const f of faces){const {minX,minY,maxX,maxY}=this.bounds(f);for(let ix=Math.floor(minX/size);ix<=Math.floor(maxX/size);ix++)for(let iy=Math.floor(minY/size);iy<=Math.floor(maxY/size);iy++){const key=ix+','+iy;if(!grid.has(key))grid.set(key,[]);grid.get(key).push(f);}}
     cache={faces:faces.slice(),grid};this.faceIndexes.set(kind,cache);
    }cache.frameFaces=faces;
   }
@@ -61,8 +68,8 @@ export class CombatPuddleEffects {
   while(this.credit>=1){this.credit--;if((this.water()<=.002&&!this.permanent())||!this.faces.length)continue;
    // At most eight candidates per impact, independent of map size.
    for(let attempt=0;attempt<8;attempt++){
-    const f=this.faces[Math.floor(this.random()*this.faces.length)],xs=f.points.map(p=>p.x),ys=f.points.map(p=>p.y);
-    const x=Math.min(...xs)+this.random()*(Math.max(...xs)-Math.min(...xs)),y=Math.min(...ys)+this.random()*(Math.max(...ys)-Math.min(...ys));
+    const f=this.faces[Math.floor(this.random()*this.faces.length)],bounds=this.bounds(f);
+    const x=bounds.minX+this.random()*(bounds.maxX-bounds.minX),y=bounds.minY+this.random()*(bounds.maxY-bounds.minY);
     const hit=this.sampleFace(f,x,y);if(hit){this.emit(hit);break;}
    }
   }

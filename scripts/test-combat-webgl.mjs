@@ -66,7 +66,8 @@ assert.equal(samples,firstSamples,'Distance/flicker must not rebake physical wal
 assert(Math.abs(draws[0].surfaces[0].multiply[0]-200/255*.2)<1e-8);
 assert.deepEqual(Array.from(draws[0].surfaces[0].add),[.3,.1,0],'Spell radiance may exceed ambient darkness');
 draws.length=0;gpuState.drawExplorationGpuSolids([prism],owner,false);
-assert(Math.abs(draws[0].surfaces[0].multiply[0]-200/255*.1)<1e-8);assert.deepEqual(Array.from(draws[0].surfaces[0].add),[0,0,0]);
+// LOS darkening belongs to the continuous final-scene mask.
+assert(Math.abs(draws[0].surfaces[0].multiply[0]-200/255)<1e-8,'Hidden wall retains base exposure before the shared LOS mask');assert.deepEqual(Array.from(draws[0].surfaces[0].add),[0,0,0]);
 gpuState.explorationEncounter.openDoors=['changed'];gpuState.drawExplorationGpuSolids([prism],owner,true);assert(samples>firstSamples,'Door changes invalidate physical wall light');
 console.log('PASS production GPU wall adapter preserves batched solid geometry, cached transport, dynamic fade/radiance, hidden-wall opacity and door invalidation');
 

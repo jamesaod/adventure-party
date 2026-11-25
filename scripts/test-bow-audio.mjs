@@ -64,6 +64,8 @@ function combatHarness({hit=true,mirror=false,cancel=false,environment=null,bow=
  for(const name of ['focusRangedAttacker','focusRangedMissTarget','focusDamagedTargetIfOffscreen'])c[name]=async()=>{};
  for(const name of ['faceEntityToward','setUnitActionBanner','updateFacingForStep','updateUi','breakInvisibility','playNaturalAttackRollSound','setLastRoll','setCombatMessage','log','flashAttack','draw'])c[name]=()=>{};
  for(const name of ['bowAttackRollInputs','resolveLongbowHit','r226ProtectedLongbowMiss'])vm.runInContext(declaration('js/combat-missile-actions.js',name),c);
+Object.assign(c,{HEX_W:80,HEX_ROW:80*Math.sqrt(3)/2,TACTICAL_FEET_PER_HEX:10,worldPointForHex:(x,y)=>({x:x*80,y:y*80}),battlefieldProjectVector:p=>p});
+ for(const name of ['solveMissileFlight','missileSpeedFeet','missilePixelsPerFoot','missileHeightFeet','missileFlightPlan'])vm.runInContext(declaration('js/combat-effect-animation.js',name),c);
  vm.runInContext(declaration('js/combat-effect-animation.js','animateArrowProjectile'),c);
  vm.runInContext(declaration('js/combat-environment-actions.js','fireAtEnvironmentHex'),c);
  return {c,a,b,trace};

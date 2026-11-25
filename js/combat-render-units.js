@@ -85,8 +85,14 @@ m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,mask.width,mask.height);m.translate(
     // Tree atlas rectangles include transparent margins. Reject empty coverage
     // before a second rig render and the outline's texture sampling pass.
     if(unit.waterClip!=null)m.clearRect(left,unit.waterClip,mask.width,mask.height);
-    const alpha=m.getImageData(0,0,mask.width,mask.height).data;
-    let covered=false;for(let i=3;i<alpha.length;i+=4)if(alpha[i]){covered=true;break;}
+    // The native outline shader rejects zero mask coverage itself. Reading a
+    // freshly GPU-drawn mask here synchronously stalls battlefield preparation.
+    // Keep the CPU rejection for the legacy path; native shape caches still
+    // avoid repeated rig draws and retain the identical per-pixel mask.
+    let covered=!!(gpuOutline&&combatGpu.gpuOutlineCoverage);
+    if(!covered){const alpha=m.getImageData(0,0,mask.width,mask.height).data;
+      for(let i=3;i<alpha.length;i+=4)if(alpha[i]){covered=true;break;}}
+
     mask._combatOutlineRevision=(mask._combatOutlineRevision||0)+1;cached={mask,signature,covered};hiddenOutlineMaskCache.set(unit.entity,cached);
     globalThis.adventurePartyCombatPerformance?.count('outlineMaskBuilds');
     }else globalThis.adventurePartyCombatPerformance?.count('outlineMaskHits');

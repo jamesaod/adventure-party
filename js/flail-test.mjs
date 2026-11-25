@@ -45,7 +45,7 @@ renderer.setAnimationLoop(()=>{const now=performance.now(),dt=Math.min(.1,(now-l
 
 async function loadBody(){
  for(const e of document.querySelectorAll('button,input,select'))e.disabled=true;$('status').textContent='Loading Kevin test body and attacks…';
- const loader=new GLTFLoader();const [g,h,head]=await Promise.all([loader.loadAsync('.local/kevin-animations/melee-M-00.glb'),loader.loadAsync('assets/models/weapons/flail-pieces/handle.glb'),loader.loadAsync('assets/models/weapons/flail-pieces/head.glb')]);handle.add(h.scene);ball.add(head.scene);body=g.scene;clips=g.animations;scene.add(body);
+ const loader=new GLTFLoader();const [g,h,head]=await Promise.all([loader.loadAsync('.local/kevin-animations/melee-M-00.glb'),loader.loadAsync('assets/models/weapons/flail-pieces/handle-128.glb'),loader.loadAsync('assets/models/weapons/flail-pieces/head-128.glb')]);handle.add(h.scene);ball.add(head.scene);body=g.scene;clips=g.animations;scene.add(body);
  const box=new T.Box3().setFromObject(body);const height=box.max.y-box.min.y;body.scale.multiplyScalar(1.8/height);body.updateMatrixWorld(true);const scaled=new T.Box3().setFromObject(body);body.position.y-=scaled.min.y;body.updateMatrixWorld(true);
  body.traverse(o=>{if(o.isMesh){o.material=new T.MeshStandardMaterial({color:0x748b9e,roughness:.85});}});
  gripBone=body.getObjectByName('B-handR');if(!gripBone)throw Error('Right hand missing');

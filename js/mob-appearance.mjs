@@ -1,3 +1,4 @@
+import {spearWielding} from './spear-wielding.mjs';
 import {isSharedWorkshopTemplate,workshopTemplateIdentity} from './immutable-workshop-template.mjs';
 import {ITEM_CATALOG} from './item-catalog.mjs?v=R238C204';
 import { studioWeapon } from './studio-equipment.mjs?v=R238C204';
@@ -132,7 +133,9 @@ export function appearanceRecipeForMob(unit, { modelId, modelHash, modelUrl = nu
   applyMobHeight(unit);
   const inventory = Array.isArray(unit.inventory) ? unit.inventory : [];
   const equipped = inventory.find(item => item?.slot === 'weapon' && item?.equipped && (!unit.workshopDefinition || item.startingLocation!=='off-hand')) || null;
-  const visual = equipped?.appearanceId ? VISIBLE_WEAPON_ASSETS[equipped.appearanceId] : null;
+  const baseVisual = equipped?.appearanceId ? VISIBLE_WEAPON_ASSETS[equipped.appearanceId] : null;
+  const spear=spearWielding(unit,equipped);
+  const visual=baseVisual&&spear?{...baseVisual,handsRequired:spear.handsRequired,poseProfileId:spear.poseProfileId}:baseVisual;
   const equippedShield=inventory.find(item=>item?.slot==='shield'&&item?.equipped)||null;
   const shieldVisual=equippedShield?.appearanceId?VISIBLE_SHIELD_ASSETS[equippedShield.appearanceId]:null;
   const animationState=resolveHumanoidAnimationState(unit,{

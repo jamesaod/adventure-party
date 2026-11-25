@@ -35,17 +35,18 @@ const extract=(name,prefix='function ')=>{const a=source.indexOf(prefix+name+'('
 let now=0;const samples=[];
 const context={...combatPresentationTestServices(),warmCombatGround(){},addTerrainScorch(){},igniteFirTrees(){},performance:{now:()=>now},hexCenter:(x,y)=>({x:x*100,y:y*100}),arrowMissEndpoint:()=>({x:200,y:0}),projectileFx:null,fireballExplosionFx:null,
  presentCombatFrame:async()=>{samples.push({now,projectile:context.projectileFx&&{...context.projectileFx},explosion:context.fireballExplosionFx&&{...context.fireballExplosionFx}});now+=1000/30;}};
-vm.createContext(context);vm.runInContext([extract('combatEffectDuration'),extract('animateArrowProjectile','async function '),extract('animateFireballExplosion','async function ')].join('\n'),context);
+Object.assign(context,{HEX_W:100,HEX_ROW:100*Math.sqrt(3)/2,TACTICAL_FEET_PER_HEX:10,worldPointForHex:(x,y)=>({x:x*100,y:y*100}),battlefieldProjectVector:p=>p});
+vm.createContext(context);vm.runInContext(['solveMissileFlight','missileSpeedFeet','missilePixelsPerFoot','missileHeightFeet','missileFlightPlan'].map(n=>extract(n)).join('\n'),context);vm.runInContext([extract('combatEffectDuration'),extract('animateArrowProjectile','async function '),extract('animateFireballExplosion','async function ')].join('\n'),context);
 assert.equal(context.combatEffectDuration(280),560);
 await context.animateArrowProjectile({x:0,y:0},{x:2,y:0},true);
 const flight=samples.filter(s=>s.projectile);assert.equal(flight[0].projectile.t,0);assert.equal(flight.at(-1).projectile.t,1);
-assert(flight.at(-1).now>=280&&flight.at(-1).now<340,'Physical missile flight runs at half speed');
+assert(flight.at(-1).now>=88&&flight.at(-1).now<123,'Physical missile flight uses 225 ft/s at the existing 30 FPS cadence');
 assert(flight.some(s=>s.projectile.t>0&&s.projectile.t<1));assert.equal(context.projectileFx,null);
 samples.length=0;now=0;await context.animateFireballExplosion({x:0,y:0},2,[{x:0,y:0,volumeDistance:0}]);
 assert.equal(samples.find(s=>s.explosion).explosion.duration,1640);assert.equal(context.fireballExplosionFx,null);
 const flame=extract('drawFireballExplosionFx'),breath=extract('drawDragonBreathFx'),spray=extract('drawColorSprayFx');
 assert(!flame.includes('frame*frameMs')&&!breath.includes('frame*frameMs')&&!spray.includes('Math.floor(elapsed/frameMs)*frameMs'),'Visual geometry must use continuous elapsed time');
-console.log('PASS shared 30 FPS pacing at 54/60/144 Hz, coalescing, update/render order, frame-await completion, hidden/cancelled work, no catch-up, half-speed production missiles/explosions and smooth geometry sampling');
+console.log('PASS shared 30 FPS pacing at 54/60/144 Hz, coalescing, update/render order, frame-await completion, hidden/cancelled work, no catch-up, physical missile speeds and half-speed explosions and smooth geometry sampling');
 
 assert(!readFileSync(new URL("../js/r223-los-cloud-aim-effects.js",import.meta.url),"utf8").includes("frame*frameMs"),"Active dragon breath override must also sample smooth geometry");
 

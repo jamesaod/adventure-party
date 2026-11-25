@@ -1,7 +1,7 @@
 import fs from 'node:fs';import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import * as THREE from '../assets/vendor/three/three.module.min.js';
-import {corpseGroundPoint,cacheCorpseWaterline,corpseWaterline,cacheStandingWaterline,standingWaterlineEligible,createCorpseWaterlineMask} from '../js/combat-corpse-waterline.mjs';
+import {corpseGroundBlend,corpseGroundPoint,cacheCorpseWaterline,corpseWaterline,cacheStandingWaterline,standingWaterlineEligible,createCorpseWaterlineMask} from '../js/combat-corpse-waterline.mjs';
 const root=new THREE.Group(),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-1,0,0,1,0,0,0,2,1],3));root.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial()));
 const entity={alive:false,x:0,y:0,deathPresentationStartedAt:1},matrix=new THREE.Matrix4();let calls=0;
 const sample=()=>{calls++;return {depth:0,water:1};};
@@ -87,3 +87,49 @@ const wet=waterContext.combatUnitStreamPresentation({alive:false,x:0,y:0});
 assert.equal(wet.water,.49);assert.equal(wet.drop,6.5,'A corpse anchored on dry ground settles using the wet resting footprint');
 assert.equal(waterContext.combatUnitStreamPresentation({alive:true,x:0,y:0}).drop,0,'Standing units keep their original ground sample');
 console.log('PASS production corpse depth/drop uses resting footprint; standing placement unchanged');
+
+// End-of-fall and cached frames must agree when the footprint is shallower.
+const fallen={alive:false,x:0,y:0};
+waterContext.combatGpu.unitGroundSample=x=>({depth:x===0?.7:.1,bedDepth:x===0?.7:.1,water:x===0?.49:0});
+waterContext.adventurePartyDirectUnits.corpseGroundPoint=()=>null;
+const landing=waterContext.combatUnitStreamPresentation(fallen);
+waterContext.adventurePartyDirectUnits.corpseGroundPoint=()=>({x:8,y:0});
+const settledFrame=waterContext.combatUnitStreamPresentation(fallen);
+assert.equal(settledFrame.drop,landing.drop,'Caching cannot lift a corpse out of the river');
+assert.equal(settledFrame.depth,landing.depth,'Shader clipping retains landing depth');
+assert.equal(settledFrame.wetShade,1,'Water must not darken dead models');
+assert.equal(wet.wetShade,1,'Deeper resting samples must not darken dead models either');
+console.log('PASS shallow-bank cache transition preserves landing depth and disables water darkening');
+
+const eased={alive:false,x:0,y:0,deathPresentationStartedAt:300};
+cacheCorpseWaterline(root,eased,matrix,1,0,sample,1);const initialRecord=corpseWaterline(eased),start=initialRecord.restedAt;
+assert.equal(corpseGroundBlend(eased,start),0);assert.equal(corpseGroundBlend(eased,start+150),.5);assert.equal(corpseGroundBlend(eased,start+300),1);
+const oldGeometry=initialRecord.geometry;
+cacheCorpseWaterline(root,eased,matrix,1,.4,sample,1);
+assert.strictEqual(corpseWaterline(eased).geometry,oldGeometry,'Depth easing reuses transformed corpse vertices');
+assert.equal(corpseWaterline(eased).restedAt,start,'Waterline updates cannot restart easing');
+waterContext.combatGpu.unitGroundSample=x=>({depth:x===8?.65:0,bedDepth:x===8?.65:0,water:x===8?.49:0});
+let blend=0;waterContext.adventurePartyDirectUnits.corpseGroundBlend=()=>blend;
+const drops=[];for(blend of [0,.25,.5,.75,1]){const p=waterContext.combatUnitStreamPresentation(fallen);drops.push(p.drop);assert.equal(p.settling,blend<1);}
+assert.deepEqual(drops,[0,1.625,3.25,4.875,6.5]);
+console.log('PASS finite landing ease, stable start time, shared depth and reused corpse vertices');
+
+// Draw order is a view concern, not a change to the world-space waterline.
+const maskA={alive:true},maskB={alive:true},dry={alive:true};
+cacheStandingWaterline(root,maskA,matrix,1,0,sample,1);
+cacheStandingWaterline(root,maskB,matrix,1,0,sample,1);
+cacheStandingWaterline(root,dry,matrix,1,0,()=>({water:0,depth:0}),1);
+const stableMask=createCorpseWaterlineMask();stableMask.update([{entity:maskA},{entity:maskB}]);
+const uploads=stableMask.texture.version,draws=strokes;
+stableMask.update([{entity:maskB},{entity:dry},{entity:maskA}]);
+assert.equal(stableMask.texture.version,uploads,'Reordering units or adding dry geometry must not upload the mask');
+assert.equal(strokes,draws,'Unchanged waterlines must not rasterize again');
+stableMask.update([{entity:maskA}]);assert(stableMask.texture.version>uploads,'Removing a wet unit invalidates the mask');
+stableMask.dispose();
+const samplesBeforeEase=calls;
+cacheStandingWaterline(root,maskA,matrix,1,.2,sample,1);
+assert.equal(calls,samplesBeforeEase,'Depth-only settling reuses water samples');
+const easedSegments=corpseWaterline(maskA).segments;
+const reference={alive:true};cacheStandingWaterline(root,reference,matrix,1,.2,sample,1);
+assert.deepEqual(easedSegments,corpseWaterline(reference).segments,'Reused samples match freshly sampled geometry');
+console.log('PASS order-independent mask, dry-record exclusion, removal invalidation and depth-only sample reuse');

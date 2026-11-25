@@ -7,6 +7,7 @@ vec3 corpseDisplay(vec3 c){
  return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(vec3(.0031308),c));
 }`;
 export function installFirDisplay(material,enabled){
+ (material.userData??={}).combatFirDisplay=enabled;
  const prior=material.onBeforeCompile,key=material.customProgramCacheKey();
  material.onBeforeCompile=shader=>{prior.call(material,shader);shader.uniforms.firDisplaySpace=enabled;
  shader.fragmentShader='uniform bool firDisplaySpace;\n'+FIR_DISPLAY_GLSL+'\n'+shader.fragmentShader;

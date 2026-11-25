@@ -5,8 +5,8 @@ import {normalizeQuiverArrows} from './quiver-arrow-settings.mjs?v=R238C312';
 
 // Extend this catalog for other back-mounted props; fits remain model/item/slot specific.
 export const BACK_ITEMS=Object.freeze([
- {id:'orc-quiver',label:'Orc Quiver — leather',file:'assets/models/equipment/orc-quiver/orc-quiver.glb',height:.29,holdsArrows:true},
- {id:'elf-quiver',label:'Elf Quiver — carved leather',file:'assets/models/equipment/elf-quiver/elf-quiver.glb',height:.29,holdsArrows:true},
+ {id:'orc-quiver',label:'Orc Quiver — leather',file:'assets/models/equipment/orc-quiver/orc-quiver-128.glb',height:.29,holdsArrows:true},
+ {id:'elf-quiver',label:'Elf Quiver — carved leather',file:'assets/models/equipment/elf-quiver/elf-quiver-512.glb',height:.29,holdsArrows:true},
  {id:'empty-quiver',label:'Quiver',file:'assets/models/weapons/low-poly-medieval/quiver.glb',height:.29,holdsArrows:true}
 ]);
 export function backItem(id){return BACK_ITEMS.find(item=>item.id===id)||null;}

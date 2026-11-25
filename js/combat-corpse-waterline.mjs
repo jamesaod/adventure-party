@@ -1,3 +1,4 @@
+import {createRenderCanvas} from './combat-render-host.mjs';
 import * as THREE from '../assets/vendor/three/three.module.min.js';
 const records=new WeakMap();
 export function standingWaterlineEligible(entity){return !!entity?.alive&&!entity.fled&&!entity.walkPresentation;}
@@ -15,29 +16,43 @@ export function cacheCorpseWaterline(root,entity,matrix,factor,bedDepth,sample,r
 function cacheWaterline(root,entity,matrix,factor,bedDepth,sample,revision,kind,poseKey){
  const key=[kind,poseKey,entity.deathPresentationStartedAt,entity.x,entity.y,bedDepth,factor,revision,...matrix.elements.map(v=>Math.round(v*1e5)/1e5),...root.quaternion.toArray()].join(':');
  if(records.get(entity)?.key===key&&records.get(entity)?.root===root)return false;
- const prior=records.get(entity),geometryKey=[kind,poseKey,entity.deathPresentationStartedAt,entity.x,entity.y,bedDepth,factor,...matrix.elements.map(v=>Math.round(v*1e5)/1e5),...root.quaternion.toArray()].join(':');
+ const prior=records.get(entity),geometryKey=[kind,poseKey,entity.deathPresentationStartedAt,entity.x,entity.y,factor,...matrix.elements.map(v=>Math.round(v*1e5)/1e5),...root.quaternion.toArray()].join(':');
  const geometry=prior?.root===root&&prior.geometryKey===geometryKey?prior.geometry:[];
  const reuseGeometry=geometry.length>0;
  const segments=[],p=new THREE.Vector3(),ground=new THREE.Vector3();
  if(!reuseGeometry){root.updateMatrixWorld(true);
  root.traverseVisible(mesh=>{
-  if(!mesh.isMesh||mesh.userData.corpseSnowShell)return;
+  if(!mesh.isMesh||mesh.userData.corpseSnowShell||mesh.userData.embeddedArrow)return;
   const g=mesh.geometry,pos=g?.attributes.position;if(!pos)return;
   const vertices=[];
   for(let i=0;i<pos.count;i++){
    mesh.getVertexPosition(i,p).applyMatrix4(mesh.matrixWorld);
    ground.set(p.x,0,p.z).applyMatrix4(matrix);
-   vertices.push({x:ground.x,y:ground.y,height:p.y/factor-bedDepth});
+   vertices.push({x:ground.x,y:ground.y,height:p.y/factor});
   }
   geometry.push({vertices,index:g.index,n:g.index?g.index.count:pos.count});
  });}
+ // Reuse water samples while only the corpse's vertical settling changes.
+ // Rain/field revisions still resample every vertex in the affected geometry.
  for(const part of geometry){
-  const vertices=part.vertices.map(v=>{const w=sample(v.x,v.y);return {x:v.x,y:v.y,h:v.height-((w?.water||0)-(w?.depth||0)),wet:(w?.water||0)>.0005};});
+  const vertices=part.vertices;
+  if(!reuseGeometry||prior.revision!==revision)for(const v of vertices){
+   const w=sample(v.x,v.y);v.surface=(w?.water||0)-(w?.depth||0);v.wet=(w?.water||0)>.0005;
+  }
+  for(const v of vertices)v.h=v.height-bedDepth-v.surface;
   const {index,n}=part;
   for(let i=0;i+2<n;i+=3){
-   const v=[0,1,2].map(j=>vertices[index?index.getX(i+j):i+j]),hits=[];
-   for(let j=0;j<3;j++){const a=v[j],b=v[(j+1)%3];if((a.h<0)===(b.h<0)||!a.wet&&!b.wet)continue;const t=a.h/(a.h-b.h);hits.push([a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t]);}
-   if(hits.length===2)segments.push([...hits[0],...hits[1]]);
+   const a=vertices[index?index.getX(i):i],b=vertices[index?index.getX(i+1):i+1],c=vertices[index?index.getX(i+2):i+2];
+   // The common all-above/all-below case needs no edge arrays or hit objects.
+   if((a.h<0)===(b.h<0)&&(a.h<0)===(c.h<0))continue;
+   let count=0,ax=0,ay=0,bx=0,by=0;
+   for(let j=0;j<3;j++){
+    const u=j===0?a:j===1?b:c,v=j===0?b:j===1?c:a;
+    if((u.h<0)===(v.h<0)||!u.wet&&!v.wet)continue;
+    const t=u.h/(u.h-v.h),x=u.x+(v.x-u.x)*t,y=u.y+(v.y-u.y)*t;
+    if(count++===0){ax=x;ay=y;}else{bx=x;by=y;}
+   }
+   if(count===2)segments.push([ax,ay,bx,by]);
   }
  }
  // The standing anchor can remain on a bank while the prone body falls into
@@ -50,27 +65,31 @@ function cacheWaterline(root,entity,matrix,factor,bedDepth,sample,revision,kind,
   for(const part of geometry)for(const v of part.vertices){minX=Math.min(minX,v.x);minY=Math.min(minY,v.y);maxX=Math.max(maxX,v.x);maxY=Math.max(maxY,v.y);}
   if(Number.isFinite(minX))groundPoint={x:(minX+maxX)/2,y:(minY+maxY)/2};
  }
- records.set(entity,{key,root,kind,segments,geometryKey,geometry,groundPoint,started:entity.deathPresentationStartedAt,x:entity.x,y:entity.y});return true;
+ records.set(entity,{key,root,kind,segments,revision,geometryKey,geometry,groundPoint,restedAt:sameRest?prior.restedAt:performance.now(),started:entity.deathPresentationStartedAt,x:entity.x,y:entity.y});return true;
 }
 export function corpseGroundPoint(entity){
  const r=records.get(entity);
  return entity?.alive===false&&r?.kind==='corpse'&&r.started===entity.deathPresentationStartedAt&&r.x===entity.x&&r.y===entity.y?r.groundPoint:null;
 }
+export function corpseGroundBlend(entity,now=performance.now()){
+ const r=records.get(entity);if(!corpseGroundPoint(entity))return 1;
+ const t=Math.max(0,Math.min(1,(now-r.restedAt)/300));return t*t*(3-2*t);
+}
 export function corpseWaterline(entity){return records.get(entity);}
 // A shared world-space distance mask: fixed 4 MiB, rebuilt only on record changes.
-export function createCorpseWaterlineMask(){
- const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;
+export function createCorpseWaterlineMask(createCanvas=createRenderCanvas){
+ const canvas=createCanvas(1024,1024);canvas.width=canvas.height=1024;
  const ctx=canvas.getContext('2d'),texture=new THREE.CanvasTexture(canvas);texture.generateMipmaps=false;texture.minFilter=texture.magFilter=THREE.LinearFilter;
- let previous=[];
+ let previous=new Set();
  function update(movers){
-  const next=[];
+  const next=new Set();
   for(const {entity} of movers){
    if(!entity||entity.fled)continue;
    if(entity.alive&&entity.walkPresentation){clearUnitWaterline(entity);continue;}
    const record=records.get(entity);
-   if(record&&(entity.alive===false?record.kind==='corpse':standingWaterlineEligible(entity)&&record.kind==='standing'))next.push(record);
+   if(record?.segments.length&&(entity.alive===false?record.kind==='corpse':standingWaterlineEligible(entity)&&record.kind==='standing'))next.add(record);
   }
-  if(next.length===previous.length&&next.every((r,i)=>r===previous[i]))return;
+  if(next.size===previous.size&&[...next].every(r=>previous.has(r)))return;
   previous=next;ctx.fillStyle='white';ctx.fillRect(0,0,1024,1024);
   const path=new Path2D(),scale=1024/128,unit=128/3;
   for(const r of next)for(const [ax,ay,bx,by]of r.segments){path.moveTo((ax/unit+64)*scale,(64-ay/unit/.568329)*scale);path.lineTo((bx/unit+64)*scale,(64-by/unit/.568329)*scale);}

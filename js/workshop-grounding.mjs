@@ -1,9 +1,10 @@
+import {isMoveSlot} from './workshop-action-slots.mjs';
 import {semanticBoneMap} from './humanoid-rig.mjs';
 import {createGiantCorpseSettler} from './giant-corpse-settle.mjs';
 
 // Metadata covers newly imported clips; names keep older saved drafts compatible.
 export function isWorkshopLocomotionClip(draft,clip){
- return !!clip&&(clip.actionProfiles?.includes('move')||['move','armed-move'].some(slot=>draft.assignments?.[slot]?.some(a=>a.clipId===clip.id))||/\b(walk(?:ing)?|run(?:ning)?)\b/i.test(clip.name||''));
+ return !!clip&&(clip.actionProfiles?.includes('move')||Object.keys(draft.assignments||{}).filter(isMoveSlot).some(slot=>draft.assignments?.[slot]?.some(a=>a.clipId===clip.id))||/\b(walk(?:ing)?|run(?:ning)?)\b/i.test(clip.name||''));
 }
 
 // Root travel belongs to combat movement. Preserve authored limb translations.
@@ -40,13 +41,14 @@ export function createWorkshopGrounding(THREE,model,group){
  const ground=contacts.length>=2?lowest():null;
  // Measure the animated body, not attached weapons, for lying poses.
  const body=[];model.traverse(node=>{if(node.isSkinnedMesh)body.push(node);});
- const bounds=new THREE.Box3();
+ const floorPoint=new THREE.Vector3();
  function bodyFloor(){
   group.updateMatrixWorld(true);let min=Infinity;
-  for(const mesh of body){mesh.skeleton.update();mesh.computeBoundingBox();bounds.copy(mesh.boundingBox).applyMatrix4(mesh.matrixWorld);min=Math.min(min,bounds.min.y);}
+  for(const mesh of body){mesh.skeleton.update();const positions=mesh.geometry.attributes.position;for(let i=0;i<positions.count;i++){mesh.getVertexPosition(i,floorPoint).applyMatrix4(mesh.matrixWorld);min=Math.min(min,floorPoint.y);}}
   return min;
  }
  const restFloor=bodyFloor();
+ const restHeight=new THREE.Box3().setFromObject(model,true).getSize(new THREE.Vector3()).y;
  const restContact=Number.isFinite(restFloor)?group.worldToLocal(new THREE.Vector3(0,restFloor,0)):null;
  function shift(delta){
   if(!Number.isFinite(delta))return;
@@ -56,7 +58,7 @@ export function createWorkshopGrounding(THREE,model,group){
  }
  return {
   reset(){model.position.copy(base);},
-  applyCorpse(settle=0,profile=null){settleGiant(settle,profile);if(restContact){group.updateMatrixWorld(true);shift(group.localToWorld(restContact.clone()).y-bodyFloor());}},
+  applyCorpse(settle=0,profile=null){const support=settle>0&&profile==='back'?{floor:bodyFloor(),height:restHeight}:null;settleGiant(settle,profile,support);if(restContact){group.updateMatrixWorld(true);shift(group.localToWorld(restContact.clone()).y-bodyFloor());}},
   apply(){
    if(ground===null)return;
    group.updateMatrixWorld(true);

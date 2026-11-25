@@ -1,3 +1,8 @@
+import {treeSnowAmountFor} from './combat-snow-results.mjs';
+import {captureRenderEnvironment} from './combat-render-environment.mjs';
+import {releasePresentationOwner} from './combat-presentation-owner.mjs';
+import {captureCombatView} from './combat-unit-presentation.mjs';
+import {createBrowserRenderHost} from './combat-render-host.mjs';
 // Disable surface waves only; shoreline and object-contact fringing remain animated.
 const WATER_WAVES_ENABLED=false;
 import {createCoverDepthMask,coverDepthRequested} from './combat-cover-depth.mjs';
@@ -350,15 +355,16 @@ const fragmentShader=`
   }
  }`;
 
-export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=>{}}={}){
- const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:true,stencil:false,preserveDrawingBuffer:false,powerPreference:'default'});
- if(!gl)throw Error('Combat requires WebGL 2. Enable browser hardware acceleration and check your graphics driver, then retry.');
- const renderer=new THREE.WebGLRenderer({canvas,context:gl,antialias:false});
+export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=>{},renderDevice=null,host=createBrowserRenderHost(canvas)}={}){
+ const gl=renderDevice?null:canvas.getContext('webgl2',{alpha:false,antialias:false,depth:true,stencil:false,preserveDrawingBuffer:false,powerPreference:'default'});
+ if(!renderDevice&&!gl)throw Error('Combat requires WebGL 2. Enable browser hardware acceleration and check your graphics driver, then retry.');
+ const renderer=renderDevice?.renderer||new THREE.WebGLRenderer({canvas,context:gl,antialias:false});
+ const backend=renderDevice?.backend||'three-webgl2',drawCalls=()=>renderDevice?renderer.info.render.drawCalls:renderer.info.render.calls;
  renderer.autoClear=false;renderer.setPixelRatio(1);renderer.outputColorSpace=THREE.SRGBColorSpace;
  renderer.info.autoReset=false;
- const gpuPerf=createGpuPerformance(gl);globalThis.adventurePartyGpuPerformance=gpuPerf;
+ const gpuPerf=renderDevice?.performance||createGpuPerformance(gl);globalThis.adventurePartyGpuPerformance=gpuPerf;
  renderer.setClearColor(0x08080c,1);renderer.toneMapping=THREE.NoToneMapping;
- renderer.debug.onShaderError=(gl,program,vertex,fragment)=>{throw Error('Combat shader compilation failed: '+gl.getProgramInfoLog(program)+' '+gl.getShaderInfoLog(vertex)+' '+gl.getShaderInfoLog(fragment));};
+ if(!renderDevice)renderer.debug.onShaderError=(gl,program,vertex,fragment)=>{throw Error('Combat shader compilation failed: '+gl.getProgramInfoLog(program)+' '+gl.getShaderInfoLog(vertex)+' '+gl.getShaderInfoLog(fragment));};
  const coverDepth=coverDepthRequested()?createCoverDepthMask(renderer):null;
  let rasterBackdrop=false,suppressCoverDepth=false;
  const camera=new THREE.OrthographicCamera(0,1080,0,600,-1,1),scene=new THREE.Scene();
@@ -367,62 +373,36 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
  rasterTexture.colorSpace=THREE.NoColorSpace;rasterTexture.generateMipmaps=false;
  rasterTexture.minFilter=rasterTexture.magFilter=THREE.LinearFilter;
  const quadGeometry=new THREE.PlaneGeometry(2,2);
- const quadMaterial=new THREE.ShaderMaterial({uniforms:{artwork:{value:rasterTexture}},
-  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader:'uniform sampler2D artwork;varying vec2 vUv;void main(){gl_FragColor=texture2D(artwork,vUv);}',
-  transparent:true,depthTest:false,depthWrite:false,toneMapped:false});
+ const quadMaterial=createCombatRasterMaterial(rasterTexture,renderDevice?parameters=>renderDevice.createRasterMaterial(parameters.uniforms):undefined);
  const quad=new THREE.Mesh(quadGeometry,quadMaterial);quad.frustumCulled=false;
  // Resolve foliage coverage separately so sprites, terrain and UI retain their
  // existing sampling. Reuse one buffer in painter order, rather than one/tree.
  // Query both attachment formats: MAX_SAMPLES alone does not guarantee a
  // particular sample count is supported by color AND depth renderbuffers.
- configureTreeAntialiasing(Array.from(gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA8,gl.SAMPLES)||[]),Array.from(gl.getInternalformatParameter(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,gl.SAMPLES)||[]));
- configureUnitAntialiasing(Array.from(gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA8,gl.SAMPLES)||[]),Array.from(gl.getInternalformatParameter(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,gl.SAMPLES)||[]));
+ configureTreeAntialiasing(renderDevice?[4]:Array.from(gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA8,gl.SAMPLES)||[]),renderDevice?[4]:Array.from(gl.getInternalformatParameter(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,gl.SAMPLES)||[]));
+ configureUnitAntialiasing(renderDevice?[4]:Array.from(gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA8,gl.SAMPLES)||[]),renderDevice?[4]:Array.from(gl.getInternalformatParameter(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,gl.SAMPLES)||[]));
  const fireballEffect=createFireballEffect(renderer);
- const burnEffect=createUnitBurnEffect();const burnSmoke=createBurnSmoke();
+ const burnEffect=createUnitBurnEffect(renderer);const burnSmoke=createBurnSmoke(renderer);
  const weaponFlameMask=createWeaponFlameMask();
  const weaponFlameTargets=createTargetPool((width,height,samples)=>new THREE.WebGLRenderTarget(width,height,{samples,depthBuffer:true,stencilBuffer:false}),{limit:4,budget:8*1024*1024});
- const corpseSnowHDR=!!gl.getExtension('EXT_color_buffer_float');
+ const corpseSnowHDR=!!renderDevice||!!gl.getExtension('EXT_color_buffer_float');
  const corpseType=corpseSnowHDR?THREE.HalfFloatType:THREE.UnsignedByteType;
- const corpseSamples=corpseSnowHDR?Array.from(gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES)||[]):null;
+ const corpseSamples=renderDevice?[4]:corpseSnowHDR?Array.from(gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES)||[]):null;
  const corpseTarget=(width,height,samples)=>new THREE.WebGLRenderTarget(width,height,{type:corpseType,samples,depthBuffer:true,stencilBuffer:false});
  const corpseScratch=createTargetPool(corpseTarget,{limit:2,bytesPerPixel:corpseSnowHDR?12:8});
  let corpseSceneId;
  const corpseImages=createUnitImageCache(corpseTarget,{bytesPerPixel:corpseSnowHDR?12:8});
+ const treeImages=createUnitImageCache((width,height,samples)=>new THREE.WebGLRenderTarget(width,height,{samples,depthBuffer:true,stencilBuffer:false}),{maxBytes:64*1024*1024,maxEntries:48});
  const unitTargets=createTargetPool((width,height,samples)=>new THREE.WebGLRenderTarget(width,height,{samples,depthBuffer:true,stencilBuffer:false}));
  const treeTarget=new THREE.WebGLRenderTarget(1,1,{samples:treeAntialiasing().samples,depthBuffer:true,stencilBuffer:false});
  const woodTargets=createTransientTarget((width,height,samples)=>new THREE.WebGLRenderTarget(width,height,{samples,depthBuffer:true,stencilBuffer:false}));
  const particleTargets=createTransientTarget((width,height,samples)=>new THREE.WebGLRenderTarget(width,height,{samples,depthBuffer:true,stencilBuffer:false}));
- const treeCompositeMaterial=new THREE.ShaderMaterial({
-  uniforms:{woodMask:{value:null},woodOutline:{value:false},woodOpacity:{value:.83},outlineOpacity:{value:.83},outlineColor:{value:new THREE.Vector3(.025,.055,.015)},snowOutline:{value:0},firOutline:{value:false},outlineStep:{value:new THREE.Vector2()},displaySpace:{value:false},artwork:{value:treeTarget.texture},rect:{value:new THREE.Vector4()},viewport:{value:new THREE.Vector2()}},
-  vertexShader:'uniform vec4 rect;uniform vec2 viewport;varying vec2 vUv;void main(){vUv=uv;vec2 p=rect.xy+vec2(uv.x,1.-uv.y)*rect.zw;gl_Position=vec4(p.x/viewport.x*2.-1.,1.-p.y/viewport.y*2.,0.,1.);}',
-  fragmentShader:`uniform sampler2D woodMask;uniform bool woodOutline;uniform float woodOpacity;uniform float outlineOpacity;uniform vec3 outlineColor;uniform float snowOutline;uniform bool firOutline;uniform vec2 outlineStep;uniform bool displaySpace;uniform sampler2D artwork;varying vec2 vUv;
-   void main(){vec4 t=texture2D(artwork,vUv);float edge=0.;
-    if(firOutline){
-     float nearby=max(max(texture2D(artwork,vUv+vec2(outlineStep.x,0.)).a,texture2D(artwork,vUv-vec2(outlineStep.x,0.)).a),max(texture2D(artwork,vUv+vec2(0.,outlineStep.y)).a,texture2D(artwork,vUv-vec2(0.,outlineStep.y)).a));
-     vec2 diagonal=outlineStep*.70710678;
-     nearby=max(nearby,max(max(texture2D(artwork,vUv+diagonal).a,texture2D(artwork,vUv-diagonal).a),max(texture2D(artwork,vUv+vec2(diagonal.x,-diagonal.y)).a,texture2D(artwork,vUv+vec2(-diagonal.x,diagonal.y)).a)));
-     edge=max(0.,nearby-t.a)*outlineOpacity;
-    }
-    float woodEdge=0.;if(woodOutline){float center=texture2D(woodMask,vUv).r,nearby=center;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){vec2 stepOffset=vec2(float(x),float(y))*outlineStep*(x!=0&&y!=0?.70710678:1.);nearby=max(nearby,texture2D(woodMask,vUv+stepOffset).r);}woodEdge=max(0.,nearby-center)*woodOpacity;edge*=1.-nearby;}
-    if(t.a<=0.&&edge<=0.&&woodEdge<=0.)discard;
-    gl_FragColor=vec4(t.rgb/max(t.a,.00001),t.a);
-    if(!displaySpace){
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-    }
-    gl_FragColor.rgb*=gl_FragColor.a;
-    // Faint dark-green fringe behind coverage, in display space.
-    gl_FragColor.rgb+=mix(outlineColor,vec3(.40,.52,.65),snowOutline)*edge*(1.-t.a);
-    gl_FragColor.a+=edge*(1.-t.a);
-    gl_FragColor.rgb*=1.-woodEdge;gl_FragColor.a+=woodEdge*(1.-gl_FragColor.a);
-   }`,
-  transparent:true,premultipliedAlpha:true,depthTest:false,depthWrite:false});
+ const treeCompositeMaterial=createCombatModelResolveMaterial(treeTarget.texture,renderer.combatMaterials?.modelResolve);
  const treeComposite=new THREE.Mesh(quadGeometry,treeCompositeMaterial);treeComposite.frustumCulled=false;
- const snow=createSnowAccumulation(renderer);
+ const snow=createSnowAccumulation(renderer,host.snow);
  const unitSnowSurface={texture:snow.texture,tracks:snow.footprintTexture,bounds:snow.bounds};
  let litter=null,litterId=null;
- const records=[],textures=new Map();let slot=0,lost=false,disposed=false,view;
+ const records=[],textures=new Map();let slot=0,lost=false,disposed=false,view,environment;
  let dirty=false,frameOpen=false,needsBackdrop=false,lighting=null,lastProfileExport=-Infinity;
  let pendingUnits=[];
  const maskTexture=new THREE.CanvasTexture(raster);maskTexture.colorSpace=THREE.NoColorSpace;maskTexture.generateMipmaps=false;maskTexture.minFilter=maskTexture.magFilter=THREE.NearestFilter;maskTexture.flipY=true;
@@ -451,14 +431,14 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
   let source=image;
   const limit=image.combatTextureLimit,width=image.naturalWidth||image.width,height=image.naturalHeight||image.height;
   if(limit>0&&Math.max(width,height)>limit){
-   const scale=limit/Math.max(width,height),tile=document.createElement('canvas');
+   const scale=limit/Math.max(width,height),tile=host.createCanvas();
    tile.width=Math.max(1,Math.round(width*scale));tile.height=Math.max(1,Math.round(height*scale));
    const c=tile.getContext('2d');c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(image,0,0,tile.width,tile.height);source=tile;
   }
   t=new THREE.Texture(source);t.colorSpace=THREE.NoColorSpace;
   t.wrapS=t.wrapT=repeat?THREE.RepeatWrapping:THREE.ClampToEdgeWrapping;
   t.generateMipmaps=repeat;t.minFilter=repeat?THREE.LinearMipmapLinearFilter:THREE.LinearFilter;
-  t.magFilter=THREE.LinearFilter;t.anisotropy=repeat?Math.min(image.combatTextureLimit?2:4,renderer.capabilities.getMaxAnisotropy()):1;
+  t.magFilter=THREE.LinearFilter;t.anisotropy=repeat?Math.min(image.combatTextureLimit?2:4,(renderer.getMaxAnisotropy?.()??renderer.capabilities.getMaxAnisotropy())):1;
   t.needsUpdate=true;textures.set(image,t);return t;
  }
  function flushUnits(){
@@ -471,11 +451,12 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
  function flush(){flushUnits();if(!dirty||lost||disposed)return;perf.count('canvasUploads');rasterTexture.needsUpdate=true;paint(quad);clearRaster();needsBackdrop=true;}
  function release(record){record.gpuSurface?.dispose();record.mesh.geometry.dispose();record.mesh.material.dispose();}
  const projectedShadows=createProjectedShadowPass({renderer,camera,texture,flush,getView:()=>view,getSnow:()=>snow,getStream:()=>({map:streamMap,bounds:stream.bounds,enabled:stream.settings.enabled}),onPaint:()=>{needsBackdrop=true;}});
- const outlines=createGpuOutline(renderer,flush,()=>view,()=>{needsBackdrop=true;});
- const lostListener=event=>{event.preventDefault();lost=true;corpseImages.clear();onLost();};
- const restoredListener=()=>{lost=false;projectedShadows.invalidate();for(const t of textures.values())t.needsUpdate=true;rasterTexture.needsUpdate=true;maskTexture.needsUpdate=true;onRestored();};
- canvas.addEventListener('webglcontextlost',lostListener);canvas.addEventListener('webglcontextrestored',restoredListener);
- const groundWear=createGroundWear(),wetBasins=new CombatWetBasins();
+ const outlines=createGpuOutline(renderer,flush,()=>view,()=>{needsBackdrop=true;},renderDevice?parameters=>renderDevice.createOutlineMaterial(parameters.uniforms):undefined);
+ const lostListener=event=>{event.preventDefault();lost=true;gpuPerf.contextLost();corpseImages.clear();treeImages.clear();onLost();};
+ const restoredListener=()=>{lost=false;gpuPerf.contextRestored();projectedShadows.invalidate();for(const t of textures.values())t.needsUpdate=true;rasterTexture.needsUpdate=true;maskTexture.needsUpdate=true;onRestored();};
+ const unsubscribeLost=renderDevice?.subscribeLost(error=>{lost=true;gpuPerf.contextLost();corpseImages.clear();treeImages.clear();onLost(error);});
+ if(!renderDevice){canvas.addEventListener('webglcontextlost',lostListener);canvas.addEventListener('webglcontextrestored',restoredListener);}
+ const groundWear=createGroundWear({loadTexture:host.loadTexture}),wetBasins=new CombatWetBasins();
  const stream=createStreamField({size:1024,fit:true,groundDepth:(x,y)=>-groundWear.elevation(x,y,1,1)}),streamPixels=new Uint16Array(stream.data.length),streamMap=new THREE.DataTexture(streamPixels,stream.size,stream.size,THREE.RGBAFormat,THREE.HalfFloatType);streamMap.minFilter=streamMap.magFilter=THREE.LinearFilter;streamMap.needsUpdate=true;
  const streamSnowLimit=createStreamSnowLimit();
  const streamShoreDistance=createStreamShoreDistance(),streamShorePixels=new Uint16Array(stream.size*stream.size),streamShoreMap=new THREE.DataTexture(streamShorePixels,stream.size,stream.size,THREE.RedFormat,THREE.HalfFloatType);streamShoreMap.minFilter=streamShoreMap.magFilter=THREE.LinearFilter;streamShoreMap.needsUpdate=true;
@@ -487,11 +468,11 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
  const groundCoverage=(x,y,unit,squash)=>{const channel=streamAt(x,y,unit,squash);return Math.min(groundWear.coverage(x,y,unit,squash),1-streamBankWear(channel.depth,channel.water));};
  const waterAt=(x,y,unit,squash)=>{const channel=streamAt(x,y,unit,squash);return channel.depth>.001?channel:null;};
  snow.setWaterSource(()=>({revision:stream.revision,level:wetBasins.water,snowLimit:(x,y)=>streamSnowLimit.fraction(x/(128/3),y/((128/3)*.568329)),threshold:(x,y)=>{const channel=streamAt(x,y);if(channel.depth>.001)return channel.water>0?-Infinity:Infinity;return .1524+groundWear.elevation(x,y);}}));
- const corpseWaterlineMask=createCorpseWaterlineMask();
+ const corpseWaterlineMask=createCorpseWaterlineMask(host.createCanvas);
  const waterContacts=new Float32Array(WATER_CONTACT_LIMIT*4),waterContactAxes=new Float32Array(WATER_CONTACT_LIMIT*2);let waterContactCount=0;
- const puddles=new CombatPuddleEffects({step:(x,y,entity,f)=>{const unit=f.grassUnit||128/3,squash=f.grassSquash||.568329,wear=1-groundWear.coverage(x,y,unit,squash),depth=f.grass?-groundWear.elevation(x,y,unit,squash):0;const kind=globalThis.combatFootstepSurface?.({kind:f.groundKind||'grass',wear,wetness:wetBasins.wet,water:waterAt(x,y,unit,squash)?.water??Math.max(0,wetBasins.water-.1524+depth)});if(kind)globalThis.adventurePartyTerrainStep?.(kind,entity);},waterAt,permanent:()=>stream.settings.enabled,elevation:groundWear.elevation,water:()=>wetBasins.water,visible:f=>{const h=f.snowHex?.split(',').map(Number);return !h||globalThis.isHexVisibleToFriendlyParty?.(...h)!==false;}}),puddleParticles=createPuddleParticles(),puddleRings=new Float32Array(PUDDLE_RING_LIMIT*4);
+ const puddles=new CombatPuddleEffects({step:(x,y,entity,f)=>{const unit=f.grassUnit||128/3,squash=f.grassSquash||.568329,wear=1-groundWear.coverage(x,y,unit,squash),depth=f.grass?-groundWear.elevation(x,y,unit,squash):0;const kind=globalThis.combatFootstepSurface?.({kind:f.groundKind||'grass',wear,wetness:wetBasins.wet,water:waterAt(x,y,unit,squash)?.water??Math.max(0,wetBasins.water-.1524+depth)});if(kind)globalThis.adventurePartyTerrainStep?.(kind,entity);},waterAt,permanent:()=>stream.settings.enabled,elevation:groundWear.elevation,water:()=>wetBasins.water,visible:f=>{const h=f.snowHex?.split(',').map(Number);return !h||globalThis.isHexVisibleToFriendlyParty?.(...h)!==false;}}),puddleParticles=createPuddleParticles(renderer),puddleRings=new Float32Array(PUDDLE_RING_LIMIT*4);
  let firOutlineWidth=.75,defaultTreeOutlineOpacity=.83;const defaultTreeOutlineColor=[.025,.055,.015];
- const groundCover=createGroundCover({renderer,depthMask:coverDepth,tuning:{grassCoverage:groundCoverage,groundElevation,groundWater:(x,y,unit,squash)=>streamAt(x,y,unit,squash).water},snow,texture,paint,flush,markBackdrop:()=>{needsBackdrop=true;}});
+ const groundCover=createGroundCover({getEnvironment:()=>environment,loadTexture:host.loadTexture,requestDraw:host.requestDraw,renderer,depthMask:coverDepth,tuning:{grassCoverage:groundCoverage,groundElevation,groundWater:(x,y,unit,squash)=>streamAt(x,y,unit,squash).water},snow,texture,paint,flush,markBackdrop:()=>{needsBackdrop=true;}});
  const api={
   beginCoverActors(actors){if(coverDepth){flush();coverDepth.begin(canvas.width,canvas.height,actors);}},
   coverActor(sortY){if(coverDepth?.active){flush();coverDepth.actor(sortY);}},
@@ -520,17 +501,20 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
   corpseWaterSample:(x,y)=>{const channel=waterAt(x,y,128/3,.568329);if(channel)return channel;const depth=-groundWear.elevation(x,y,128/3,.568329);return {depth,water:Math.max(0,wetBasins.water-.1524+depth)};},
   drawPuddles(movers){corpseWaterlineMask.update(movers);const contacts=collectWaterContacts(movers,(x,y)=>puddles.sample(x,y),(x,y)=>waterAt(x,y,128/3,.568329)?.water??null);waterContactCount=contacts.length;for(let i=0;i<contacts.length;i++){const c=contacts[i];waterContacts.set([c.x,c.y,c.rx,c.ry],i*4);waterContactAxes.set([Math.cos(c.heading),Math.sin(c.heading)],i*2);}puddles.walk(movers);if(puddleParticles.update(puddles,view,canvas.width/view.width)){flush();paint(puddleParticles.mesh,'Puddle splashes');needsBackdrop=true;}},
   wetGroundState:()=>wetBasins.snapshot(),
-  snowScene:(id,extent)=>{if(streamScene!==id){streamScene=id;streamPath=null;streamOptions={...STREAM_DEFAULTS,...id?.streamSettings};configureStream();}wetBasins.scene(id);puddles.scene(id);groundCover.scene(id);if(id!==corpseSceneId){corpseImages.clear();corpseSceneId=id;}return snow.scene(id,extent);},
-  firLitter(id,trees,bounds,radius,squash=1){const shelterKey=JSON.stringify([bounds,radius,squash,trees]);if(snowShelterUniforms.snowShelter.value.userData.shelterKey!==shelterKey){configureSnowShelter(trees,bounds,radius,squash);featherTrunkShelter(snowShelterUniforms.snowShelter.value.image.data);finalizeSnowShelter(snow.hasCoverage);snowShelterUniforms.snowShelter.value.userData.shelterKey=shelterKey;}if(shelterKey!==litterId){if(litter){const old=textures.get(litter.image);old?.dispose();textures.delete(litter.image);}litterId=shelterKey;litter=createFirLitter(trees,bounds,radius,squash);}},
+  snowScene:(id,extent)=>{if(streamScene!==id){streamScene=id;streamPath=null;streamOptions={...STREAM_DEFAULTS,...id?.streamSettings};configureStream();}wetBasins.scene(id);puddles.scene(id);groundCover.scene(id);if(id!==corpseSceneId){corpseImages.clear();treeImages.clear();corpseSceneId=id;}return snow.scene(id,extent);},
+  firLitter(id,trees,bounds,radius,squash=1){const shelterKey=JSON.stringify([bounds,radius,squash,trees]);if(snowShelterUniforms.snowShelter.value.userData.shelterKey!==shelterKey){configureSnowShelter(trees,bounds,radius,squash);featherTrunkShelter(snowShelterUniforms.snowShelter.value.image.data);finalizeSnowShelter(snow.hasCoverage);snowShelterUniforms.snowShelter.value.userData.shelterKey=shelterKey;}if(shelterKey!==litterId){if(litter){const old=textures.get(litter.image);old?.dispose();textures.delete(litter.image);}litterId=shelterKey;litter=createFirLitter(trees,bounds,radius,squash,host.createCanvas);}},
   snowGround:faces=>snow.setGround(faces),
   snowCoatCoverage:()=>snow.coatCoverage,
+  snowReadState:request=>snow.readState(request),
+  snowBranchClock:()=>snow.branchClock,
   snowGroundSample:(x,y)=>snow.sampleGround(x,y),
   snowAmount:(x,y)=>snow.hexes.get(x+','+y)?.amount||0,
-  treeSnowAmount:(x,y)=>Math.floor(Math.min(snow.coatProgress/4,snow.hexes.get(x+','+y)?.amount||0)*400)/400,
+  treeSnowAmount:(x,y)=>treeSnowAmountFor(snow.coatProgress,snow.hexes.get(x+','+y)?.amount||0),
   snowHeat:sources=>snow.setHeat(sources),
   meltSnow:(cells,amount)=>snow.melt(cells,amount),
   featherSnow:(cells,radius,squash)=>snow.featherMelt(cells,radius,squash),
   projectedShadows,corpseSnowHDR,
+  reportUnitTriangles:count=>host.publishUnitTriangles?.(count),
   get available(){return !lost&&!disposed;},
   prepareOverlay,
   fireball(options){if(lost||disposed||!frameOpen)return false;flush();gpuPerf.measure('Fireball',()=>fireballEffect.draw(options,view));needsBackdrop=true;return true;},
@@ -541,7 +525,7 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
    const bx=view.anchor.x+(bounds.x-view.anchor.x)*view.zoom,by=view.anchor.y+(bounds.y-view.anchor.y)*view.zoom;
    if(bx+bounds.width*view.zoom<0||by+bounds.height*view.zoom<0||bx>view.width||by>view.height){perf.count('offscreenUnitsSkipped');return true;}
    if(burn||weaponFlame){flush();const pad=Math.max(1,weaponFlame?.scale||1);return api.treeScene(callback,{unit:true,bounds:{x:bounds.x-16*pad,y:bounds.y-18*pad,width:bounds.width+32*pad,height:bounds.height+36*pad},burn,weaponFlame});}
-   if(cache){flush();return api.treeScene(callback,{unit:true,bounds,cache});}
+   if(cache){flush();return api.treeScene(callback,{unit:true,bounds,cache,outlineColor:cache.outlineColor});}
    if(dirty)flush();
    // Overlapping silhouettes must be tone-mapped/composited separately.
    if(pendingUnits.some(item=>{const b=item.bounds;return bounds.x<b.x+b.width+6&&bounds.x+bounds.width+6>b.x&&bounds.y<b.y+b.height+6&&bounds.y+bounds.height+6>b.y;}))flushUnits();
@@ -549,37 +533,41 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
   },
   treeScene(callback,{particles=false,unit=false,bounds=null,burn=null,weaponFlame=null,cache=null,woodMask=null,firOutline=false,outlineColor=null,outlineFade=1,displaySpace=false,snowOutline=0}={}){
    return perf.measure(unit?'modelTotal':particles?'particleTotal':'treeTotal',()=>{
-   if(lost||disposed||!frameOpen)return null;flush();
+   if(lost||disposed||!frameOpen)return null;
+     if((unit||firOutline||woodMask)&&bounds){const pad=2/view.zoom;bounds={x:bounds.x-pad,y:bounds.y-pad,width:bounds.width+pad*2,height:bounds.height+pad*2};}
+     const {crop,targetWidth,targetHeight}=modelPixelCrop(bounds,view,canvas.width,canvas.height);
+     if(targetWidth<=0||targetHeight<=0){perf.count('offscreenModelPassesSkipped');return true;}
+   flush();
    const clearColor=renderer.getClearColor(new THREE.Color()),clearAlpha=renderer.getClearAlpha();
    const target=renderer.getRenderTarget(),tone=renderer.toneMapping,exposure=renderer.toneMappingExposure,shadows=renderer.shadowMap.enabled;
    try{renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;renderer.shadowMap.enabled=!unit;renderer.shadowMap.type=THREE.PCFShadowMap;
      let samples=unit?unitAntialiasing().samples:treeAntialiasing().samples;
-     if(cache&&corpseSamples)samples=Math.max(0,...corpseSamples.filter(n=>n<=samples));
+     if(cache&&cache.kind!=='tree'&&corpseSamples)samples=Math.max(0,...corpseSamples.filter(n=>n<=samples));
      if(!unit&&treeTarget.samples!==samples){treeTarget.dispose();treeTarget.samples=samples;}
-     if((unit||firOutline||woodMask)&&bounds){const pad=2/view.zoom;bounds={x:bounds.x-pad,y:bounds.y-pad,width:bounds.width+pad*2,height:bounds.height+pad*2};}
-     const {crop,targetWidth,targetHeight}=modelPixelCrop(bounds,view,canvas.width,canvas.height);
-     if(targetWidth<=0||targetHeight<=0){perf.count('offscreenModelPassesSkipped');return true;}
+
+
+
      const imageKey=cache&&JSON.stringify([cache.key,view.zoom,view.anchor,view.width,view.height,crop,canvas.width,canvas.height]);
-     const retained=cache&&corpseImages.get(cache.owner,imageKey,targetWidth,targetHeight,samples);
+     const retained=cache&&(cache.kind==='tree'?treeImages:corpseImages).get(cache.owner,imageKey,targetWidth,targetHeight,samples);
      let renderTarget=treeTarget;
      if(retained)renderTarget=retained.target;
-     else if(cache)renderTarget=corpseScratch.get(targetWidth,targetHeight,samples);
+     else if(cache&&cache.kind!=='tree')renderTarget=corpseScratch.get(targetWidth,targetHeight,samples);
      else if(particles)renderTarget=particleTargets.get(targetWidth,targetHeight,samples);
      else if(bounds)renderTarget=unitTargets.get(targetWidth,targetHeight,samples);
      else if(treeTarget.width!==targetWidth||treeTarget.height!==targetHeight)treeTarget.setSize(targetWidth,targetHeight);
      treeCompositeMaterial.uniforms.firOutline.value=unit||firOutline;treeCompositeMaterial.uniforms.snowOutline.value=unit?0:snowOutline;
      treeCompositeMaterial.uniforms.outlineOpacity.value=unit?.85:defaultTreeOutlineOpacity*Math.max(0,Math.min(1,outlineFade));
-     treeCompositeMaterial.uniforms.outlineColor.value.fromArray(unit?[.012,.015,.018]:(outlineColor||defaultTreeOutlineColor));
+     treeCompositeMaterial.uniforms.outlineColor.value.fromArray(unit?(outlineColor||[.012,.015,.018]):(outlineColor||defaultTreeOutlineColor));
      // Half a display pixel, antialiased and independent of world zoom.
      treeCompositeMaterial.uniforms.outlineStep.value.set((unit?.5:firOutlineWidth)/crop.width,(unit?.5:firOutlineWidth)/crop.height);
      treeCompositeMaterial.uniforms.artwork.value=renderTarget.texture;
      treeCompositeMaterial.uniforms.rect.value.set(crop.x,crop.y,crop.width,crop.height);treeCompositeMaterial.uniforms.viewport.value.set(view.width,view.height);
      perf.count(unit?'unitTargetPixels':'treeTargetPixels',targetWidth*targetHeight);
      let result=true;
-     if(retained?.ready){perf.count('corpseImageCacheHits');}
+     if(retained?.ready){perf.count(cache.kind==='tree'?'treeImageCacheHits':'corpseImageCacheHits');}
      else{
       renderTarget.userData??={};renderTarget.userData.corpseDisplaySpace=false;renderer.setRenderTarget(renderTarget);renderer.setClearColor(0,0);renderer.clear(true,true,false);
-      perf.count(unit?'unitPasses':'treePasses');if(cache)perf.count('corpseImageCacheMisses');
+      perf.count(unit?'unitPasses':'treePasses');if(cache)perf.count(cache.kind==='tree'?'treeImageCacheMisses':'corpseImageCacheMisses');
       result=perf.measure(unit?'unitSubmission':'treeSubmission',()=>gpuPerf.measure(unit?'Models':'Trees',()=>callback(renderer,{...view,crop})));
       if(retained)retained.ready=result===true;
      }
@@ -594,6 +582,10 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
      }
      // Render targets contain linear, premultiplied coverage. Tone-map once,
      // after resolving MSAA, then composite without dark fringes at the leaves.
+     // The model scene owns shadow state. Shared unlit composites and cover
+     // masks must see the outer state, or native Three rebuilds their graphs
+     // every time painter ordering alternates a tree with a unit.
+     renderer.shadowMap.enabled=shadows;
      treeCompositeMaterial.uniforms.displaySpace.value=displaySpace||!!renderTarget.userData?.corpseDisplaySpace;renderer.setRenderTarget(target);if(burn){burnEffect.update({texture:renderTarget.texture,crop,...burn},view);paint(burnEffect.mesh);}suppressCoverDepth=particles;try{paint(treeComposite);}finally{suppressCoverDepth=false;}if(bladeTexture){burnEffect.update({texture:bladeTexture,crop,...weaponFlame,scale:weaponFlame.scale*view.zoom},view);paint(burnEffect.mesh);perf.count('weaponFlameComposites');}return result;
    }finally{renderer.setRenderTarget(target);renderer.toneMapping=tone;renderer.toneMappingExposure=exposure;renderer.shadowMap.enabled=shadows;renderer.setClearColor(clearColor,clearAlpha);needsBackdrop=true;}
    });
@@ -602,11 +594,13 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
   presentOverlay(){flush();},
   begin(nextView){
    if(lost||disposed)return false;
-   wetBasins.update(performance.now(),globalThis.getWeatherSnapshot?.(),globalThis.document?.visibilityState==='hidden');
-   puddles.begin(performance.now(),globalThis.getWeatherSnapshot?.(),{hidden:globalThis.document?.visibilityState==='hidden',snow:snow.hasCoverage});puddleRings.fill(0);for(let i=0;i<puddles.rings.length;i++){const p=puddles.rings[i];puddleRings.set([p.x,p.y,.02+p.reach*p.age/p.life,(1-p.age/p.life)*(p.strength??.75)],i*4);}
-   gpuPerf.begin();if(!nextView.profileStarted)perf.begin();const finishGpuSetup=perf.start('gpuSetup');view=nextView;coverDepth?.reset();groundCover.begin(view);snow.begin();projectedShadows.begin();lighting=null;slot=0;frameOpen=true;needsBackdrop=false;clearRaster();renderer.info.reset();
+   environment=captureRenderEnvironment(nextView.environment??host.captureEnvironment?.());
+   wetBasins.update(environment.time,environment.weather,environment.hidden);
+   puddles.begin(environment.time,environment.weather,{hidden:environment.hidden,snow:snow.hasCoverage});puddleRings.fill(0);for(let i=0;i<puddles.rings.length;i++){const p=puddles.rings[i];puddleRings.set([p.x,p.y,.02+p.reach*p.age/p.life,(1-p.age/p.life)*(p.strength??.75)],i*4);}
+   gpuPerf.begin();if(!nextView.profileStarted)perf.begin();const finishGpuSetup=perf.start('gpuSetup');view=captureCombatView(nextView);coverDepth?.reset();groundCover.begin(view);snow.begin();projectedShadows.begin();lighting=null;slot=0;frameOpen=true;needsBackdrop=false;clearRaster();renderer.info.reset();
    const width=canvas.width,height=canvas.height;
-   if(width>renderer.capabilities.maxTextureSize||height>renderer.capabilities.maxTextureSize)throw Error('Combat resolution exceeds this device’s graphics limits.');
+   const maxTextureSize=renderDevice?.device.limits.maxTextureDimension2D??renderer.capabilities.maxTextureSize;
+   if(width>maxTextureSize||height>maxTextureSize)throw Error('Combat resolution exceeds this device’s graphics limits.');
    if(raster.width!==width||raster.height!==height){rasterTexture.dispose();raster.width=width;raster.height=height;}
    renderer.setViewport(0,0,width,height);renderer.clear(true,false,false);
    camera.right=view.width;camera.bottom=view.height;camera.updateProjectionMatrix();finishGpuSetup();return true;
@@ -625,9 +619,9 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
    if(record&&(record.shadowOnly!==shadowOnly||!!record.gpuSurface!==useGpuSurface)){release(record);record=null;}
    if(!record){
     const gpuSurface=useGpuSurface?createGpuSurface():null;
-    const geometry=new THREE.BufferGeometry(),material=new THREE.ShaderMaterial({defines:useGpuSurface?{GPU_SURFACE:1}:{},vertexShader:shadowOnly?shadowVertexShader:vertexShader,fragmentShader:shadowOnly?shadowFragmentShader:fragmentShader,
+    const geometry=new THREE.BufferGeometry(),material=createCombatSurfaceMaterial({defines:useGpuSurface?{GPU_SURFACE:1}:{},vertexShader:shadowOnly?shadowVertexShader:vertexShader,fragmentShader:shadowOnly?shadowFragmentShader:fragmentShader,
      uniforms:{...streamShadowUniforms(THREE),corpseWaterlineMask:{value:corpseWaterlineMask.texture},streamShoreMap:{value:streamShoreMap},waterSun:{value:new THREE.Vector3()},waterSunColor:{value:new THREE.Vector3(1,1,1)},waterView:{value:new THREE.Vector3(0,.568329,.8228)},waterLight:{value:new THREE.Vector2(1,1)},surfaceSource:{value:gpuSurface?.texture||null},streamMotion:{value:new THREE.Vector3()},streamMap:{value:streamMap},streamBounds:{value:new THREE.Vector4()},streamEnabled:{value:false},...contactUniforms(),waterContactCount:{value:0},waterContacts:{value:waterContacts},waterContactAxes:{value:waterContactAxes},puddleRingCount:{value:0},puddleRings:{value:puddleRings},basinSurface:{value:false},basinWeather:{value:new THREE.Vector2()},groundArrow:{value:false},groundWearMap:{value:groundWear.mask},groundWearSoil:{value:groundWear.soil},groundWearScale:{value:new THREE.Vector2(128/3,128/3*.568329)},groundWearRelief:{value:WEAR_SETTINGS.soilRelief},...snowShelterUniforms,snowDisplaced:{value:false},snowTexel:{value:snow.texelSize},grassMaterial:{value:false},snowPresent:{value:false},useFirLitter:{value:false},firLitter:{value:null},firLitterBounds:{value:new THREE.Vector4()},snowSunShadow:{value:false},snowFootprints:{value:snow.footprintTexture},snowAccumulation:{value:snow.texture},snowBounds:{value:snow.bounds},useRoadNormal:{value:false},roadNormal:{value:null},useGroundScorch:{value:false},groundScorchImage:{value:null},groundScorchBounds:{value:new THREE.Vector4()},scorchCount:{value:0},scorchEnds:{value:new Float32Array(16)},scorchMarks:{value:new Float32Array(32)},scorchSquash:{value:1},dynamicLighting:{value:false},spriteLighting:{value:false},spriteSaturation:{value:1},spriteWetShade:{value:1},spriteWaterDepth:{value:0},spriteSnowHeight:{value:new THREE.Vector2()},spriteSnowOcclusion:{value:false},screenSpace:{value:false},surfaceOpacity:{value:1},emitterCount:{value:0},emitterPosition:{value:new Float32Array(128)},emitterColor:{value:new Float32Array(128)},emitterShape:{value:new Float32Array(128)},emitterBounds:{value:new Float32Array(128)},emitterMask:{value:maskTexture},lightWorld:{value:new THREE.Vector4(1,1,0,0)},artwork:{value:null},lightMultiply:{value:null},lightBoost:{value:null},useLightMap:{value:false},lightBounds:{value:new THREE.Vector4()},combatView:{value:new THREE.Matrix3()},anchor:{value:new THREE.Vector2()},zoom:{value:1}},
-     depthTest:false,depthWrite:false,side:THREE.DoubleSide,transparent:true,toneMapped:false});
+     depthTest:false,depthWrite:false,side:THREE.DoubleSide,transparent:true,toneMapped:false},renderer.combatMaterials?.surface,shadowOnly);
     const mesh=new THREE.Mesh(geometry,material);mesh.frustumCulled=false;records[recordSlot]=record={mesh,shadowOnly,gpuSurface};
    }
    let geometry=record.mesh.geometry;
@@ -640,17 +634,17 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
    }else{
     const vertices=surfaceVertexCount(surfaces,snowDivisions,snowDivisions>1);
     if(geometry.getAttribute('position')&&geometry.getAttribute('position').count!==vertices){geometry.dispose();record.mesh.geometry=geometry=new THREE.BufferGeometry();}
-    perf.measure('surfaceBuffers',()=>updateSurfaceBuffers(geometry,surfaces,THREE,name=>perf.count(name),shadowOnly,snowDivisions,snowDivisions>1));
+    perf.measure('surfaceBuffers',()=>updateSurfaceBuffers(geometry,surfaces,THREE,name=>perf.count(name),shadowOnly,snowDivisions,snowDivisions>1,!!renderer.combatSurfaceInterleaved));
     perf.count('triangles:'+category,(geometry.index?.count||vertices)/3);perf.count('faces:'+category,surfaces.length);
    }
    const u=record.mesh.material.uniforms,[a,b,c,d,tx,ty]=view.matrix;
 
    u.useFirLitter.value=!!(needleLitter&&litter);u.firLitter.value=litter?texture(litter.image):null;if(litter)u.firLitterBounds.value.fromArray(litter.bounds);
-   const waterSolar=globalThis.adventurePartySolar?.state?.()||solarState(12),waterPalette=solarPalette(waterSolar);
+   const waterSolar=environment.solar||solarState(12),waterPalette=solarPalette(waterSolar);
    u.waterSun.value.set(waterSolar.direction.x,waterSolar.direction.y,waterSolar.direction.z).normalize();u.waterSunColor.value.set(...waterPalette.sun);u.waterLight.value.set(waterSolar.sky,waterSolar.altitude>0?waterSolar.daylight:0);
    const viewGround=Math.hypot(b,d*.568329)||1;u.waterView.value.set(b/viewGround*.8228,.568329,d*.568329/viewGround*.8228).normalize();
    u.streamMotion.value.set(performance.now()/1000,streamOptions.speed,streamOptions.ripple);u.streamBounds.value.fromArray(stream.bounds);u.streamEnabled.value=stream.settings.enabled;u.waterContactCount.value=waterContactCount;u.puddleRingCount.value=puddles.rings.length;u.basinSurface.value=basinSurface;u.basinWeather.value.set(wetBasins.wet,wetBasins.water);u.groundArrow.value=groundArrow;u.grassMaterial.value=grassMaterial;const grassFace=surfaces.find(f=>f.grass);if(grassFace)u.groundWearScale.value.set(grassFace.grassUnit||128/3,(grassFace.grassUnit||128/3)*(grassFace.grassSquash||.568329));
-   if(shadowOnly){const sun=globalThis.adventurePartySolar?.state?.()?.direction;updateStreamShadowUniforms(u,{map:streamMap,bounds:stream.bounds,enabled:stream.settings.enabled&&category==='Ground shadows'},view,sun?[sun.x,sun.y,sun.z,0]:[0,1,0,0]);}
+   if(shadowOnly){const sun=environment.solar?.direction;updateStreamShadowUniforms(u,{map:streamMap,bounds:stream.bounds,enabled:stream.settings.enabled&&category==='Ground shadows'},view,sun?[sun.x,sun.y,sun.z,0]:[0,1,0,0]);}
    u.ambientContact.value=false;if(category==='Fir contact')updateContactUniforms(u,api.projectedShadows.contactLighting(),contactScale,texture);
    u.snowDisplaced.value=snow.hasCoverage;u.snowPresent.value=snow.hasCoverage;u.snowSunShadow.value=sunShadow;
    u.combatView.value.set(a,c,tx,b,d,ty,0,0,1);u.anchor.value.set(view.anchor.x,view.anchor.y);u.zoom.value=view.zoom;
@@ -671,19 +665,20 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
    paint(record.mesh,category);needsBackdrop=true;
   },
   flushProjectedShadows(){return perf.measure('shadowDraw',()=>gpuPerf.measure('Shadows',()=>projectedShadows.flush()));},
-  end(){if(!frameOpen)return;perf.measure('shadowDraw',()=>gpuPerf.measure('Shadows',()=>{projectedShadows.flush();projectedShadows.end();}));flush();perf.measure('snow',()=>gpuPerf.measure('Snow',()=>snow.end(view)));gpuPerf.end();if(perf.enabled&&performance.now()-lastProfileExport>=250)perf.measure('diagnostics',()=>{lastProfileExport=performance.now();canvas.dataset.combatProfile=JSON.stringify(perf.snapshot());});perf.end();frameOpen=false;
+  end(){if(!frameOpen)return;perf.measure('shadowDraw',()=>gpuPerf.measure('Shadows',()=>{projectedShadows.flush();projectedShadows.end();}));flush();perf.measure('snow',()=>gpuPerf.measure('Snow',()=>snow.end(view)));gpuPerf.end();if(perf.enabled&&performance.now()-lastProfileExport>=250)perf.measure('diagnostics',()=>{lastProfileExport=performance.now();host.publishDiagnostic('combatProfile',JSON.stringify(perf.snapshot()));});perf.end();frameOpen=false;
    // A larger previous scene must not retain one GPU buffer per old wall.
    while(records.length>slot)release(records.pop());
    // Exposure maps are replaced after movement/door changes; release old maps.
    const retainedTextures=new Set(records.flatMap(r=>{const u=r.mesh.material.uniforms;return [u.roadNormal.value,u.artwork.value,u.lightMultiply.value,u.lightBoost.value,u.groundScorchImage.value];}));
    for(const [image,t] of textures)if(image!==litter?.image&&image.tagName==='CANVAS'&&!projectedShadows.uses(image)&&!retainedTextures.has(t)){t.dispose();textures.delete(image);}
-   canvas.dataset.combatRenderer='three-webgl2';
-   canvas.dataset.gpuStats=JSON.stringify({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,shadowBatches:projectedShadows.diagnostics().batches,shadowTriangles:projectedShadows.diagnostics().triangles,shaderLights:lighting?.lights.length||0,lighting:lighting?'gpu-point-lights':'cpu-reference'});
+   host.publishDiagnostic('combatRenderer',backend);
+   host.publishDiagnostic('gpuStats',JSON.stringify({calls:drawCalls(),triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,shadowBatches:projectedShadows.diagnostics().batches,shadowTriangles:projectedShadows.diagnostics().triangles,shaderLights:lighting?.lights.length||0,lighting:lighting?'gpu-point-lights':'cpu-reference'}));
   },
   orderSurfaceActors,
-  diagnostics(){return {backend:'three-webgl2',targetPool:unitTargets.stats(),particleTarget:particleTargets.stats(),woodTarget:woodTargets.stats(),corpseImageCache:corpseImages.stats(),groundCover:groundCover.diagnostics(),contextLost:lost,drawCalls:renderer.info.render.calls,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures};},
-  dispose(){if(disposed)return;disposed=true;canvas.removeEventListener('webglcontextlost',lostListener);canvas.removeEventListener('webglcontextrestored',restoredListener);
-   coverDepth?.dispose();corpseWaterlineMask.dispose();streamShoreMap.dispose();streamMap.dispose();puddleParticles.dispose();groundWear.dispose();groundCover.dispose();weaponFlameMask.dispose();weaponFlameTargets.dispose();fireballEffect.dispose();burnSmoke.dispose();burnEffect.dispose();gpuPerf.dispose();pendingUnits=[];outlines.dispose();snow.dispose();projectedShadows.dispose();records.forEach(release);textures.forEach(t=>t.dispose());treeTarget.dispose();woodTargets.dispose();particleTargets.dispose();unitTargets.dispose();corpseScratch.dispose();corpseImages.clear();treeCompositeMaterial.dispose();quadGeometry.dispose();quadMaterial.dispose();rasterTexture.dispose();maskTexture.dispose();renderer.dispose();}
+  gpuOutlineCoverage:!!renderDevice,
+  diagnostics(){return {backend,targetPool:unitTargets.stats(),particleTarget:particleTargets.stats(),woodTarget:woodTargets.stats(),corpseImageCache:corpseImages.stats(),treeImageCache:treeImages.stats(),groundCover:groundCover.diagnostics(),contextLost:lost,drawCalls:drawCalls(),geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures};},
+  dispose(){if(disposed)return;disposed=true;releasePresentationOwner(api);unsubscribeLost?.();canvas.removeEventListener('webglcontextlost',lostListener);canvas.removeEventListener('webglcontextrestored',restoredListener);
+   coverDepth?.dispose();corpseWaterlineMask.dispose();streamShoreMap.dispose();streamMap.dispose();puddleParticles.dispose();groundWear.dispose();groundCover.dispose();weaponFlameMask.dispose();weaponFlameTargets.dispose();fireballEffect.dispose();burnSmoke.dispose();burnEffect.dispose();gpuPerf.dispose();pendingUnits=[];outlines.dispose();snow.dispose();projectedShadows.dispose();records.forEach(release);textures.forEach(t=>t.dispose());treeTarget.dispose();woodTargets.dispose();particleTargets.dispose();unitTargets.dispose();corpseScratch.dispose();corpseImages.clear();treeImages.clear();treeCompositeMaterial.dispose();quadGeometry.dispose();quadMaterial.dispose();rasterTexture.dispose();maskTexture.dispose();if(renderDevice)renderDevice.dispose();else renderer.dispose();}
  };
  return api;
 }
@@ -698,3 +693,44 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
 
 
 
+
+// Keep the raster pass identical across renderer backends.
+export function createCombatRasterMaterial(rasterTexture,materialFactory=parameters=>new THREE.ShaderMaterial(parameters)){
+ return materialFactory({uniforms:{artwork:{value:rasterTexture}},
+  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader:'uniform sampler2D artwork;varying vec2 vUv;void main(){gl_FragColor=texture2D(artwork,vUv);}',
+  transparent:true,depthTest:false,depthWrite:false,toneMapped:false});
+}
+
+export function createCombatModelResolveMaterial(artwork,factory=parameters=>new THREE.ShaderMaterial(parameters)){
+ return factory({
+  uniforms:{woodMask:{value:null},woodOutline:{value:false},woodOpacity:{value:.83},outlineOpacity:{value:.83},outlineColor:{value:new THREE.Vector3(.025,.055,.015)},snowOutline:{value:0},firOutline:{value:false},outlineStep:{value:new THREE.Vector2()},displaySpace:{value:false},artwork:{value:artwork},rect:{value:new THREE.Vector4()},viewport:{value:new THREE.Vector2()}},
+  vertexShader:'uniform vec4 rect;uniform vec2 viewport;varying vec2 vUv;void main(){vUv=uv;vec2 p=rect.xy+vec2(uv.x,1.-uv.y)*rect.zw;gl_Position=vec4(p.x/viewport.x*2.-1.,1.-p.y/viewport.y*2.,0.,1.);}',
+  fragmentShader:`uniform sampler2D woodMask;uniform bool woodOutline;uniform float woodOpacity;uniform float outlineOpacity;uniform vec3 outlineColor;uniform float snowOutline;uniform bool firOutline;uniform vec2 outlineStep;uniform bool displaySpace;uniform sampler2D artwork;varying vec2 vUv;
+   void main(){vec4 t=texture2D(artwork,vUv);float edge=0.;
+    if(firOutline){
+     float nearby=max(max(texture2D(artwork,vUv+vec2(outlineStep.x,0.)).a,texture2D(artwork,vUv-vec2(outlineStep.x,0.)).a),max(texture2D(artwork,vUv+vec2(0.,outlineStep.y)).a,texture2D(artwork,vUv-vec2(0.,outlineStep.y)).a));
+     vec2 diagonal=outlineStep*.70710678;
+     nearby=max(nearby,max(max(texture2D(artwork,vUv+diagonal).a,texture2D(artwork,vUv-diagonal).a),max(texture2D(artwork,vUv+vec2(diagonal.x,-diagonal.y)).a,texture2D(artwork,vUv+vec2(-diagonal.x,diagonal.y)).a)));
+     edge=max(0.,nearby-t.a)*outlineOpacity;
+    }
+    float woodEdge=0.;if(woodOutline){float center=texture2D(woodMask,vUv).r,nearby=center;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){vec2 stepOffset=vec2(float(x),float(y))*outlineStep*(x!=0&&y!=0?.70710678:1.);nearby=max(nearby,texture2D(woodMask,vUv+stepOffset).r);}woodEdge=max(0.,nearby-center)*woodOpacity;edge*=1.-nearby;}
+    if(t.a<=0.&&edge<=0.&&woodEdge<=0.)discard;
+    gl_FragColor=vec4(t.rgb/max(t.a,.00001),t.a);
+    if(!displaySpace){
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+    }
+    gl_FragColor.rgb*=gl_FragColor.a;
+    // Faint dark-green fringe behind coverage, in display space.
+    gl_FragColor.rgb+=mix(outlineColor,vec3(.40,.52,.65),snowOutline)*edge*(1.-t.a);
+    gl_FragColor.a+=edge*(1.-t.a);
+    gl_FragColor.rgb*=1.-woodEdge;gl_FragColor.a+=woodEdge*(1.-gl_FragColor.a);
+   }`,
+  transparent:true,premultipliedAlpha:true,depthTest:false,depthWrite:false});
+}
+
+// Original shader sources are exposed for native-port generation and parity checks.
+export const combatSurfaceShaderSources=Object.freeze({vertexShader,fragmentShader,shadowVertexShader,shadowFragmentShader});
+
+export function createCombatSurfaceMaterial(parameters,factory=(parameters)=>new THREE.ShaderMaterial(parameters),shadowOnly=false){return factory(parameters,shadowOnly);}

@@ -1,3 +1,7 @@
+import {loadBrowserFrameImage} from './combat-frame-handle.mjs';
+import {createWorkshopTrackBinder} from './workshop-track-binding.mjs';
+import {createRangedAim,rangedAimWeight} from './combat-ranged-aim.mjs';
+import {isIdleSlot,isMoveSlot,canonicalWeaponProfile} from './workshop-action-slots.mjs';
 import {prepareCombatFlail} from './combat-flail.mjs?v=loop1';
 import {setModelAppearance} from './workshop-model-appearance.mjs';
 import {giantSettleProgress} from './giant-corpse-settle.mjs';
@@ -18,15 +22,15 @@ import {createHandPose} from './mob-workshop-hand-pose.mjs';
 import {removeWorkshopRootTravel,createWorkshopGrounding,isWorkshopLocomotionClip} from './workshop-grounding.mjs';
 import {HEX_FACINGS} from './studio-core.mjs';
 
-export async function loadWorkshopCombatUnit(recipe,{onProgress}={}){
+export async function loadWorkshopCombatUnit(recipe,{onProgress,createFrameImage=loadBrowserFrameImage}={}){
  const pack=validateWorkshopUnit(recipe.renderSettings.workshopUnit),draft=pack.draft;
  onProgress?.({step:'Loading Workshop unit',reason:'Loading the published rig and authored clips directly; no sprite baking.'});
  const gltf=await loadCombatModel(new URL('../'+pack.model.file,import.meta.url),{sha256:pack.model.sha256}),model=gltf.scene;
  setModelAppearance(model,draft.modelAppearance);
- const mixer=new THREE.AnimationMixer(model),actions=new Map();
+ const mixer=new THREE.AnimationMixer(model),actions=new Map(),bindTracks=createWorkshopTrackBinder(model);
  for(const source of draft.clips){
   const clip=THREE.AnimationClip.parse(source.data);
-  for(const track of clip.tracks){const dot=track.name.lastIndexOf('.'),name=track.name.slice(0,dot),matches=[];model.traverse(node=>{if(node.name===name)matches.push(node);});if(matches.length!==1)throw Error(`Workshop animation binding is missing or ambiguous: ${name}`);track.name=matches[0].uuid+track.name.slice(dot);}
+  bindTracks(clip);
   actions.set(source.id,mixer.clipAction(removeWorkshopRootTravel(clip,model,{locomotion:isWorkshopLocomotionClip(draft,source)})));
  }
  const oriented=new THREE.Group();oriented.add(model);applyModelUpAxis(THREE,oriented,draft.modelUpAxis||'Y');oriented.updateMatrixWorld(true);
@@ -38,6 +42,7 @@ export async function loadWorkshopCombatUnit(recipe,{onProgress}={}){
  model.userData.workshopEquipmentMetresToWorld=treeMetresToModel;
  const equipment=await mountCombatEquipment(model,local);
  const hand=createHandPose(THREE);hand.bind(model);
+ const rangedAim=createRangedAim(THREE,model);
  const flail=await prepareCombatFlail(THREE,{equipment,group,mixer,actions,draft,hand,metresToWorld:treeMetresToModel});
  const backId=draft.equipment.back??'auto';
  const backAttachment=await loadWorkshopBackAttachment(THREE,model,draft,item=>loadCombatModel(new URL('../'+item.file,import.meta.url)).then(g=>g.scene),{metresToWorld:treeMetresToModel});
@@ -54,8 +59,8 @@ export async function loadWorkshopCombatUnit(recipe,{onProgress}={}){
  let triangles=0;group.traverse(o=>{if(o.isMesh)triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;});
  const grounding=createWorkshopGrounding(THREE,model,group);
  const treeHauler=recipe.renderSettings.treeHauler?await (await import('./tree-hauler-presentation.mjs')).prepareTreeHauler(model,group,mixer,actions,restoreDirectMaterials,draft,treeMetresToModel):null;
- const select=createWorkshopAnimationSelector(draft),shared={key:null,entity:null};
- const weaponSlot=treeHauler?'two-handed-swing':recipe.equipment?.poseProfileId||'one-handed-swing';
+ const select=createWorkshopAnimationSelector(draft,{weaponProfile:recipe.equipment?.poseProfileId}),shared={key:null,entity:null};
+ const weaponSlot=treeHauler?'two-handed-swing':recipe.renderSettings.equipment?.rightHand==='flail'?'flail':canonicalWeaponProfile(recipe.equipment?.poseProfileId)||'one-handed-swing';
  const poses={},images={},sourceUrls={};
  const mapping={ready:'idle',windup:weaponSlot,attack:weaponSlot,falling:'death',prone:'death','casting-windup':'cast',cast:'aim-fire-spell'};
  // Dimensions-only handles preserve the existing renderer dispatch interface.
@@ -66,21 +71,28 @@ export async function loadWorkshopCombatUnit(recipe,{onProgress}={}){
   const asset={group,camera,triangles,captureBoulder:(entity,projection)=>treeHauler?.capture(entity,projection?{...projection,camera}:null),workshopSample(entity,walkSeconds,now,arrowScale=1){
    let selected=treeHauler?.select(entity,now)||select(entity,slot,walkSeconds,now);
    treeHauler?.update(entity);
-   if(shared.gripSlot!==selected.slot||shared.held!==entity?.carriedTreeLog||shared.key!==selected.key||shared.ammo!==entity?.missileAmmoQuantity||shared.arrowScale!==arrowScale){
+   const settle=selected.slot==='death'?giantSettleProgress(entity,now):0;
+   const settling=selected.slot==='death'&&entity?.alive===false&&entity?.corpseDropInPlace&&settle<1;
+   const aimKey=rangedAimWeight(entity,now)*(entity?.rangedAim?.angle||0);
+   // The shared rig holds an identical authored idle pose across ordinary units.
+   // Keep entity isolation for controllers that can depend on world/body state.
+   const shareIdle=isIdleSlot(selected.slot)&&!selected.animating&&!treeHauler&&!flail&&aimKey===0;
+   if(shared.settle!==settle||(!shareIdle&&shared.entity!==entity)||shared.aimKey!==aimKey||shared.gripSlot!==selected.slot||shared.held!==entity?.carriedTreeLog||shared.key!==selected.key||shared.ammo!==entity?.missileAmmoQuantity||shared.arrowScale!==arrowScale){
       perf.count('workshopPoseEvaluations');
-    treeHauler?.restore();hand.restore();mixer.stopAllAction();grounding.reset();
+    rangedAim.restore();treeHauler?.restore();hand.restore();mixer.stopAllAction();grounding.reset();
     if(selected.assignment){const action=actions.get(selected.assignment.clipId);action.reset();action.setLoop(THREE.LoopOnce,1);action.clampWhenFinished=true;action.play();mixer.setTime(selected.time);}
-    if(selected.slot==='move'||selected.slot==='armed-move'||selected.slot==='tree-action')grounding.apply();
-    if(selected.slot==='death')grounding.applyCorpse(giantSettleProgress(entity,now),(entity?.repositoryMobId==='hill-giant'||entity?.type==='mob:hill-giant')?'back':null);
+    if(isMoveSlot(selected.slot)||selected.slot==='tree-action')grounding.apply();
+    if(selected.slot==='death')grounding.applyCorpse(settle,(entity?.repositoryMobId==='hill-giant'||entity?.type==='mob:hill-giant')?'back':null);
     if(selected.slot!=='tree-action')hand.apply(draft.equipment.primaryHandPose);group.updateMatrixWorld(true);
     treeHauler?.constrain(entity,selected.slot);
+    rangedAim.apply(entity,now,selected.slot);
     flail?.sample(selected);
     equipment.attachment?.setBowState(bowArrowStateAt(selected.assignment,selected.time,entity?.missileAmmoQuantity),arrowScale);
-    shared.gripSlot=selected.slot;shared.held=entity?.carriedTreeLog;shared.key=selected.key;shared.entity=entity;shared.ammo=entity?.missileAmmoQuantity;shared.arrowScale=arrowScale;
+    shared.settle=settle;shared.aimKey=aimKey;shared.gripSlot=selected.slot;shared.held=entity?.carriedTreeLog;shared.key=selected.key;shared.entity=entity;shared.ammo=entity?.missileAmmoQuantity;shared.arrowScale=arrowScale;
    }
-   asset.workshopPoseKey=selected.slot+'|'+selected.key+'|treeLog:'+!!entity?.carriedTreeLog+'|arrows:'+(entity?.missileAmmoQuantity??'default')+'|arrowScale:'+arrowScale;return selected.animating;
+   asset.workshopPoseKey=selected.slot+'|'+selected.key+'|treeLog:'+!!entity?.carriedTreeLog+'|arrows:'+(entity?.missileAmmoQuantity??'default')+'|arrowScale:'+arrowScale+'|aim:'+aimKey+'|settle:'+settle;return selected.animating||settling||aimKey!==0;
   }};
-  for(const facing of HEX_FACINGS){const file=pose+'-'+facing.id+'.png';const image=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(Error('Cannot initialize direct model frame handle.'));i.src=src;});setDirectUnit(image,asset,facing.yawRadians);images[file]=image;sourceUrls[file]=src;poses[pose].frames[facing.id]=file;}
+  for(const facing of HEX_FACINGS){const file=pose+'-'+facing.id+'.png';const image=await createFrameImage({src,width:frame.width,height:frame.height});setDirectUnit(image,asset,facing.yawRadians);images[file]=image;sourceUrls[file]=src;poses[pose].frames[facing.id]=file;}
  }
  return {manifest:{schema:'adventure-party.sprite-set',version:1,...workshopAttackTiming(draft,weaponSlot),bowDrawDelayMs:bowAssignment?.bowTiming?(bowAssignment.bowTiming.draw-bowAssignment.start)/bowAssignment.speed*1000:0,id:'workshop-'+pack.id+'-'+appearanceCacheKey(recipe),label:draft.name,frame,facings:HEX_FACINGS.map(f=>f.id),poses,partialPoses:true,actionProfileId:weaponSlot,layout:{id:'single',resolutionPercent:200},modelScalePercent:local.renderSettings.modelScalePercent,hexScalePercent:100,render:{renderer:'direct-workshop-v1'}},images,runtimeImages:{},sourceUrls};
 }

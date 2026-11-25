@@ -1,0 +1,4746 @@
+{
+  "schema": "adventure-party.combat-graphics-benchmark",
+  "version": 1,
+  "createdAt": "2026-11-24T23:37:26.441Z",
+  "source": {
+    "sha256": "8d4913f3a9084a2651c44c359e54563a84eb6ed65fae6d3bd2ba12aa3a9d9fbd",
+    "files": 454
+  },
+  "harnessSha256": "8b8a446b17151c07fe7a46e6bb5948f3065c72b40d012f17abe87a14fda04171",
+  "browser": "158.0.8127.89",
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002484) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002484) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.16.1088)",
+  "viewport": {
+    "width": 1600,
+    "height": 1000
+  },
+  "deviceScaleFactor": 1,
+  "headless": true,
+  "seed": 238457,
+  "warmup": 45,
+  "repeats": 2,
+  "framesPerPhase": 90,
+  "notes": [
+    "Presentation benchmark; held turns, no AI/damage simulation.",
+    "CPU phases overlap; do not sum them. Frame intervals include scheduling.",
+    "GPU query history resets per phase; trailing unready queries are excluded. Timings are sampled passes, not whole-frame GPU time.",
+    "Target/cache byte estimates cover reported pools only, not total VRAM.",
+    "Animation clocks remain real time; seeded layouts and frame-indexed camera/attack phases are fixed, not bitwise deterministic weather."
+  ],
+  "rawReport": "C:\\Users\\james\\OneDrive\\Documents\\ChatGPT\\_Adventure Party Development_\\work\\combat-review-fixes\\combat-graphics-baseline-verified.json",
+  "scenarios": [
+    {
+      "name": "forest",
+      "setup": {
+        "name": "forest",
+        "units": [
+          {
+            "id": "player",
+            "type": "fighter",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "benchmark-orc-0",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": -2,
+            "y": 1
+          },
+          {
+            "id": "benchmark-orc-1",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": -1,
+            "y": 1
+          },
+          {
+            "id": "benchmark-orc-2",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 0,
+            "y": 1
+          },
+          {
+            "id": "benchmark-orc-3",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "id": "benchmark-orc-4",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 2,
+            "y": 1
+          },
+          {
+            "id": "benchmark-orc-5",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 3,
+            "y": 1
+          }
+        ],
+        "trees": [
+          {
+            "x": -4,
+            "y": 2,
+            "tileIndex": 5
+          },
+          {
+            "x": -2,
+            "y": 4,
+            "tileIndex": 11
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "tileIndex": 17
+          },
+          {
+            "x": 3,
+            "y": -4,
+            "tileIndex": 23
+          },
+          {
+            "x": -3,
+            "y": -2,
+            "tileIndex": 29
+          },
+          {
+            "x": -6,
+            "y": 6,
+            "tileIndex": 35
+          },
+          {
+            "x": 11,
+            "y": 22,
+            "tileIndex": 5
+          },
+          {
+            "x": 4,
+            "y": 16,
+            "tileIndex": 11
+          },
+          {
+            "x": 6,
+            "y": -18,
+            "tileIndex": 17
+          },
+          {
+            "x": 17,
+            "y": 4,
+            "tileIndex": 5
+          },
+          {
+            "x": -26,
+            "y": 9,
+            "tileIndex": 5
+          },
+          {
+            "x": -8,
+            "y": -24,
+            "tileIndex": 5
+          },
+          {
+            "x": -6,
+            "y": -19,
+            "tileIndex": 23
+          },
+          {
+            "x": -20,
+            "y": 22,
+            "tileIndex": 29
+          },
+          {
+            "x": -18,
+            "y": -5,
+            "tileIndex": 5
+          },
+          {
+            "x": -28,
+            "y": 16,
+            "tileIndex": 17
+          },
+          {
+            "x": -23,
+            "y": 19,
+            "tileIndex": 29
+          },
+          {
+            "x": 24,
+            "y": -20,
+            "tileIndex": 23
+          },
+          {
+            "x": 13,
+            "y": 5,
+            "tileIndex": 17
+          },
+          {
+            "x": 25,
+            "y": -18,
+            "tileIndex": 17
+          },
+          {
+            "x": -22,
+            "y": 12,
+            "tileIndex": 17
+          },
+          {
+            "x": -28,
+            "y": 26,
+            "tileIndex": 5
+          },
+          {
+            "x": 5,
+            "y": 1,
+            "tileIndex": 35
+          },
+          {
+            "x": 2,
+            "y": 11,
+            "tileIndex": 11
+          },
+          {
+            "x": 15,
+            "y": -14,
+            "tileIndex": 29
+          },
+          {
+            "x": 0,
+            "y": 26,
+            "tileIndex": 17
+          },
+          {
+            "x": -10,
+            "y": 2,
+            "tileIndex": 11
+          },
+          {
+            "x": -35,
+            "y": 25,
+            "tileIndex": 29
+          },
+          {
+            "x": 15,
+            "y": -21,
+            "tileIndex": 17
+          },
+          {
+            "x": -25,
+            "y": 6,
+            "tileIndex": 29
+          },
+          {
+            "x": 0,
+            "y": -8,
+            "tileIndex": 23
+          },
+          {
+            "x": 19,
+            "y": -8,
+            "tileIndex": 29
+          },
+          {
+            "x": 22,
+            "y": -4,
+            "tileIndex": 29
+          },
+          {
+            "x": 13,
+            "y": 10,
+            "tileIndex": 29
+          },
+          {
+            "x": -5,
+            "y": -6,
+            "tileIndex": 17
+          },
+          {
+            "x": -15,
+            "y": 10,
+            "tileIndex": 35
+          },
+          {
+            "x": -6,
+            "y": 1,
+            "tileIndex": 29
+          },
+          {
+            "x": -2,
+            "y": -12,
+            "tileIndex": 5
+          },
+          {
+            "x": 6,
+            "y": -7,
+            "tileIndex": 11
+          },
+          {
+            "x": 21,
+            "y": -22,
+            "tileIndex": 17
+          }
+        ],
+        "settings": {
+          "fastGroundCover": false,
+          "canopyEnabled": true,
+          "snowPress": true,
+          "streamEnabled": false,
+          "streamWidth": 3.2,
+          "streamDepth": 0.65,
+          "streamLevel": -0.16,
+          "streamSpeed": 0.25,
+          "streamRipple": 0.3,
+          "streamPath": [
+            {
+              "x": -1,
+              "y": -40
+            },
+            {
+              "x": 2,
+              "y": -26
+            },
+            {
+              "x": 7,
+              "y": -14
+            },
+            {
+              "x": 4,
+              "y": -3
+            },
+            {
+              "x": 7,
+              "y": 9
+            },
+            {
+              "x": 3,
+              "y": 22
+            },
+            {
+              "x": 5,
+              "y": 40
+            }
+          ],
+          "hour": 11,
+          "ambient": 300,
+          "rain": 0,
+          "snow": 0,
+          "cloudiness": 0,
+          "wind": 0,
+          "flakes": false,
+          "snowPaused": true,
+          "performance": false,
+          "grass": true,
+          "rocks": true,
+          "sticks": true,
+          "height": 0.55,
+          "width": 1.4,
+          "spread": 1.2,
+          "bend": 2,
+          "tufts": 2,
+          "grassWind": 3,
+          "brightness": 1.05,
+          "dry": 0.82,
+          "grassColor": "#ebfeff",
+          "outlineOpacity": 0.83,
+          "outlineWidth": 0.75,
+          "outlineColor": "#060e04",
+          "antialiasing": 2
+        },
+        "snowDepthAdjustment": 0,
+        "canvas": {
+          "width": 1620,
+          "height": 900
+        },
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002484) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "weather": {
+          "type": "clear",
+          "amounts": {
+            "snow": 0,
+            "rain": 0,
+            "cloudiness": 0,
+            "wind": 0
+          },
+          "severity": "{\"snow\":0,\"rain\":0,\"cloudiness\":0,\"wind\":0}",
+          "intensity": 0,
+          "windDirection": 1,
+          "windStrength": 0,
+          "mechanicsEnabled": false
+        },
+        "stream": {
+          "depth": 0,
+          "water": 0,
+          "height": 0,
+          "along": 0
+        }
+      },
+      "errors": [],
+      "optionalAssetMisses": [
+        {
+          "status": 404,
+          "url": "http://127.0.0.1:8276/assets/prepared-combat/direct-v1-mob-appearance-v1-3e00381f.json.gz"
+        },
+        {
+          "status": 404,
+          "url": "http://127.0.0.1:8276/assets/combat-units/direct-v1-mob-appearance-v1-3e00381f.json.gz"
+        }
+      ],
+      "phases": {
+        "stationary": {
+          "cpuMeanMs": 7.40611111289925,
+          "cpuP95Ms": 9.5,
+          "repeatMeans": [
+            7.646666671832403,
+            7.165555553966098
+          ],
+          "gpu": [
+            {
+              "supported": true,
+              "samples": 5,
+              "times": {
+                "Floor": 0.17735680000000004,
+                "Fir contact": 0.0012288,
+                "Ground shadows": 0.22178560000000005,
+                "Shadows": 0.11038719999999999,
+                "Composite": 0.48005119999999996,
+                "Cover depth mask": 0.5347648,
+                "Trees": 0.0382976,
+                "Models": 1.1278336,
+                "Cover: debris": 0.11711359999999998,
+                "Cover: grass": 2.9016063999999995,
+                "Outlines": 0.0151552,
+                "Snow": 0
+              }
+            },
+            {
+              "supported": true,
+              "samples": 5,
+              "times": {
+                "Floor": 0.17510399999999998,
+                "Fir contact": 0.631136,
+                "Ground shadows": 0.451744,
+                "Shadows": 0.1089536,
+                "Composite": 1.0649216000000001,
+                "Cover depth mask": 0.3476992,
+                "Trees": 0.0305152,
+                "Models": 1.3238400000000001,
+                "Cover: debris": 0.3428352,
+                "Cover: grass": 2.6894336,
+                "Outlines": 0.0126592,
+                "Snow": 0
+              }
+            }
+          ],
+          "render": [
+            {
+              "calls": {
+                "mean": 118,
+                "median": 118,
+                "p95": 118,
+                "max": 118
+              },
+              "triangles": {
+                "mean": 4465430,
+                "median": 4465430,
+                "p95": 4465430,
+                "max": 4465430
+              },
+              "geometries": {
+                "mean": 100,
+                "median": 100,
+                "p95": 100,
+                "max": 100
+              },
+              "textures": {
+                "mean": 209,
+                "median": 209,
+                "p95": 209,
+                "max": 209
+              },
+              "shadowBatches": {
+                "mean": 36,
+                "median": 36,
+                "p95": 36,
+                "max": 36
+              },
+              "shadowTriangles": {
+                "mean": 195681,
+                "median": 195681,
+                "p95": 195681,
+                "max": 195681
+              },
+              "shaderLights": {
+                "mean": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              }
+            },
+            {
+              "calls": {
+                "mean": 118,
+                "median": 118,
+                "p95": 118,
+                "max": 118
+              },
+              "triangles": {
+                "mean": 4465430,
+                "median": 4465430,
+                "p95": 4465430,
+                "max": 4465430
+              },
+              "geometries": {
+                "mean": 102,
+                "median": 102,
+                "p95": 102,
+                "max": 102
+              },
+              "textures": {
+                "mean": 225,
+                "median": 225,
+                "p95": 225,
+                "max": 225
+              },
+              "shadowBatches": {
+                "mean": 36,
+                "median": 36,
+                "p95": 36,
+                "max": 36
+              },
+              "shadowTriangles": {
+                "mean": 195681,
+                "median": 195681,
+                "p95": 195681,
+                "max": 195681
+              },
+              "shaderLights": {
+                "mean": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              }
+            }
+          ],
+          "diagnostics": [
+            {
+              "backend": "three-webgl2",
+              "targetPool": {
+                "entries": 12,
+                "bytes": 18554880,
+                "hits": 2672,
+                "allocations": 12
+              },
+              "particleTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "woodTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "corpseImageCache": {
+                "entries": 0,
+                "bytes": 0,
+                "maxBytes": 67108864
+              },
+              "treeImageCache": {
+                "entries": 19,
+                "bytes": 66058896,
+                "maxBytes": 67108864
+              },
+              "groundCover": {
+                "instances": 209788,
+                "draws": 3,
+                "triangles": 4251888,
+                "cacheEntries": 1844,
+                "faceMapReused": true,
+                "layoutReused": true,
+                "cameraReducedDetail": false,
+                "fastGroundCover": false,
+                "renderer": "depth",
+                "preparedFaces": 222,
+                "preparedInstances": 32768,
+                "debrisPressure": {
+                  "bakes": 1,
+                  "strength": 0
+                },
+                "leafSnow": {
+                  "leaves": 0,
+                  "passes": 4
+                },
+                "leafInstances": 0,
+                "leafSpeciesCounts": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "leafTriangles": 0,
+                "canopyInstances": 209484,
+                "canopyBlades": 837936
+              },
+              "contextLost": false,
+              "drawCalls": 118,
+              "geometries": 100,
+              "textures": 209
+            },
+            {
+              "backend": "three-webgl2",
+              "targetPool": {
+                "entries": 16,
+                "bytes": 21233664,
+                "hits": 5186,
+                "allocations": 60
+              },
+              "particleTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "woodTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "corpseImageCache": {
+                "entries": 0,
+                "bytes": 0,
+                "maxBytes": 67108864
+              },
+              "treeImageCache": {
+                "entries": 20,
+                "bytes": 62397696,
+                "maxBytes": 67108864
+              },
+              "groundCover": {
+                "instances": 209788,
+                "draws": 3,
+                "triangles": 4251888,
+                "cacheEntries": 1844,
+                "faceMapReused": true,
+                "layoutReused": true,
+                "cameraReducedDetail": false,
+                "fastGroundCover": false,
+                "renderer": "depth",
+                "preparedFaces": 222,
+                "preparedInstances": 32768,
+                "debrisPressure": {
+                  "bakes": 1,
+                  "strength": 0
+                },
+                "leafSnow": {
+                  "leaves": 0,
+                  "passes": 4
+                },
+                "leafInstances": 0,
+                "leafSpeciesCounts": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "leafTriangles": 0,
+                "canopyInstances": 209484,
+                "canopyBlades": 837936
+              },
+              "contextLost": false,
+              "drawCalls": 118,
+              "geometries": 102,
+              "textures": 225
+            }
+          ],
+          "sampledSnowMax": [
+            0,
+            0
+          ],
+          "topCpu": [
+            [
+              {
+                "name": "sceneQueue",
+                "mean": 1.5833333333333333,
+                "median": 1.4000000357627869,
+                "p95": 2.400000035762787,
+                "max": 3.199999988079071
+              },
+              {
+                "name": "actorDispatch",
+                "mean": 1.3211111121707493,
+                "median": 1.2000000476837158,
+                "p95": 2.3999999165534973,
+                "max": 3.3000000715255737
+              },
+              {
+                "name": "modelTotal",
+                "mean": 1.3000000019868214,
+                "median": 1.2000000476837158,
+                "p95": 1.699999988079071,
+                "max": 3.800000011920929
+              },
+              {
+                "name": "workshopPoseSampling",
+                "mean": 1.2488888972335392,
+                "median": 1.2000000476837158,
+                "p95": 1.7000001668930054,
+                "max": 2.599999964237213
+              },
+              {
+                "name": "unitSubmission",
+                "mean": 1.1755555636352963,
+                "median": 1.1000000834465027,
+                "p95": 1.5000000596046448,
+                "max": 3.4999999403953552
+              }
+            ],
+            [
+              {
+                "name": "sceneQueue",
+                "mean": 1.5788888937897152,
+                "median": 1.5,
+                "p95": 2.5,
+                "max": 3.400000035762787
+              },
+              {
+                "name": "modelTotal",
+                "mean": 1.225555548402998,
+                "median": 1.1999999284744263,
+                "p95": 1.7999999523162842,
+                "max": 2
+              },
+              {
+                "name": "workshopPoseSampling",
+                "mean": 1.1922222250037724,
+                "median": 1.199999988079071,
+                "p95": 1.600000023841858,
+                "max": 1.6000001430511475
+              },
+              {
+                "name": "actorDispatch",
+                "mean": 1.1877777854601541,
+                "median": 1.199999988079071,
+                "p95": 1.600000023841858,
+                "max": 2.7000001072883606
+              },
+              {
+                "name": "unitSubmission",
+                "mean": 1.103333326180776,
+                "median": 1.0999999642372131,
+                "p95": 1.5,
+                "max": 1.899999976158142
+              }
+            ]
+          ]
+        },
+        "pan": {
+          "cpuMeanMs": 11.682777777314186,
+          "cpuP95Ms": 15.300000011920929,
+          "repeatMeans": [
+            12.07111111415757,
+            11.294444440470802
+          ],
+          "gpu": [
+            {
+              "supported": true,
+              "samples": 5,
+              "times": {
+                "Floor": 0.183296,
+                "Fir contact": 0.0012288,
+                "Ground shadows": 1.5017984,
+                "Shadows": 1.0211328,
+                "Trees": 4.074291199999999,
+                "Composite": 0.29224960000000005,
+                "Cover depth mask": 0.2476032,
+                "Models": 1.1880448000000001,
+                "Cover: debris": 0.132096,
+                "Cover: grass": 1.36704,
+                "Outlines": 0.009216,
+                "Snow": 0
+              }
+            },
+            {
+              "supported": true,
+              "samples": 5,
+              "times": {
+                "Floor": 0.1789952,
+                "Fir contact": 0.017407999999999996,
+                "Ground shadows": 0.9406463999999999,
+                "Shadows": 0.7761920000000001,
+                "Trees": 2.8395520000000003,
+                "Composite": 0.2791424,
+                "Cover depth mask": 0.209248,
+                "Models": 0.9119744,
+                "Cover: debris": 0.0342016,
+                "Cover: grass": 1.3645824000000002,
+                "Outlines": 0.0079872,
+                "Snow": 0
+              }
+            }
+          ],
+          "render": [
+            {
+              "calls": {
+                "mean": 183.46666666666667,
+                "median": 183,
+                "p95": 190,
+                "max": 193
+              },
+              "triangles": {
+                "mean": 3285429.577777778,
+                "median": 3285783,
+                "p95": 3305427,
+                "max": 3321877
+              },
+              "geometries": {
+                "mean": 101.04444444444445,
+                "median": 101,
+                "p95": 102,
+                "max": 102
+              },
+              "textures": {
+                "mean": 218.7111111111111,
+                "median": 218,
+                "p95": 225,
+                "max": 225
+              },
+              "shadowBatches": {
+                "mean": 36,
+                "median": 36,
+                "p95": 36,
+                "max": 36
+              },
+              "shadowTriangles": {
+                "mean": 195681,
+                "median": 195681,
+                "p95": 195681,
+                "max": 195681
+              },
+              "shaderLights": {
+                "mean": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              }
+            },
+            {
+              "calls": {
+                "mean": 183.2888888888889,
+                "median": 183,
+                "p95": 190,
+                "max": 190
+              },
+              "triangles": {
+                "mean": 3284235.3777777776,
+                "median": 3285616,
+                "p95": 3305375,
+                "max": 3305427
+              },
+              "geometries": {
+                "mean": 102.14444444444445,
+                "median": 102,
+                "p95": 103,
+                "max": 103
+              },
+              "textures": {
+                "mean": 225,
+                "median": 225,
+                "p95": 225,
+                "max": 225
+              },
+              "shadowBatches": {
+                "mean": 36,
+                "median": 36,
+                "p95": 36,
+                "max": 36
+              },
+              "shadowTriangles": {
+                "mean": 195681,
+                "median": 195681,
+                "p95": 195681,
+                "max": 195681
+              },
+              "shaderLights": {
+                "mean": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              }
+            }
+          ],
+          "diagnostics": [
+            {
+              "backend": "three-webgl2",
+              "targetPool": {
+                "entries": 16,
+                "bytes": 22585344,
+                "hits": 3592,
+                "allocations": 59
+              },
+              "particleTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "woodTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "corpseImageCache": {
+                "entries": 0,
+                "bytes": 0,
+                "maxBytes": 67108864
+              },
+              "treeImageCache": {
+                "entries": 20,
+                "bytes": 59876904,
+                "maxBytes": 67108864
+              },
+              "groundCover": {
+                "instances": 209788,
+                "draws": 3,
+                "triangles": 2576016,
+                "cacheEntries": 1844,
+                "faceMapReused": true,
+                "layoutReused": true,
+                "cameraReducedDetail": true,
+                "fastGroundCover": false,
+                "renderer": "depth",
+                "preparedFaces": 222,
+                "preparedInstances": 32768,
+                "debrisPressure": {
+                  "bakes": 1,
+                  "strength": 0
+                },
+                "leafSnow": {
+                  "leaves": 0,
+                  "passes": 4
+                },
+                "leafInstances": 0,
+                "leafSpeciesCounts": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "leafTriangles": 0,
+                "canopyInstances": 209484,
+                "canopyBlades": 837936
+              },
+              "contextLost": false,
+              "drawCalls": 182,
+              "geometries": 102,
+              "textures": 225
+            },
+            {
+              "backend": "three-webgl2",
+              "targetPool": {
+                "entries": 16,
+                "bytes": 22585344,
+                "hits": 6108,
+                "allocations": 105
+              },
+              "particleTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "woodTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "corpseImageCache": {
+                "entries": 0,
+                "bytes": 0,
+                "maxBytes": 67108864
+              },
+              "treeImageCache": {
+                "entries": 20,
+                "bytes": 59876904,
+                "maxBytes": 67108864
+              },
+              "groundCover": {
+                "instances": 209788,
+                "draws": 3,
+                "triangles": 2576016,
+                "cacheEntries": 1844,
+                "faceMapReused": true,
+                "layoutReused": true,
+                "cameraReducedDetail": true,
+                "fastGroundCover": false,
+                "renderer": "depth",
+                "preparedFaces": 222,
+                "preparedInstances": 32768,
+                "debrisPressure": {
+                  "bakes": 1,
+                  "strength": 0
+                },
+                "leafSnow": {
+                  "leaves": 0,
+                  "passes": 4
+                },
+                "leafInstances": 0,
+                "leafSpeciesCounts": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "leafTriangles": 0,
+                "canopyInstances": 209484,
+                "canopyBlades": 837936
+              },
+              "contextLost": false,
+              "drawCalls": 182,
+              "geometries": 102,
+              "textures": 225
+            }
+          ],
+          "sampledSnowMax": [
+            0,
+            0
+          ],
+          "topCpu": [
+            [
+              {
+                "name": "sceneQueue",
+                "mean": 2.7899999962912667,
+                "median": 2.600000023841858,
+                "p95": 4.199999988079071,
+                "max": 5.699999988079071
+              },
+              {
+                "name": "actorDispatch",
+                "mean": 2.59777777923478,
+                "median": 2.3999999165534973,
+                "p95": 4.799999952316284,
+                "max": 5.800000011920929
+              },
+              {
+                "name": "terrain",
+                "mean": 2.014444443914625,
+                "median": 1.899999976158142,
+                "p95": 3.700000047683716,
+                "max": 4.299999952316284
+              },
+              {
+                "name": "treePipeline",
+                "mean": 1.594444446431266,
+                "median": 1.5999999642372131,
+                "p95": 2.199999988079071,
+                "max": 3.5000001192092896
+              },
+              {
+                "name": "modelTotal",
+                "mean": 1.531111106607649,
+                "median": 1.5000000596046448,
+                "p95": 1.9000000357627869,
+                "max": 3.199999988079071
+              }
+            ],
+            [
+              {
+                "name": "sceneQueue",
+                "mean": 2.5966666605737476,
+                "median": 2.400000035762787,
+                "p95": 4,
+                "max": 5.099999964237213
+              },
+              {
+                "name": "actorDispatch",
+                "mean": 2.105555546283722,
+                "median": 2.1000000834465027,
+                "p95": 2.599999964237213,
+                "max": 3.4999999403953552
+              },
+              {
+                "name": "terrain",
+                "mean": 1.9788888931274413,
+                "median": 1.800000011920929,
+                "p95": 4,
+                "max": 4.599999964237213
+              },
+              {
+                "name": "modelTotal",
+                "mean": 1.4722222261958653,
+                "median": 1.5000000596046448,
+                "p95": 1.800000011920929,
+                "max": 3.9999999403953552
+              },
+              {
+                "name": "workshopPoseSampling",
+                "mean": 1.3700000173515743,
+                "median": 1.3000000715255737,
+                "p95": 1.800000011920929,
+                "max": 3.6999999284744263
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "melee",
+      "setup": {
+        "name": "melee",
+        "units": [
+          {
+            "id": "player",
+            "type": "fighter",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "benchmark-orc-0",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": -2,
+            "y": 1
+          },
+          {
+            "id": "benchmark-orc-1",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": -1,
+            "y": 1
+          },
+          {
+            "id": "benchmark-orc-2",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 0,
+            "y": 1
+          },
+          {
+            "id": "benchmark-orc-3",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "id": "benchmark-orc-4",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 2,
+            "y": 1
+          },
+          {
+            "id": "benchmark-orc-5",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 3,
+            "y": 1
+          },
+          {
+            "id": "benchmark-orc-6",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": -2,
+            "y": 2
+          },
+          {
+            "id": "benchmark-orc-7",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": -1,
+            "y": 2
+          },
+          {
+            "id": "benchmark-orc-8",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "id": "benchmark-orc-9",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 1,
+            "y": 2
+          },
+          {
+            "id": "benchmark-orc-10",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 2,
+            "y": 2
+          },
+          {
+            "id": "benchmark-orc-11",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "id": "benchmark-orc-12",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": -2,
+            "y": 3
+          },
+          {
+            "id": "benchmark-orc-13",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": -1,
+            "y": 3
+          },
+          {
+            "id": "benchmark-orc-14",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 0,
+            "y": 3
+          },
+          {
+            "id": "benchmark-orc-15",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 1,
+            "y": 3
+          },
+          {
+            "id": "benchmark-orc-16",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 2,
+            "y": 3
+          },
+          {
+            "id": "benchmark-orc-17",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 3,
+            "y": 3
+          },
+          {
+            "id": "benchmark-orc-18",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": -2,
+            "y": 4
+          },
+          {
+            "id": "benchmark-orc-19",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": -1,
+            "y": 4
+          },
+          {
+            "id": "benchmark-orc-20",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 0,
+            "y": 4
+          },
+          {
+            "id": "benchmark-orc-21",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 1,
+            "y": 4
+          },
+          {
+            "id": "benchmark-orc-22",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "id": "benchmark-orc-23",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 3,
+            "y": 4
+          }
+        ],
+        "trees": [],
+        "settings": {
+          "fastGroundCover": false,
+          "canopyEnabled": true,
+          "snowPress": true,
+          "streamEnabled": false,
+          "streamWidth": 3.2,
+          "streamDepth": 0.65,
+          "streamLevel": -0.16,
+          "streamSpeed": 0.25,
+          "streamRipple": 0.3,
+          "streamPath": [
+            {
+              "x": -1,
+              "y": -40
+            },
+            {
+              "x": 2,
+              "y": -26
+            },
+            {
+              "x": 7,
+              "y": -14
+            },
+            {
+              "x": 4,
+              "y": -3
+            },
+            {
+              "x": 7,
+              "y": 9
+            },
+            {
+              "x": 3,
+              "y": 22
+            },
+            {
+              "x": 5,
+              "y": 40
+            }
+          ],
+          "hour": 11,
+          "ambient": 300,
+          "rain": 0,
+          "snow": 0,
+          "cloudiness": 0,
+          "wind": 0,
+          "flakes": false,
+          "snowPaused": true,
+          "performance": false,
+          "grass": true,
+          "rocks": true,
+          "sticks": true,
+          "height": 0.55,
+          "width": 1.4,
+          "spread": 1.2,
+          "bend": 2,
+          "tufts": 2,
+          "grassWind": 3,
+          "brightness": 1.05,
+          "dry": 0.82,
+          "grassColor": "#ebfeff",
+          "outlineOpacity": 0.83,
+          "outlineWidth": 0.75,
+          "outlineColor": "#060e04",
+          "antialiasing": 2
+        },
+        "snowDepthAdjustment": 0,
+        "canvas": {
+          "width": 1620,
+          "height": 900
+        },
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002484) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "weather": {
+          "type": "clear",
+          "amounts": {
+            "snow": 0,
+            "rain": 0,
+            "cloudiness": 0,
+            "wind": 0
+          },
+          "severity": "{\"snow\":0,\"rain\":0,\"cloudiness\":0,\"wind\":0}",
+          "intensity": 0,
+          "windDirection": 1,
+          "windStrength": 0,
+          "mechanicsEnabled": false
+        },
+        "stream": {
+          "depth": 0,
+          "water": 0,
+          "height": 0,
+          "along": 0
+        }
+      },
+      "errors": [],
+      "optionalAssetMisses": [
+        {
+          "status": 404,
+          "url": "http://127.0.0.1:8276/assets/prepared-combat/direct-v1-mob-appearance-v1-3e00381f.json.gz"
+        },
+        {
+          "status": 404,
+          "url": "http://127.0.0.1:8276/assets/combat-units/direct-v1-mob-appearance-v1-3e00381f.json.gz"
+        }
+      ],
+      "phases": {
+        "stationary": {
+          "cpuMeanMs": 12.227222221427494,
+          "cpuP95Ms": 14.899999976158142,
+          "repeatMeans": [
+            12.343333330419329,
+            12.111111112435658
+          ],
+          "gpu": [
+            {
+              "supported": true,
+              "samples": 5,
+              "times": {
+                "Floor": 0.1773568,
+                "Shadows": 1.9156992000000002,
+                "Trees": 0.3663872,
+                "Composite": 0.7249216000000002,
+                "Cover depth mask": 0.10772480000000004,
+                "Models": 3.7697535999999996,
+                "Cover: debris": 0.2338816,
+                "Cover: grass": 4.02432,
+                "Snow": 0
+              }
+            },
+            {
+              "supported": true,
+              "samples": 5,
+              "times": {
+                "Floor": 0.17469440000000003,
+                "Shadows": 1.8514112,
+                "Trees": 0.3276800000000001,
+                "Composite": 0.5912128000000001,
+                "Cover depth mask": 0.07741440000000001,
+                "Models": 4.1404416,
+                "Cover: debris": 0.38912000000000013,
+                "Cover: grass": 3.7861376000000004,
+                "Snow": 0
+              }
+            }
+          ],
+          "render": [
+            {
+              "calls": {
+                "mean": 317,
+                "median": 317,
+                "p95": 317,
+                "max": 317
+              },
+              "triangles": {
+                "mean": 6478025,
+                "median": 6478025,
+                "p95": 6478025,
+                "max": 6478025
+              },
+              "geometries": {
+                "mean": 172,
+                "median": 172,
+                "p95": 172,
+                "max": 172
+              },
+              "textures": {
+                "mean": 206,
+                "median": 206,
+                "p95": 206,
+                "max": 206
+              },
+              "shadowBatches": {
+                "mean": 126,
+                "median": 126,
+                "p95": 126,
+                "max": 126
+              },
+              "shadowTriangles": {
+                "mean": 715557,
+                "median": 715557,
+                "p95": 715557,
+                "max": 715557
+              },
+              "shaderLights": {
+                "mean": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              }
+            },
+            {
+              "calls": {
+                "mean": 317,
+                "median": 317,
+                "p95": 317,
+                "max": 317
+              },
+              "triangles": {
+                "mean": 6478025,
+                "median": 6478025,
+                "p95": 6478025,
+                "max": 6478025
+              },
+              "geometries": {
+                "mean": 174,
+                "median": 174,
+                "p95": 174,
+                "max": 174
+              },
+              "textures": {
+                "mean": 216,
+                "median": 216,
+                "p95": 216,
+                "max": 216
+              },
+              "shadowBatches": {
+                "mean": 126,
+                "median": 126,
+                "p95": 126,
+                "max": 126
+              },
+              "shadowTriangles": {
+                "mean": 715557,
+                "median": 715557,
+                "p95": 715557,
+                "max": 715557
+              },
+              "shaderLights": {
+                "mean": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              }
+            }
+          ],
+          "diagnostics": [
+            {
+              "backend": "three-webgl2",
+              "targetPool": {
+                "entries": 12,
+                "bytes": 18554880,
+                "hits": 5091,
+                "allocations": 12
+              },
+              "particleTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "woodTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "corpseImageCache": {
+                "entries": 0,
+                "bytes": 0,
+                "maxBytes": 67108864
+              },
+              "treeImageCache": {
+                "entries": 15,
+                "bytes": 60335256,
+                "maxBytes": 67108864
+              },
+              "groundCover": {
+                "instances": 248984,
+                "draws": 3,
+                "triangles": 5035184,
+                "cacheEntries": 1654,
+                "faceMapReused": true,
+                "layoutReused": true,
+                "cameraReducedDetail": false,
+                "fastGroundCover": false,
+                "renderer": "depth",
+                "preparedFaces": 32,
+                "preparedInstances": 7260,
+                "debrisPressure": {
+                  "bakes": 1,
+                  "strength": 0
+                },
+                "leafSnow": {
+                  "leaves": 0,
+                  "passes": 4
+                },
+                "leafInstances": 0,
+                "leafSpeciesCounts": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "leafTriangles": 0,
+                "canopyInstances": 248692,
+                "canopyBlades": 994768
+              },
+              "contextLost": false,
+              "drawCalls": 317,
+              "geometries": 172,
+              "textures": 206
+            },
+            {
+              "backend": "three-webgl2",
+              "targetPool": {
+                "entries": 16,
+                "bytes": 21233664,
+                "hits": 11741,
+                "allocations": 60
+              },
+              "particleTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "woodTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "corpseImageCache": {
+                "entries": 0,
+                "bytes": 0,
+                "maxBytes": 67108864
+              },
+              "treeImageCache": {
+                "entries": 15,
+                "bytes": 60335256,
+                "maxBytes": 67108864
+              },
+              "groundCover": {
+                "instances": 248984,
+                "draws": 3,
+                "triangles": 5035184,
+                "cacheEntries": 1740,
+                "faceMapReused": true,
+                "layoutReused": true,
+                "cameraReducedDetail": false,
+                "fastGroundCover": false,
+                "renderer": "depth",
+                "preparedFaces": 118,
+                "preparedInstances": 16468,
+                "debrisPressure": {
+                  "bakes": 1,
+                  "strength": 0
+                },
+                "leafSnow": {
+                  "leaves": 0,
+                  "passes": 4
+                },
+                "leafInstances": 0,
+                "leafSpeciesCounts": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "leafTriangles": 0,
+                "canopyInstances": 248692,
+                "canopyBlades": 994768
+              },
+              "contextLost": false,
+              "drawCalls": 317,
+              "geometries": 174,
+              "textures": 216
+            }
+          ],
+          "sampledSnowMax": [
+            0,
+            0
+          ],
+          "topCpu": [
+            [
+              {
+                "name": "modelTotal",
+                "mean": 4.54999997748269,
+                "median": 4.500000059604645,
+                "p95": 5.799999833106995,
+                "max": 6.300000011920929
+              },
+              {
+                "name": "unitSubmission",
+                "mean": 4.1088888751135935,
+                "median": 4.099999964237213,
+                "p95": 5.199999988079071,
+                "max": 6.099999785423279
+              },
+              {
+                "name": "workshopPoseSampling",
+                "mean": 3.7599999580118393,
+                "median": 3.699999749660492,
+                "p95": 5.199999630451202,
+                "max": 6.6999998688697815
+              },
+              {
+                "name": "unitShadows",
+                "mean": 3.369999998807907,
+                "median": 3.099999964237213,
+                "p95": 4.699999988079071,
+                "max": 5.800000011920929
+              },
+              {
+                "name": "terrain",
+                "mean": 1.9644444465637207,
+                "median": 1.7000000476837158,
+                "p95": 3.399999976158142,
+                "max": 3.800000011920929
+              }
+            ],
+            [
+              {
+                "name": "modelTotal",
+                "mean": 4.399999999337727,
+                "median": 4.399999976158142,
+                "p95": 5.599999964237213,
+                "max": 6.799999892711639
+              },
+              {
+                "name": "unitSubmission",
+                "mean": 4.003333339426253,
+                "median": 3.9999999403953552,
+                "p95": 5.100000083446503,
+                "max": 6.399999916553497
+              },
+              {
+                "name": "workshopPoseSampling",
+                "mean": 3.676666675011317,
+                "median": 3.6000001430511475,
+                "p95": 4.900000035762787,
+                "max": 5.3000001311302185
+              },
+              {
+                "name": "unitShadows",
+                "mean": 3.323333334260517,
+                "median": 3,
+                "p95": 4.599999964237213,
+                "max": 5.100000023841858
+              },
+              {
+                "name": "terrain",
+                "mean": 1.9755555550257364,
+                "median": 1.7000000476837158,
+                "p95": 3.399999976158142,
+                "max": 3.699999988079071
+              }
+            ]
+          ]
+        },
+        "pan": {
+          "cpuMeanMs": 13.800555554032325,
+          "cpuP95Ms": 17.5,
+          "repeatMeans": [
+            13.924444443649715,
+            13.676666664414936
+          ],
+          "gpu": [
+            {
+              "supported": true,
+              "samples": 5,
+              "times": {
+                "Floor": 0.1759232,
+                "Shadows": 1.7174656000000001,
+                "Models": 3.8283264,
+                "Composite": 0.898112,
+                "Cover depth mask": 0.025107200000000003,
+                "Trees": 1.7528831999999994,
+                "Cover: debris": 0.0323584,
+                "Cover: grass": 3.2800768,
+                "Snow": 0
+              }
+            },
+            {
+              "supported": true,
+              "samples": 5,
+              "times": {
+                "Floor": 0.17633279999999998,
+                "Shadows": 2.1790719999999997,
+                "Models": 3.6416896000000003,
+                "Composite": 0.4622336000000001,
+                "Cover depth mask": 0.15642240000000002,
+                "Trees": 0.099328,
+                "Cover: debris": 0.5048320000000001,
+                "Cover: grass": 3.2577536,
+                "Snow": 0
+              }
+            }
+          ],
+          "render": [
+            {
+              "calls": {
+                "mean": 317.1333333333333,
+                "median": 317,
+                "p95": 321,
+                "max": 321
+              },
+              "triangles": {
+                "mean": 4490505.044444445,
+                "median": 4488489,
+                "p95": 4494754,
+                "max": 4494754
+              },
+              "geometries": {
+                "mean": 172.9,
+                "median": 173,
+                "p95": 174,
+                "max": 174
+              },
+              "textures": {
+                "mean": 212.63333333333333,
+                "median": 213,
+                "p95": 216,
+                "max": 216
+              },
+              "shadowBatches": {
+                "mean": 126,
+                "median": 126,
+                "p95": 126,
+                "max": 126
+              },
+              "shadowTriangles": {
+                "mean": 715557,
+                "median": 715557,
+                "p95": 715557,
+                "max": 715557
+              },
+              "shaderLights": {
+                "mean": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              }
+            },
+            {
+              "calls": {
+                "mean": 317.1333333333333,
+                "median": 317,
+                "p95": 321,
+                "max": 321
+              },
+              "triangles": {
+                "mean": 4490505.044444445,
+                "median": 4488489,
+                "p95": 4494754,
+                "max": 4494754
+              },
+              "geometries": {
+                "mean": 174,
+                "median": 174,
+                "p95": 174,
+                "max": 174
+              },
+              "textures": {
+                "mean": 216,
+                "median": 216,
+                "p95": 216,
+                "max": 216
+              },
+              "shadowBatches": {
+                "mean": 126,
+                "median": 126,
+                "p95": 126,
+                "max": 126
+              },
+              "shadowTriangles": {
+                "mean": 715557,
+                "median": 715557,
+                "p95": 715557,
+                "max": 715557
+              },
+              "shaderLights": {
+                "mean": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              }
+            }
+          ],
+          "diagnostics": [
+            {
+              "backend": "three-webgl2",
+              "targetPool": {
+                "entries": 16,
+                "bytes": 22585344,
+                "hits": 7631,
+                "allocations": 59
+              },
+              "particleTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "woodTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "corpseImageCache": {
+                "entries": 0,
+                "bytes": 0,
+                "maxBytes": 67108864
+              },
+              "treeImageCache": {
+                "entries": 15,
+                "bytes": 60335256,
+                "maxBytes": 67108864
+              },
+              "groundCover": {
+                "instances": 248984,
+                "draws": 3,
+                "triangles": 3045648,
+                "cacheEntries": 1654,
+                "faceMapReused": true,
+                "layoutReused": true,
+                "cameraReducedDetail": true,
+                "fastGroundCover": false,
+                "renderer": "depth",
+                "preparedFaces": 32,
+                "preparedInstances": 7260,
+                "debrisPressure": {
+                  "bakes": 1,
+                  "strength": 0
+                },
+                "leafSnow": {
+                  "leaves": 0,
+                  "passes": 4
+                },
+                "leafInstances": 0,
+                "leafSpeciesCounts": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "leafTriangles": 0,
+                "canopyInstances": 248692,
+                "canopyBlades": 994768
+              },
+              "contextLost": false,
+              "drawCalls": 315,
+              "geometries": 174,
+              "textures": 216
+            },
+            {
+              "backend": "three-webgl2",
+              "targetPool": {
+                "entries": 16,
+                "bytes": 22585344,
+                "hits": 14283,
+                "allocations": 105
+              },
+              "particleTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "woodTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "corpseImageCache": {
+                "entries": 0,
+                "bytes": 0,
+                "maxBytes": 67108864
+              },
+              "treeImageCache": {
+                "entries": 15,
+                "bytes": 60335256,
+                "maxBytes": 67108864
+              },
+              "groundCover": {
+                "instances": 248984,
+                "draws": 3,
+                "triangles": 3045648,
+                "cacheEntries": 1740,
+                "faceMapReused": true,
+                "layoutReused": true,
+                "cameraReducedDetail": true,
+                "fastGroundCover": false,
+                "renderer": "depth",
+                "preparedFaces": 118,
+                "preparedInstances": 16468,
+                "debrisPressure": {
+                  "bakes": 1,
+                  "strength": 0
+                },
+                "leafSnow": {
+                  "leaves": 0,
+                  "passes": 4
+                },
+                "leafInstances": 0,
+                "leafSpeciesCounts": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "leafTriangles": 0,
+                "canopyInstances": 248692,
+                "canopyBlades": 994768
+              },
+              "contextLost": false,
+              "drawCalls": 315,
+              "geometries": 174,
+              "textures": 216
+            }
+          ],
+          "sampledSnowMax": [
+            0,
+            0
+          ],
+          "topCpu": [
+            [
+              {
+                "name": "modelTotal",
+                "mean": 4.48666665951411,
+                "median": 4.400000035762787,
+                "p95": 5.399999976158142,
+                "max": 5.800000011920929
+              },
+              {
+                "name": "unitSubmission",
+                "mean": 4.033333330021964,
+                "median": 4,
+                "p95": 4.700000166893005,
+                "max": 5.399999916553497
+              },
+              {
+                "name": "workshopPoseSampling",
+                "mean": 3.643333346976174,
+                "median": 3.5999999046325684,
+                "p95": 4.800000309944153,
+                "max": 5.200000107288361
+              },
+              {
+                "name": "unitShadows",
+                "mean": 3.2744444476233587,
+                "median": 3,
+                "p95": 4.800000011920929,
+                "max": 6.099999964237213
+              },
+              {
+                "name": "terrain",
+                "mean": 2.9244444449742635,
+                "median": 2.600000023841858,
+                "p95": 4.400000035762787,
+                "max": 5.600000023841858
+              }
+            ],
+            [
+              {
+                "name": "modelTotal",
+                "mean": 4.526666647195816,
+                "median": 4.400000035762787,
+                "p95": 5.600000023841858,
+                "max": 5.799999952316284
+              },
+              {
+                "name": "unitSubmission",
+                "mean": 4.099999983443154,
+                "median": 4.000000059604645,
+                "p95": 5,
+                "max": 5.299999952316284
+              },
+              {
+                "name": "workshopPoseSampling",
+                "mean": 3.63111111190584,
+                "median": 3.4999998807907104,
+                "p95": 4.700000107288361,
+                "max": 5.5
+              },
+              {
+                "name": "unitShadows",
+                "mean": 3.311111115084754,
+                "median": 3,
+                "p95": 4.699999988079071,
+                "max": 5.300000011920929
+              },
+              {
+                "name": "terrain",
+                "mean": 2.9866666654745737,
+                "median": 2.600000023841858,
+                "p95": 4.400000035762787,
+                "max": 5.100000023841858
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "snow",
+      "setup": {
+        "name": "snow",
+        "units": [
+          {
+            "id": "player",
+            "type": "fighter",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "benchmark-orc-0",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": -2,
+            "y": 1
+          },
+          {
+            "id": "benchmark-orc-1",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": -1,
+            "y": 1
+          },
+          {
+            "id": "benchmark-orc-2",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 0,
+            "y": 1
+          },
+          {
+            "id": "benchmark-orc-3",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "id": "benchmark-orc-4",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 2,
+            "y": 1
+          },
+          {
+            "id": "benchmark-orc-5",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 3,
+            "y": 1
+          }
+        ],
+        "trees": [],
+        "settings": {
+          "fastGroundCover": false,
+          "canopyEnabled": true,
+          "snowPress": true,
+          "streamEnabled": false,
+          "streamWidth": 3.2,
+          "streamDepth": 0.65,
+          "streamLevel": -0.16,
+          "streamSpeed": 0.25,
+          "streamRipple": 0.3,
+          "streamPath": [
+            {
+              "x": -1,
+              "y": -40
+            },
+            {
+              "x": 2,
+              "y": -26
+            },
+            {
+              "x": 7,
+              "y": -14
+            },
+            {
+              "x": 4,
+              "y": -3
+            },
+            {
+              "x": 7,
+              "y": 9
+            },
+            {
+              "x": 3,
+              "y": 22
+            },
+            {
+              "x": 5,
+              "y": 40
+            }
+          ],
+          "hour": 11,
+          "ambient": 300,
+          "rain": 0,
+          "snow": 0,
+          "cloudiness": 0,
+          "wind": 0,
+          "flakes": false,
+          "snowPaused": true,
+          "performance": false,
+          "grass": true,
+          "rocks": true,
+          "sticks": true,
+          "height": 0.55,
+          "width": 1.4,
+          "spread": 1.2,
+          "bend": 2,
+          "tufts": 2,
+          "grassWind": 3,
+          "brightness": 1.05,
+          "dry": 0.82,
+          "grassColor": "#ebfeff",
+          "outlineOpacity": 0.83,
+          "outlineWidth": 0.75,
+          "outlineColor": "#060e04",
+          "antialiasing": 2
+        },
+        "snowDepthAdjustment": 6,
+        "canvas": {
+          "width": 1620,
+          "height": 900
+        },
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002484) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "weather": {
+          "type": "clear",
+          "amounts": {
+            "snow": 0,
+            "rain": 0,
+            "cloudiness": 0,
+            "wind": 0
+          },
+          "severity": "{\"snow\":0,\"rain\":0,\"cloudiness\":0,\"wind\":0}",
+          "intensity": 0,
+          "windDirection": 1,
+          "windStrength": 0,
+          "mechanicsEnabled": false
+        },
+        "stream": {
+          "depth": 0,
+          "water": 0,
+          "height": 0,
+          "along": 0
+        }
+      },
+      "errors": [],
+      "optionalAssetMisses": [
+        {
+          "status": 404,
+          "url": "http://127.0.0.1:8276/assets/prepared-combat/direct-v1-mob-appearance-v1-3e00381f.json.gz"
+        },
+        {
+          "status": 404,
+          "url": "http://127.0.0.1:8276/assets/combat-units/direct-v1-mob-appearance-v1-3e00381f.json.gz"
+        }
+      ],
+      "phases": {
+        "stationary": {
+          "cpuMeanMs": 4.5827777773141865,
+          "cpuP95Ms": 5.599999964237213,
+          "repeatMeans": [
+            4.648888885974884,
+            4.516666668653488
+          ],
+          "gpu": [
+            {
+              "supported": true,
+              "samples": 5,
+              "times": {
+                "Floor": 0.5883904,
+                "Shadows": 0.19640319999999997,
+                "Trees": 0.5953535999999999,
+                "Composite": 0.08005759999999999,
+                "Cover depth mask": 0.011264,
+                "Models": 0.2512896,
+                "Cover: debris": 0.42434560000000004,
+                "Cover: grass": 3.233792,
+                "Snow": 0
+              }
+            },
+            {
+              "supported": true,
+              "samples": 5,
+              "times": {
+                "Floor": 0.587776,
+                "Shadows": 0.100352,
+                "Trees": 0.0739328,
+                "Composite": 0.23162880000000002,
+                "Cover depth mask": 0.6397952,
+                "Models": 0.4550656,
+                "Cover: debris": 0.0270336,
+                "Cover: grass": 3.2999424000000004,
+                "Snow": 0
+              }
+            }
+          ],
+          "render": [
+            {
+              "calls": {
+                "mean": 65,
+                "median": 65,
+                "p95": 65,
+                "max": 65
+              },
+              "triangles": {
+                "mean": 5579696,
+                "median": 5579696,
+                "p95": 5579696,
+                "max": 5579696
+              },
+              "geometries": {
+                "mean": 85,
+                "median": 85,
+                "p95": 85,
+                "max": 85
+              },
+              "textures": {
+                "mean": 185,
+                "median": 185,
+                "p95": 185,
+                "max": 185
+              },
+              "shadowBatches": {
+                "mean": 36,
+                "median": 36,
+                "p95": 36,
+                "max": 36
+              },
+              "shadowTriangles": {
+                "mean": 195681,
+                "median": 195681,
+                "p95": 195681,
+                "max": 195681
+              },
+              "shaderLights": {
+                "mean": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              }
+            },
+            {
+              "calls": {
+                "mean": 65,
+                "median": 65,
+                "p95": 65,
+                "max": 65
+              },
+              "triangles": {
+                "mean": 5579696,
+                "median": 5579696,
+                "p95": 5579696,
+                "max": 5579696
+              },
+              "geometries": {
+                "mean": 87,
+                "median": 87,
+                "p95": 87,
+                "max": 87
+              },
+              "textures": {
+                "mean": 195,
+                "median": 195,
+                "p95": 195,
+                "max": 195
+              },
+              "shadowBatches": {
+                "mean": 36,
+                "median": 36,
+                "p95": 36,
+                "max": 36
+              },
+              "shadowTriangles": {
+                "mean": 195681,
+                "median": 195681,
+                "p95": 195681,
+                "max": 195681
+              },
+              "shaderLights": {
+                "mean": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              }
+            }
+          ],
+          "diagnostics": [
+            {
+              "backend": "three-webgl2",
+              "targetPool": {
+                "entries": 12,
+                "bytes": 18554880,
+                "hits": 2703,
+                "allocations": 12
+              },
+              "particleTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "woodTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "corpseImageCache": {
+                "entries": 0,
+                "bytes": 0,
+                "maxBytes": 67108864
+              },
+              "treeImageCache": {
+                "entries": 15,
+                "bytes": 60335256,
+                "maxBytes": 67108864
+              },
+              "groundCover": {
+                "instances": 248984,
+                "draws": 3,
+                "triangles": 5035184,
+                "cacheEntries": 1844,
+                "faceMapReused": true,
+                "layoutReused": true,
+                "cameraReducedDetail": false,
+                "fastGroundCover": false,
+                "renderer": "depth",
+                "preparedFaces": 222,
+                "preparedInstances": 32768,
+                "debrisPressure": {
+                  "bakes": 1,
+                  "strength": 0
+                },
+                "leafSnow": {
+                  "leaves": 0,
+                  "passes": 4
+                },
+                "leafInstances": 0,
+                "leafSpeciesCounts": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "leafTriangles": 0,
+                "canopyInstances": 248692,
+                "canopyBlades": 994768
+              },
+              "contextLost": false,
+              "drawCalls": 65,
+              "geometries": 85,
+              "textures": 185
+            },
+            {
+              "backend": "three-webgl2",
+              "targetPool": {
+                "entries": 16,
+                "bytes": 21233664,
+                "hits": 5217,
+                "allocations": 60
+              },
+              "particleTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "woodTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "corpseImageCache": {
+                "entries": 0,
+                "bytes": 0,
+                "maxBytes": 67108864
+              },
+              "treeImageCache": {
+                "entries": 15,
+                "bytes": 60335256,
+                "maxBytes": 67108864
+              },
+              "groundCover": {
+                "instances": 248984,
+                "draws": 3,
+                "triangles": 5035184,
+                "cacheEntries": 1844,
+                "faceMapReused": true,
+                "layoutReused": true,
+                "cameraReducedDetail": false,
+                "fastGroundCover": false,
+                "renderer": "depth",
+                "preparedFaces": 222,
+                "preparedInstances": 32768,
+                "debrisPressure": {
+                  "bakes": 1,
+                  "strength": 0
+                },
+                "leafSnow": {
+                  "leaves": 0,
+                  "passes": 4
+                },
+                "leafInstances": 0,
+                "leafSpeciesCounts": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "leafTriangles": 0,
+                "canopyInstances": 248692,
+                "canopyBlades": 994768
+              },
+              "contextLost": false,
+              "drawCalls": 65,
+              "geometries": 87,
+              "textures": 195
+            }
+          ],
+          "sampledSnowMax": [
+            1,
+            1
+          ],
+          "topCpu": [
+            [
+              {
+                "name": "modelTotal",
+                "mean": 1.2744444396760728,
+                "median": 1.2999999523162842,
+                "p95": 1.6999999284744263,
+                "max": 1.7999999523162842
+              },
+              {
+                "name": "unitSubmission",
+                "mean": 1.1477777739365895,
+                "median": 1.1000000834465027,
+                "p95": 1.4999999403953552,
+                "max": 1.699999988079071
+              },
+              {
+                "name": "workshopPoseSampling",
+                "mean": 0.8633333351877001,
+                "median": 0.8000001311302185,
+                "p95": 1.2000000476837158,
+                "max": 1.5000001192092896
+              },
+              {
+                "name": "terrain",
+                "mean": 0.8577777763207753,
+                "median": 0.800000011920929,
+                "p95": 1.199999988079071,
+                "max": 1.5
+              },
+              {
+                "name": "actorDispatch",
+                "mean": 0.6144444478882684,
+                "median": 0.6000000238418579,
+                "p95": 1,
+                "max": 1.100000023841858
+              }
+            ],
+            [
+              {
+                "name": "modelTotal",
+                "mean": 1.268888889418708,
+                "median": 1.2999999523162842,
+                "p95": 1.7999999523162842,
+                "max": 1.899999976158142
+              },
+              {
+                "name": "unitSubmission",
+                "mean": 1.123333332935969,
+                "median": 1.100000023841858,
+                "p95": 1.5999999642372131,
+                "max": 1.699999988079071
+              },
+              {
+                "name": "workshopPoseSampling",
+                "mean": 0.9111111058129204,
+                "median": 0.9000000357627869,
+                "p95": 1.3000000715255737,
+                "max": 1.4000000357627869
+              },
+              {
+                "name": "terrain",
+                "mean": 0.9044444402058919,
+                "median": 0.8999999761581421,
+                "p95": 1.199999988079071,
+                "max": 1.399999976158142
+              },
+              {
+                "name": "unitShadows",
+                "mean": 0.6277777824136946,
+                "median": 0.6000000238418579,
+                "p95": 0.9000000357627869,
+                "max": 1.100000023841858
+              }
+            ]
+          ]
+        },
+        "pan": {
+          "cpuMeanMs": 6.174444445305401,
+          "cpuP95Ms": 8.600000023841858,
+          "repeatMeans": [
+            6.4266666703754005,
+            5.922222220235401
+          ],
+          "gpu": [
+            {
+              "supported": true,
+              "samples": 5,
+              "times": {
+                "Floor": 0.5740544,
+                "Shadows": 0.315392,
+                "Models": 0.5750784000000001,
+                "Composite": 0.13373439999999998,
+                "Cover depth mask": 0.4440064000000002,
+                "Trees": 1.2576768,
+                "Cover: debris": 0.030310399999999994,
+                "Cover: grass": 3.2407551999999997,
+                "Snow": 0
+              }
+            },
+            {
+              "supported": true,
+              "samples": 5,
+              "times": {
+                "Floor": 0.5824512,
+                "Shadows": 0.3565568,
+                "Models": 0.30515200000000003,
+                "Composite": 0.0737216,
+                "Cover depth mask": 0.012492799999999998,
+                "Trees": 0.09216,
+                "Cover: debris": 0.0290816,
+                "Cover: grass": 3.2636928000000003,
+                "Snow": 0
+              }
+            }
+          ],
+          "render": [
+            {
+              "calls": {
+                "mean": 101.13333333333334,
+                "median": 101,
+                "p95": 105,
+                "max": 105
+              },
+              "triangles": {
+                "mean": 3787857.0444444446,
+                "median": 3785841,
+                "p95": 3792106,
+                "max": 3792106
+              },
+              "geometries": {
+                "mean": 85.9,
+                "median": 86,
+                "p95": 87,
+                "max": 87
+              },
+              "textures": {
+                "mean": 191.63333333333333,
+                "median": 192,
+                "p95": 195,
+                "max": 195
+              },
+              "shadowBatches": {
+                "mean": 36,
+                "median": 36,
+                "p95": 36,
+                "max": 36
+              },
+              "shadowTriangles": {
+                "mean": 195681,
+                "median": 195681,
+                "p95": 195681,
+                "max": 195681
+              },
+              "shaderLights": {
+                "mean": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              }
+            },
+            {
+              "calls": {
+                "mean": 101.13333333333334,
+                "median": 101,
+                "p95": 105,
+                "max": 105
+              },
+              "triangles": {
+                "mean": 3787857.0444444446,
+                "median": 3785841,
+                "p95": 3792106,
+                "max": 3792106
+              },
+              "geometries": {
+                "mean": 87,
+                "median": 87,
+                "p95": 87,
+                "max": 87
+              },
+              "textures": {
+                "mean": 195,
+                "median": 195,
+                "p95": 195,
+                "max": 195
+              },
+              "shadowBatches": {
+                "mean": 36,
+                "median": 36,
+                "p95": 36,
+                "max": 36
+              },
+              "shadowTriangles": {
+                "mean": 195681,
+                "median": 195681,
+                "p95": 195681,
+                "max": 195681
+              },
+              "shaderLights": {
+                "mean": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              }
+            }
+          ],
+          "diagnostics": [
+            {
+              "backend": "three-webgl2",
+              "targetPool": {
+                "entries": 16,
+                "bytes": 22585344,
+                "hits": 3623,
+                "allocations": 59
+              },
+              "particleTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "woodTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "corpseImageCache": {
+                "entries": 0,
+                "bytes": 0,
+                "maxBytes": 67108864
+              },
+              "treeImageCache": {
+                "entries": 15,
+                "bytes": 60335256,
+                "maxBytes": 67108864
+              },
+              "groundCover": {
+                "instances": 248984,
+                "draws": 3,
+                "triangles": 3045648,
+                "cacheEntries": 1844,
+                "faceMapReused": true,
+                "layoutReused": true,
+                "cameraReducedDetail": true,
+                "fastGroundCover": false,
+                "renderer": "depth",
+                "preparedFaces": 222,
+                "preparedInstances": 32768,
+                "debrisPressure": {
+                  "bakes": 1,
+                  "strength": 0
+                },
+                "leafSnow": {
+                  "leaves": 0,
+                  "passes": 4
+                },
+                "leafInstances": 0,
+                "leafSpeciesCounts": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "leafTriangles": 0,
+                "canopyInstances": 248692,
+                "canopyBlades": 994768
+              },
+              "contextLost": false,
+              "drawCalls": 99,
+              "geometries": 87,
+              "textures": 195
+            },
+            {
+              "backend": "three-webgl2",
+              "targetPool": {
+                "entries": 16,
+                "bytes": 22585344,
+                "hits": 6139,
+                "allocations": 105
+              },
+              "particleTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "woodTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "corpseImageCache": {
+                "entries": 0,
+                "bytes": 0,
+                "maxBytes": 67108864
+              },
+              "treeImageCache": {
+                "entries": 15,
+                "bytes": 60335256,
+                "maxBytes": 67108864
+              },
+              "groundCover": {
+                "instances": 248984,
+                "draws": 3,
+                "triangles": 3045648,
+                "cacheEntries": 1844,
+                "faceMapReused": true,
+                "layoutReused": true,
+                "cameraReducedDetail": true,
+                "fastGroundCover": false,
+                "renderer": "depth",
+                "preparedFaces": 222,
+                "preparedInstances": 32768,
+                "debrisPressure": {
+                  "bakes": 1,
+                  "strength": 0
+                },
+                "leafSnow": {
+                  "leaves": 0,
+                  "passes": 4
+                },
+                "leafInstances": 0,
+                "leafSpeciesCounts": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "leafTriangles": 0,
+                "canopyInstances": 248692,
+                "canopyBlades": 994768
+              },
+              "contextLost": false,
+              "drawCalls": 99,
+              "geometries": 87,
+              "textures": 195
+            }
+          ],
+          "sampledSnowMax": [
+            1,
+            1
+          ],
+          "topCpu": [
+            [
+              {
+                "name": "terrain",
+                "mean": 1.8388888895511628,
+                "median": 1.699999988079071,
+                "p95": 2.900000035762787,
+                "max": 4.300000011920929
+              },
+              {
+                "name": "modelTotal",
+                "mean": 1.325555557012558,
+                "median": 1.2999999523162842,
+                "p95": 1.7999999523162842,
+                "max": 2.100000023841858
+              },
+              {
+                "name": "unitSubmission",
+                "mean": 1.1477777805593279,
+                "median": 1.100000023841858,
+                "p95": 1.5000000596046448,
+                "max": 1.8000000715255737
+              },
+              {
+                "name": "workshopPoseSampling",
+                "mean": 0.9244444436497159,
+                "median": 0.9000000953674316,
+                "p95": 1.2999999523162842,
+                "max": 1.5
+              },
+              {
+                "name": "unitShadows",
+                "mean": 0.8211111134952969,
+                "median": 0.7999999523162842,
+                "p95": 1.199999988079071,
+                "max": 1.399999976158142
+              }
+            ],
+            [
+              {
+                "name": "terrain",
+                "mean": 1.7366666674613953,
+                "median": 1.600000023841858,
+                "p95": 2.100000023841858,
+                "max": 4
+              },
+              {
+                "name": "modelTotal",
+                "mean": 1.2355555514494578,
+                "median": 1.2999998927116394,
+                "p95": 1.5000000596046448,
+                "max": 1.600000023841858
+              },
+              {
+                "name": "unitSubmission",
+                "mean": 1.1122222158643935,
+                "median": 1.100000023841858,
+                "p95": 1.399999976158142,
+                "max": 1.600000023841858
+              },
+              {
+                "name": "workshopPoseSampling",
+                "mean": 0.8777777605586582,
+                "median": 0.8999999165534973,
+                "p95": 1.2999998927116394,
+                "max": 1.5000000596046448
+              },
+              {
+                "name": "unitShadows",
+                "mean": 0.7711111134952969,
+                "median": 0.7000000476837158,
+                "p95": 1,
+                "max": 1.2000000476837158
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "water",
+      "setup": {
+        "name": "water",
+        "units": [
+          {
+            "id": "player",
+            "type": "fighter",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "benchmark-orc-0",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": -2,
+            "y": 1
+          },
+          {
+            "id": "benchmark-orc-1",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": -1,
+            "y": 1
+          },
+          {
+            "id": "benchmark-orc-2",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 0,
+            "y": 1
+          },
+          {
+            "id": "benchmark-orc-3",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "id": "benchmark-orc-4",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 2,
+            "y": 1
+          },
+          {
+            "id": "benchmark-orc-5",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 3,
+            "y": 1
+          }
+        ],
+        "trees": [],
+        "settings": {
+          "fastGroundCover": false,
+          "canopyEnabled": true,
+          "snowPress": true,
+          "streamEnabled": true,
+          "streamWidth": 3.2,
+          "streamDepth": 0.65,
+          "streamLevel": -0.16,
+          "streamSpeed": 0.25,
+          "streamRipple": 0.3,
+          "streamPath": [
+            {
+              "x": -1,
+              "y": -40
+            },
+            {
+              "x": 2,
+              "y": -26
+            },
+            {
+              "x": 7,
+              "y": -14
+            },
+            {
+              "x": 4,
+              "y": -3
+            },
+            {
+              "x": 7,
+              "y": 9
+            },
+            {
+              "x": 3,
+              "y": 22
+            },
+            {
+              "x": 5,
+              "y": 40
+            }
+          ],
+          "hour": 11,
+          "ambient": 300,
+          "rain": 0,
+          "snow": 0,
+          "cloudiness": 0,
+          "wind": 0,
+          "flakes": false,
+          "snowPaused": true,
+          "performance": false,
+          "grass": true,
+          "rocks": true,
+          "sticks": true,
+          "height": 0.55,
+          "width": 1.4,
+          "spread": 1.2,
+          "bend": 2,
+          "tufts": 2,
+          "grassWind": 3,
+          "brightness": 1.05,
+          "dry": 0.82,
+          "grassColor": "#ebfeff",
+          "outlineOpacity": 0.83,
+          "outlineWidth": 0.75,
+          "outlineColor": "#060e04",
+          "antialiasing": 2
+        },
+        "snowDepthAdjustment": 0,
+        "canvas": {
+          "width": 1620,
+          "height": 900
+        },
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002484) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "weather": {
+          "type": "clear",
+          "amounts": {
+            "snow": 0,
+            "rain": 0,
+            "cloudiness": 0,
+            "wind": 0
+          },
+          "severity": "{\"snow\":0,\"rain\":0,\"cloudiness\":0,\"wind\":0}",
+          "intensity": 0,
+          "windDirection": 1,
+          "windStrength": 0,
+          "mechanicsEnabled": false
+        },
+        "stream": {
+          "depth": 0,
+          "water": 0,
+          "height": 0,
+          "along": 0
+        }
+      },
+      "errors": [],
+      "optionalAssetMisses": [
+        {
+          "status": 404,
+          "url": "http://127.0.0.1:8276/assets/prepared-combat/direct-v1-mob-appearance-v1-3e00381f.json.gz"
+        },
+        {
+          "status": 404,
+          "url": "http://127.0.0.1:8276/assets/combat-units/direct-v1-mob-appearance-v1-3e00381f.json.gz"
+        }
+      ],
+      "phases": {
+        "stationary": {
+          "cpuMeanMs": 4.605555554893281,
+          "cpuP95Ms": 5.700000047683716,
+          "repeatMeans": [
+            4.83222222328186,
+            4.378888886504703
+          ],
+          "gpu": [
+            {
+              "supported": true,
+              "samples": 5,
+              "times": {
+                "Floor": 0.24821760000000004,
+                "Shadows": 0.1097728,
+                "Trees": 0.2066432,
+                "Composite": 0.33505280000000004,
+                "Cover depth mask": 0.01024,
+                "Models": 0.7759872000000001,
+                "Cover: debris": 0.33546240000000005,
+                "Cover: grass": 2.9781888,
+                "Snow": 0
+              }
+            },
+            {
+              "supported": true,
+              "samples": 5,
+              "times": {
+                "Floor": 0.2471936,
+                "Shadows": 0.13107200000000002,
+                "Trees": 0.22691840000000002,
+                "Composite": 0.1265408,
+                "Cover depth mask": 0.01024,
+                "Models": 0.6260736,
+                "Cover: debris": 0.027647999999999995,
+                "Cover: grass": 3.1215616,
+                "Snow": 0
+              }
+            }
+          ],
+          "render": [
+            {
+              "calls": {
+                "mean": 65,
+                "median": 65,
+                "p95": 65,
+                "max": 65
+              },
+              "triangles": {
+                "mean": 4901696,
+                "median": 4901696,
+                "p95": 4901696,
+                "max": 4901696
+              },
+              "geometries": {
+                "mean": 82,
+                "median": 82,
+                "p95": 82,
+                "max": 82
+              },
+              "textures": {
+                "mean": 184,
+                "median": 184,
+                "p95": 184,
+                "max": 184
+              },
+              "shadowBatches": {
+                "mean": 36,
+                "median": 36,
+                "p95": 36,
+                "max": 36
+              },
+              "shadowTriangles": {
+                "mean": 195681,
+                "median": 195681,
+                "p95": 195681,
+                "max": 195681
+              },
+              "shaderLights": {
+                "mean": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              }
+            },
+            {
+              "calls": {
+                "mean": 65,
+                "median": 65,
+                "p95": 65,
+                "max": 65
+              },
+              "triangles": {
+                "mean": 4901696,
+                "median": 4901696,
+                "p95": 4901696,
+                "max": 4901696
+              },
+              "geometries": {
+                "mean": 84,
+                "median": 84,
+                "p95": 84,
+                "max": 84
+              },
+              "textures": {
+                "mean": 194,
+                "median": 194,
+                "p95": 194,
+                "max": 194
+              },
+              "shadowBatches": {
+                "mean": 36,
+                "median": 36,
+                "p95": 36,
+                "max": 36
+              },
+              "shadowTriangles": {
+                "mean": 195681,
+                "median": 195681,
+                "p95": 195681,
+                "max": 195681
+              },
+              "shaderLights": {
+                "mean": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              }
+            }
+          ],
+          "diagnostics": [
+            {
+              "backend": "three-webgl2",
+              "targetPool": {
+                "entries": 12,
+                "bytes": 18554880,
+                "hits": 2733,
+                "allocations": 12
+              },
+              "particleTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "woodTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "corpseImageCache": {
+                "entries": 0,
+                "bytes": 0,
+                "maxBytes": 67108864
+              },
+              "treeImageCache": {
+                "entries": 15,
+                "bytes": 60335256,
+                "maxBytes": 67108864
+              },
+              "groundCover": {
+                "instances": 228121,
+                "draws": 3,
+                "triangles": 4614080,
+                "cacheEntries": 1855,
+                "faceMapReused": true,
+                "layoutReused": true,
+                "cameraReducedDetail": false,
+                "fastGroundCover": false,
+                "renderer": "depth",
+                "preparedFaces": 233,
+                "preparedInstances": 32768,
+                "debrisPressure": {
+                  "bakes": 1,
+                  "strength": 0
+                },
+                "leafSnow": {
+                  "leaves": 0,
+                  "passes": 4
+                },
+                "leafInstances": 0,
+                "leafSpeciesCounts": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "leafTriangles": 0,
+                "canopyInstances": 227848,
+                "canopyBlades": 911392
+              },
+              "contextLost": false,
+              "drawCalls": 65,
+              "geometries": 82,
+              "textures": 184
+            },
+            {
+              "backend": "three-webgl2",
+              "targetPool": {
+                "entries": 16,
+                "bytes": 21233664,
+                "hits": 5237,
+                "allocations": 60
+              },
+              "particleTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "woodTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "corpseImageCache": {
+                "entries": 0,
+                "bytes": 0,
+                "maxBytes": 67108864
+              },
+              "treeImageCache": {
+                "entries": 15,
+                "bytes": 60335256,
+                "maxBytes": 67108864
+              },
+              "groundCover": {
+                "instances": 228121,
+                "draws": 3,
+                "triangles": 4614080,
+                "cacheEntries": 1855,
+                "faceMapReused": true,
+                "layoutReused": true,
+                "cameraReducedDetail": false,
+                "fastGroundCover": false,
+                "renderer": "depth",
+                "preparedFaces": 233,
+                "preparedInstances": 32768,
+                "debrisPressure": {
+                  "bakes": 1,
+                  "strength": 0
+                },
+                "leafSnow": {
+                  "leaves": 0,
+                  "passes": 4
+                },
+                "leafInstances": 0,
+                "leafSpeciesCounts": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "leafTriangles": 0,
+                "canopyInstances": 227848,
+                "canopyBlades": 911392
+              },
+              "contextLost": false,
+              "drawCalls": 65,
+              "geometries": 84,
+              "textures": 194
+            }
+          ],
+          "sampledSnowMax": [
+            0,
+            0
+          ],
+          "topCpu": [
+            [
+              {
+                "name": "modelTotal",
+                "mean": 1.2799999952316283,
+                "median": 1.2999999523162842,
+                "p95": 1.6999999284744263,
+                "max": 1.9000000357627869
+              },
+              {
+                "name": "unitSubmission",
+                "mean": 1.1322222239441342,
+                "median": 1.100000023841858,
+                "p95": 1.5,
+                "max": 1.800000011920929
+              },
+              {
+                "name": "terrain",
+                "mean": 0.8611111058129205,
+                "median": 0.800000011920929,
+                "p95": 1.2999999523162842,
+                "max": 1.5
+              },
+              {
+                "name": "workshopPoseSampling",
+                "mean": 0.8433333456516265,
+                "median": 0.8999998569488525,
+                "p95": 1.2000000476837158,
+                "max": 1.399999976158142
+              },
+              {
+                "name": "actorDispatch",
+                "mean": 0.7133333404858907,
+                "median": 0.7000000476837158,
+                "p95": 0.9999999403953552,
+                "max": 1.9999999403953552
+              }
+            ],
+            [
+              {
+                "name": "modelTotal",
+                "mean": 1.191111112965478,
+                "median": 1.199999988079071,
+                "p95": 1.5000000596046448,
+                "max": 1.7999999523162842
+              },
+              {
+                "name": "unitSubmission",
+                "mean": 1.065555555290646,
+                "median": 1.0000000596046448,
+                "p95": 1.5,
+                "max": 1.699999988079071
+              },
+              {
+                "name": "terrain",
+                "mean": 0.8688888887564341,
+                "median": 0.8999999761581421,
+                "p95": 1.199999988079071,
+                "max": 1.4000000357627869
+              },
+              {
+                "name": "workshopPoseSampling",
+                "mean": 0.8311111119058398,
+                "median": 0.8000000715255737,
+                "p95": 1.1000000834465027,
+                "max": 1.4000000357627869
+              },
+              {
+                "name": "unitShadows",
+                "mean": 0.609999997748269,
+                "median": 0.5,
+                "p95": 0.699999988079071,
+                "max": 5.600000023841858
+              }
+            ]
+          ]
+        },
+        "pan": {
+          "cpuMeanMs": 6.8361111134290695,
+          "cpuP95Ms": 9.400000035762787,
+          "repeatMeans": [
+            6.925555557012558,
+            6.746666669845581
+          ],
+          "gpu": [
+            {
+              "supported": true,
+              "samples": 5,
+              "times": {
+                "Floor": 0.24289280000000002,
+                "Shadows": 0.7124992,
+                "Models": 1.6390144,
+                "Composite": 0.3072,
+                "Cover depth mask": 0.0129024,
+                "Trees": 1.3017087999999999,
+                "Cover: debris": 0.1028096,
+                "Cover: grass": 2.4016896,
+                "Snow": 0
+              }
+            },
+            {
+              "supported": true,
+              "samples": 5,
+              "times": {
+                "Floor": 0.2441216,
+                "Shadows": 0.9246719999999999,
+                "Models": 0.9756672,
+                "Composite": 0.32952319999999996,
+                "Cover depth mask": 0.012492799999999998,
+                "Trees": 0.5670912,
+                "Cover: debris": 0.3134912,
+                "Cover: grass": 2.328576,
+                "Snow": 0
+              }
+            }
+          ],
+          "render": [
+            {
+              "calls": {
+                "mean": 101.13333333333334,
+                "median": 101,
+                "p95": 105,
+                "max": 105
+              },
+              "triangles": {
+                "mean": 3276609.0444444446,
+                "median": 3274593,
+                "p95": 3280858,
+                "max": 3280858
+              },
+              "geometries": {
+                "mean": 82.9,
+                "median": 83,
+                "p95": 84,
+                "max": 84
+              },
+              "textures": {
+                "mean": 190.63333333333333,
+                "median": 191,
+                "p95": 194,
+                "max": 194
+              },
+              "shadowBatches": {
+                "mean": 36,
+                "median": 36,
+                "p95": 36,
+                "max": 36
+              },
+              "shadowTriangles": {
+                "mean": 195681,
+                "median": 195681,
+                "p95": 195681,
+                "max": 195681
+              },
+              "shaderLights": {
+                "mean": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              }
+            },
+            {
+              "calls": {
+                "mean": 101.13333333333334,
+                "median": 101,
+                "p95": 105,
+                "max": 105
+              },
+              "triangles": {
+                "mean": 3276609.0444444446,
+                "median": 3274593,
+                "p95": 3280858,
+                "max": 3280858
+              },
+              "geometries": {
+                "mean": 84,
+                "median": 84,
+                "p95": 84,
+                "max": 84
+              },
+              "textures": {
+                "mean": 194,
+                "median": 194,
+                "p95": 194,
+                "max": 194
+              },
+              "shadowBatches": {
+                "mean": 36,
+                "median": 36,
+                "p95": 36,
+                "max": 36
+              },
+              "shadowTriangles": {
+                "mean": 195681,
+                "median": 195681,
+                "p95": 195681,
+                "max": 195681
+              },
+              "shaderLights": {
+                "mean": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              }
+            }
+          ],
+          "diagnostics": [
+            {
+              "backend": "three-webgl2",
+              "targetPool": {
+                "entries": 16,
+                "bytes": 22585344,
+                "hits": 3653,
+                "allocations": 59
+              },
+              "particleTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "woodTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "corpseImageCache": {
+                "entries": 0,
+                "bytes": 0,
+                "maxBytes": 67108864
+              },
+              "treeImageCache": {
+                "entries": 15,
+                "bytes": 60335256,
+                "maxBytes": 67108864
+              },
+              "groundCover": {
+                "instances": 228121,
+                "draws": 3,
+                "triangles": 2791296,
+                "cacheEntries": 1855,
+                "faceMapReused": true,
+                "layoutReused": true,
+                "cameraReducedDetail": true,
+                "fastGroundCover": false,
+                "renderer": "depth",
+                "preparedFaces": 233,
+                "preparedInstances": 32768,
+                "debrisPressure": {
+                  "bakes": 1,
+                  "strength": 0
+                },
+                "leafSnow": {
+                  "leaves": 0,
+                  "passes": 4
+                },
+                "leafInstances": 0,
+                "leafSpeciesCounts": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "leafTriangles": 0,
+                "canopyInstances": 227848,
+                "canopyBlades": 911392
+              },
+              "contextLost": false,
+              "drawCalls": 99,
+              "geometries": 84,
+              "textures": 194
+            },
+            {
+              "backend": "three-webgl2",
+              "targetPool": {
+                "entries": 16,
+                "bytes": 22585344,
+                "hits": 6159,
+                "allocations": 105
+              },
+              "particleTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "woodTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "corpseImageCache": {
+                "entries": 0,
+                "bytes": 0,
+                "maxBytes": 67108864
+              },
+              "treeImageCache": {
+                "entries": 15,
+                "bytes": 60335256,
+                "maxBytes": 67108864
+              },
+              "groundCover": {
+                "instances": 228121,
+                "draws": 3,
+                "triangles": 2791296,
+                "cacheEntries": 1855,
+                "faceMapReused": true,
+                "layoutReused": true,
+                "cameraReducedDetail": true,
+                "fastGroundCover": false,
+                "renderer": "depth",
+                "preparedFaces": 233,
+                "preparedInstances": 32768,
+                "debrisPressure": {
+                  "bakes": 1,
+                  "strength": 0
+                },
+                "leafSnow": {
+                  "leaves": 0,
+                  "passes": 4
+                },
+                "leafInstances": 0,
+                "leafSpeciesCounts": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "leafTriangles": 0,
+                "canopyInstances": 227848,
+                "canopyBlades": 911392
+              },
+              "contextLost": false,
+              "drawCalls": 99,
+              "geometries": 84,
+              "textures": 194
+            }
+          ],
+          "sampledSnowMax": [
+            0,
+            0
+          ],
+          "topCpu": [
+            [
+              {
+                "name": "terrain",
+                "mean": 1.8911111109786563,
+                "median": 1.800000011920929,
+                "p95": 3.100000023841858,
+                "max": 3.700000047683716
+              },
+              {
+                "name": "modelTotal",
+                "mean": 1.481111118528578,
+                "median": 1.4999999403953552,
+                "p95": 2,
+                "max": 3.5
+              },
+              {
+                "name": "unitSubmission",
+                "mean": 1.315555559264289,
+                "median": 1.300000011920929,
+                "p95": 1.7000000476837158,
+                "max": 3.400000035762787
+              },
+              {
+                "name": "workshopPoseSampling",
+                "mean": 0.962222217851215,
+                "median": 0.9999999403953552,
+                "p95": 1.3000000715255737,
+                "max": 1.5
+              },
+              {
+                "name": "unitShadows",
+                "mean": 0.8844444453716278,
+                "median": 0.800000011920929,
+                "p95": 1.300000011920929,
+                "max": 1.600000023841858
+              }
+            ],
+            [
+              {
+                "name": "terrain",
+                "mean": 1.847777775923411,
+                "median": 1.800000011920929,
+                "p95": 2.199999988079071,
+                "max": 3.800000011920929
+              },
+              {
+                "name": "modelTotal",
+                "mean": 1.3888888902134366,
+                "median": 1.399999976158142,
+                "p95": 1.7000000476837158,
+                "max": 2.1000000834465027
+              },
+              {
+                "name": "unitSubmission",
+                "mean": 1.2322222199704913,
+                "median": 1.2000000476837158,
+                "p95": 1.5999999642372131,
+                "max": 1.800000011920929
+              },
+              {
+                "name": "workshopPoseSampling",
+                "mean": 0.9911111189259423,
+                "median": 0.9999999403953552,
+                "p95": 1.4000000357627869,
+                "max": 1.600000023841858
+              },
+              {
+                "name": "unitShadows",
+                "mean": 0.9244444423251682,
+                "median": 0.8999999761581421,
+                "p95": 1.399999976158142,
+                "max": 1.5
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "effects",
+      "setup": {
+        "name": "effects",
+        "units": [
+          {
+            "id": "player",
+            "type": "fighter",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "benchmark-orc-0",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": -2,
+            "y": 1
+          },
+          {
+            "id": "benchmark-orc-1",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": -1,
+            "y": 1
+          },
+          {
+            "id": "benchmark-orc-2",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 0,
+            "y": 1
+          },
+          {
+            "id": "benchmark-orc-3",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "id": "benchmark-orc-4",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 2,
+            "y": 1
+          },
+          {
+            "id": "benchmark-orc-5",
+            "type": "library-mob",
+            "model": "orc-warrior",
+            "x": 3,
+            "y": 1
+          }
+        ],
+        "trees": [],
+        "settings": {
+          "fastGroundCover": false,
+          "canopyEnabled": true,
+          "snowPress": true,
+          "streamEnabled": false,
+          "streamWidth": 3.2,
+          "streamDepth": 0.65,
+          "streamLevel": -0.16,
+          "streamSpeed": 0.25,
+          "streamRipple": 0.3,
+          "streamPath": [
+            {
+              "x": -1,
+              "y": -40
+            },
+            {
+              "x": 2,
+              "y": -26
+            },
+            {
+              "x": 7,
+              "y": -14
+            },
+            {
+              "x": 4,
+              "y": -3
+            },
+            {
+              "x": 7,
+              "y": 9
+            },
+            {
+              "x": 3,
+              "y": 22
+            },
+            {
+              "x": 5,
+              "y": 40
+            }
+          ],
+          "hour": 11,
+          "ambient": 300,
+          "rain": 0.7,
+          "snow": 0,
+          "cloudiness": 0.5,
+          "wind": 0.5,
+          "flakes": false,
+          "snowPaused": true,
+          "performance": false,
+          "grass": true,
+          "rocks": true,
+          "sticks": true,
+          "height": 0.55,
+          "width": 1.4,
+          "spread": 1.2,
+          "bend": 2,
+          "tufts": 2,
+          "grassWind": 3,
+          "brightness": 1.05,
+          "dry": 0.82,
+          "grassColor": "#ebfeff",
+          "outlineOpacity": 0.83,
+          "outlineWidth": 0.75,
+          "outlineColor": "#060e04",
+          "antialiasing": 2
+        },
+        "snowDepthAdjustment": 0,
+        "canvas": {
+          "width": 1620,
+          "height": 900
+        },
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002484) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "weather": {
+          "type": "rain",
+          "amounts": {
+            "snow": 0,
+            "rain": 0.7,
+            "cloudiness": 0.5,
+            "wind": 0.5
+          },
+          "severity": "{\"snow\":0,\"rain\":0.7,\"cloudiness\":0.5,\"wind\":0.5}",
+          "intensity": 0.7,
+          "windDirection": 1,
+          "windStrength": 0.5,
+          "mechanicsEnabled": false
+        },
+        "stream": {
+          "depth": 0,
+          "water": 0,
+          "height": 0,
+          "along": 0
+        }
+      },
+      "errors": [],
+      "optionalAssetMisses": [
+        {
+          "status": 404,
+          "url": "http://127.0.0.1:8276/assets/prepared-combat/direct-v1-mob-appearance-v1-3e00381f.json.gz"
+        },
+        {
+          "status": 404,
+          "url": "http://127.0.0.1:8276/assets/combat-units/direct-v1-mob-appearance-v1-3e00381f.json.gz"
+        }
+      ],
+      "phases": {
+        "stationary": {
+          "cpuMeanMs": 8.077777779433463,
+          "cpuP95Ms": 9.700000047683716,
+          "repeatMeans": [
+            8.500000000662274,
+            7.655555558204651
+          ],
+          "gpu": [
+            {
+              "supported": true,
+              "samples": 5,
+              "times": {
+                "Floor": 0.20951039999999999,
+                "Shadows": 0.4892672,
+                "Trees": 0.0354304,
+                "Composite": 0.2291712,
+                "Cover depth mask": 0.010649599999999999,
+                "Models": 1.5501311999999998,
+                "Cover: debris": 0.11120640000000001,
+                "Cover: grass": 3.2761856,
+                "Fireball": 0.5922816000000001,
+                "Snow": 0
+              }
+            },
+            {
+              "supported": true,
+              "samples": 5,
+              "times": {
+                "Floor": 0.2013184,
+                "Shadows": 0.27484159999999996,
+                "Trees": 1.155072,
+                "Composite": 1.7362944,
+                "Cover depth mask": 0.0126976,
+                "Models": 0.1869824,
+                "Cover: debris": 0.0280576,
+                "Cover: grass": 3.3507392000000005,
+                "Fireball": 0.0964544,
+                "Snow": 0
+              }
+            }
+          ],
+          "render": [
+            {
+              "calls": {
+                "mean": 150,
+                "median": 150,
+                "p95": 150,
+                "max": 150
+              },
+              "triangles": {
+                "mean": 5636164.488888889,
+                "median": 5636238,
+                "p95": 5636780,
+                "max": 5636786
+              },
+              "geometries": {
+                "mean": 120,
+                "median": 120,
+                "p95": 120,
+                "max": 120
+              },
+              "textures": {
+                "mean": 187,
+                "median": 187,
+                "p95": 187,
+                "max": 187
+              },
+              "shadowBatches": {
+                "mean": 72,
+                "median": 72,
+                "p95": 72,
+                "max": 72
+              },
+              "shadowTriangles": {
+                "mean": 391362,
+                "median": 391362,
+                "p95": 391362,
+                "max": 391362
+              },
+              "shaderLights": {
+                "mean": 1,
+                "median": 1,
+                "p95": 1,
+                "max": 1
+              }
+            },
+            {
+              "calls": {
+                "mean": 150,
+                "median": 150,
+                "p95": 150,
+                "max": 150
+              },
+              "triangles": {
+                "mean": 5636164.622222222,
+                "median": 5636238,
+                "p95": 5636780,
+                "max": 5636786
+              },
+              "geometries": {
+                "mean": 122,
+                "median": 122,
+                "p95": 122,
+                "max": 122
+              },
+              "textures": {
+                "mean": 197,
+                "median": 197,
+                "p95": 197,
+                "max": 197
+              },
+              "shadowBatches": {
+                "mean": 72,
+                "median": 72,
+                "p95": 72,
+                "max": 72
+              },
+              "shadowTriangles": {
+                "mean": 391362,
+                "median": 391362,
+                "p95": 391362,
+                "max": 391362
+              },
+              "shaderLights": {
+                "mean": 1,
+                "median": 1,
+                "p95": 1,
+                "max": 1
+              }
+            }
+          ],
+          "diagnostics": [
+            {
+              "backend": "three-webgl2",
+              "targetPool": {
+                "entries": 12,
+                "bytes": 18554880,
+                "hits": 2650,
+                "allocations": 12
+              },
+              "particleTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "woodTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "corpseImageCache": {
+                "entries": 0,
+                "bytes": 0,
+                "maxBytes": 67108864
+              },
+              "treeImageCache": {
+                "entries": 15,
+                "bytes": 60335256,
+                "maxBytes": 67108864
+              },
+              "groundCover": {
+                "instances": 248984,
+                "draws": 3,
+                "triangles": 5035184,
+                "cacheEntries": 1844,
+                "faceMapReused": true,
+                "layoutReused": true,
+                "cameraReducedDetail": false,
+                "fastGroundCover": false,
+                "renderer": "depth",
+                "preparedFaces": 222,
+                "preparedInstances": 32768,
+                "debrisPressure": {
+                  "bakes": 1,
+                  "strength": 0
+                },
+                "leafSnow": {
+                  "leaves": 0,
+                  "passes": 4
+                },
+                "leafInstances": 0,
+                "leafSpeciesCounts": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "leafTriangles": 0,
+                "canopyInstances": 248692,
+                "canopyBlades": 994768
+              },
+              "contextLost": false,
+              "drawCalls": 150,
+              "geometries": 120,
+              "textures": 187
+            },
+            {
+              "backend": "three-webgl2",
+              "targetPool": {
+                "entries": 16,
+                "bytes": 21233664,
+                "hits": 5134,
+                "allocations": 60
+              },
+              "particleTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "woodTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "corpseImageCache": {
+                "entries": 0,
+                "bytes": 0,
+                "maxBytes": 67108864
+              },
+              "treeImageCache": {
+                "entries": 15,
+                "bytes": 60335256,
+                "maxBytes": 67108864
+              },
+              "groundCover": {
+                "instances": 248984,
+                "draws": 3,
+                "triangles": 5035184,
+                "cacheEntries": 1844,
+                "faceMapReused": true,
+                "layoutReused": true,
+                "cameraReducedDetail": false,
+                "fastGroundCover": false,
+                "renderer": "depth",
+                "preparedFaces": 222,
+                "preparedInstances": 32768,
+                "debrisPressure": {
+                  "bakes": 1,
+                  "strength": 0
+                },
+                "leafSnow": {
+                  "leaves": 0,
+                  "passes": 4
+                },
+                "leafInstances": 0,
+                "leafSpeciesCounts": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "leafTriangles": 0,
+                "canopyInstances": 248692,
+                "canopyBlades": 994768
+              },
+              "contextLost": false,
+              "drawCalls": 150,
+              "geometries": 122,
+              "textures": 197
+            }
+          ],
+          "sampledSnowMax": [
+            0,
+            0
+          ],
+          "topCpu": [
+            [
+              {
+                "name": "weatherVfx",
+                "mean": 1.8999999947018094,
+                "median": 1.7999999523162842,
+                "p95": 2.5,
+                "max": 3.300000011920929
+              },
+              {
+                "name": "modelTotal",
+                "mean": 1.3655555453565387,
+                "median": 1.3000000715255737,
+                "p95": 1.7999999523162842,
+                "max": 2.199999988079071
+              },
+              {
+                "name": "unitShadows",
+                "mean": 1.248888886637158,
+                "median": 1.199999988079071,
+                "p95": 1.7000000476837158,
+                "max": 2.900000035762787
+              },
+              {
+                "name": "unitSubmission",
+                "mean": 1.2166666527589163,
+                "median": 1.199999988079071,
+                "p95": 1.600000023841858,
+                "max": 1.899999976158142
+              },
+              {
+                "name": "workshopPoseSampling",
+                "mean": 1.071111105548011,
+                "median": 1.0000000596046448,
+                "p95": 1.4000000357627869,
+                "max": 2.6999998092651367
+              }
+            ],
+            [
+              {
+                "name": "weatherVfx",
+                "mean": 1.8088888943195343,
+                "median": 1.7999999523162842,
+                "p95": 2.199999988079071,
+                "max": 3
+              },
+              {
+                "name": "modelTotal",
+                "mean": 1.2733333283000523,
+                "median": 1.2999999523162842,
+                "p95": 1.5999999642372131,
+                "max": 1.9000000357627869
+              },
+              {
+                "name": "unitSubmission",
+                "mean": 1.1499999867545234,
+                "median": 1.1000000834465027,
+                "p95": 1.5,
+                "max": 1.5999999642372131
+              },
+              {
+                "name": "unitShadows",
+                "mean": 1.1366666667991214,
+                "median": 1.100000023841858,
+                "p95": 1.399999976158142,
+                "max": 2.599999964237213
+              },
+              {
+                "name": "workshopPoseSampling",
+                "mean": 1.0033333255185022,
+                "median": 1,
+                "p95": 1.300000011920929,
+                "max": 2.1999999284744263
+              }
+            ]
+          ]
+        },
+        "pan": {
+          "cpuMeanMs": 9.654999999205272,
+          "cpuP95Ms": 12.5,
+          "repeatMeans": [
+            9.659999999072816,
+            9.649999999337727
+          ],
+          "gpu": [
+            {
+              "supported": true,
+              "samples": 5,
+              "times": {
+                "Floor": 0.2033664,
+                "Shadows": 0.7675904000000001,
+                "Models": 1.0664512,
+                "Composite": 0.27539840000000004,
+                "Cover depth mask": 0.5187584000000002,
+                "Trees": 1.1216895999999998,
+                "Cover: debris": 0.7518208,
+                "Cover: grass": 2.6740736000000007,
+                "Fireball": 0.7493632,
+                "Snow": 0
+              }
+            },
+            {
+              "supported": true,
+              "samples": 5,
+              "times": {
+                "Floor": 0.20479999999999998,
+                "Shadows": 0.6825984,
+                "Models": 0.4081664,
+                "Composite": 0.38927999999999996,
+                "Cover depth mask": 0.1424768,
+                "Trees": 0.7665664000000001,
+                "Cover: debris": 0.0303104,
+                "Cover: grass": 2.5647104000000005,
+                "Fireball": 1.1091967999999999,
+                "Snow": 0.0002048
+              }
+            }
+          ],
+          "render": [
+            {
+              "calls": {
+                "mean": 150.13333333333333,
+                "median": 150,
+                "p95": 154,
+                "max": 154
+              },
+              "triangles": {
+                "mean": 3648648.9111111113,
+                "median": 3647022,
+                "p95": 3653461,
+                "max": 3653487
+              },
+              "geometries": {
+                "mean": 120.9,
+                "median": 121,
+                "p95": 122,
+                "max": 122
+              },
+              "textures": {
+                "mean": 193.63333333333333,
+                "median": 194,
+                "p95": 197,
+                "max": 197
+              },
+              "shadowBatches": {
+                "mean": 72,
+                "median": 72,
+                "p95": 72,
+                "max": 72
+              },
+              "shadowTriangles": {
+                "mean": 391362,
+                "median": 391362,
+                "p95": 391362,
+                "max": 391362
+              },
+              "shaderLights": {
+                "mean": 1,
+                "median": 1,
+                "p95": 1,
+                "max": 1
+              }
+            },
+            {
+              "calls": {
+                "mean": 150.13333333333333,
+                "median": 150,
+                "p95": 154,
+                "max": 154
+              },
+              "triangles": {
+                "mean": 3648647.1333333333,
+                "median": 3647022,
+                "p95": 3653461,
+                "max": 3653487
+              },
+              "geometries": {
+                "mean": 122,
+                "median": 122,
+                "p95": 122,
+                "max": 122
+              },
+              "textures": {
+                "mean": 197,
+                "median": 197,
+                "p95": 197,
+                "max": 197
+              },
+              "shadowBatches": {
+                "mean": 72,
+                "median": 72,
+                "p95": 72,
+                "max": 72
+              },
+              "shadowTriangles": {
+                "mean": 391362,
+                "median": 391362,
+                "p95": 391362,
+                "max": 391362
+              },
+              "shaderLights": {
+                "mean": 1,
+                "median": 1,
+                "p95": 1,
+                "max": 1
+              }
+            }
+          ],
+          "diagnostics": [
+            {
+              "backend": "three-webgl2",
+              "targetPool": {
+                "entries": 16,
+                "bytes": 22585344,
+                "hits": 3570,
+                "allocations": 59
+              },
+              "particleTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "woodTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "corpseImageCache": {
+                "entries": 0,
+                "bytes": 0,
+                "maxBytes": 67108864
+              },
+              "treeImageCache": {
+                "entries": 15,
+                "bytes": 60335256,
+                "maxBytes": 67108864
+              },
+              "groundCover": {
+                "instances": 248984,
+                "draws": 3,
+                "triangles": 3045648,
+                "cacheEntries": 1844,
+                "faceMapReused": true,
+                "layoutReused": true,
+                "cameraReducedDetail": true,
+                "fastGroundCover": false,
+                "renderer": "depth",
+                "preparedFaces": 222,
+                "preparedInstances": 32768,
+                "debrisPressure": {
+                  "bakes": 1,
+                  "strength": 0
+                },
+                "leafSnow": {
+                  "leaves": 0,
+                  "passes": 4
+                },
+                "leafInstances": 0,
+                "leafSpeciesCounts": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "leafTriangles": 0,
+                "canopyInstances": 248692,
+                "canopyBlades": 994768
+              },
+              "contextLost": false,
+              "drawCalls": 148,
+              "geometries": 122,
+              "textures": 197
+            },
+            {
+              "backend": "three-webgl2",
+              "targetPool": {
+                "entries": 16,
+                "bytes": 22585344,
+                "hits": 6056,
+                "allocations": 105
+              },
+              "particleTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "woodTarget": {
+                "entries": 0,
+                "width": 0,
+                "height": 0,
+                "samples": -1,
+                "allocations": 0,
+                "hits": 0,
+                "bytes": 0
+              },
+              "corpseImageCache": {
+                "entries": 0,
+                "bytes": 0,
+                "maxBytes": 67108864
+              },
+              "treeImageCache": {
+                "entries": 15,
+                "bytes": 60335256,
+                "maxBytes": 67108864
+              },
+              "groundCover": {
+                "instances": 248984,
+                "draws": 3,
+                "triangles": 3045648,
+                "cacheEntries": 1844,
+                "faceMapReused": true,
+                "layoutReused": true,
+                "cameraReducedDetail": true,
+                "fastGroundCover": false,
+                "renderer": "depth",
+                "preparedFaces": 222,
+                "preparedInstances": 32768,
+                "debrisPressure": {
+                  "bakes": 1,
+                  "strength": 0
+                },
+                "leafSnow": {
+                  "leaves": 0,
+                  "passes": 4
+                },
+                "leafInstances": 0,
+                "leafSpeciesCounts": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "leafTriangles": 0,
+                "canopyInstances": 248692,
+                "canopyBlades": 994768
+              },
+              "contextLost": false,
+              "drawCalls": 148,
+              "geometries": 122,
+              "textures": 197
+            }
+          ],
+          "sampledSnowMax": [
+            0,
+            0
+          ],
+          "topCpu": [
+            [
+              {
+                "name": "terrain",
+                "mean": 1.885555558072196,
+                "median": 1.7000000476837158,
+                "p95": 3.100000023841858,
+                "max": 3.300000011920929
+              },
+              {
+                "name": "weatherVfx",
+                "mean": 1.876666666401757,
+                "median": 1.800000011920929,
+                "p95": 2.400000035762787,
+                "max": 2.799999952316284
+              },
+              {
+                "name": "modelTotal",
+                "mean": 1.3400000075499217,
+                "median": 1.300000011920929,
+                "p95": 1.7999999523162842,
+                "max": 1.9000000357627869
+              },
+              {
+                "name": "unitSubmission",
+                "mean": 1.1888889054457346,
+                "median": 1.199999988079071,
+                "p95": 1.5999999046325684,
+                "max": 1.800000011920929
+              },
+              {
+                "name": "unitShadows",
+                "mean": 1.0911111129654778,
+                "median": 1,
+                "p95": 1.600000023841858,
+                "max": 1.899999976158142
+              }
+            ],
+            [
+              {
+                "name": "weatherVfx",
+                "mean": 2.0022222227520414,
+                "median": 1.800000011920929,
+                "p95": 2.5,
+                "max": 12.100000023841858
+              },
+              {
+                "name": "terrain",
+                "mean": 1.880000000529819,
+                "median": 1.7999999523162842,
+                "p95": 2.900000035762787,
+                "max": 5
+              },
+              {
+                "name": "modelTotal",
+                "mean": 1.3533333440621693,
+                "median": 1.3000000715255737,
+                "p95": 1.8000000715255737,
+                "max": 2.599999964237213
+              },
+              {
+                "name": "unitSubmission",
+                "mean": 1.2344444493452709,
+                "median": 1.199999988079071,
+                "p95": 1.7000000476837158,
+                "max": 2.400000035762787
+              },
+              {
+                "name": "unitShadows",
+                "mean": 1.1311111119058397,
+                "median": 1,
+                "p95": 1.800000011920929,
+                "max": 2.599999964237213
+              }
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

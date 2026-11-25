@@ -17,6 +17,6 @@ assert(maxWater>.4);assert.equal(previous,0);unit.walkPresentation.t=0;assert.eq
 field.configure(COMBAT_STREAM_PATH,{enabled:false});assert.equal(ctx.combatUnitStreamPresentation(unit).drop,0);
 const material=new THREE.MeshStandardMaterial(),u=installUnitSnowOcclusion(material),matrix=new THREE.Matrix4();
 bindUnitSnowOcclusion(material,null,matrix,2,true,.49);assert.equal(u.water.value,.49);assert.equal(u.metres.value,2);assert.equal(u.enabled.value,false,'Wading works without snow');
-const shader={uniforms:{},vertexShader:'#include <project_vertex>',fragmentShader:'#include <clipping_planes_fragment>'};material.onBeforeCompile(shader);assert(shader.fragmentShader.includes('unitSnowPoint.z/max(.00001,unitSnowMetres)<unitWaterDepth'));assert.equal(shader.uniforms.unitWaterDepth,u.water);
+const shader={uniforms:{},vertexShader:'#include <project_vertex>',fragmentShader:'#include <clipping_planes_fragment>'};material.onBeforeCompile(shader);assert(shader.fragmentShader.includes('unitSubmergedDepth=max(0.,unitWaterDepth-unitSnowPoint.z/max(.00001,unitSnowMetres))'));assert.equal(shader.uniforms.unitWaterDepth,u.water);
 bindUnitSnowOcclusion(material,null,matrix,1,true,0);assert.equal(u.water.value,0,'Shared materials reset for dry units');material.dispose();
-console.log('PASS fitted shoreline resolution, continuous wading, unchanged gameplay, cached queries, no-snow clipping and shared-material reset');
+console.log('PASS fitted shoreline resolution, continuous wading, unchanged gameplay, cached queries, no-snow water-depth shading and shared-material reset');

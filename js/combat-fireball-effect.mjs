@@ -3,13 +3,14 @@ import * as THREE from '../assets/vendor/three/three.module.min.js';
 // Display-RGB matches the original Canvas artwork. No tone mapping or sRGB
 // conversion: preserve the authored palette, additive glows and 75% body.
 export function createFireballEffect(renderer){
- const scene=new THREE.Scene(),camera=new THREE.Camera();
+ function effectMaterial(name,parameters){return renderer.combatMaterials?.[name]?.(parameters)||new THREE.ShaderMaterial(parameters);}
+ const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
  const viewport={value:new THREE.Vector2(1,1)},origin={value:new THREE.Vector2()},extent={value:new THREE.Vector2(1,1)};
  const corners=[[-1,-1],[1,-1],[-1,1],[-1,1],[1,-1],[1,1]];
  const makeTarget=()=>new THREE.WebGLRenderTarget(1,1,{depthBuffer:false,stencilBuffer:false});
  const body=makeTarget(),scratch=makeTarget(),wide=makeTarget(),narrow=makeTarget();
  const geometry=new THREE.BufferGeometry();let capacity=0;
- const material=new THREE.ShaderMaterial({uniforms:{viewport,origin,extent},side:THREE.DoubleSide,transparent:true,depthTest:false,depthWrite:false,toneMapped:false,
+ const material=effectMaterial('fireballShape',{uniforms:{viewport,origin,extent},side:THREE.DoubleSide,transparent:true,depthTest:false,depthWrite:false,toneMapped:false,
  vertexShader:`attribute vec2 corner;attribute vec4 tint;attribute float roundShape;
  varying vec2 p;varying vec4 color;varying float shape;uniform vec2 viewport,origin,extent;
  void main(){p=corner;color=tint;shape=roundShape;vec2 local=position.xy-origin;gl_Position=vec4(local.x/extent.x*2.-1.,1.-local.y/extent.y*2.,0.,1.);}`,
@@ -18,13 +19,13 @@ export function createFireballEffect(renderer){
  if(coverage<=0.)discard;gl_FragColor=vec4(color.rgb,color.a*coverage);}`});
  const mesh=new THREE.Mesh(geometry,material);mesh.frustumCulled=false;
  const quad=new THREE.PlaneGeometry(2,2);
- const blurMaterial=new THREE.ShaderMaterial({uniforms:{image:{value:null},direction:{value:new THREE.Vector2()},sigma:{value:1}},depthTest:false,depthWrite:false,toneMapped:false,
+ const blurMaterial=effectMaterial('fireballBlur',{uniforms:{image:{value:null},direction:{value:new THREE.Vector2()},sigma:{value:1}},depthTest:false,depthWrite:false,toneMapped:false,
  vertexShader:'varying vec2 uv0;void main(){uv0=uv;gl_Position=vec4(position.xy,0.,1.);}',
  fragmentShader:`uniform sampler2D image;uniform vec2 direction;uniform float sigma;varying vec2 uv0;
  void main(){vec4 sum=vec4(0.);float weights=0.;for(int i=-16;i<=16;i++){float x=float(i)*sigma*3./16.;float w=exp(-.5*x*x/(sigma*sigma));sum+=texture2D(image,uv0+direction*x)*w;weights+=w;}gl_FragColor=sum/weights;}`});
  const blur=new THREE.Mesh(quad,blurMaterial);blur.frustumCulled=false;
  const uniforms={image:{value:body.texture},viewport,origin,extent,anchor:{value:new THREE.Vector2()},zoom:{value:1},opacity:{value:1},light:{value:new THREE.Vector3()},fade:{value:1},radial:{value:false}};
- const compositeMaterial=new THREE.ShaderMaterial({uniforms,transparent:true,premultipliedAlpha:true,depthTest:false,depthWrite:false,toneMapped:false,
+ const compositeMaterial=effectMaterial('fireballResolve',{uniforms,transparent:true,premultipliedAlpha:true,depthTest:false,depthWrite:false,toneMapped:false,
  vertexShader:`uniform vec2 viewport,anchor,origin,extent;uniform bool radial;uniform float zoom;varying vec2 uv0;varying vec2 pixel;
  void main(){uv0=uv;pixel=radial?vec2(uv.x,1.-uv.y)*viewport:origin+vec2(uv.x,1.-uv.y)*extent;vec2 p=anchor+(pixel-anchor)*zoom;gl_Position=vec4(p.x/viewport.x*2.-1.,1.-p.y/viewport.y*2.,0.,1.);}`,
  fragmentShader:`uniform sampler2D image;uniform float opacity,fade;uniform vec3 light;uniform bool radial;varying vec2 uv0;varying vec2 pixel;

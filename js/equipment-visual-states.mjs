@@ -31,7 +31,14 @@ export function bowArrowStateAt(a,time,remaining){
  const pickup=bowPickupTime(a),timing=a?.bowTiming;
  if(!timing)return {phase:'idle',remaining};
  if(time>=timing.release)return {phase:'released',remaining};
- if(time>=timing.draw)return {phase:'nocked',remaining};
+ if(time>=timing.draw){
+  // Kevin M/F Load runs for 0.8 source seconds. Cap the limb bend during
+  // that draw, even when a fitted hand lies beyond the bow's physical range.
+  // Source time makes scrubbing, looping and playback speed deterministic.
+  const duration=Math.min(.8,timing.release-timing.draw);
+  const drawProgress=Math.min(1,Math.max(0,(time-timing.draw)/duration));
+  return {phase:'nocked',drawProgress,remaining};
+ }
  if(pickup!=null&&time>=pickup)return {phase:'carry',progress:(time-pickup)/(timing.draw-pickup),remaining};
  return {phase:'quiver',remaining};
 }

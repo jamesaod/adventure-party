@@ -1,3 +1,4 @@
+import {enqueueSnowCommand} from './combat-snow-commands.mjs';
 import {solarState,weatherSolarState,solarTimeLabel,wrapHour} from './solar-clock.mjs?v=R238C380';
 import {SEASONS,getSeason,setSeason} from './combat-seasons.mjs';
 import {installGrassSelector} from './combat-grass-selector.mjs';
@@ -47,7 +48,7 @@ if(host){
  const snow=host.querySelector('#combatSnowCoverage');
  snow.addEventListener('input',()=>{window.adventurePartySnow.intensity=Number(snow.value)/100;window.AdventurePartyWeather?.setAmount('snow',Number(snow.value)/100);wakeSnow();document.getElementById('snowAmount').textContent=snow.value+'%';window.dispatchEvent(new Event('adventure-party:snow-change'));});
  for(const name of ['keydown','keyup','pointerdown'])snow.addEventListener(name,e=>e.stopPropagation());
- for(const id of ['snowPause','snowClear','snowLess','snowMore']){const button=host.querySelector('#'+id);for(const name of ['keydown','keyup'])button.addEventListener(name,e=>e.stopPropagation());button.addEventListener('click',()=>{const state=window.adventurePartySnow;if(id==='snowClear'){state.fillRequested=false;state.depthAdjustments=[];state.revision++;}else if(id==='snowLess'||id==='snowMore')(state.depthAdjustments??=[]).push(id==='snowMore'?3:-3);else{state.paused=!state.paused;button.textContent=state.paused?'RESUME SNOW':'PAUSE SNOW';}window.dispatchEvent(new Event('adventure-party:snow-change'));wakeSnow();});}
+ for(const id of ['snowPause','snowClear','snowLess','snowMore']){const button=host.querySelector('#'+id);for(const name of ['keydown','keyup'])button.addEventListener(name,e=>e.stopPropagation());button.addEventListener('click',()=>{const state=window.adventurePartySnow;if(id==='snowClear'){state.fillRequested=false;state.depthAdjustments=[];enqueueSnowCommand(state,'clear');}else if(id==='snowLess'||id==='snowMore')enqueueSnowCommand(state,'depth',id==='snowMore'?3:-3);else{state.paused=!state.paused;button.textContent=state.paused?'RESUME SNOW':'PAUSE SNOW';}window.dispatchEvent(new Event('adventure-party:snow-change'));wakeSnow();});}
  addEventListener('visibilitychange',()=>{if(!document.hidden&&window.adventurePartySnow.intensity)wakeSnow();});
  const testButton=host.querySelector('#solarDayTest');testButton.addEventListener('click',event=>{event.stopPropagation();toggleDayTest();});for(const name of ['keydown','keyup'])testButton.addEventListener(name,event=>event.stopPropagation());
  const shadowToggle=host.querySelector('#wallSunShadows');shadowToggle.checked=wallShadows;

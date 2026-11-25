@@ -37,7 +37,10 @@ vec3 physicalCaster(){
 }`;
 
 export function gpuCasterVertex(base){
- return base.replace('varying vec3 vGround;','varying vec3 vProjected;').replaceAll('vGround=','vProjected=').replace('attribute vec3 casterPoint; attribute float strength; attribute vec4 silhouetteAnchor;',gpuCasterDeclarations+'\nuniform float strength;\nconst vec4 silhouetteAnchor=vec4(0.);')
+ return base.replace('vec3 p=casterPoint+ray*max(0.,travel);','vec3 p=casterPoint+ray*(abs(receiverPlane.y)>.5?travel:max(0.,travel));')
+  .replace('float limit=max(.3,casterPoint.y*6.);','float limit=max(.3,abs(casterPoint.y)*6.);')
+  .replace('step(0.,travel);','(abs(receiverPlane.y)>.5?1.:step(0.,travel));')
+  .replace('varying vec3 vGround;','varying vec3 vProjected;').replaceAll('vGround=','vProjected=').replace('attribute vec3 casterPoint; attribute float strength; attribute vec4 silhouetteAnchor;',gpuCasterDeclarations+'\nuniform float strength;\nconst vec4 silhouetteAnchor=vec4(0.);')
   .replace('void main(){','void main(){\n vec3 casterPoint=physicalCaster();')
   .replace('vUv=uv;','vUv=vec2(.5);')
   .replace('gl_Position=projectionMatrix*vec4(screen.xy,0.,1.);',`

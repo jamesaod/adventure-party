@@ -7,7 +7,7 @@ const end=source.indexOf('    const angle=viewRotation',start);
 assert.ok(start>0&&end>start);
 // Exercise production cache lookup/invalidation, replacing only the expensive render.
 const get=vm.runInNewContext(`(()=>{const cache=new Map();let stateKey='',lost=false,disposed=false,liveLighting=true;const snowCoverage={},bareBranchSnow={},firDisplaySpace={},snowGroundLight=null;let renders=0;
-return (instanceKey,snowAmount,lights=[],solar={hour:12},viewRotation=0,branch=0)=>{const family={base:5},localVariant=7,bareSnowState={update:()=>branch};const variant=0,rotation=0,ambient=100,burnt=false,burning=false,direct=null,fallState=null;
+return (instanceKey,snowAmount,lights=[],solar={hour:12},viewRotation=0,branch=0)=>{const snowBranchClock={seconds:branch,epoch:0};const family={base:5},localVariant=7,bareSnowState={update:(key,bare,clock)=>{if(clock!==snowBranchClock)throw Error('Explicit snow clock was not forwarded');return branch;}};const variant=0,rotation=0,ambient=100,burnt=false,burning=false,direct=null,fallState=null;
 ${source.slice(start,end)}
 const result={lightKey,render:++renders};cache.set(key,result);return result;
 };})()`);

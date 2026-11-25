@@ -19,6 +19,8 @@ export function createBranchPlumes(scene,anchors,smokeAtlas,trees){
   }else anchors.forEach((p,i)=>{for(let j=0;j<copies;j++){positions.push(p.x,p.y,p.z);targets.push(p.x,p.y,p.z);seeds.push(((i*73+j*37)%997)/997,j/copies);}});
   geo.setAttribute('target',new T.InstancedBufferAttribute(new Float32Array(targets),3));
   geo.setAttribute('anchor',new T.InstancedBufferAttribute(new Float32Array(positions),3));
+  // WGSL reserves target; the alias shares the original buffer without an upload.
+  geo.setAttribute('plumeTarget',geo.getAttribute('target'));
   geo.setAttribute('seed',new T.InstancedBufferAttribute(new Float32Array(seeds),2));geo.instanceCount=seeds.length/2;
   const material=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:ember?T.AdditiveBlending:T.NormalBlending,
    uniforms:{spriteScale,windDirection,clock,wind,density,intensity,atlas:{value:smokeAtlas},ember:{value:+ember}},
@@ -60,6 +62,7 @@ export function createBranchPlumes(scene,anchors,smokeAtlas,trees){
     vec3 color=mix(vec3(.09,.075,.065),vec3(.23,.24,.25),age)*(.65+c.r*.5);
     gl_FragColor=vec4(color,a);
    }`});
+  material.userData.combatTreeFire='plume';
   const mesh=new T.Mesh(geo,material);mesh.frustumCulled=false;group.add(mesh);return mesh;
  }
  const smoke=layer(false),embers=layer(true);

@@ -1,0 +1,231 @@
+WebGL worker migration: current boundary (2026-11-25)
+
+WebGPU remains shelved. Production combat still renders on the main thread.
+No performance improvement or complete worker/visual parity is claimed.
+
+Implemented:
+- Renderer host injection for texture loading, scratch canvases, redraw requests,
+  diagnostics. Existing browser defaults preserve original behavior.
+- Camera/view snapshots and detached unit presentation values.
+- Named direct-unit executor; shared poses still sample when draws execute.
+- Renderer-scoped actor/model handles, keyed by object identity rather than model
+  or gameplay ID. Reverse lookup uses weak references, avoiding actor retention.
+- Ordered data-only records for motion requests, ground rig/footfall callbacks,
+  and bow-release points. Current receiver applies immediately in original order.
+- Duplicate events are ignored; sequence gaps throw rather than silently reorder
+  durable effects. Disposal resets the owner and invalidates previous handles.
+
+Checks:
+- 250/250 combat/Workshop regressions pass.
+- Real Chrome WebGL combat idle/wind/rain: no runtime errors.
+- Two actual model-backed actors: one death leaves the other alive; two settled
+  corpses have separate render assets. check-combat-presentation-owners.cjs.
+- Isolated production renderer initialization/empty frame works with injected
+  worker asset/canvas services. This is not a full worker combat test.
+
+Still required before worker transport:
+- Actor state schema and encounter/session generation lifecycle.
+- Worker-owned model resource loading and actor pose/cache ownership.
+- Other side effects: snow footprints/audio globals, corpse snow/waterline state,
+  embedded-arrow views, captureBoulder hooks, unit diagnostics.
+- Terrain/tree/overlay command packets and environment snapshots.
+- Ordered transport, bounded frame queue, resize/visibility/context recovery.
+- End-to-end action/appearance parity and controlled latency/performance checks.
+
+Do not send the current command object through postMessage: GPU, resource owner,
+weapon-flame resources and motion callbacks are still local. Only the detached
+presentation data, identity handles and event records are transport-ready.
+
+Model/animation boundary follow-up:
+- captureWorkshopActorState lists only fields used by Workshop clip selection;
+  it excludes authored clips, scene objects and unrelated inventory metadata.
+- createWorkshopAnimationSelector accepts onDeathDuration. Browser default still
+  writes the original actor at the original point; workers can return a timing
+  event. Death-choice caching is keyed by original identity, not each snapshot.
+- Bundled GLTFLoader/FBXLoader and their NURBS dependencies now resolve the same
+  pinned Three.js module by relative URL. Module workers do not inherit the
+  page import map. No upstream loader algorithms or version changed.
+- check-combat-model-worker.cjs loads the actual male-orc GLB in a worker using
+  loadCombatModel. Two loaded rigs have independent geometry/skeletons/bones
+  (one skinned mesh, 65 bones). The same worker exercises stable death selection
+  and explicit duration output using a small clip-assignment fixture.
+- The GLB has no embedded animations: the check does NOT establish complete
+  Workshop clip/equipment loading or animated rendering parity in the worker.
+- FBX textured loading has not been worker-validated; no such claim is made.
+
+Full Workshop loader follow-up:
+- loadWorkshopCombatUnit accepts createFrameImage. Default remains the original
+  blank HTML Image for browser fallback compatibility. createDirectFrameHandle
+  supplies explicit worker-only identity/dimensions; it is not a drawable image.
+- Direct unit triangle diagnostics now flow through the renderer host.
+- check-combat-workshop-worker.cjs fetches the published Orc Warrior package,
+  uses createWorkshopRepositoryMob and appearanceRecipeForMob, then the existing
+  loadWorkshopCombatUnit. It checks all 42 pose/facing handles, changes in bone
+  rotations across walking samples, and nonblank pixels from the production
+  WebGL direct-unit renderer in an OffscreenCanvas worker. Equipment selection
+  uses a fixed RNG for repeatability. No substitute loader or combat engine.
+- This is an isolated real-unit rendering check, not a whole encounter test,
+  pixel parity certification, full-model coverage or a performance comparison.
+- Combat still runs on main. Next transport work must cover full frame ordering,
+  environmental inputs, actor session/state updates and remaining side effects.
+
+Frame/environment transport follow-up:
+- combat-render-environment.mjs captures frame time, weather, solar state, page
+  visibility, reduced-motion preference and ground-cover enablement. Production
+  WebGL grass, water and stream-shadow setup consume this one frame snapshot.
+  Browser host supplies it by default; worker hosts must supply it explicitly.
+- combat-presentation-frame-queue.mjs bounds transport to one in-flight frame and
+  one latest pending snapshot. It rejects wrong-session/stale acknowledgements,
+  stops after transport failure and supports explicit close. This queue is for
+  complete replaceable presentation snapshots, NEVER durable effect commands.
+- The Workshop worker check now keeps its real rig and renderer alive, receives
+  frame/environment messages and renders sequences 1 and 3 when 1/2/3 are queued
+  together. Both frames must produce nonblank pixels. This uses the production
+  unit renderer, but remains a worker harness rather than the whole encounter.
+- Snow still consumes mutable global commands and maintains shared field state;
+  its ordered command/state integration remains required before full activation.
+- Main game still uses its established scheduler and main-thread WebGL renderer.
+
+Durable snow command follow-up:
+- Combat buttons and terrain-lab controls enqueue clear/depth/fill records in
+  combat-snow-commands.mjs. Pending records are separate from frame snapshots.
+- The existing snow owner applies records in order, acknowledges completed work,
+  ignores replayed sequences and rejects gaps. Ground-dependent commands remain
+  queued until terrain coverage is ready. Wrong-session packets are rejected.
+- Legacy revision/depthAdjustments/fillRequested inputs remain supported for
+  existing diagnostics; normal UI controls now use the journal.
+- Snow computation has NOT moved to a worker. The journal is consumed locally.
+  Persistent field ownership, state outputs, snow-related globals and worker
+  transport still require integration before any CPU offloading claim.
+- test-combat-snow-commands.mjs covers ordering, readiness, replay, acknowledgement
+  and stale-session behavior. check-combat-snow-commands.cjs exercises real
+  battlefield add/clear/add, fill, clear and acknowledgement state.
+
+Snow ownership follow-up:
+- createSnowAccumulation accepts an explicit host with getState, now, isHidden
+  and requestFrame. The browser default preserves the existing snow object and
+  presentation scheduler; combat-webgl forwards an optional host.snow adapter.
+- Snow accumulation no longer reads page globals directly for those services.
+  Persistent snow state and its command journal can be owned by a worker.
+- check-combat-snow-worker.cjs exercises the real snow module and Three WebGL
+  passes in a worker over a small ground fixture. It checks natural accumulation,
+  nonzero coat progress, fill, clear to baseline, acknowledged commands, and
+  hidden branch-clock behavior without global adventurePartySnow.
+- This is an isolated worker-owned field test, not whole-battlefield activation,
+  multi-core speedup evidence, or shared field integration with main-thread
+  gameplay, tree canopies, corpses, water, footprints and audio. Those consumers
+  still need their state/result protocol before combat can move safely.
+
+Snow consumer/results follow-up:
+- snow.readState / combatGpu.snowReadState provide on-demand detached CPU results:
+  coverage/progress, branch clock, active counts, command acknowledgement, and
+  only explicitly requested hex amounts/tree amounts and ground samples.
+- Ground samples include the original four coat channels and depthMetres using
+  the existing physical-depth function. No texture readback or full-field copy
+  occurs. Normal frame rendering does not invoke the result-packet builder.
+- Combat tree draws receive snowBranchClock from the snow owner; standalone tree
+  callers retain their existing default. Tree amount quantization is shared by
+  the direct query and result packet to preserve exact values.
+- Worker test now uses production corpse snow and bare-branch clock modules,
+  verifies their accumulation/fill/clear synchronization, and retains a corpse
+  ground footprint from a small mesh fixture. Requested result values match the
+  local field. This does not certify the full animated-footfall/audio integration.
+- Full browser battlefield snow-control regression passed. Full encounters remain
+  on main; no worker activation or speedup is claimed by this step.
+
+2026-11-25: Live WebGL snow deposition worker enabled.
+The production accumulation batch now runs in combat-snow-deposit-worker.mjs.
+Main keeps the sampled coat field; worker retains the grain indexes. Initial and
+changed input state is cloned on synchronization, not every batch. Results transfer
+sparse changed texels and point draw buffers. Only one batch can be in flight.
+Coat mutations and clear/scene epochs reject stale replies; retained grain credit
+is consumed only for accepted results. Worker error/10-second timeout terminates
+the worker and continues with the original main-thread deposition implementation.
+Rendering, field configuration, depth controls, melting, footprints, visible flake
+updates and corpse/tree coordination remain main-thread work. This is live grain
+accumulation offload, not completion of the entire snow-system migration.
+Main overlay now labels main elapsed timings and actual worker state, last job
+compute/round-trip/application time, pending grains and logical processor count.
+No physical core assignment or CPU utilization percentage is inferred.
+Validation: 256/256 combat regressions; deterministic original-vs-worker grains,
+post-result edits, invalidation and timeout tests. Live Chrome battlefield: 74
+completed jobs in an 8-second snowfall check, coverage increased, six control
+commands acknowledged, clear rejected a pending stale result, no runtime errors.
+Observed warm main snow average ~0.65ms; last worker job ~53ms, apply ~2ms.
+These are local headless observations, not a controlled user-machine speedup claim.
+The earlier screenshot regression's exact cause has not been established.
+
+2026-11-25 follow-up: live melting moved into the same snow worker.
+Exported worker state now includes terrain spans, and sparse result patches carry
+all four coat channels. Melt-only jobs run even with snowfall stopped. Ground
+field calculations execute in the worker; main applies GPU melt draws together
+with hex, corpse and footprint updates before applying returned deposits.
+Manual depth/fill/clear controls wait for earlier worker operations; acknowledgement
+is not advanced until the actual command is applied. Pending controls suppress
+new deposition submissions until prior work drains. Scene epochs invalidate work;
+failed/stale requests retain melt operations for retry or main-thread fallback.
+Still main-thread: initial field setup/synchronization, manual depth/fill/clear,
+feather-melt, visible flakes, footprint processing and all GPU calls.
+Validation: 256/256 regressions; original-vs-worker deep-snow melting and subsequent
+deposition parity; zero-grain melt jobs. scripts/check-combat-snow-melting.cjs
+verifies actual WebGL ground coverage/hex changes and queued clear/add ordering.
+Live Chrome: two worker melt operations, no errors, final command ack 11. Last
+melt CPU ~0.9ms, worker total ~1.7ms, main apply ~0.1ms; initial synchronization
+round-trip ~154ms remains material and is not claimed as eliminated.
+2026-11-25 follow-up: softened-edge (feather) melting now uses the live worker.
+The existing ordered operation queue handles ordinary melt and feather operations
+before new deposits. Worker-only feather calculation skips full-field packing;
+it returns the bounding texture rectangle of changed texels plus the four-channel
+sampling patch. The retained copy quad maps that rectangle to its original texel
+coordinates and returns to full size for later manual depth uploads. No new pass
+or frame loop. Retry/fallback preserves operation ordering; main-thread fallback
+still uses the original full-field feather implementation.
+Overlay now identifies grains, melt and softened edges as worker responsibilities.
+Remaining main-thread work includes initial field setup/synchronization, manual
+clear/fill/depth, visible flakes, footprints and GPU submission.
+Validation: 257/257 regressions. New CPU test covers mixed melt/feather order,
+four-channel parity, non-origin rectangles and empty edits. The browser GPU check
+compared 2,097,152 actual texture bytes, all equal to the original path, including
+a later manual depth change. Fixture upload: 131,072 bytes instead of 1,048,576.
+Full battlefield check passed with three worker field operations, all commands
+acknowledged in order and no runtime errors. No user-machine FPS claim.
+Repeatable checks: scripts/check-combat-snow-worker-upload.cjs and
+scripts/check-combat-snow-melting.cjs.
+
+2026-11-25: first live grass worker boundary implemented.
+combat-cover-placement.mjs holds the original deterministic placement functions,
+re-exported through combat-ground-cover.mjs for existing callers. Ahead-of-camera
+preparation submits face candidates to a dedicated module worker (one job active,
+16 total queued/active). Main finishes live water, terrain coverage and elevation
+callbacks before inserting the original placement records into the existing cache.
+Visible cache misses still compute synchronously, preserving grass density and
+avoiding holes or pop-in from late results. Scene/tuning invalidation rejects old
+generations; disposal terminates worker; failure/timeout restores synchronous
+preparation. No render loop, geometry, wind shader or density change.
+Performance overlay includes actual grass worker status, last job time and queue.
+Validation: 258/258 regressions, exact candidate filtering parity across canopy
+and ordinary grass with water/coverage/elevation callbacks; bounded queue, stale
+result and error/disposal tests. Live WebGL camera exercise completed 311 jobs,
+no runtime errors. No controlled FPS improvement measured or claimed. This moves
+CPU placement prefetch, not the GPU drawing cost or the full layout/order pipeline.
+Reproduce with scripts/check-combat-grass-worker.cjs.
+
+2026-11-25: grass comparison and rain/water inspection.
+Seeded 240-frame camera-path comparison, single sequential local Chrome run:
+grass worker OFF mean submission 13.695ms, p95 16.9ms, ahead 0.080ms, visible
+placement 0.119ms, 315 misses. ON mean 13.640ms, p95 15.5ms, ahead 0.041ms,
+visible placement 0.155ms, 402 misses; 232 worker jobs. Terrain-ahead candidate
+counts differed (2368/2265) under the frame budget. This does not establish an
+overall speedup: reduced prefetch CPU time was offset by more visible misses.
+CombatWetBasins maintains two scalar wetness/water values at 4 Hz; the N=81
+runoff grid in rain-mud-sim.mjs belongs to rain-mud-lab, not live combat. Puddle
+effects are bounded to 96 rings and 384 particles and use live terrain/contact
+callbacks. No new rain/water worker was added without a demonstrated benefit.
+Rain streaks now cache their four deterministic hash-derived properties; all
+position, drift, opacity, artwork and draw order calculations stay unchanged.
+Max 660 streaks: 2640 repeated hashes removed per warmed frame.
+Validation: 259/259 regressions; exact rain Canvas command parity over animated
+frames; live heavy-rain check, 60 frames, zero repeated hashes, no runtime errors.
+Mean weather draw ~1.18ms locally; no controlled before/after rain speedup claim.
+Reproduce: scripts/profile-combat-grass-worker.cjs and
+scripts/check-combat-rain-cache.cjs.

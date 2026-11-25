@@ -10,6 +10,8 @@
 {
   "imports": {
     "three": "./assets/vendor/three/three.module.min.js",
+    "three/webgpu": "./assets/vendor/three-webgpu/three.webgpu.min.js",
+    "three/tsl": "./assets/vendor/three-webgpu/three.tsl.min.js",
     "three/addons/": "./assets/vendor/three/addons/"
   }
 }
@@ -45,6 +47,7 @@
       <section class="launcher-menu-box">
         <nav class="launcher-menu" id="mainMenu" aria-label="Main menu">
           <button data-screen="combat">Combat System Test</button>
+        <button data-screen="combat-webgpu">Combat WebGPU Test</button>
           <button data-screen="game-mechanics" aria-controls="gameMechanicsMenu">Game Mechanics</button>
           <button data-screen="spell-preview">Spell Previewer [DEV]</button>
           <button data-screen="synty-workshop">Synty Creator [Workshop]</button>
@@ -595,6 +598,7 @@
 <script src="js/combat-elven-archer-ai.js?v=R238C358" type="text/plain" data-game-script="classic"></script>
 <script src="js/combat-wizard-tactics.js?v=wizard-tuning1" type="text/plain" data-game-script="classic"></script>
 <script src="js/combat-caster-ai.js?v=wizard-tuning1" type="text/plain" data-game-script="classic"></script>
+<script src="js/spear-wielding.mjs?v=1" type="text/plain" data-game-script="module"></script>
 <script src="js/adventure-party.js?v=R238C469" type="text/plain" data-game-script="classic"></script>
 <script src="js/combat-missile-actions.js?v=helpless-hit1" type="text/plain" data-game-script="classic"></script>
 <script src="js/combat-spell-actions.js?v=R238C293" type="text/plain" data-game-script="classic"></script>
@@ -670,6 +674,7 @@
 <script src="js/exploration-combat-hooks.js?v=R238C457" type="text/plain" data-game-script="classic"></script>
 <script src="js/low-poly-weapon-test.mjs?v=R238C457" type="text/plain" data-game-script="module"></script>
 <script type="module" src="js/game-script-loader.mjs?v=R238C213"></script>
+<script type="module" src="js/combat-backend-entry.mjs?v=port1"></script>
 </body>
 </html>
 

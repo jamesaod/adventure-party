@@ -1,0 +1,4 @@
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});try{const p=await b.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.stack));p.on('console',m=>{if(m.type()==='error')console.log('CONSOLE',m.text().slice(0,1200));});await p.goto((process.env.COMBAT_BASE_URL||'http://127.0.0.1:8276/')+'combat-webgpu-test.html');await p.waitForFunction(()=>window.adventurePartyGameStartup&&!document.querySelector('#gameStartup'),{},{timeout:120000});console.log(await p.evaluate(async()=>{try{currentScreen="combat";combatScreen.classList.add("active");await startCombatSession({source:'combat-test',condition:'grass'});return 'STARTED';}catch(e){throw e;}}));if(errors.length)throw Error(errors.join('\n'));}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
+
+

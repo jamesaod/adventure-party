@@ -1,8 +1,8 @@
 import {TREE_TRUNK_CLUB,INDIVIDUAL_TREE_CLUBS} from './tree-trunk-club.mjs';
-import {installLowPolyWeapons} from './low-poly-weapons.mjs';
+import {installLowPolyWeapons} from './low-poly-weapons.mjs?v=representations1';
 import {ITEM_LIGHT_PROFILES} from './item-lighting.mjs';
 import {ARMOR_ITEMS} from './armor-rules.mjs?v=R238C204';
-export const ITEM_CATALOG_VERSION=6;
+export const ITEM_CATALOG_VERSION=7;
 
 function freezeRecord(value){
   if(value&&typeof value==='object'){
@@ -453,7 +453,7 @@ export const ITEM_CATALOG=freezeRecord(installLowPolyWeapons({
       "asset": "assets/models/weapons/batch-196/trident.glb",
       "attachment": "right-hand",
       "handsRequired": 2,
-      "poseProfileId": "two-handed-thrust",
+      "poseProfileId": "two-handed-spear",
       "primaryAxis": [
         0,
         1,

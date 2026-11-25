@@ -1,6 +1,6 @@
 import * as THREE from '../assets/vendor/three/three.module.min.js';
 import {combatPerformance as perf} from './combat-performance.mjs';
-export function createGpuOutline(renderer,flush,getView,onPaint){
+export function createGpuOutline(renderer,flush,getView,onPaint,materialFactory=parameters=>new THREE.ShaderMaterial(parameters)){
  const target=new THREE.WebGLRenderTarget(1,1,{depthBuffer:true}),occlusion=new THREE.CanvasTexture(null);
  occlusion.generateMipmaps=false;occlusion.minFilter=occlusion.magFilter=THREE.LinearFilter;
  const masks=new Map();
@@ -9,7 +9,7 @@ export function createGpuOutline(renderer,flush,getView,onPaint){
  masks.delete(mask);masks.set(mask,entry);if(entry.revision!==mask._combatOutlineRevision||mask._combatOutlineRevision===undefined){entry.texture.needsUpdate=true;entry.revision=mask._combatOutlineRevision;perf.count('outlineMaskUploads');}
  while(masks.size>32){const key=masks.keys().next().value;masks.get(key).texture.dispose();masks.get(key).target.dispose();masks.delete(key);}return entry;}
 
- const scene=new THREE.Scene(),camera=new THREE.Camera(),material=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,toneMapped:false,
+ const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,0,1),material=materialFactory({transparent:true,depthTest:false,depthWrite:false,toneMapped:false,
  uniforms:{shape:{value:target.texture},occlusion:{value:occlusion},texel:{value:new THREE.Vector2()},radius:{value:1},color:{value:new THREE.Color()},alpha:{value:new THREE.Vector2()},rect:{value:new THREE.Vector4()},viewport:{value:new THREE.Vector2()}},
  vertexShader:'uniform vec4 rect;uniform vec2 viewport;varying vec2 vUv;void main(){vUv=uv;vec2 p=rect.xy+vec2(uv.x,1.-uv.y)*rect.zw;gl_Position=vec4(p.x/viewport.x*2.-1.,1.-p.y/viewport.y*2.,0.,1.);}',
  fragmentShader:`uniform sampler2D shape,occlusion;uniform vec2 texel,alpha;uniform float radius;uniform vec3 color;varying vec2 vUv;

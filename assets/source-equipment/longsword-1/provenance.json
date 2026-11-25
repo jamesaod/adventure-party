@@ -1,0 +1,29 @@
+{
+  "longsword-1": {
+    "bytes": 34016060,
+    "sha256": "8f9ea92ca9b1402c7aeb407fc84101f17c7d97f7088b2b53751254253ae8b0d6",
+    "triangles": 974,
+    "textureResolution": [
+      4096,
+      4096
+    ],
+    "bounds": {
+      "min": [
+        -0.10982358455657959,
+        0.0,
+        -0.021633388474583626
+      ],
+      "max": [
+        0.10982358455657959,
+        1.0,
+        0.021633388474583626
+      ]
+    },
+    "originalFilename": "Meshy_AI_medieval_longsword_1k_20261123_texture_remesh_tri_fbx.zip",
+    "originalBytes": 70778296,
+    "originalSha256": "ed49a389c6e9ff8f47a2aa50aab1f8ca93d46902b03e0a1c3c000da693a732a6",
+    "lengthInches": 45,
+    "runtimeTextureCap": 128,
+    "conceptFolder": "../longsword-concept"
+  }
+}

@@ -39,3 +39,9 @@ const pose=sampleDirectPose(tiltFrame,tilted,undefined,1000,100);assert(Math.abs
 const live=sampleDirectPose(tiltFrame,{alive:true},undefined,1000,100);assert(Math.abs(live.asset.group.quaternion.z)<1e-8,'A shared live rig does not inherit corpse tilt');
 delete globalThis.adventurePartyCorpseSlope;
 console.log('PASS corpse avoidance, immediate-prone relocation easing, wall rejection, cached terrain plane and shared-rig slope isolation');
+
+// A newly available footprint must not change the slope after the fall.
+const beforeRest=ctx.corpseGroundSlope(second);
+ctx.adventurePartyDirectUnits={corpseGroundPoint:()=>({x:100,y:100})};
+assert.strictEqual(ctx.corpseGroundSlope(second),beforeRest,'Retain the original landing plane across corpse caching');
+console.log('PASS settled footprint does not replace the landing slope');

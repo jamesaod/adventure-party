@@ -47,6 +47,7 @@ export function createFirSnowCaps(model){
   deposit.texture.flipY=map.flipY;
   const geometry=branchSnowGeometry(leaf.geometry,model.userData.broadleaf?{minimumHeight:MODEL_UNITS_PER_METRE*.5,transform:inverse.clone().multiply(leaf.matrixWorld)}:{});triangles+=geometry.attributes.position.count/3;
   const material=new THREE.MeshStandardMaterial({color:0xf4f8ff,map,roughness:1,metalness:0,side:THREE.DoubleSide,alphaTest:.08,alphaToCoverage:true,premultipliedAlpha:true});
+  material.userData.combatFirSnowCap={branchSnowMap:{value:deposit.texture},branchSnowOpacity:opacityLimit,firGroundLight:groundLight,firSnowTint:snowTint};
   material.onBeforeCompile=shader=>{
    shader.uniforms.branchSnowMap={value:deposit.texture};shader.uniforms.branchSnowOpacity=opacityLimit;shader.uniforms.firGroundLight=groundLight;shader.uniforms.firSnowTint=snowTint;
    shader.vertexShader='uniform sampler2D branchSnowMap;varying vec2 branchSnowUv;varying float branchSnowSlope;\n'+shader.vertexShader;

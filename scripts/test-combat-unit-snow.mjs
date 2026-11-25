@@ -16,3 +16,9 @@ console.log('PASS body-to-ground mapping at six views/three sizes, post-skinning
 
 // A newly aimed Workshop camera has not necessarily been rendered yet.
 camera.lookAt(.3,.2,-.4);const matrix=unitSnowGroundMatrix(camera,{x:0,y:0,width:80,height:100,anchor:{x:.5,y:.8}},{matrix:[1,0,0,1,0,0]});const before=matrix.clone();camera.updateMatrixWorld(true);assert.deepEqual(before.elements,unitSnowGroundMatrix(camera,{x:0,y:0,width:80,height:100,anchor:{x:.5,y:.8}},{matrix:[1,0,0,1,0,0]}).elements);
+
+assert(shader.fragmentShader.includes('unitSubmergedDepth=max(0.,water-depth-'),'Sample submersion per fragment from field and body height');
+assert(shader.fragmentShader.includes('gl_FragColor.rgb*=unitWaterVisibility'),'Opaque capture must write premultiplied underwater color');
+assert(shader.fragmentShader.includes('gl_FragColor.a*=unitWaterVisibility'),'Opaque capture retains water transmission in alpha');
+assert(!shader.fragmentShader.includes('water-depth)discard'),'Water no longer cuts the body away');
+console.log('PASS depth-based underwater output and premultiplied corpse compositing contract');

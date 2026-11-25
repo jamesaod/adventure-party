@@ -57,3 +57,16 @@ for(const k of [0,1])assert(Math.abs(values[k]-values[6+k])<1e-5,'No horizontal 
 assert(Math.abs(values[5]-43)<1e-5,'Vertical bob is preserved in parent-local Z');
 assert(Math.abs(values[3]-2.5)<1e-5&&Math.abs(values[4]-6)<1e-5,'Cyclic sway is preserved');
 console.log('PASS nested CC5 locomotion drift, Z-up vertical motion, sway and action isolation');
+
+// A rotated local AABB can have a low corner not occupied by the body.
+const exactGroup=new THREE.Group(),exactModel=new THREE.Group();exactGroup.add(exactModel);
+const exactGeometry=new THREE.BufferGeometry();exactGeometry.setAttribute('position',new THREE.Float32BufferAttribute([-1,0,0,1,2,0,-1,0,1],3));exactGeometry.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(new Uint16Array(12),4));exactGeometry.setAttribute('skinWeight',new THREE.Float32BufferAttribute([1,0,0,0,1,0,0,0,1,0,0,0],4));
+const exactSkin=new THREE.SkinnedMesh(exactGeometry,new THREE.MeshBasicMaterial()),exactBone=new THREE.Bone();exactSkin.add(exactBone);exactSkin.bind(new THREE.Skeleton([exactBone]));exactModel.add(exactSkin);
+const exactGrounding=createWorkshopGrounding(THREE,exactModel,exactGroup);
+exactSkin.rotation.z=-Math.PI/4;exactGroup.updateMatrixWorld(true);
+exactSkin.computeBoundingBox();const imaginaryFloor=exactSkin.boundingBox.clone().applyMatrix4(exactSkin.matrixWorld).min.y;
+const actualFloor=()=>{exactGroup.updateMatrixWorld(true);let floor=Infinity;for(let i=0;i<3;i++)floor=Math.min(floor,exactSkin.getVertexPosition(i,new THREE.Vector3()).applyMatrix4(exactSkin.matrixWorld).y);return floor;};
+assert(actualFloor()-imaginaryFloor>1,'Fixture reproduces empty bounding-box space beneath body');
+exactGrounding.applyCorpse();assert(Math.abs(actualFloor())<1e-6,'Actual posed body touches the support plane');
+exactGrounding.reset();exactGrounding.applyCorpse();assert(Math.abs(actualFloor())<1e-6,'Repeated corpse evaluation cannot drift upward');
+console.log('PASS rotated corpse uses actual mesh floor, not an empty bounding-box corner');

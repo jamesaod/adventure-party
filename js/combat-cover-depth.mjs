@@ -31,7 +31,7 @@ export function createCoverDepthMask(renderer){
    if(!material){
     // Reuse the original vertex placement and alpha/discard rules. Only the
     // final color is replaced; no second model render or GPU readback occurs.
-    material=new THREE.ShaderMaterial({defines:{...original.defines},uniforms:{...original.uniforms,coverActorDepth:actorDepth},vertexShader:original.vertexShader,
+    material=renderer.combatMaterials?.coverDepth?renderer.combatMaterials.coverDepth(original,actorDepth):new THREE.ShaderMaterial({defines:{...original.defines},uniforms:{...original.uniforms,coverActorDepth:actorDepth},vertexShader:original.vertexShader,
      fragmentShader:'uniform float coverActorDepth;\n'+original.fragmentShader.replace(/void\s+main\s*\(\s*\)/,'void coverOriginalMain()')+`\nvoid main(){coverOriginalMain();if(gl_FragColor.a<.05)discard;float n=floor(clamp(coverActorDepth,0.,1.)*16777215.+.5);gl_FragColor=vec4(floor(n/65536.),mod(floor(n/256.),256.),mod(n,256.),255.)/255.;}`,
      side:original.side,depthTest:false,depthWrite:false,blending:THREE.NoBlending,toneMapped:false});
     materials.set(original,material);

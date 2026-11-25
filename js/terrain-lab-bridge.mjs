@@ -1,3 +1,4 @@
+import {enqueueSnowCommand} from './combat-snow-commands.mjs';
 import {validateSettings,rgb} from './terrain-lab-preset.mjs?v=foliage-restored1';
 import {setTreeAntialiasing} from './combat-tree-antialiasing.mjs?v=R238C449';
 export async function openTerrainLab(){
@@ -41,6 +42,6 @@ export async function openTerrainLab(){
   if(previous.hour!==s.hour)window.adventurePartySolar.setHour(s.hour);
   previous=s;draw();
  },
- snow(action){const state=window.adventurePartySnow;if(action==='full')state.fillRequested=true;else if(action==='clear'){state.fillRequested=false;state.depthAdjustments=[];state.revision++;}else(state.depthAdjustments??=[]).push(action==='more'?3:-3);draw();}
+ snow(action){const state=window.adventurePartySnow;if(action==='full')enqueueSnowCommand(state,'fill');else if(action==='clear'){state.fillRequested=false;state.depthAdjustments=[];enqueueSnowCommand(state,'clear');}elseenqueueSnowCommand(state,'depth',action==='more'?3:-3);draw();}
  };
 }

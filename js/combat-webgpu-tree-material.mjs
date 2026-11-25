@@ -1,0 +1,61 @@
+import {createNativeTreeFireMaterial} from './combat-webgpu-tree-fire.mjs';
+import {createNativeTreePassMaterial} from './combat-webgpu-tree-passes.mjs';
+import * as THREE from '../assets/vendor/three-webgpu/three.webgpu.min.js';
+import * as TSL from '../assets/vendor/three-webgpu/three.tsl.min.js';
+import {live,liveVec4Array,liveImage} from './combat-webgpu-nodes.mjs';
+const {Fn,If,Loop,float,vec2,vec3,vec4,mat3,property,attribute,positionLocal,positionGeometry,normalGeometry,normalLocal,modelWorldMatrix,positionViewDirection,diffuseColor,normalView,varying,clamp,smoothstep,max,min,length,sin,cos,exp,normalize,cross,abs,mix,pow,step}=TSL;
+
+export function treeMotion(uniforms){
+ const U=(key,type='float')=>live(uniforms,key,type),impulses=liveVec4Array(uniforms,'treeImpulses',4);
+ const deform=Fn(([input])=>{const p=vec3(input).toVar();If(U('treeMotionEnabled').greaterThanEqual(.5),()=>{const h=clamp(p.y.sub(21.7).div(max(1,U('treeHeight').sub(21.7))),0,1),bend=h.mul(h),radial=smoothstep(18,230,length(p.xz)).mul(h),time=U('treeMotionTime'),seed=U('treeSeed'),wind=U('treeWind'),gust=float(.58).add(sin(time.mul(1.17).add(seed)).mul(.24)).add(sin(time.mul(.49).add(seed.mul(1.7))).mul(.18)),sway=U('treeWindDirection','vec2').mul(wind).mul(gust.mul(18).mul(bend).add(radial.mul(7).mul(sin(time.mul(1.9).add(p.y.mul(.008)).add(seed))))).toVar(),blast=vec2(0).toVar();Loop({start:0,end:4,type:'int'},({i})=>{const impulse=impulses.element(i),age=time.sub(impulse.w);If(age.greaterThanEqual(0).and(age.lessThan(3)),()=>{blast.addAssign(impulse.xy.mul(impulse.z).mul(sin(age.mul(6.5))).mul(exp(age.mul(-2.2))));});});const magnitude=length(blast);If(magnitude.greaterThan(1.2),()=>{blast.mulAssign(float(1.2).div(magnitude));});p.xz.addAssign(sway.add(blast.mul(bend.mul(52).add(radial.mul(12)))));p.y.addAssign(wind.mul(radial).mul(radial).mul(sin(time.mul(3.1).add(p.x.mul(.013)).add(p.z.mul(.011)).add(seed)).mul(2.1).add(sin(time.mul(8).add(p.y.mul(.06))).mul(.7))));});return p;});
+ const normal=Fn(([p,n])=>{const result=vec3(n).toVar();If(U('treeMotionEnabled').greaterThanEqual(.5),()=>{const t=normalize(cross(abs(n.y).lessThan(.9).select(vec3(0,1,0),vec3(1,0,0)),n)),b=cross(n,t),c=deform(p);result.assign(normalize(cross(deform(p.add(t.mul(.2))).sub(c),deform(p.add(b.mul(.2))).sub(c))));});return result;});return {deform,normal};
+}
+
+export function prepareNativeTreeMaterial(source,material){
+ const data=source.userData,foliage=data.combatTreeFoliage,bare=data.combatBareBranchSnow,display=data.combatFirDisplay,motion=data.combatTreeMotion,cap=data.combatFirSnowCap,leaf=data.combatFallingLeaf;
+ if(leaf)prepareFallingLeaf(material,leaf);
+ if(cap){const image=liveImage(cap,'branchSnowMap'),position=material.setupPosition.bind(material);material.setupPosition=builder=>{position(builder);const coats=smoothstep(.015,.34,image.sample(TSL.uv())),depth=coats.b.add(coats.a).mul(.5);positionLocal.y.addAssign(float(.0127).add(depth.mul(.4572-.0127)).mul(724.35152/16.69423121213913).mul(smoothstep(.15,.7,abs(normalGeometry.y))));return positionLocal;};const artworkAlpha=TSL.texture(source.map).a.mul(TSL.materialOpacity);material.colorNode=vec4(vec3(1),source.alphaToCoverage?smoothstep(source.alphaTest,float(source.alphaTest).add(TSL.fwidth(artworkAlpha)),artworkAlpha):artworkAlpha);material.opacityNode=float(1);material.alphaTestNode=float(source.alphaToCoverage?0:source.alphaTest);const diffuse=material.setupDiffuseColor.bind(material);material.setupDiffuseColor=builder=>{diffuse(builder);const coats=smoothstep(.015,.34,image.sample(TSL.uv())),thin=coats.r.mul(.62),coverage=min(thin.add(float(1).sub(thin).mul(coats.g)),live(cap,'branchSnowOpacity','float'));diffuseColor.a.mulAssign(TSL.sqrt(coverage));};material.setupLighting=()=>clamp(live(cap,'firSnowTint','vec3').mul(live(cap,'firGroundLight','vec3')),0,1);material.addEventListener('dispose',()=>image.dispose());}
+
+ // WebGL smooths cutout alpha before hardware MSAA coverage; native Three
+ // otherwise applies only a hard alpha test. Preserve the original needle edges.
+ if(!cap&&source.alphaToCoverage&&source.alphaTest>0){material.alphaTestNode=float(0);const diffuse=material.setupDiffuseColor.bind(material);material.setupDiffuseColor=builder=>{diffuse(builder);diffuseColor.a.assign(smoothstep(TSL.materialAlphaTest,TSL.materialAlphaTest.add(TSL.fwidth(diffuseColor.a)),diffuseColor.a));diffuseColor.a.equal(0).discard();};}
+ if(motion){const field=treeMotion(motion),position=material.setupPosition.bind(material);material.setupPosition=builder=>{position(builder);normalLocal.assign(field.normal(positionGeometry,normalGeometry));positionLocal.assign(field.deform(positionLocal));return positionLocal;};}
+ const water=data.branchWater?prepareBranchWater(material,data.branchWater):null;
+ const rawNormal=varying(normalize(mat3(modelWorldMatrix).mul(normalGeometry)),'treeSnowNormal'),rawPosition=varying(positionGeometry,'treeRawPosition'),worldHeight=varying(modelWorldMatrix.mul(vec4(positionLocal,1)).y,'oakWorldHeight'),snowMask=property('float','treeSnowMask'),albedo=property('vec3','treeAlbedo');
+ const setupDiffuse=material.setupDiffuseColor.bind(material);material.setupDiffuseColor=builder=>{setupDiffuse(builder);if(data.oakGroundClipInstalled)worldHeight.lessThan(0).discard();
+  if(foliage){const snow=live(foliage,'snowCoverage','float'),exposure=varying(attribute('canopyExposure','float'),'treeExposure');snowMask.assign(smoothstep(0,.15,snow).mul(smoothstep(float(1).sub(snow),float(1.18).sub(snow),abs(normalize(rawNormal).y).mul(.65).add(exposure.mul(.35)))));diffuseColor.rgb.assign(mix(diffuseColor.rgb,vec3(.82,.88,.94),snowMask));}
+  if(bare){const amount=live({amount:bare},'amount','float'),grain=rawPosition.mul(.055),variation=float(.5).add(sin(grain.x.add(sin(grain.z.mul(1.7)))).mul(.25)).add(sin(grain.y.mul(1.3).add(grain.z)).mul(.25)),powder=smoothstep(variation.mul(.55),variation.mul(.55).add(.45),amount),cover=smoothstep(.25,.78,normalize(rawNormal).y).mul(powder).mul(.92);diffuseColor.rgb.assign(mix(diffuseColor.rgb,vec3(.76,.82,.88),cover));}
+ albedo.assign(diffuseColor.rgb);};
+ const setupLighting=material.setupLighting.bind(material);material.setupLighting=builder=>{if(builder.camera.isOrthographicCamera)positionViewDirection.assign(vec3(0,0,1));return setupLighting(builder);};
+ if(foliage){const setupModel=material.setupLightingModel.bind(material);material.setupLightingModel=builder=>{const model=setupModel(builder);if(!model)return model;const finish=model.finish.bind(model);model.finish=builder=>{finish(builder);const {reflectedLight:r,outgoingLight}=builder.context,exposure=varying(attribute('canopyExposure','float'),'treeExposure'),fill=live(foliage,'fill','float'),reflectivity=live(foliage,'foliageReflectivity','float');outgoingLight.addAssign(r.indirectDiffuse.mul(mix(.16,.55,exposure).sub(1))).addAssign(albedo.mul(mix(.025,.08,exposure)).mul(fill)).addAssign(r.directSpecular.add(r.indirectSpecular).mul(reflectivity.sub(1)));};return model;};}
+ const setupOutput=material.setupOutput.bind(material);material.setupOutput=(builder,output)=>{const color=output.rgb.toVar();if(display){If(live({display},'display','bool'),()=>{color.assign(mat3(vec3(.59719,.076,.0284),vec3(.35458,.90834,.13383),vec3(.04823,.01566,.83777)).mul(color.mul(1.15/.6)));color.assign(color.mul(color.add(.0245786)).sub(.000090537).div(color.mul(color.mul(.983729).add(.432951)).add(.238081)));color.assign(max(vec3(0),mat3(vec3(1.60475,-.10208,-.00327),vec3(-.53108,1.10813,-.07276),vec3(-.07367,-.00605,1.07602)).mul(color)));color.assign(mix(color.mul(12.92),pow(color,vec3(1/2.4)).mul(1.055).sub(.055),step(vec3(.0031308),color)));});}if(builder.renderer.combatTreeCapture&&!cap&&!builder.renderer.getRenderTarget()){const converted=()=>color.assign(TSL.renderOutput(vec4(color,1),source.toneMapped?builder.renderer.toneMapping:THREE.NoToneMapping,builder.renderer.outputColorSpace).rgb);if(display)If(live({display},'display','bool').not(),converted);else converted();}if(foliage&&!foliage.broadleaf)color.assign(min(color,mix(vec3(.36,.72,.24),vec3(1),snowMask)));const alpha=output.a.toVar();if(water){const attenuation=exp(water.mul(-3));color.assign(mix(color,color.mul(vec3(.40,.57,.65)),float(1).sub(attenuation)));alpha.mulAssign(attenuation);}return setupOutput(builder,vec4(color,alpha));};
+ if(data.combatWoodMask){const output=material.setupOutput.bind(material);material.setupOutput=(builder,value)=>{const alpha=output(builder,value).a;return vec4(vec3(data.combatWoodMask.wood?alpha:float(0)),alpha);};}
+ return material;
+}
+
+export function installNativeTreeMaterials(renderer){
+ const original=renderer.library.fromMaterial.bind(renderer.library);
+ renderer.library.fromMaterial=source=>{if(source.userData.combatTreeFire)return createNativeTreeFireMaterial(source);if(source.userData.combatTreePass)return createNativeTreePassMaterial(source,treeMotion);const material=original(source),d=source.userData;if(!source.isNodeMaterial&&material&&(d.branchWater||d.combatWoodMask||d.combatFallingLeaf||d.combatFirSnowCap||d.combatTreeFoliage||d.combatBareBranchSnow||d.combatFirDisplay||d.combatTreeMotion||d.oakGroundClipInstalled))prepareNativeTreeMaterial(source,material);return material;};
+ const previous=renderer.library.getLightNodeClass(THREE.PointLight);
+ class CombatPointLightNode extends previous{setupDirect(builder){const result=super.setupDirect(builder);if(builder.material.userData.combatCorpseCap)property('vec3','corpsePointRadiance').addAssign(result.lightColor.mul(max(0,TSL.dot(normalView,result.lightDirection))).mul(1/Math.PI));if(builder.material.userData.combatTreeFoliage)result.lightColor=result.lightColor.mul(.5);return result;}}
+ renderer.library.lightNodes.set(THREE.PointLight,CombatPointLightNode);
+ return ()=>{renderer.library.fromMaterial=original;renderer.library.lightNodes.set(THREE.PointLight,previous);};
+}
+
+function prepareFallingLeaf(material,uniforms){
+ const time=live(uniforms,'leafTime','float'),wind=live(uniforms,'leafWind','float'),seed=attribute('leafSeed','float'),origin=attribute('leafOrigin','vec3'),age=TSL.fract(time.div(float(18).add(seed.mul(14))).add(seed)),phase=time.mul(float(1.2).add(seed)).add(seed.mul(25)),fade=varying(smoothstep(0,.07,age).mul(float(1).sub(smoothstep(.9,1,age))),'leafFade');
+ const position=material.setupPosition.bind(material);
+ material.setupPosition=builder=>{position(builder);const yaw=phase.mul(.7),pitch=sin(phase).mul(1.1),card=positionLocal.mul(43.389331*2.5).mul(float(.85).add(seed.mul(.6))).toVar();
+  card.yz.assign(vec2(cos(pitch).mul(card.y).add(sin(pitch).mul(card.z)),sin(pitch).negate().mul(card.y).add(cos(pitch).mul(card.z))));
+  card.xz.assign(vec2(cos(yaw).mul(card.x).add(sin(yaw).mul(card.z)),sin(yaw).negate().mul(card.x).add(cos(yaw).mul(card.z))));
+  const anchor=origin.toVar();anchor.y.assign(mix(origin.y,.015*43.389331,age));anchor.x.addAssign(sin(phase).mul(10.847333).mul(sin(age.mul(3.14159))).add(age.mul(wind).mul(19.525199)));anchor.z.addAssign(cos(phase.mul(.73)).mul(8.677866).mul(sin(age.mul(3.14159))));positionLocal.assign(anchor.add(card));return positionLocal;
+ };
+ material.opacityNode=TSL.materialOpacity.mul(fade);
+}
+
+function prepareBranchWater(material,u){
+ const image=liveImage(u,'map'),depth=TSL.varyingProperty('float','branchWaterDepth'),world=property('vec4','branchBedWorld'),setup=material.setupPosition.bind(material);
+ material.setupPosition=builder=>{setup(builder);depth.assign(0);world.assign(modelWorldMatrix.mul(vec4(positionLocal,1)));If(live(u,'enabled','bool'),()=>{const ground=live(u,'ground','mat4').mul(vec4(world.x,0,world.z,1)).xy.div(vec2(128/3,128/3*.568329)),bounds=live(u,'bounds','vec4'),coordinates=ground.sub(bounds.xy).div(bounds.zw);If(coordinates.greaterThanEqual(vec2(0)).all().and(coordinates.lessThanEqual(vec2(1)).all()),()=>{const channel=image.sample(coordinates),wear=max(smoothstep(0,.14,channel.r),smoothstep(0,.02,channel.g));world.y.subAssign(channel.r.mul(wear).mul(live(u,'metres','float')));depth.assign(max(0,channel.g));});});return positionLocal;};
+ material.setupPositionView=()=>TSL.cameraViewMatrix.mul(world).xyz;
+ material.addEventListener('dispose',()=>image.dispose());return depth;
+}

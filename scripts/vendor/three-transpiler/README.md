@@ -1,0 +1,3 @@
+Three.js r180 build-time GLSL-to-TSL translator, MIT licensed. Not shipped in the game runtime.
+
+Local adaptations: module imports use the pinned repository vendor; TranspilerUtils anchors the type-name expression (otherwise names such as vLightPoint are parsed as types) and accepts spaced unary minus. The generator supplies conservative mutable variables, preserves out/inout references, explicitly emits void calls, translates native texel loads, and adapts the generated function API to r180. Generated output is checked against the original production shader sources. Pixel checks remain necessary; this is not a general-purpose GLSL translator.

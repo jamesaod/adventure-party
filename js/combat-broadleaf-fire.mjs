@@ -19,6 +19,7 @@ export async function createBroadleafFire(){
  float width=mix(.055,.5,smoothstep(0.,.28,vUv.y));
  float a=base*hot*(1.-smoothstep(width*.65,width,abs(vUv.x-.5)));
  if(a<.003)discard;gl_FragColor=vec4(mix(c*.7,c*1.4,hot)/max(.15,base),a);}`});
+ material.userData.combatTreeFire='atlas';
  function prepare(model){
   model.updateMatrixWorld(true);const bounds=new T.Box3().setFromObject(model),scale=bounds.getSize(new T.Vector3()).y/25;
   const box=new T.Box3(bounds.min.clone().divideScalar(scale),bounds.max.clone().divideScalar(scale)),wood=[],crown=[];

@@ -116,8 +116,10 @@ records['combat-workspace']=matching;
 // Every current source-only humanoid must carry the same uploaded animation
 // policy through the paired workspace into the equipment render recipe.
 const {appearanceRecipeForMob,appearanceCacheKey}=await import('../js/mob-appearance.mjs');
-for(const id of ['dungeon-crawler-carl-v3','blond-scale-mail-woman','male-orc','orc-leader-male-uniformed']){
-  const entry=catalog.models.find(model=>model.id===id);
+const sourceOnlyHumanoids=catalog.models.filter(model=>model.animationLibrary==='uploaded-fbx');
+assert(sourceOnlyHumanoids.some(model=>model.id==='dungeon-crawler-carl-v3'),'Carl retains uploaded-FBX routing coverage');
+for(const entry of sourceOnlyHumanoids){
+  const id=entry.id;
   records['combat-workspace']={...matching,settings:{...matching.settings,
     libraryModelId:id,mobType:entry.mobType},captures:{ready:{...capture('Sword And Shield Idle'),
       clipSourceId:'uploaded:sword-and-shield-idle:0'}}};
@@ -151,5 +153,7 @@ assert.ok(game.includes('markMobAppearanceDirty(fighter)'), 'Equipment changes s
 assert.ok(renderer.includes('resolveCombatWeaponMount(recipe.equipment,recipe.renderSettings,preset)'));
 assert.ok(renderer.includes('preserveThinSpriteDetails(sourceTopDown'),
   'Runtime continues preserving fine weapon pixels after native downsampling');
-assert.ok(renderer.includes('antialias:true'),'Studio and combat must share source antialiasing');
+const captureBackend=readFileSync(new URL('../js/combat-capture-renderer.mjs',import.meta.url),'utf8');
+assert.ok(renderer.includes('await createCombatCaptureRenderer()'),'Combat uses the shared capture factory');
+assert.ok(captureBackend.includes('alpha:true,antialias:true')&&captureBackend.includes('displayPasses:false,antialias:true'),'Both capture backends retain source antialiasing');
 console.log('PASS paired Studio captures, catalog animation libraries, exact frames and equipment refresh across all current humanoids');

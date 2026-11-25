@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {enqueueSnowCommand,pendingSnowCommands,acknowledgeSnowCommands,createSnowCommandReceiver} from '../js/combat-snow-commands.mjs';
+const state={},calls=[];let depth=0;
+for(const [type,value] of [['depth',3],['depth',-3],['fill'],['clear'],['depth',3]])enqueueSnowCommand(state,type,value);
+const packet=pendingSnowCommands(state),receiver=createSnowCommandReceiver();receiver.reset(packet.session,packet.after);
+const handlers={depth:value=>{depth+=value;calls.push(value);},fill:()=>{depth=20;calls.push('fill');},clear:()=>{depth=0;calls.push('clear');}};
+assert.equal(receiver.apply(packet,handlers,{groundReady:false}),0);assert.equal(pendingSnowCommands(state).commands.length,5);
+assert.equal(receiver.apply(structuredClone(packet),handlers),5);assert.equal(depth,3);assert.deepEqual(calls,[3,-3,'fill','clear',3]);
+assert.equal(receiver.apply(packet,handlers),5);assert.equal(calls.length,5,'retransmission cannot repeat effects');
+assert(!acknowledgeSnowCommands(state,'old',5));assert(acknowledgeSnowCommands(state,packet.session,5));assert.equal(pendingSnowCommands(state),null);
+enqueueSnowCommand(state,'depth',3);const next=pendingSnowCommands(state);assert.equal(receiver.apply(next,handlers),6);assert.equal(depth,6);
+const other={};enqueueSnowCommand(other,'clear');const replacement=pendingSnowCommands(other);receiver.reset(replacement.session,replacement.after);
+assert.equal(receiver.apply(packet,handlers),null,'old session rejected');assert.equal(receiver.apply(replacement,handlers),1);
+const gap={...replacement,commands:[{sequence:3,type:'clear'}]};assert.throws(()=>receiver.apply(gap,handlers),/sequence gap/);
+assert.throws(()=>enqueueSnowCommand(state,'depth',NaN),/Invalid/);assert.throws(()=>enqueueSnowCommand(state,'unknown'),/Invalid/);
+console.log('PASS ordered durable snow commands, ground readiness, replay protection, acknowledgements and session isolation');
