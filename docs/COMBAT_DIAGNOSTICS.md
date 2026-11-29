@@ -17,3 +17,11 @@ Verification: bounded core unit test, full combat regression suite, and browser 
 Process: before each user-visible delivery, update local build metadata and its timestamp, verify the served build, and checkpoint accepted changes before the next optimization. Do not claim a publication or alter publishedRelease for local work.
 
 Verified R238C462: 260/260 combat regressions; real combat-start span and direct receiver file verified; previous-session reload recovery; synthetic uncaught/rejected errors; download export with receiver offline. Browser checks: scripts/check-combat-diagnostics.cjs and scripts/check-combat-diagnostics-fallback.cjs (PLAYWRIGHT_MODULE/BROWSER_EXECUTABLE environment overrides).
+
+## R238C471: water-crossing freeze investigation (2026-11-29)
+
+Preserved Firefox session `1795951595786-mv6fik.json` reports build R238C469. Last delivered movement (2,0) to (3,0) completed in 637 ms; Quick target selection began at 642476 ms with no subsequent delivered completion. Earlier searches took 4–30 ms. The throttled transport can omit nested starts, so this does not isolate visibility versus pathfinding or establish the exact stuck stack.
+
+In a separate production Chrome session, ordinary Quick target selection at x=0..11,y=0 took 0–32 ms. A diagnostic override making every melee reach goal false reproduced a 4449 ms synchronous Quick selection and 219012 water-cost calls. This is an unreachable-goal stress reproduction, NOT proof the user's targets were unreachable. No gameplay search behavior was changed. The renderer and event loop cannot advance during this synchronous work.
+
+Fixed a confirmed diagnostic defect: worker registry is a Set, but context attempted `.map` directly. The snapshot fallback silently discarded the whole context. Context now spreads the iterable and includes bounded (128) actor positions and Quick Command state. Regression: scripts/test-combat-diagnostic-context.mjs. Existing Quick movement and AI water-path tests pass. Preserve original receiver files before opening test sessions; receiver retains only eight sessions.
