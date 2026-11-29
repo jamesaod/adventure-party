@@ -1,5 +1,5 @@
 import {createCombatTreeRenderer} from './combat-tree-renderer.mjs';
-import {createTreeBlurMaterial,createTreeShadowMaterial} from './combat-tree-shadow-materials.mjs';
+import {createTreeBlurMaterial,createTreeShadowMaterial} from './combat-tree-shadow-materials.mjs?v=winter-cutout463';
 import {installCombatTreeFoliage} from './combat-tree-foliage-material.mjs';
 import {createBroadleafFire} from './combat-broadleaf-fire.mjs';
 import {bindBranchPatchWater} from "./branch-patch-water.mjs";
@@ -30,7 +30,7 @@ export async function createCombatFirTrees({familyIds,includeFirs=true,backend}=
   const models=includeFirs?await Promise.all(Array.from({length:5},(_,i)=>loader.loadAsync(
     new URL(`../assets/terrain/treeit-firs/models/fir-0${i+1}.gltf?v=R238C435`,import.meta.url).href
   ).then(asset=>asset.scene))):new Array(5);
-  for(const family of loadedFamilies){const broadleafModels=await Promise.all(family.models.map(async id=>{const model=(await loader.loadAsync(broadleafAsset(id+'.gltf',family))).scene;model.userData.broadleaf=true;model.userData.species=family.species;return model;}));broadleafModels.forEach((model,i)=>models[family.base+i]=model);}
+  for(const family of loadedFamilies){const broadleafModels=await Promise.all(family.models.map(async (id,seasonIndex)=>{const model=(await loader.loadAsync(broadleafAsset(id+'.gltf',family))).scene;model.userData.winterBranchCutouts=seasonIndex===2;model.userData.broadleaf=true;model.userData.species=family.species;return model;}));broadleafModels.forEach((model,i)=>models[family.base+i]=model);}
   for(const model of models.filter(Boolean))resources.track(model);
   const resolveVariant=variant=>{const family=broadleafForVariant(variant);return family&&variant===family.base?family.base+({fall:1,winter:2}[getSeason()]??0):variant;};
   const renderDevice=await createCombatTreeRenderer({backend}),renderer=renderDevice.renderer;
@@ -61,6 +61,7 @@ export async function createCombatFirTrees({familyIds,includeFirs=true,backend}=
     model.traverse(mesh=>{
       if(!mesh.isMesh)return;
       const original=mesh.material;
+      mesh.userData.winterBranchShadow=!!model.userData.winterBranchCutouts&&original.alphaTest>0;
       if(sharedMaterials.has(original.name))mesh.material=sharedMaterials.get(original.name);
       else{
         sharedMaterials.set(original.name,original);
@@ -84,10 +85,15 @@ export async function createCombatFirTrees({familyIds,includeFirs=true,backend}=
       if(mesh.material.alphaTest>0){
         addCanopyExposure(mesh.geometry);
         mesh.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:THREE.DoubleSide});
+        if(mesh.userData.winterBranchShadow){
+          mesh.customDepthMaterial.map=mesh.material.map;
+          mesh.customDepthMaterial.alphaTest=mesh.material.alphaTest;
+        }else{
         mesh.customDepthMaterial.onBeforeCompile=shader=>{
           shader.fragmentShader=shader.fragmentShader.replace('#include <alphatest_fragment>','').replace('#include <alphahash_fragment>','');
         };
         mesh.customDepthMaterial.customProgramCacheKey=()=> 'combat-fir-filled-shadow';
+        }
       }
     });
     model.scale.setScalar(.18);model.updateMatrixWorld(true);
@@ -132,6 +138,14 @@ export async function createCombatFirTrees({familyIds,includeFirs=true,backend}=
   const shadowCache=new Map();let shadowState='';
   const shadowDirection={value:new THREE.Vector3()};
   const shadowMaterial=createTreeShadowMaterial(shadowDirection,treeMotion.uniforms);
+  // Winter fine branches are alpha cards, not filled leafy canopies.
+  const branchShadowMaterials=new WeakMap();
+  function groundShadowMaterial(mesh){
+    if(!mesh.userData.winterBranchShadow||!mesh.material.map)return shadowMaterial;
+    let material=branchShadowMaterials.get(mesh.material);
+    if(!material){material=createTreeShadowMaterial(shadowDirection,treeMotion.uniforms,mesh.material);branchShadowMaterials.set(mesh.material,material);resources.own(material);}
+    return material;
+  }
   const directGroundCache=new Map(),directSelfCache=new Map(),silhouetteCache=new Map();let directSunKey='';
   const shadowTemplate=sun.shadow;
   function clearDirectShadows(base=null){
@@ -154,7 +168,7 @@ export async function createCombatFirTrees({familyIds,includeFirs=true,backend}=
     const width=Math.min(1536,Math.max(16,Math.ceil((bounds.max.x-bounds.min.x)*512/210))),height=Math.min(1536,Math.max(16,Math.ceil((bounds.max.y-bounds.min.y)*512/210)));
     const target=cached?.target||new THREE.WebGLRenderTarget(width,height,{depthBuffer:false,stencilBuffer:false}),originals=[];
     target.setSize(width,height);
-    model.traverse(mesh=>{if(mesh.isMesh){originals.push([mesh,mesh.material,mesh.castShadow,mesh.visible]);if(mesh.userData.debrisPatch)mesh.visible=false;mesh.material=shadowMaterial;mesh.castShadow=false;}});
+    model.traverse(mesh=>{if(mesh.isMesh){originals.push([mesh,mesh.material,mesh.castShadow,mesh.visible]);if(mesh.userData.debrisPatch||mesh.material.userData.combatFirSnowCap)mesh.visible=false;mesh.material=groundShadowMaterial(mesh);mesh.castShadow=false;}});
     try{host.treeScene(gpu=>{
       gpu.shadowMap.enabled=false;
       shadowTarget.setSize(width,height);shadowDirection.value.copy(light);gpu.setRenderTarget(shadowTarget);gpu.setClearColor(0,0);gpu.clear();gpu.render(scene,camera);
@@ -269,7 +283,7 @@ export async function createCombatFirTrees({familyIds,includeFirs=true,backend}=
       const height=Math.min(1536,Math.max(16,Math.ceil((bounds.max.y-bounds.min.y)*512/210)));
       renderer.setSize(width,height,false);shadowDirection.value.copy(light);
       const originals=[];
-      model.traverse(mesh=>{if(mesh.isMesh){originals.push([mesh,mesh.material,mesh.castShadow,mesh.visible]);if(mesh.userData.debrisPatch)mesh.visible=false;mesh.material=shadowMaterial;mesh.castShadow=false;}});
+      model.traverse(mesh=>{if(mesh.isMesh){originals.push([mesh,mesh.material,mesh.castShadow,mesh.visible]);if(mesh.userData.debrisPatch||mesh.material.userData.combatFirSnowCap)mesh.visible=false;mesh.material=groundShadowMaterial(mesh);mesh.castShadow=false;}});
       shadowTarget.setSize(width,height);
       renderer.setRenderTarget(shadowTarget);renderer.clear();renderer.render(scene,camera);
       blurMaterial.uniforms.source.value=shadowTarget.texture;blurMaterial.uniforms.step.value.set(2/width,2/height);

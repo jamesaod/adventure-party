@@ -13,14 +13,16 @@ export function createTreeBlurMaterial(){
 
  material.userData.combatTreePass='blur';return material;
 }
-export function createTreeShadowMaterial(shadowDirection,motionUniforms){
+export function createTreeShadowMaterial(shadowDirection,motionUniforms,cutout=null){
+ if(cutout?.map)cutout.map.updateMatrix();
+ const masked=!!cutout?.map;
  const material=new THREE.ShaderMaterial({
-    uniforms:{sunDirection:shadowDirection,...motionUniforms},side:THREE.DoubleSide,depthTest:false,depthWrite:false,
-    vertexShader:TREE_MOTION_GLSL+`uniform vec3 sunDirection;
-      void main(){vec4 p=modelMatrix*vec4(treeDeform(position),1.0);
+    uniforms:{sunDirection:shadowDirection,...motionUniforms,...(masked?{branchMap:{value:cutout.map},branchUvTransform:{value:cutout.map.matrix},branchAlphaTest:{value:cutout.alphaTest}}:{})},side:THREE.DoubleSide,depthTest:false,depthWrite:false,
+    vertexShader:TREE_MOTION_GLSL+(masked?'uniform mat3 branchUvTransform;varying vec2 branchUv;\n':'')+`uniform vec3 sunDirection;
+      void main(){${masked?'branchUv=(branchUvTransform*vec3(uv,1.0)).xy;':''}vec4 p=modelMatrix*vec4(treeDeform(position),1.0);
         p.xz-=max(0.0,p.y)*sunDirection.xz/max(.08,sunDirection.y);p.y=0.0;
         gl_Position=projectionMatrix*viewMatrix*p;}`,
-    fragmentShader:'void main(){gl_FragColor=vec4(0.0,0.0,0.0,1.0);}'
+    fragmentShader:(masked?'uniform sampler2D branchMap;uniform float branchAlphaTest;varying vec2 branchUv;':'')+`void main(){${masked?'if(texture2D(branchMap,branchUv).a<branchAlphaTest)discard;':''}gl_FragColor=vec4(0.0,0.0,0.0,1.0);}`
   });
 
  material.userData.combatTreePass='shadow';return material;
