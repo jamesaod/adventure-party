@@ -1,3 +1,4 @@
+import {runtimeWorkerUrl} from './runtime-worker-url.mjs';
 export function createCoverPlacementClient({accept,WorkerClass=globalThis.Worker,enabled=typeof document!=='undefined',now=()=>performance.now()}={}){
  let worker=null,generation=0,active=null,timer=null;const queue=new Map();
  const stats={name:'Grass preparation',state:'unavailable',jobs:0,computeMs:0,roundTripMs:0,applyMs:0,pending:0,error:null};
@@ -5,7 +6,7 @@ export function createCoverPlacementClient({accept,WorkerClass=globalThis.Worker
  const fail=error=>{clearTimeout(timer);worker?.terminate();worker=null;active=null;queue.clear();stats.pending=0;stats.state='fallback';stats.error=String(error);};
  function pump(){if(!worker||active||!queue.size)return;const [key,data]=queue.entries().next().value;queue.delete(key);active={key,generation,started:now()};stats.pending=queue.size+1;stats.state='running';timer=setTimeout(()=>fail('Grass preparation timed out'),10000);try{worker.postMessage({...data,key,generation});}catch(error){fail(error);}}
  if(enabled&&WorkerClass){try{
-  worker=new WorkerClass(new URL('./combat-cover-placement-worker.mjs',import.meta.url),{type:'module',name:'Combat grass preparation'});registry.add(stats);stats.state='idle';
+  worker=new WorkerClass(runtimeWorkerUrl('./combat-cover-placement-worker.mjs',import.meta.url),{type:'module',name:'Combat grass preparation'});registry.add(stats);stats.state='idle';
   worker.onerror=e=>{e.preventDefault?.();fail(e.message);};
   worker.onmessage=({data})=>{if(!active)return;clearTimeout(timer);if(data.error){fail(data.error);return;}
    if(data.generation===generation&&data.key===active.key){stats.computeMs=data.computeMs;stats.roundTripMs=now()-active.started;const start=now();accept(data.key,data.items);stats.applyMs=now()-start;stats.jobs++;}

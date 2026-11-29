@@ -313,3 +313,55 @@ combat-appearance-registry.js owns temporary registry/pose/sprite-metadata refer
 Pruning runs on registration, appearance assignment and encounter replacement, never per frame. It protects all current units including corpses, selected/default Studio sets, and keeps at most 24 unused temporary registrations. Removed registrations can be recreated from the existing appearance cache. This bounds registry retention independently of the 24-set appearance cache; it is not a byte-based GPU memory budget. Shared GPU assets retain their existing ownership/finalization behavior; no forced texture disposal was added.
 
 Tests: test-combat-appearance-lifetime.mjs exercises production registration with 100 temporary appearances, active corpse/live/default pins, promotion, encounter replacement and re-registration. Existing directional sprite tests include the registry owner and explicit outline/facing/boulder fixture dependencies.
+
+### R238C475: generated runtime module versions
+
+The main index.html import map canonicalizes local modules and historical query-string aliases to one content-derived build URL. A change anywhere in the runtime JS/vendor graph invalidates the complete graph, including parent imports. Classic script order and shared state remain unchanged. The content hash is independent of line endings and locale; candidate revision remains a separate user-facing identifier.
+
+Workers do not inherit document import maps. The build copies the two existing snow/grass worker dependency graphs into js/generated-workers and rewrites their imports to the same build token. Edit original source files, never generated copies. runtime-worker-url.mjs selects these copies for versioned game clients and original sources for unversioned standalone labs/Node tests. Worker dependencies requiring asset-relative fetch/import.meta are rejected until explicit relocation support is added.
+
+After source edits, run `node scripts/build-runtime-versions.mjs --revision <nextCandidateRevision>`, then `node scripts/build-runtime-versions.mjs --check`. Commit index.html, js/runtime-version-manifest.json and generated workers with the source change. CI rejects stale outputs. New imports should use ordinary relative paths; existing historical aliases are retained for compatibility. Published release metadata is not advanced by this command. This covers the main index game, not independent lab HTML pages or non-JavaScript assets. Deployment should revalidate HTML and publish generated outputs together with source files; this is cache invalidation, not atomic deployment or retained immutable release snapshots.
+
+Validation includes deep-leaf invalidation, canonical alias identity, worker dependencies, subpath URLs, line-ending stability and a real browser immutable-cache test: unchanged reload requests zero JS files, then a leaf-only edit updates main-thread and worker values without clearing cache. Full combat regressions and actual combat/flail startup remain separate checks.
+
+Validation result (29 November 2026): 271/271 combat regressions passed; loader and CI guards passed; isolated Chrome warm-cache and production combat/flail startup checks passed. Local R238C475; no push or publication.
+
+### R238C476: intermittent Quick Command freeze investigation
+
+Preserved Firefox R238C475 session 1795956160860-cqhs7v: Carl completed (2,0) -> (3,0) in 632 ms, then the last delivered snapshot began quick-target at 31,715 ms. No exception or worker failure was delivered. The ordinary receiver sender is throttled to 500 ms and suppresses sends while busy; absence of a nested pathfinding start is not proof it never began. Original indefinite freeze remains unconfirmed.
+
+Local-only checkpoint beacons now identify filtering, candidate IDs/positions, target reach/path, path search progress, reconstruction, completion and Quick return. Progress is sampled every 256 nodes and at least 250 ms apart. The separate /checkpoint receiver stores the last 64 ordered records for each of eight sessions under diagnostics/checkpoints; ordinary full snapshots remain separate. Payloads are capped at 8 KiB and delivery is best effort. No timers, waits, path rules or rendering changes were introduced. The existing receiver must be restarted after receiver edits (done for this local pass).
+
+check-combat-freeze-checkpoints.cjs proves a checkpoint reaches disk during a controlled three-second browser main-thread block, then exercises production Quick choices across water positions x=0 through 6. Isolated Chrome passed (2-39 ms per selection); the prior all-targets-unreachable stress probe took 467-523 ms with the water cache. These are not a reproduction or fix of the reported intermittent Firefox lockup. User must load R238C476 for new instrumentation; an already-open R238C475 page cannot acquire it automatically.
+
+### R238C477: generated-worker output ownership
+
+The runtime builder removes obsolete worker copies when dependencies leave the worker graph. Cleanup is confined to regular .mjs files bearing the generator ownership header in js/generated-workers; source files are preserved. An unowned orphan or symbolic-link output directory fails the build rather than being removed. The --check/CI path detects obsolete outputs without mutating them. Tests cover graph shrinkage, original-source preservation and refusal to delete handwritten files. Focused generator, warm-cache browser, loader and CI checks passed. Freeze checkpoints remain enabled; the intermittent crossing freeze remains unresolved. Local only.
+
+Next architectural work remains explicit shared GPU asset lifetime/budgets and cancellable path search. These require separate ownership and behavior tests; generated module versioning is complete for the main game scope.
+
+### R238C478: shared direct-unit GPU resource ownership
+
+combat-shared-resource-owner.mjs owns reference counts for direct-unit geometry, shadow geometry, materials and textures. Each tracked mesh leases each resource once, even when it occurs in several material slots. Finalizing one mesh cannot dispose a resource retained by another tracked mesh. Texture borrowers retain lifetime without acquiring disposal ownership; exclusively external textures are never disposed by this owner. Release is idempotent and the finalizer token never references its target mesh. Restored poses, captured poses and corpse snow shells use the same owner.
+
+This corrects per-mesh disposal of shared resources. Production release still follows mesh finalization; the explicit release API is provided and tested but is not called on appearance-cache eviction because cached frames, current units and corpses can share those assets. This is not a deterministic GPU memory budget or a fix for the intermittent crossing freeze. No gameplay, visual policy or cache capacity changes.
+
+Validation: 272/272 combat regressions passed; real Chrome combat startup with the prepared Orc/flail graph passed. R238C478 remains local and unpublished.
+
+### R238C479: deterministic parsed-source cleanup and memory budget
+
+combat-model-source.mjs now uses combat-budgeted-asset-cache.mjs: at most eight unused/retained source entries within a 128 MiB estimated payload budget. Each pending/active clone operation acquires a source lease; leased sources can temporarily exceed the budget and are never evicted. Releasing the last lease immediately trims least-recent unused entries. Oversized sources are usable during cloning but are not retained afterward. Failed loads are removed and retryable. clearUnusedCombatModelSources explicitly releases ready, unleased cache entries; combatModelSourceCacheStats reports limits, leases, estimated bytes and automatic eviction count.
+
+Model clones no longer return source parser or shadow-pack references. Their public result contains their independent scene/scenes and cloned animations. This prevents the clone result itself retaining the original loader graph after cache eviction. Geometry, material and texture disposal is deduplicated. Decoded images are never closed: clone textures may still share those pixels.
+
+Accounting includes unique geometry backing buffers, morph attributes, texture pixel payload estimates, animation tracks and shadow numeric arrays. It is not total JS heap or measured VRAM and excludes parser/object overhead and driver allocations. The budget covers the parsed source cache only; it does not cap active appearance rigs, corpse resources, GPU render targets or all application memory. Deterministic disposal of those requires their own leases and remains separate work.
+
+Validation: isolated Chrome combat/source-clear check passed, removing eight source-cache entries (112,084,358 estimated bytes) while live cloned equipment received zero disposal events and combat drew without page errors. Focused tests cover leased sources, shared concurrent loads, byte/count budgets, LRU, explicit clear, oversized sources, failure/retry, deduplicated estimates and disposal.
+
+### R238C480: Quick Command no-progress loop
+
+Captured Firefox R238C479 session 1795957602948-v6cfy0 has successful quick-complete/path results repeatedly at Carl (3,0), reaching checkpoint sequence 6314 by 48,376 ms after the last completed move at 46,871 ms. This disproves the earlier inference that target selection itself never returns. Full snapshots were starved while the independent checkpoint requests still arrived. Evidence is preserved under diagnostics/preserved-water-freeze/20261129-080801.
+
+runQuickCommandPlayerTurn awaited tryPlayerMove but did not check whether the unit advanced. Movement rejection returns an already-resolved promise; the retry chain can indefinitely starve browser tasks. A fractional water step exceeding the remaining move allowance reproduces this with the production functions. Other rejection gates can trigger the same defect; the captured session does not record the exact rejection reason.
+
+The Quick turn now ends once when movement returns with unchanged coordinates, after checking existing cancellation/turn guards. A quick-no-progress checkpoint captures movement budget and position. Valid movements retain continuous timing. Regression tests execute actual tryPlayerMove for insufficient fractional water movement, occupied destinations and active reactions, and retain the existing successful Carl/friendly-MOB movement-chain checks.

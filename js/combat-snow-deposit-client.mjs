@@ -1,9 +1,10 @@
+import {runtimeWorkerUrl} from './runtime-worker-url.mjs';
 // One batch in flight. The render loop never waits for the worker.
 export function createSnowDepositClient({enabled=true,wake=()=>{},WorkerClass=globalThis.Worker,now=()=>performance.now()}={}){
  let worker=null,job=null,result=null,synced=-1,closed=false;
  const stats={name:'Snow deposition',state:'unavailable',jobs:0,computeMs:0,roundTripMs:0,applyMs:0,discarded:0,pendingGrains:0,meltMs:0,meltOperations:0,error:null};
  const registry=globalThis.adventurePartyWorkerPerformance??=new Set();
- if(enabled&&WorkerClass){try{worker=new WorkerClass(new URL('./combat-snow-deposit-worker.mjs',import.meta.url),{type:'module',name:'Combat snow deposition'});stats.state='idle';registry.add(stats);}catch(error){stats.error=String(error);}}
+ if(enabled&&WorkerClass){try{worker=new WorkerClass(runtimeWorkerUrl('./combat-snow-deposit-worker.mjs',import.meta.url),{type:'module',name:'Combat snow deposition'});stats.state='idle';registry.add(stats);}catch(error){stats.error=String(error);}}
  const fail=error=>{stats.error=String(error);stats.state='fallback';worker?.terminate();worker=null;result={error:stats.error};wake();};
  if(worker){worker.onerror=e=>{e.preventDefault?.();fail(e.message);};worker.onmessage=({data})=>{if(closed||!job)return;if(data.error){fail(data.error);return;}result=data;stats.computeMs=data.computeMs;stats.meltMs=data.meltMs||0;stats.fieldUploadBytes=data.field?.data.byteLength||0;stats.meltOperations+=job.melts.length;stats.roundTripMs=now()-job.started;stats.jobs++;stats.state='ready';wake();};}
  return {stats,get available(){return !!worker;},get busy(){return !!job;},

@@ -28,6 +28,7 @@ jobs:
 
       - name: Run combat and Workshop regressions
         run: |
+          node scripts/build-runtime-versions.mjs --check
           node scripts/test-validation-workflow.mjs
           node scripts/run-combat-regressions.mjs
 

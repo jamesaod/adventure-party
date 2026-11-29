@@ -83,7 +83,9 @@ assert.ok(game.includes('unit.dynamicAppearanceSpriteSetId=spriteSetId'));
 
 
 assert.ok(index.includes('<script type="importmap">'));
-assert.ok(index.includes('"three": "./assets/vendor/three/three.module.min.js"'));
+const runtimeMap=JSON.parse(index.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
+assert.match(runtimeMap.three,/^\.\/assets\/vendor\/three\/three\.module\.min\.js\?build=[a-f0-9]{20}$/);
+assert.equal(runtimeMap.three,runtimeMap['./assets/vendor/three/three.module.min.js']);
 console.log('PASS captured-pose combat generation, upright runtime frames, weapon/shield refresh and Studio QA integration');
 
 // Wind Up must survive source-capture recipe building, runtime offscreen

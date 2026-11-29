@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {runtimeBuild,writeRuntimeBuild,obsoleteWorkerOutputs} from './build-runtime-versions.mjs';
+import {runtimeWorkerUrl} from '../js/runtime-worker-url.mjs';
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ap-version-test-'));
+const write=(p,s)=>{fs.mkdirSync(path.dirname(path.join(dir,p)),{recursive:true});fs.writeFileSync(path.join(dir,p),s);};
+try{
+ write('index.html','<script type="importmap">{"imports":{}}</script><script type="module" src="js/main.mjs?v=old"></script>');
+ write('js/main.mjs',"import './parent.mjs?v=old'; import './parent.mjs?v=other';");
+ write('js/parent.mjs',"export {value} from './leaf.mjs';\n");write('js/leaf.mjs','export const value=1;');
+ write('js/task-worker.mjs',"import {value} from './leaf.mjs'; postMessage(value);");
+ const options={workerEntries:['js/task-worker.mjs']},first=writeRuntimeBuild(dir,options),again=runtimeBuild(dir,options);
+ assert.equal(first.version,again.version,'Build is idempotent');assert.deepEqual([...first.generated],[...again.generated]);
+ write('js/parent.mjs',"export {value} from './leaf.mjs';\r\n");assert.equal(runtimeBuild(dir,options).version,first.version,'Windows/Unix source line endings have identical versions');
+ const map=JSON.parse(first.generated.get('index.html').match(/importmap">([\s\S]*?)<\/script>/)[1]).imports;
+ assert.equal(map['./js/parent.mjs?v=old'],map['./js/parent.mjs?v=other'],'Historical aliases share one module identity');
+ assert.match(first.generated.get('js/generated-workers/task-worker.mjs'),new RegExp('leaf.mjs\\?build='+first.version));
+ write('js/leaf.mjs','export const value=2;');const second=runtimeBuild(dir,options);assert.notEqual(first.version,second.version,'Deep leaf invalidates parent and entry graph');
+ assert(second.generated.get('index.html').includes('js/main.mjs?build='+second.version));
+ assert.equal(runtimeWorkerUrl('./task-worker.mjs','https://game.test/candidate/js/client.mjs?build='+second.version).href,'https://game.test/candidate/js/generated-workers/task-worker.mjs?build='+second.version);
+ assert.equal(runtimeWorkerUrl('./task-worker.mjs','https://game.test/js/client.mjs').href,'https://game.test/js/task-worker.mjs');
+ write('js/leaf.mjs',"export const value=fetch('./data.json');");assert.throws(()=>runtimeBuild(dir,options),/explicit asset relocation/);
+ write('js/task-worker.mjs','postMessage(3);');
+ const reduced=runtimeBuild(dir,options);
+ assert.deepEqual(obsoleteWorkerOutputs(dir,reduced),['js/generated-workers/leaf.mjs']);
+ writeRuntimeBuild(dir,options);
+ assert(!fs.existsSync(path.join(dir,'js/generated-workers/leaf.mjs')),'Removed worker dependency copy is deleted');
+ assert(fs.existsSync(path.join(dir,'js/leaf.mjs')),'Original source is preserved');
+ assert.deepEqual(obsoleteWorkerOutputs(dir,runtimeBuild(dir,options)),[]);
+ write('js/generated-workers/handwritten.mjs','// User-authored file');
+ assert.throws(()=>writeRuntimeBuild(dir,options),/Unowned file/);
+ assert.equal(fs.readFileSync(path.join(dir,'js/generated-workers/handwritten.mjs'),'utf8'),'// User-authored file');
+ console.log('PASS graph invalidation, deterministic generation, historical alias identity, versioned worker dependencies, subpath deployment and unsupported worker assets');
+}finally{const target=path.resolve(dir);if(!target.startsWith(path.resolve(os.tmpdir())+path.sep)||!path.basename(target).startsWith('ap-version-test-'))throw Error('Unsafe test cleanup');fs.rmSync(target,{recursive:true,force:true});}

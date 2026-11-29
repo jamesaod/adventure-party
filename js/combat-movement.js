@@ -548,6 +548,9 @@ function passableForPath(x,y,mover,target){
 }
 
 function searchRotatingFootprintPath(mover,start,{goal=null,score=null,maxSteps=Infinity}={}){
+  const checkpoint=(stage,detail={})=>globalThis.adventurePartyDiagnostics?.checkpoint?.(stage,{unit:mover?.id,...detail});
+  let checkpointAt=Date.now();
+  checkpoint('path-search-start',{x:start.x,y:start.y,maxSteps:Number.isFinite(maxSteps)?maxSteps:null});
   const rotates=unitFootprintDefinition(mover).rotates;
   const first={x:start.x,y:start.y,facingHex:facingDirectionIndex(mover),steps:0};
   const nodeKey=node=>`${node.x},${node.y},${node.facingHex}`;
@@ -558,6 +561,7 @@ function searchRotatingFootprintPath(mover,start,{goal=null,score=null,maxSteps=
   let bestScore=score ? score({...mover,...first}) : Infinity;
   let value=null;
   for(let cursor=0;cursor<queue.length && cursor<24000;cursor++){
+    if(cursor%256===0&&Date.now()-checkpointAt>=250){checkpointAt=Date.now();checkpoint('path-search-progress',{expanded:cursor,queued:queue.length,seen:seen.size});}
     let bestIndex=cursor;for(let j=cursor+1;j<queue.length;j++)if(queue[j].steps<queue[bestIndex].steps)bestIndex=j;[queue[cursor],queue[bestIndex]]=[queue[bestIndex],queue[cursor]];
     const current=queue[cursor];
     const proxy={...mover,...current};
@@ -578,10 +582,12 @@ function searchRotatingFootprintPath(mover,start,{goal=null,score=null,maxSteps=
       queue.push(next);
     }
   }
+  checkpoint('path-reconstruct',{queued:queue.length,seen:seen.size,x:best.x,y:best.y,cost:best.steps});
   const path=[];
   for(let current=best;current;current=parents.get(nodeKey(current))){
     path.push({x:current.x,y:current.y,facingHex:current.facingHex});
   }
+  checkpoint('path-complete',{points:path.length});
   return {path:path.reverse(),value};
 }
 

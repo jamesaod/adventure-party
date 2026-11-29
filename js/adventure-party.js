@@ -14926,6 +14926,8 @@ function cancelAllQuickCommands(reason=""){
 
 
 function chooseQuickCommandTarget(player){
+  const checkpoint=(stage,detail={})=>globalThis.adventurePartyDiagnostics?.checkpoint?.(stage,{unit:player?.id,x:player?.x,y:player?.y,...detail});
+  checkpoint('quick-filter');
   return withCombatWaterQueryCache(()=>{
   const enemies=activeEnemies()
     .filter(target=>unitVisibleToObserver(player,target))
@@ -14936,14 +14938,18 @@ function chooseQuickCommandTarget(player){
       a.id.localeCompare(b.id)
     );
 
+  checkpoint('quick-candidates',{targets:enemies.map(t=>({id:t.id,x:t.x,y:t.y}))});
   if(!enemies.length) return {target:null,path:null};
 
   for(const target of enemies){
+    checkpoint('quick-target-reach',{target:target.id});
     if(canMeleeReach(player,target)){
       return {target,path:[{x:player.x,y:player.y}]};
     }
 
+    checkpoint('quick-target-path',{target:target.id});
     const path=pathToAdjacent(player,target,player);
+    checkpoint('quick-target-path-end',{target:target.id,points:path?.length||0});
     if(path && path.length>1){
       return {target,path};
     }
@@ -15065,7 +15071,7 @@ async function runQuickCommandPlayerTurn(token=quickCommandGeneration){
         break;
       }
 
-      const next=choice.path[1];
+      const next=choice.path[1],fromX=p.x,fromY=p.y;
       await tryPlayerMove(next.x-p.x,next.y-p.y,{continuous:true});
 
       if(
@@ -15075,6 +15081,13 @@ async function runQuickCommandPlayerTurn(token=quickCommandGeneration){
         game.active!==p.id
       ) break;
 
+      // Rejected moves resolve immediately. Retrying them in this async loop
+      // starves browser tasks indefinitely instead of advancing the movement clock.
+      if(p.x===fromX && p.y===fromY){
+        globalThis.adventurePartyDiagnostics?.checkpoint?.('quick-no-progress',{unit:p.id,x:p.x,y:p.y,turnMoves:p.turnMoves,move:p.move,fullMove:p.fullMove});
+        if(p.alive)playerDone();
+        break;
+      }
       // The shared movement clock provides pacing; do not hold at hex centers.
     }
   }finally{

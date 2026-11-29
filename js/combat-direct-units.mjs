@@ -1,3 +1,4 @@
+import {createSharedResourceOwner} from './combat-shared-resource-owner.mjs';
 import {presentationOwnerFor} from './combat-presentation-owner.mjs';
 import {captureUnitPresentation} from './combat-unit-presentation.mjs';
 import {usesDirectionalUnitSun,unitSunDirection} from './combat-giant-sun.mjs';
@@ -24,10 +25,12 @@ import * as THREE from '../assets/vendor/three/three.module.min.js';
 // appearance. Images remain the bridge to existing pose/equipment selection.
 const frames=new WeakMap();
 const snowGroundMatrix=new THREE.Matrix4();
-const resources=new Set();
-const finalizer=typeof FinalizationRegistry==='function'?new FinalizationRegistry(resource=>{
-  const shadow=shadowGeometryFor(resource.geometry);if(shadow!==resource.geometry)shadow.dispose();resource.geometry.dispose();for(const material of resource.materials){if(!resource.sharedTextures)for(const value of Object.values(material))if(value?.isTexture)value.dispose();material.dispose();}resources.delete(resource);
-}):null;
+const resourceOwner=createSharedResourceOwner();
+function trackDirectResources(mesh,{geometry,materials,sharedTextures=false}){
+ const textures=new Set(materials.flatMap(m=>Object.values(m).filter(v=>v?.isTexture)));
+ const owned=[geometry,shadowGeometryFor(geometry),...materials];
+ resourceOwner.track(mesh,{owned:sharedTextures?owned:[...owned,...textures],borrowed:sharedTextures?[...textures]:[]});
+}
 
 export function isShieldSurface(object){for(let node=object;node;node=node.parent)if(node.userData?.studioShield||node.userData?.combatShieldSurface||/shield/i.test(node.name||''))return true;return false;}
 export function prepareDirectMaterial(m){
@@ -48,7 +51,7 @@ export function prepareDirectMaterial(m){
   m.customProgramCacheKey=()=>'direct-unit-lighting-389-tone1-'+!!m.userData.combatShieldSurface+'|'+!!m.userData.workshopModelAppearance;
   m.userData.baseColor=m.color.clone();m.userData.baseOpacity=m.opacity;installUnitSnowOcclusion(m);
 }
-export function restoreDirectMaterials(root){root.traverse(object=>{if(!object.isMesh)return;object.frustumCulled=false;const materials=[object.material].flat();for(const m of materials){if(isShieldSurface(object))m.userData.combatShieldSurface=true;prepareDirectMaterial(m);}const resource={geometry:object.geometry,materials};resources.add(resource);finalizer?.register(object,resource);});}
+export function restoreDirectMaterials(root){root.traverse(object=>{if(!object.isMesh)return;object.frustumCulled=false;const materials=[object.material].flat();for(const m of materials){if(isShieldSurface(object))m.userData.combatShieldSurface=true;prepareDirectMaterial(m);}const resource={geometry:object.geometry,materials};trackDirectResources(object,resource);});}
 export function captureDirectUnit(root,camera,{shareTextures=false}={}){
   const copyTexture=t=>t?(shareTextures?t:t.clone()):null;
   const started=performance.now(),group=new THREE.Group(),inverse=new THREE.Matrix4();
@@ -83,9 +86,7 @@ export function captureDirectUnit(root,camera,{shareTextures=false}={}){
     });
     const mesh=new THREE.Mesh(geometry,Array.isArray(object.material)?materials:materials[0]);
     mesh.userData.embeddedArrow=!!object.userData.embeddedArrow;mesh.userData.combatShieldSurface=isShieldSurface(object);mesh.frustumCulled=false;group.add(mesh);triangles+=(geometry.index?.count||position.count)/3;
-    const resource={geometry,materials,sharedTextures:shareTextures};resources.add(resource);
-    // The token holds resources, never the mesh itself.
-    finalizer?.register(mesh,resource);
+    const resource={geometry,materials,sharedTextures:shareTextures};trackDirectResources(mesh,resource);
   });
   camera.updateMatrixWorld(true);
   return {group,camera:camera.clone(),triangles,preparationMs:performance.now()-started};
@@ -176,7 +177,7 @@ function executeDirectUnitCommand(command,renderer,view){
     setCorpseSnowWater(asset.corpseSnow,options.stream?.water||0);
     if(asset.corpseSnow?.value>0&&!asset.corpseSnowPrepared){
       perf.measure('corpseSnowBake',()=>prepareCorpseSnow(asset.group,options.entity,asset.corpseSnow));asset.corpseSnowPrepared=true;
-      asset.group.traverse(mesh=>{if(!mesh.userData.corpseSnowShell)return;const resource={geometry:mesh.geometry,materials:[mesh.material],sharedTextures:true};resources.add(resource);finalizer?.register(mesh,resource);});
+      asset.group.traverse(mesh=>{if(!mesh.userData.corpseSnowShell)return;const resource={geometry:mesh.geometry,materials:[mesh.material],sharedTextures:true};trackDirectResources(mesh,resource);});
     }
     if(asset.corpseSnowPrepared)updateCorpseSnowMap(asset.corpseSnow);
     const camera=asset.drawCamera||(asset.drawCamera=asset.camera.clone()),original=asset.camera;
