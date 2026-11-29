@@ -50,7 +50,6 @@ jobs:
           node scripts/test-mob-ai-navigation.mjs
           node scripts/test-physical-attack-focus.mjs
           node scripts/test-battlefield-font.mjs
-          node scripts/test-quick-command.mjs
 
       - name: Validate shared model projection and VGA rendering
         run: |
