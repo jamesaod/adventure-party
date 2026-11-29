@@ -15,3 +15,7 @@ Replaces the fringe-colored line with 50% RGB darkening at full line coverage, a
 ## R238C468: cached flail API compatibility
 
 Refreshes the equipment-to-flail module version and gives the combat flail preparer a versioned direct visual import. If an older loaded equipment module supplies a visual missing restoreChain/showFlexible, rebuild only that visual on the existing fitted weapon before material registration. This preserves the revised behavior instead of skipping it. Browser regression supplies the old API intentionally and verifies production Orc loading, attached death settling and living restoration.
+
+## R238C469: refresh the actual game entry dependency
+
+Direct receiver evidence from Firefox session 1795951451003-m3q8bh showed build R238C468 executing combat-workshop-unit?v=spell-poses1 and combat-flail?v=death-settle466. The previously fixed child module was never reached. adventure-party.js now imports combat-prepared-assets?v=R238C469, bypassing the stale parent. Production browser regression blocks all three obsolete URLs and requires the new prepared-assets/flail request chain. Versioning only a child import is insufficient if its parent remains cached.
