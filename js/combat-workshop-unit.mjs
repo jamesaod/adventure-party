@@ -2,7 +2,7 @@ import {loadBrowserFrameImage} from './combat-frame-handle.mjs';
 import {createWorkshopTrackBinder} from './workshop-track-binding.mjs';
 import {createRangedAim,rangedAimWeight} from './combat-ranged-aim.mjs';
 import {isIdleSlot,isMoveSlot,canonicalWeaponProfile} from './workshop-action-slots.mjs';
-import {prepareCombatFlail} from './combat-flail.mjs?v=death-release465';
+import {prepareCombatFlail} from './combat-flail.mjs?v=death-settle466';
 import {setModelAppearance} from './workshop-model-appearance.mjs';
 import {giantSettleProgress} from './giant-corpse-settle.mjs';
 import {savedFit} from './mob-workshop-fit-store.mjs?v=R238C306';

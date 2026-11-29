@@ -56,8 +56,8 @@ export function installUnitSnowOcclusion(material){
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
    float waterPixel=max(.000001,length(vec2(dFdx(unitWaterSignedDepth),dFdy(unitWaterSignedDepth))));
    float waterCoverage=smoothstep(-waterPixel*.5,waterPixel*.5,unitWaterSignedDepth);
-   float unitWaterVisibility=mix(1.,.8*exp(-1.8*unitSubmergedDepth),waterCoverage);
-   float unitWaterTint=waterCoverage*(1.-.8*exp(-1.4*unitSubmergedDepth));
+   float unitWaterVisibility=mix(1.,.6*exp(-1.8*unitSubmergedDepth),waterCoverage);
+   float unitWaterTint=waterCoverage*(1.-.6*exp(-1.4*unitSubmergedDepth));
    float unitWaterLuma=dot(outgoingLight,vec3(.2126,.7152,.0722));
    outgoingLight=mix(outgoingLight,vec3(unitWaterLuma),unitWaterTint*.4);
    outgoingLight*=mix(vec3(1.),vec3(.62,.82,.92),unitWaterTint)*exp(-.65*unitSubmergedDepth);
@@ -79,7 +79,7 @@ export function installUnitSnowOcclusion(material){
    #endif
   `);
  };
- material.customProgramCacheKey=()=>priorKey+'|snow-burial-water-depth-fringe-7';
+ material.customProgramCacheKey=()=>priorKey+'|snow-burial-water-depth-fringe-8';
  return uniforms;
 }
 export function bindUnitSnowOcclusion(material,surface,matrix,modelUnitsPerMetre,enabled,waterDepth=0,waterSurface=null,bedDepth=0,waterlinePixels=0){

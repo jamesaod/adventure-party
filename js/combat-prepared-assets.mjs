@@ -67,7 +67,7 @@ export async function hydratePreparedAsset(pack){
   return {manifest:pack.manifest,images,runtimeImages,sourceUrls:pack.sources};
 }
 export async function loadPreparedCombatUnit(recipe,{onProgress}={}){
-  if(recipe.renderSettings?.workshopUnit){const {loadWorkshopCombatUnit}=await import('./combat-workshop-unit.mjs?v=corpse-refinements465');return loadWorkshopCombatUnit(recipe,{onProgress});}
+  if(recipe.renderSettings?.workshopUnit){const {loadWorkshopCombatUnit}=await import('./combat-workshop-unit.mjs?v=corpse-refinements466');return loadWorkshopCombatUnit(recipe,{onProgress});}
   const key=preparedAssetKey(recipe);onProgress?.({step:'Loading prepared 3D model',reason:'Reading saved geometry and shadow meshes; no sprite generation or simplification.'});
   const started=performance.now();
   let pack=null;
