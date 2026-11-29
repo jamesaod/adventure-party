@@ -18,3 +18,7 @@ Combat Workshop assets opt into resolving all known action-slot assignments once
 Validation: 262/262 combat regressions passed. New parity coverage compares every action slot across living/dead actors, five weapon types, walking and held poses at multiple timestamps; checks invalid-assignment fallback, live edits and asset reload. Prepared selection performs zero clip validation reads during repeated movement selection. Isolated 50,000-selection measurements: live 27–33 ms, prepared 8.7–9.6 ms. This is selector-only evidence, not an overall FPS claim.
 
 Pushed baseline: 9c3ba5d on codex/development-snapshot-nov22, verified on remote. Proton recovery folder updated with 17 changed files, SHA-256 checked, and full-history bundle verified; cloud sync unverified. R238C464 performance work is a separate local checkpoint.
+
+## R238C470: tree image placement during panning
+
+A production browser probe found unchanged full tree image keys despite changed unrounded screen bounds during subpixel panning. The retained key included the rounded/clipped framebuffer crop but omitted the exact tree center and scale. Those three values now join the tree key, so movement cannot reuse artwork rendered at a different position inside an identical crop. Stationary image reuse remains enabled. This establishes a source of small stick/snap motion; it does not prove the entire reported intermittent jump has been reproduced. Browser regression: scripts/check-combat-tree-pan-cache.cjs.
