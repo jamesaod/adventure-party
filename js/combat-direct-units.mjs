@@ -9,7 +9,7 @@ import {settledModelCrop} from './combat-settled-model-crop.mjs';
 import {giantDustAge,renderGiantDust} from './combat-giant-dust.mjs';
 import {corpseGroundBlend,corpseGroundPoint,cacheCorpseWaterline,cacheStandingWaterline,clearUnitWaterline,standingWaterlineEligible} from './combat-corpse-waterline.mjs?v=standing-fringe1';
 import {lightingProfile,LIGHTING_GLSL,bindLightingProfile} from './combat-lighting-profile.mjs';
-import {installUnitSnowOcclusion,bindUnitSnowOcclusion,unitSnowGroundMatrix} from './combat-unit-snow-occlusion.mjs?v=waterline466';
+import {installUnitSnowOcclusion,bindUnitSnowOcclusion,unitSnowGroundMatrix} from './combat-unit-snow-occlusion.mjs?v=waterline467';
 import {arrowScaleForFrame} from './arrow-visual-profile.mjs?v=R238C305';
 import {hasFlamingSword} from './combat-weapon-flame.mjs?v=R238C299';
 import {sampleSnowFootfalls,pressCorpseIntoSnow} from './combat-snow-footprints.mjs?v=giant-snow1';

@@ -65,7 +65,7 @@ export function installUnitSnowOcclusion(material){
    float lineDistance=abs(unitWaterSignedDepth)/waterPixel;
    float lineHalf=unitWaterlinePixels*.5;
    float waterline=clamp(lineHalf+.5-lineDistance,0.,1.)-clamp(-lineHalf+.5-lineDistance,0.,1.);
-   outgoingLight=mix(outgoingLight,vec3(.48,.53,.50),waterline);
+   // Apply neutral darkening after tone mapping and output conversion below.
    diffuseColor.a*=unitWaterVisibility;
    #include <opaque_fragment>
    #ifdef OPAQUE
@@ -77,9 +77,10 @@ export function installUnitSnowOcclusion(material){
      gl_FragColor.rgb*=unitWaterVisibility;
     #endif
    #endif
+   gl_FragColor.rgb*=1.-.5*waterline;
   `);
  };
- material.customProgramCacheKey=()=>priorKey+'|snow-burial-water-depth-fringe-8';
+ material.customProgramCacheKey=()=>priorKey+'|snow-burial-water-depth-dark-line-9';
  return uniforms;
 }
 export function bindUnitSnowOcclusion(material,surface,matrix,modelUnitsPerMetre,enabled,waterDepth=0,waterSurface=null,bedDepth=0,waterlinePixels=0){
