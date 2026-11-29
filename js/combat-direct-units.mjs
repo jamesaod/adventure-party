@@ -9,7 +9,7 @@ import {settledModelCrop} from './combat-settled-model-crop.mjs';
 import {giantDustAge,renderGiantDust} from './combat-giant-dust.mjs';
 import {corpseGroundBlend,corpseGroundPoint,cacheCorpseWaterline,cacheStandingWaterline,clearUnitWaterline,standingWaterlineEligible} from './combat-corpse-waterline.mjs?v=standing-fringe1';
 import {lightingProfile,LIGHTING_GLSL,bindLightingProfile} from './combat-lighting-profile.mjs';
-import {installUnitSnowOcclusion,bindUnitSnowOcclusion,unitSnowGroundMatrix} from './combat-unit-snow-occlusion.mjs?v=natural-ac1';
+import {installUnitSnowOcclusion,bindUnitSnowOcclusion,unitSnowGroundMatrix} from './combat-unit-snow-occlusion.mjs?v=waterline465';
 import {arrowScaleForFrame} from './arrow-visual-profile.mjs?v=R238C305';
 import {hasFlamingSword} from './combat-weapon-flame.mjs?v=R238C299';
 import {sampleSnowFootfalls,pressCorpseIntoSnow} from './combat-snow-footprints.mjs?v=giant-snow1';
@@ -224,7 +224,7 @@ function executeDirectUnitCommand(command,renderer,view){
     const snowLight=asset.corpseSnow?.value>0?snowAmbientDisplay((options.snowGroundLight||[0,0,0]).map((v,i)=>v*snowTint[i])):null;
     asset.group.traverse(object=>{if(!object.isMesh)return;for(const m of Array.isArray(object.material)?object.material:[object.material]){
       bindLightingProfile(m,profile);
-      bindUnitSnowOcclusion(m,snowSurface,snowGroundMatrix,factor,!!options.entity&&options.outdoor!==false,options.stream?.water||0,gpu.unitWaterSurface,options.stream?.depth||0);
+      bindUnitSnowOcclusion(m,snowSurface,snowGroundMatrix,factor,!!options.entity&&options.outdoor!==false,options.stream?.water||0,gpu.unitWaterSurface,options.stream?.depth||0,options.entity?.alive===false ? .5*(renderer.getRenderTarget()?.width||view.crop?.width||view.width)/(view.crop?.width||view.width):0);
       if(m.userData.corpseSnowMetres)m.userData.corpseSnowMetres.value=factor;
       if(snowLight&&m.userData.corpseSnowGroundDisplay)m.userData.corpseSnowGroundDisplay.value.copy(snowLight);
       m.color.copy(m.userData.baseColor);if(options.entity?.fireDeath&&!options.entity.alive)m.color.multiplyScalar(.045);m.userData.saturation.value=options.entity?.fireDeath&&!options.entity.alive?0:saturation;

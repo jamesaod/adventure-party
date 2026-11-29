@@ -2,7 +2,7 @@ import {loadBrowserFrameImage} from './combat-frame-handle.mjs';
 import {createWorkshopTrackBinder} from './workshop-track-binding.mjs';
 import {createRangedAim,rangedAimWeight} from './combat-ranged-aim.mjs';
 import {isIdleSlot,isMoveSlot,canonicalWeaponProfile} from './workshop-action-slots.mjs';
-import {prepareCombatFlail} from './combat-flail.mjs?v=loop1';
+import {prepareCombatFlail} from './combat-flail.mjs?v=death-release465';
 import {setModelAppearance} from './workshop-model-appearance.mjs';
 import {giantSettleProgress} from './giant-corpse-settle.mjs';
 import {savedFit} from './mob-workshop-fit-store.mjs?v=R238C306';
@@ -79,14 +79,14 @@ export async function loadWorkshopCombatUnit(recipe,{onProgress,createFrameImage
    const shareIdle=isIdleSlot(selected.slot)&&!selected.animating&&!treeHauler&&!flail&&aimKey===0;
    if(shared.settle!==settle||(!shareIdle&&shared.entity!==entity)||shared.aimKey!==aimKey||shared.gripSlot!==selected.slot||shared.held!==entity?.carriedTreeLog||shared.key!==selected.key||shared.ammo!==entity?.missileAmmoQuantity||shared.arrowScale!==arrowScale){
       perf.count('workshopPoseEvaluations');
-    rangedAim.restore();treeHauler?.restore();hand.restore();mixer.stopAllAction();grounding.reset();
+    flail?.restore();rangedAim.restore();treeHauler?.restore();hand.restore();mixer.stopAllAction();grounding.reset();
     if(selected.assignment){const action=actions.get(selected.assignment.clipId);action.reset();action.setLoop(THREE.LoopOnce,1);action.clampWhenFinished=true;action.play();mixer.setTime(selected.time);}
     if(isMoveSlot(selected.slot)||selected.slot==='tree-action')grounding.apply();
     if(selected.slot==='death')grounding.applyCorpse(settle,(entity?.repositoryMobId==='hill-giant'||entity?.type==='mob:hill-giant')?'back':null);
     if(selected.slot!=='tree-action')hand.apply(draft.equipment.primaryHandPose);group.updateMatrixWorld(true);
     treeHauler?.constrain(entity,selected.slot);
     rangedAim.apply(entity,now,selected.slot);
-    flail?.sample(selected);
+    flail?.sample(selected,entity);
     equipment.attachment?.setBowState(bowArrowStateAt(selected.assignment,selected.time,entity?.missileAmmoQuantity),arrowScale);
     shared.settle=settle;shared.aimKey=aimKey;shared.gripSlot=selected.slot;shared.held=entity?.carriedTreeLog;shared.key=selected.key;shared.entity=entity;shared.ammo=entity?.missileAmmoQuantity;shared.arrowScale=arrowScale;
    }

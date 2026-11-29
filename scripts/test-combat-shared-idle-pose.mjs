@@ -25,6 +25,6 @@ selected={...selected,slot:'one-handed-swing-move',animating:true};
 let previous=evaluations;for(const unit of units)sample(unit,.5,100,1);assert.equal(evaluations-previous,40,'Moving units remain entity-specific');
 selected={...selected,slot:'death',animating:false};previous=evaluations;for(const unit of units)sample(unit,undefined,100,1);assert.equal(evaluations-previous,40,'Corpses remain entity-specific');
 selected={...selected,slot:'unarmed-idle'};
-context.flail={sample(){}};previous=evaluations;for(const unit of units)sample(unit,undefined,100,1);assert.equal(evaluations-previous,40,'Flail contacts remain entity-specific');
+context.flail={restore(){},sample(){}};previous=evaluations;for(const unit of units)sample(unit,undefined,100,1);assert.equal(evaluations-previous,40,'Flail contacts remain entity-specific');
 context.flail=null;context.treeHauler={update(){},restore(){},constrain(){},select:()=>selected};previous=evaluations;for(const unit of units)sample(unit,undefined,100,1);assert.equal(evaluations-previous,40,'Tree controllers remain entity-specific');
 console.log('PASS production shared-idle sampler: 120 -> 1 mixer evaluations; posed bone equality, ammo/scale/clip invalidation and movement/death/flail/tree isolation');
