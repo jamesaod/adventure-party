@@ -304,3 +304,12 @@ Quick Command tests are discovered by the combat runner, including movement chai
 A startup owns shared-state changes only while its generation and launcher cancellation predicate remain current. Check ownership immediately after every asynchronous preparation/import and before selecting shared tree assets. Capture the new game before awaiting boulder preparation, then verify its identity before initializing obstacles. An obsolete startup must return false without replacing or disposing a newer startup's assets. scripts/test-combat-session-asset-race.mjs reproduces that disposal race using the production initializer and asset cache; scripts/test-combat-runtime.mjs covers all launch routes and existing cancellation behavior.
 
 Remaining audit work: explicit lifetime/reference ownership for temporary registered combat appearances; generated dependency versioning and cached-browser startup coverage; cancellable, responsive path search. These are separate follow-up changes, not completed by this checkpoint.
+
+
+### R238C474: temporary appearance registration ownership
+
+combat-appearance-registry.js owns temporary registry/pose/sprite-metadata references. Combat-generated sets no longer enter the permanent pixel-editor asset array; getPixelEditorAsset retains a temporary lookup for render dimensions and anchors. Authored Studio registrations remain permanent and cannot be demoted by combat reuse.
+
+Pruning runs on registration, appearance assignment and encounter replacement, never per frame. It protects all current units including corpses, selected/default Studio sets, and keeps at most 24 unused temporary registrations. Removed registrations can be recreated from the existing appearance cache. This bounds registry retention independently of the 24-set appearance cache; it is not a byte-based GPU memory budget. Shared GPU assets retain their existing ownership/finalization behavior; no forced texture disposal was added.
+
+Tests: test-combat-appearance-lifetime.mjs exercises production registration with 100 temporary appearances, active corpse/live/default pins, promotion, encounter replacement and re-registration. Existing directional sprite tests include the registry owner and explicit outline/facing/boulder fixture dependencies.

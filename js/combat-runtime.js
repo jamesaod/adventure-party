@@ -46,6 +46,7 @@ async function startCombatSession(scenario,{isCurrent=()=>true}={}){
  if(!current())return false;
  newGame(scenario.condition||'grass',scenario);
  const combat=game;
+ if(typeof pruneTemporaryCombatAppearances==='function')pruneTemporaryCombatAppearances();
  combatGpu?.setStreamScene?.(combatSceneContext?.map);
  initializeFirMovementObstacles();
  await prepareCombatBoulders();if(!current()||game!==combat)return false;initializeCombatBoulders();

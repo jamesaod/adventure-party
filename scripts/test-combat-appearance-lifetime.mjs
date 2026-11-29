@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {extractCombatFunction} from './combat-test-source.mjs';
+const source=fs.readFileSync('js/adventure-party.js','utf8');
+const c={registeredStudioSpriteSets:new Map(),UNIT_POSE_DEFINITIONS:{orc:{}},UNIT_FOOTPRINTS:{single:{id:'single',offsets:[{x:0,y:0}]}},STUDIO_FOOTPRINTS:new Map(),pixelEditorAssets:[],selectedStudioSpriteSetId:null,selectedStudioPlayerSpriteSets:new Map(),defaultStudioPlayerSpriteSets:new Map(),game:{player:{},allies:[],enemies:[]},currentScreen:'combat',draw(){},document:{dispatchEvent(){}},Event,isStudioPlayerSpriteTarget:()=>false,UNIT_DEFAULT_ACTION_POSE_MS:1000};
+vm.createContext(c);vm.runInContext(fs.readFileSync('js/combat-appearance-registry.js','utf8'),c);
+vm.runInContext(extractCombatFunction(source,'registerStudioSpriteSet')+extractCombatFunction(source,'getPixelEditorAsset'),c);
+function register(name,temporary=true){const images={},sourceUrls={},frames={};for(const face of ['E','NE','NW','W','SW','SE']){const file=face+'.png';frames[face]=file;images[file]={complete:true,naturalWidth:32,naturalHeight:32};sourceUrls[file]='test:'+name+file;}return c.registerStudioSpriteSet({temporary,manifest:{id:name,label:name,mobType:'orc',frame:{width:32,height:32,renderWidth:32,renderHeight:32,anchorX:16,anchorY:28},poses:{ready:{frames}},layout:{id:'single'}},images,sourceUrls});}
+const studio=register('authored',false),live=register('live'),corpse=register('corpse');c.game.player.spriteSetId=live;c.game.enemies=[{alive:false,spriteSetId:corpse}];
+for(let i=0;i<60;i++)register('temporary-'+i);
+assert.equal(c.pixelEditorAssets.length,6,'Temporary assets never enter permanent editor list');
+assert.equal(c.registeredStudioSpriteSets.size,27,'24 unused + living + corpse + authored');
+for(const id of [studio,live,corpse])assert(c.registeredStudioSpriteSets.has(id));
+assert(!c.UNIT_POSE_DEFINITIONS['sprite-set:temporary-0']);assert.equal(c.getPixelEditorAsset('sprite-set-temporary-0-ready-e'),null);
+assert.equal(c.getPixelEditorAsset('sprite-set-live-ready-e').runtimeAnchor.y,28/32,'Renderer metadata remains available');
+const selected=register('selected');c.selectedStudioPlayerSpriteSets.set('orc',selected);const defaultId=register('default');c.defaultStudioPlayerSpriteSets.set('orc',defaultId);
+for(let i=60;i<100;i++)register('temporary-'+i);
+assert(c.registeredStudioSpriteSets.has(selected));assert(c.registeredStudioSpriteSets.has(defaultId));
+register('live',false);assert.equal(c.registeredStudioSpriteSets.get(live).temporary,false,'Studio promotion is permanent');register('live',true);assert.equal(c.registeredStudioSpriteSets.get(live).temporary,false,'Combat cannot demote authored assets');
+c.game={player:{},allies:[],enemies:[]};c.pruneTemporaryCombatAppearances();assert(!c.registeredStudioSpriteSets.has(corpse),'Old encounter corpse becomes evictable');assert(c.registeredStudioSpriteSets.has(live));
+register('temporary-0');assert(c.getPixelEditorAsset('sprite-set-temporary-0-ready-e'),'Evicted set can be registered again');
+console.log('PASS bounded temporary registrations, renderer metadata, living/corpse/default pins, Studio promotion, encounter release and re-registration');

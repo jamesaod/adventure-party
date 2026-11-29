@@ -3657,16 +3657,18 @@ const pixelEditorAssets=[
 ];
 
 function getPixelEditorAsset(id){
-  return pixelEditorAssets.find(item=>item.id===id) || null;
+  return pixelEditorAssets.find(item=>item.id===id) || temporaryCombatSpriteAsset(id);
 }
 
 /* A small registration bridge lets new character folders remain separate from game code. */
-function registerStudioSpriteSet({manifest,images,runtimeImages=null,sourceUrls,layout=null}){
+function registerStudioSpriteSet({manifest,images,runtimeImages=null,sourceUrls,layout=null,temporary=false}){
   if(!manifest || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(manifest.id || "") ||
     !manifest.frame || !manifest.label){
     throw new Error("Invalid studio sprite set metadata.");
   }
   const id=`sprite-set:${manifest.id}`;
+  // An authored registration cannot be demoted by a combat cache hit.
+  if(registeredStudioSpriteSets.has(id)&&!registeredStudioSpriteSets.get(id).temporary)temporary=false;
   const mobType=manifest.mobType || "kobold";
   if(!["kobold","kobold-bodyguard","kobold-slinger","orc","orc-archer","orc-leader","orc-shaman","juvenile-red-dragon","library-mob"].includes(mobType) &&
     !isStudioPlayerSpriteTarget(mobType)){
@@ -3731,13 +3733,13 @@ function registerStudioSpriteSet({manifest,images,runtimeImages=null,sourceUrls,
     partialPoses:manifest.partialPoses===true,actionProfileId:manifest.actionProfileId||null
   };
   STUDIO_FOOTPRINTS.set(footprint.id,footprint);
-  for(const addition of additions){
+  for(const addition of temporary?[]:additions){
     const index=pixelEditorAssets.findIndex(asset=>asset.id===addition.id);
     if(index>=0) pixelEditorAssets[index]=addition;
     else pixelEditorAssets.push(addition);
   }
   registeredStudioSpriteSets.set(id,{
-    id,label:manifest.label,manifestId:manifest.id,mobType,layoutId:footprint.id,footprintCells:footprint.offsets.length,
+    id,temporary,label:manifest.label,manifestId:manifest.id,mobType,layoutId:footprint.id,footprintCells:footprint.offsets.length,
     targetKind:isStudioPlayerSpriteTarget(mobType) ? "player" : "monster",
     modelScalePercent:manifest.modelScalePercent ?? 100,
     unit:manifest.unit ? { ...manifest.unit, calibration: { ...manifest.unit.calibration } } : null,
@@ -3746,6 +3748,8 @@ function registerStudioSpriteSet({manifest,images,runtimeImages=null,sourceUrls,
     battlefieldSourceHeight:manifest.battlefield?.height||null,
     renderWidth:frame.renderWidth,renderHeight:frame.renderHeight
   });
+  trackTemporaryCombatAppearance(id,additions);
+  pruneTemporaryCombatAppearances([id]);
   if(game && currentScreen==="combat") draw();
   document.dispatchEvent(new Event("adventure-party:sprite-state"));
   return id;
@@ -5203,7 +5207,7 @@ async function refreshCombatMobAppearance(unit,requestedRevision,{reason="equipm
     });
     if(!result.applied||(unit.appearanceRevision||0)!==requestedRevision)return null;
     const spriteSetId=runtime.registerAppearance(result.spriteSet,{
-      register:set=>window.adventurePartySpriteSets?.register(set),
+      register:set=>window.adventurePartySpriteSets?.register({...set,temporary:true}),
       current:id=>registeredStudioSpriteSets.get(id)
     });
     if(!spriteSetId)return null;
@@ -5211,6 +5215,7 @@ async function refreshCombatMobAppearance(unit,requestedRevision,{reason="equipm
     unit.appliedEquipmentVisualSignature=visualSignature;
     unit.dynamicAppearanceSpriteSetId=spriteSetId;
     unit.spriteSetId=spriteSetId;
+    pruneTemporaryCombatAppearances([spriteSetId]);
     unit.footprintId=result.spriteSet.manifest?.layout?.id||unit.footprintId||"single";
     unit.studioPlayerSpriteTarget=unit.type;
     unit.appearancePoseSource=captured.source;

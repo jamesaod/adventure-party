@@ -71,7 +71,7 @@ assert.ok(renderer.includes("battlefieldCanvas=quantizedCanvas(") &&
 assert.ok(renderer.includes("[images[file],runtimeImages[runtimeFile]]=await Promise.all([loadImage(src),loadImage(runtimeSrc)])"),
   'Dynamic equipment renderer returns dedicated native combat images');
 assert.ok(game.includes('runtime.registerAppearance(result.spriteSet,'));
-assert.ok(game.includes('window.adventurePartySpriteSets?.register(set)'));
+assert.ok(game.includes('window.adventurePartySpriteSets?.register({...set,temporary:true})'),'Combat appearance generation must use temporary registration');
 assert.ok(game.includes('unit.dynamicAppearanceSpriteSetId=spriteSetId'));
 
 

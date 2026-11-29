@@ -1,6 +1,7 @@
 {
   "format": 1,
   "owners": [
+    "combat-appearance-registry.js",
     "combat-racial-traits.js",
     "combat-turn-flow.js",
     "combat-melee-actions.js",
