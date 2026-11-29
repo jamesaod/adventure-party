@@ -6,7 +6,25 @@ function combatWadingHeight(unit){
  return inches*.0254*Math.max(1,Number(effect?.data?.sizeMultiplier)||Number(effect?.data?.damageMultiplier)||1);
 }
 function combatWadingCost(depth,height){const ratio=Math.max(0,depth)/height;return ratio>=1?Infinity:ratio>=.8?3:ratio>=.5?2:ratio>=.25?1.5:1;}
+// Reuse stable edge costs only during one synchronous target-selection call.
+// No cache survives a movement, terrain change, yield, or failed selection.
+let combatWaterQueryCache=null;
+function withCombatWaterQueryCache(callback){
+ const previous=combatWaterQueryCache;combatWaterQueryCache={units:new WeakMap(),count:0};
+ try{return callback();}finally{combatWaterQueryCache=previous;}
+}
 function combatWaterStepCost(unit,from,to,facing=null){
+ const cache=combatWaterQueryCache;
+ if(!cache||!unit)return computeCombatWaterStepCost(unit,from,to,facing);
+ let edges=cache.units.get(unit);
+ if(!edges){edges=new Map();cache.units.set(unit,edges);}
+ const edge=[from.x,from.y,to.x,to.y,facing??facingDirectionIndex(unit)].join(',');
+ if(edges.has(edge))return edges.get(edge);
+ const cost=computeCombatWaterStepCost(unit,from,to,facing);
+ if(cache.count<32768){edges.set(edge,cost);cache.count++;}
+ return cost;
+}
+function computeCombatWaterStepCost(unit,from,to,facing=null){
  if(!unit||typeof combatGpu==='undefined'||!combatGpu?.streamSample)return 1;
  const height=combatWadingHeight(unit),offsets=typeof footprintOffsetsForFacing==='function'?footprintOffsetsForFacing(unit,facing??facingDirectionIndex(unit)):[{x:0,y:0}];let cost=1;
  for(const offset of offsets)for(let i=0;i<=8;i++){

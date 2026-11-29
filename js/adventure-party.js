@@ -14921,6 +14921,7 @@ function cancelAllQuickCommands(reason=""){
 
 
 function chooseQuickCommandTarget(player){
+  return withCombatWaterQueryCache(()=>{
   const enemies=activeEnemies()
     .filter(target=>unitVisibleToObserver(player,target))
     .slice()
@@ -14944,6 +14945,7 @@ function chooseQuickCommandTarget(player){
   }
 
   return {target:enemies[0],path:null};
+  });
 }
 
 async function runQuickCommandPlayerTurn(token=quickCommandGeneration){

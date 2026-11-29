@@ -25,3 +25,11 @@ Preserved Firefox session `1795951595786-mv6fik.json` reports build R238C469. La
 In a separate production Chrome session, ordinary Quick target selection at x=0..11,y=0 took 0–32 ms. A diagnostic override making every melee reach goal false reproduced a 4449 ms synchronous Quick selection and 219012 water-cost calls. This is an unreachable-goal stress reproduction, NOT proof the user's targets were unreachable. No gameplay search behavior was changed. The renderer and event loop cannot advance during this synchronous work.
 
 Fixed a confirmed diagnostic defect: worker registry is a Set, but context attempted `.map` directly. The snapshot fallback silently discarded the whole context. Context now spreads the iterable and includes bounded (128) actor positions and Quick Command state. Regression: scripts/test-combat-diagnostic-context.mjs. Existing Quick movement and AI water-path tests pass. Preserve original receiver files before opening test sessions; receiver retains only eight sessions.
+
+## R238C472: repeated Quick Command water queries (2026-11-29)
+
+Quick target selection now shares at most 32768 exact directed-edge water costs, keyed by unit identity and resolved facing, for the duration of its single synchronous call. The cache is released in finally, including exceptions; nothing persists across movement, event-loop yields, or later terrain changes. Target ordering, search traversal, water thresholds and impassable-water behavior are unchanged. This addresses the reproduced stall mechanism, not a proven explanation of the original indefinite Firefox freeze.
+
+Paired production Chrome stress probe, same scene and exact choice/path comparison: unreachable melee goals took 3980/3985 ms uncached versus 452/511 ms cached. Actual water-cost computations fell from 219144 to 14976. Ordinary warmed reachable selection remained about 2 ms. These are diagnostic stress measurements, not FPS claims or a reproduction of the user's exact encounter. Script: scripts/profile-combat-quick-water.cjs (PLAYWRIGHT_MODULE/BROWSER_EXECUTABLE overrides). The probe forces unreachable goals only inside its isolated test browser.
+
+Regression scripts/test-combat-water-query-cache.mjs checks exact target/path equivalence, new depth visibility on the next selection, exception cleanup and impassable-water retention.
