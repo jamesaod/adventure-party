@@ -17,7 +17,7 @@ import {loadCombatModel} from './combat-model-source.mjs';
 import {validateWorkshopUnit} from './workshop-unit-package.mjs?v=scored-ai1';
 import {buildSceneGraph,configureCamera,normalizedFrame,mountCombatEquipment} from './combat-mob-renderer.mjs?v=natural-ac1';
 import {restoreDirectMaterials,setDirectUnit} from './combat-direct-units.mjs?v=outline-reuse2';
-import {createWorkshopAnimationSelector,workshopAttackTiming} from './workshop-animation-runtime.mjs?v=spell-poses1';
+import {createWorkshopAnimationSelector,workshopAttackTiming} from './workshop-animation-runtime.mjs?v=prepared-assignments464';
 import {createHandPose} from './mob-workshop-hand-pose.mjs';
 import {removeWorkshopRootTravel,createWorkshopGrounding,isWorkshopLocomotionClip} from './workshop-grounding.mjs';
 import {HEX_FACINGS} from './studio-core.mjs';
@@ -59,7 +59,7 @@ export async function loadWorkshopCombatUnit(recipe,{onProgress,createFrameImage
  let triangles=0;group.traverse(o=>{if(o.isMesh)triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;});
  const grounding=createWorkshopGrounding(THREE,model,group);
  const treeHauler=recipe.renderSettings.treeHauler?await (await import('./tree-hauler-presentation.mjs')).prepareTreeHauler(model,group,mixer,actions,restoreDirectMaterials,draft,treeMetresToModel):null;
- const select=createWorkshopAnimationSelector(draft,{weaponProfile:recipe.equipment?.poseProfileId}),shared={key:null,entity:null};
+ const select=createWorkshopAnimationSelector(draft,{preparedAssignments:true,weaponProfile:recipe.equipment?.poseProfileId}),shared={key:null,entity:null};
  const weaponSlot=treeHauler?'two-handed-swing':recipe.renderSettings.equipment?.rightHand==='flail'?'flail':canonicalWeaponProfile(recipe.equipment?.poseProfileId)||'one-handed-swing';
  const poses={},images={},sourceUrls={};
  const mapping={ready:'idle',windup:weaponSlot,attack:weaponSlot,falling:'death',prone:'death','casting-windup':'cast',cast:'aim-fire-spell'};

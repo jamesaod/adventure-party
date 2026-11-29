@@ -2,11 +2,13 @@ import {captureWorkshopActorState} from './combat-workshop-actor-state.mjs';
 import {spearWielding} from './spear-wielding.mjs';
 import {isIdleSlot,isMoveSlot,canonicalWeaponProfile} from './workshop-action-slots.mjs';
 import {ITEM_CATALOG} from './item-catalog.mjs';
-import {resolveAssignment} from './mob-workshop-core.mjs';
+import {ACTION_SLOTS,resolveAssignment} from './mob-workshop-core.mjs';
 
 // Pure presentation selection. Death choice is retained per death, never rerolled
 // independently by the body, shadow and outline render passes.
-export function createWorkshopAnimationSelector(draft,{random=Math.random,weaponProfile=null,onDeathDuration=(entity,duration)=>{entity.deathAnimationDurationMs=duration;}}={}){
+export function createWorkshopAnimationSelector(draft,{random=Math.random,weaponProfile=null,preparedAssignments=false,onDeathDuration=(entity,duration)=>{entity.deathAnimationDurationMs=duration;}}={}){
+ // Combat assets have fixed authored assignments. Editable callers keep live resolution.
+ const prepared=preparedAssignments?new Map(ACTION_SLOTS.map(([slot])=>[slot,resolveAssignment(draft,slot).assignments])):null;
  const deaths=new WeakMap();
  return function select(source,pose,walkSeconds,now){
   const entity=captureWorkshopActorState(source);
@@ -33,7 +35,7 @@ export function createWorkshopAnimationSelector(draft,{random=Math.random,weapon
    if(main?.catalogItemId==='flail'&&!entity?.carriedTreeLog)profile='flail';
    slot=(spear?.poseProfileId||profile)+'-'+slot;
   }
-  const choices=resolveAssignment(draft,slot).assignments;
+  const choices=prepared?.get(slot)??resolveAssignment(draft,slot).assignments;
   let index=0;
   if(slot==='death'&&entity){let record=deaths.get(source);if(!record||record.at!==(entity.alive?entity.fallingPoseStartedAt:entity.deathPresentationStartedAt)){record={at:entity.alive?entity.fallingPoseStartedAt:entity.deathPresentationStartedAt,index:Math.min(choices.length-1,Math.floor(random()*choices.length))};deaths.set(source,record);}index=record.index;}
   const assignment=choices[index];if(!assignment)return {slot,time:0,animating:false,key:'t-pose'};

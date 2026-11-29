@@ -10,3 +10,11 @@ R238C463: isolated winter branch-card shadow fix. Winter alpha cards use texture
 4. Unit Shadows: liveShadow samples poses before consulting cached geometry. Existing per-entity and standing-pose caches must remain valid across shared rigs, equipment, embedded arrows, death and camera changes. Reusing a rig merely by entity/frame can silently apply another unit's pose; do not implement that shortcut.
 
 These categories overlap and cannot be added as independent costs. No speed gain is claimed from this source review. Keep future optimizations in separate commits and compare identical encounters with walking, firing, death, water and snow checks.
+
+## R238C464: prepared combat assignments
+
+Combat Workshop assets opt into resolving all known action-slot assignments once when the selector is created. Body/shadow/outline selection uses those prepared lists. The default resolver remains live for editable callers; unknown slots retain the original fallback. Per-entity equipment, death choice, animation time and shared rig state are unchanged. Reloading an asset creates new prepared lists.
+
+Validation: 262/262 combat regressions passed. New parity coverage compares every action slot across living/dead actors, five weapon types, walking and held poses at multiple timestamps; checks invalid-assignment fallback, live edits and asset reload. Prepared selection performs zero clip validation reads during repeated movement selection. Isolated 50,000-selection measurements: live 27–33 ms, prepared 8.7–9.6 ms. This is selector-only evidence, not an overall FPS claim.
+
+Pushed baseline: 9c3ba5d on codex/development-snapshot-nov22, verified on remote. Proton recovery folder updated with 17 changed files, SHA-256 checked, and full-history bundle verified; cloud sync unverified. R238C464 performance work is a separate local checkpoint.
