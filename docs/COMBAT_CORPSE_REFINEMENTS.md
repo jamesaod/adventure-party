@@ -11,3 +11,7 @@ Validation: 264/264 combat regressions. Tests cover attached handle, downward ba
 ## R238C467: neutral dark waterline
 
 Replaces the fringe-colored line with 50% RGB darkening at full line coverage, after tone mapping/output conversion. Partial edge coverage scales the darkening for antialiasing. Width remains one display pixel; 40% initial submersion and retained corpse caching remain unchanged.
+
+## R238C468: cached flail API compatibility
+
+Refreshes the equipment-to-flail module version and gives the combat flail preparer a versioned direct visual import. If an older loaded equipment module supplies a visual missing restoreChain/showFlexible, rebuild only that visual on the existing fitted weapon before material registration. This preserves the revised behavior instead of skipping it. Browser regression supplies the old API intentionally and verifies production Orc loading, attached death settling and living restoration.

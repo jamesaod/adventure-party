@@ -1,3 +1,4 @@
+import {createFlailVisual} from './flail-visual.mjs?v=settle468';
 import {settleFlailBall} from './combat-flail-settle.mjs';
 
 import {isIdleSlot} from './workshop-action-slots.mjs';
@@ -6,7 +7,13 @@ import {bakeFlailLoop} from './flail-loop.mjs?v=loop1';
 import {normalizeFlailTuning} from './flail-tuning.mjs';
 // Bake on load from the fitted combat rig. Playback is stateless and render-pass safe.
 export async function prepareCombatFlail(T,{equipment,group,mixer,actions,draft,hand,metresToWorld}){
- const visual=equipment.attachment?.flail;if(!visual)return null;
+ let visual=equipment.attachment?.flail;if(!visual)return null;
+ // An already-loaded equipment module may have constructed the older visual API.
+ // Rebuild its small chain visual before resources are registered, retaining the fitted model.
+ if(typeof visual.restoreChain!=='function'||typeof visual.showFlexible!=='function'){
+  equipment.attachment.model.getObjectByName('FlailChain')?.material?.dispose();
+  visual=createFlailVisual(T,equipment.attachment.model);equipment.attachment.flail=visual;
+ }
  const tuning=normalizeFlailTuning(draft.flailPhysics?.tuning),records=new Map(),scale=metresToWorld;
  const bodyContacts=createFlailBodyContacts(T,group,{toPoint:p=>group.worldToLocal(p).divideScalar(scale),height:draft.height});
  const key=a=>JSON.stringify([a.clipId,a.start,a.end,a.speed,a.mode,a.loop]);
