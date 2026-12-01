@@ -11,15 +11,6 @@
       "initialAnimation": "Sword And Shield Idle"
     },
     {
-      "id": "blond-scale-mail-woman",
-      "label": "Blond Haired Woman in Scale Mail",
-      "file": "assets/models/humans/blond-scale-mail-woman/blond-scale-mail-woman.glb",
-      "upAxis": "Y",
-      "mobType": "fighter",
-      "animationLibrary": "uploaded-fbx",
-      "initialAnimation": "Sword And Shield Idle"
-    },
-    {
       "id": "dungeon-crawler-carl-v2",
       "label": "Dungeon Crawler Carl Ver 2",
       "file": "assets/models/dungeon-crawler-carl/v2/dungeon-crawler-carl-v2.glb",
@@ -28,14 +19,14 @@
     },
     {
       "id": "dungeon-crawler-carl-v2-ual2-sword-test",
-      "label": "Dungeon Crawler Carl Ver 2 — UAL2 Sword Test",
+      "label": "Dungeon Crawler Carl Ver 2 - UAL2 Sword Test",
       "file": "assets/models/dungeon-crawler-carl/v2-ual2-sword-test/dungeon-crawler-carl-v2-ual2-sword-test.glb",
       "upAxis": "Y",
       "mobType": "fighter"
     },
     {
       "id": "dungeon-crawler-carl-v2-ual2-two-handed-audition",
-      "label": "Dungeon Crawler Carl — UAL2 Two-Handed Audition",
+      "label": "Dungeon Crawler Carl - UAL2 Two-Handed Audition",
       "file": "assets/models/dungeon-crawler-carl/v2-ual2-two-handed-audition/dungeon-crawler-carl-v2-ual2-two-handed-audition.glb",
       "upAxis": "Y",
       "mobType": "fighter"
@@ -50,7 +41,7 @@
     },
     {
       "id": "male-orc-fighter-ual2-one-handed-proof",
-      "label": "Male Orc Fighter — UAL2 One-Handed Proof",
+      "label": "Male Orc Fighter - UAL2 One-Handed Proof",
       "file": "assets/models/orcs/male-orc-fighter/ual2-one-handed/male-orc-fighter-ual2-one-handed.glb",
       "upAxis": "Y",
       "mobType": "orc",
@@ -58,14 +49,14 @@
     },
     {
       "id": "male-orc-fighter-unmodified-source",
-      "label": "Male Orc Fighter — Original Source (No Animation)",
+      "label": "Male Orc Fighter - Original Source (No Animation)",
       "file": "assets/models/orcs/male-orc-fighter/male-orc-fighter.glb",
       "upAxis": "Y",
       "mobType": "orc"
     },
     {
       "id": "male-orc-fighter-ual2-native-bind-experiment",
-      "label": "Male Orc Fighter — Native-Bind Animation Test",
+      "label": "Male Orc Fighter - Native-Bind Animation Test",
       "file": "assets/models/orcs/male-orc-fighter/ual2-one-handed/male-orc-fighter-ual2-one-handed.glb",
       "upAxis": "Y",
       "mobType": "orc",
@@ -73,7 +64,7 @@
     },
     {
       "id": "new-carl-tripo-source",
-      "label": "New Carl — Original Tripo (No Animation)",
+      "label": "New Carl - Original Tripo (No Animation)",
       "file": "assets/models/dungeon-crawler-carl/new-carl/new-carl.glb",
       "upAxis": "Y",
       "mobType": "fighter",
@@ -81,14 +72,14 @@
     },
     {
       "id": "new-carl-mixamo-baked-proof",
-      "label": "New Carl — Offline Sword & Shield Attack QA",
+      "label": "New Carl - Offline Sword & Shield Attack QA",
       "file": "assets/models/dungeon-crawler-carl/new-carl/mixamo-sword-shield-qa/new-carl-sword-shield-attack-inplace-proof.glb",
       "upAxis": "Y",
       "mobType": "fighter"
     },
     {
       "id": "new-orc-tripo-source",
-      "label": "New Orc — Original Tripo (No Animation)",
+      "label": "New Orc - Original Tripo (No Animation)",
       "file": "assets/models/orcs/new-orc/new-orc.glb",
       "upAxis": "Y",
       "mobType": "orc",
@@ -96,14 +87,14 @@
     },
     {
       "id": "new-carl-mixamo-sword-shield-full-17",
-      "label": "New Carl — All 17 Sword & Shield Animations (QA)",
+      "label": "New Carl - All 17 Sword & Shield Animations (QA)",
       "file": "assets/models/dungeon-crawler-carl/new-carl/mixamo-sword-shield-full-17/new-carl-mixamo-sword-shield-full-17.glb",
       "upAxis": "Y",
       "mobType": "fighter"
     },
     {
       "id": "new-orc-mixamo-sword-shield-full-17",
-      "label": "New Orc — All 17 Sword & Shield Animations (QA)",
+      "label": "New Orc - All 17 Sword & Shield Animations (QA)",
       "file": "assets/models/orcs/new-orc/mixamo-sword-shield-full-17/new-orc-mixamo-sword-shield-full-17.glb",
       "upAxis": "Y",
       "mobType": "orc",
@@ -111,7 +102,7 @@
     },
     {
       "id": "new-orc-retarget-world-delta-qa",
-      "label": "New Orc — Carl Animation / World Delta (QA)",
+      "label": "New Orc - Carl Animation / World Delta (QA)",
       "file": "assets/models/orcs/new-orc/new-orc.glb",
       "upAxis": "Y",
       "mobType": "orc",
@@ -126,7 +117,7 @@
     },
     {
       "id": "new-orc-retarget-joint-relative-qa",
-      "label": "New Orc — Carl Animation / Joint Relative (QA)",
+      "label": "New Orc - Carl Animation / Joint Relative (QA)",
       "file": "assets/models/orcs/new-orc/new-orc.glb",
       "upAxis": "Y",
       "mobType": "orc",
@@ -141,7 +132,7 @@
     },
     {
       "id": "new-orc-retarget-anatomical-aim-qa",
-      "label": "New Orc — Bone Direction + Hip Motion (QA)",
+      "label": "New Orc - Bone Direction + Hip Motion (QA)",
       "file": "assets/models/orcs/new-orc/new-orc.glb",
       "upAxis": "Y",
       "mobType": "orc",
@@ -156,7 +147,7 @@
     },
     {
       "id": "new-orc-retarget-anatomical-full-17-qa",
-      "label": "New Orc — Bone Direction + Hip Motion / All 17 (QA)",
+      "label": "New Orc - Bone Direction + Hip Motion / All 17 (QA)",
       "file": "assets/models/orcs/new-orc/new-orc.glb",
       "upAxis": "Y",
       "mobType": "orc",
@@ -188,7 +179,7 @@
     },
     {
       "id": "new-orc-blender-corrected-turns-qa",
-      "label": "New Orc — Blender-Corrected Turns (2 Clips QA)",
+      "label": "New Orc - Blender-Corrected Turns (2 Clips QA)",
       "file": "assets/models/orcs/new-orc/blender-turn-qa/new-orc-turn-corrected-blender-qa.glb",
       "upAxis": "Y",
       "mobType": "orc",
@@ -196,7 +187,7 @@
     },
     {
       "id": "woman-warrior-tripo-source",
-      "label": "Woman Warrior — Original Tripo (No Animation)",
+      "label": "Woman Warrior - Original Tripo (No Animation)",
       "file": "assets/models/humans/woman-warrior/woman-warrior.glb",
       "upAxis": "Y",
       "mobType": "fighter",
@@ -213,7 +204,7 @@
     },
     {
       "id": "woman-warrior-mixamo-sword-shield-full-17",
-      "label": "Woman Warrior — All 17 Sword & Shield Animations (QA)",
+      "label": "Woman Warrior - All 17 Sword & Shield Animations (QA)",
       "file": "assets/models/humans/woman-warrior/mixamo-sword-shield-full-17/woman-warrior-mixamo-sword-shield-full-17.glb",
       "upAxis": "Y",
       "mobType": "fighter",
@@ -228,76 +219,43 @@
       }
     },
     {
-      "id": "male-orc",
-      "label": "Orc, Male, Uniformed",
-      "file": "assets/models/orcs/male-orc/male-orc.glb",
+      "id": "hill-giant",
+      "label": "Hill Giant",
+      "file": "assets/workshop-units/hill-giant/bf82b52a68d0a9318bf7abfc714b17f979d25822d3f5d7d3b2ed9c489f089696.glb",
       "upAxis": "Y",
-      "mobType": "orc",
-      "animationLibrary": "uploaded-fbx",
-      "initialAnimation": "Sword And Shield Idle",
-      "weaponAttachmentProfileIds": [
-        "uniformed-orc-one-handed-v1",
-        "uniformed-orc-two-handed-sword-v1",
-        "uniformed-orc-two-handed-spear-v1",
-        "uniformed-orc-battle-axe-v1",
-        "uniformed-orc-batch-196-one-hand"
-      ]
+      "mobType": "fighter"
     },
     {
-      "id": "orc-leader-male-uniformed",
-      "label": "Orc Leader, Male, Uniformed",
-      "file": "assets/models/orcs/orc-leader-male-uniformed/orc-leader-male-uniformed.glb",
+      "id": "tripo-elf-archer-cc5",
+      "label": "Elf Archer - Tripo / CC5",
+      "file": "assets/models/elves/tripo-elf-cc5/elf.glb",
       "upAxis": "Y",
-      "mobType": "orc",
-      "animationLibrary": "uploaded-fbx",
-      "initialAnimation": "Sword And Shield Idle",
-      "weaponAttachmentProfileIds": [
-        "uniformed-orc-leader-battle-axe-v1",
-        "uniformed-orc-leader-medieval-sword-v1",
-        "uniformed-orc-leader-medieval-two-handed-sword-v1",
-        "uniformed-orc-leader-spear-v1",
-        "uniformed-orc-leader-crossbow-v1",
-        "uniformed-orc-leader-wooden-staff-v1",
-        "uniformed-orc-leader-short-sword-v1",
-        "uniformed-orc-leader-dagger-v1",
-        "uniformed-orc-leader-wizard-staff-grip-v1",
-        "uniformed-orc-leader-sling-v1",
-        "uniformed-orc-leader-recurve-bow-v1"
-      ]
+      "mobType": "fighter",
+      "initialAnimation": "01 Idle"
     },
     {
-      "id": "orc-female-shaman",
-      "label": "Orc Shaman, Female",
-      "file": "assets/models/orcs/orc-female-shaman/orc-female-shaman.glb",
+      "id": "orc-leader-cc5",
+      "label": "Orc Leader - CC5 (Corrected Hands)",
+      "file": "assets/models/orcs/orc-leader-cc5/d83296ab47aa5faa93b4950f2763e9134942ec6b43a593168eae59368b0dbf54.glb",
       "upAxis": "Y",
       "mobType": "orc",
-      "animationLibrary": "uploaded-fbx",
-      "initialAnimation": "Sword And Shield Idle"
+      "initialAnimation": "UAL1Idle"
     },
     {
-      "id": "orc-female-shaman-v2",
-      "label": "Orc Shaman, Female Ver 2",
-      "file": "assets/models/orcs/orc-female-shaman-v2/orc-female-shaman-v2.glb",
+      "id": "orc-chief-cc5",
+      "label": "Orc Chief - CC5 (Corrected Hands)",
+      "file": "assets/models/orcs/orc-chief-cc5/6bad1fbd729499d6ebc5e59b008bbbd9df0658ebe280bbaf4702f8d00ddd883f.glb",
       "upAxis": "Y",
       "mobType": "orc",
-      "animationLibrary": "uploaded-fbx",
-      "initialAnimation": "Axe Stance"
+      "initialAnimation": "UAL1Idle"
     },
     {
-      "id": "male-orc-blue",
-      "label": "Orc, Male, Uniformed — Blue",
-      "file": "assets/models/orcs/male-orc-blue/male-orc-blue.glb",
+      "id": "orc-warrior-cc5",
+      "label": "Orc Warrior - CC5 (Corrected Hands)",
+      "file": "assets/workshop-units/orc-warrior/e7e077d9d5945f10c4f311809bc0323929e29ab48e742d28076d2a25b4d2b570.glb",
       "upAxis": "Y",
       "mobType": "orc",
-      "animationLibrary": "uploaded-fbx",
-      "initialAnimation": "Sword And Shield Idle",
-      "weaponAttachmentProfileIds": [
-        "uniformed-orc-one-handed-v1",
-        "uniformed-orc-two-handed-sword-v1",
-        "uniformed-orc-two-handed-spear-v1",
-        "uniformed-orc-battle-axe-v1",
-        "uniformed-orc-batch-196-one-hand"
-      ]
+      "initialAnimation": "UAL1Idle"
     }
   ],
   "weaponAttachmentProfiles": {
@@ -627,11 +585,10 @@
   },
   "studioModelIds": [
     "dungeon-crawler-carl-v3",
-    "blond-scale-mail-woman",
-    "male-orc",
-    "orc-leader-male-uniformed",
-    "orc-female-shaman",
-    "orc-female-shaman-v2",
-    "male-orc-blue"
+    "hill-giant",
+    "tripo-elf-archer-cc5",
+    "orc-warrior-cc5",
+    "orc-leader-cc5",
+    "orc-chief-cc5"
   ]
 }

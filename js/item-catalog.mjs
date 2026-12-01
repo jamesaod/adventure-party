@@ -1,7 +1,8 @@
-import {installLowPolyWeapons} from './low-poly-weapons.mjs';
+import {TREE_TRUNK_CLUB,INDIVIDUAL_TREE_CLUBS} from './tree-trunk-club.mjs';
+import {installLowPolyWeapons} from './low-poly-weapons.mjs?v=representations1';
 import {ITEM_LIGHT_PROFILES} from './item-lighting.mjs';
 import {ARMOR_ITEMS} from './armor-rules.mjs?v=R238C204';
-export const ITEM_CATALOG_VERSION=6;
+export const ITEM_CATALOG_VERSION=7;
 
 function freezeRecord(value){
   if(value&&typeof value==='object'){
@@ -12,6 +13,8 @@ function freezeRecord(value){
 }
 
 export const ITEM_CATALOG=freezeRecord(installLowPolyWeapons({
+  [TREE_TRUNK_CLUB.id]:TREE_TRUNK_CLUB,
+  ...Object.fromEntries(INDIVIDUAL_TREE_CLUBS.map(c=>[c.id,c])),
   'shield-orc':{
   "id": "shield-orc",
   "name": "Shield, Orc",
@@ -28,17 +31,17 @@ export const ITEM_CATALOG=freezeRecord(installLowPolyWeapons({
   "physical": {
     "sourceModelBounds": {
       "min": [
-        -0.5,
-        0,
-        0
+        -0.487163782119751,
+        0.0,
+        -0.11414655297994614
       ],
       "max": [
-        0.5,
-        1,
-        0.067735
+        0.487163782119751,
+        0.9999999403953552,
+        0.11414655297994614
       ]
     },
-    "status": "Matches the existing round shield mount and render size; physical dimensions are not yet calibrated."
+    "status": "Meshy shield normalized to unit height; fit remains adjustable."
   },
   "appearance": {
     "appearanceId": "shield-orc",
@@ -54,16 +57,15 @@ export const ITEM_CATALOG=freezeRecord(installLowPolyWeapons({
       0
     ],
     "source": {
-      "originalFilename": "SM_Wep_Shield_Set_54.fbx",
-      "originalBytes": 72464,
-      "originalSha256": "1a75d14b951298191a43e8b0dae8f3036702382d77ebca616cd6f8cfff1917ce"
+      "originalFilename": "source.zip",
+      "originalBytes": 99447598,
+      "originalSha256": "fb5a2750192f52d4f8bb315ad2dd1fbde23b31fbf5513fbb2a431fa8ef482fec"
     },
     "runtimeAsset": {
-      "bytes": 91180,
-      "sha256": "d3ea72f9591b911ebe953f0d751c7877c25eb89fffe6c41e70f6a2f3cc96d810",
-      "textureResolution": 256,
-      "triangles": 622,
-      "derivation": "User FBX with red/black atlas crop, front UV remap, plain backing and edge, normalized to the shared shield frame."
+      "bytes": 5123012,
+      "sha256": "523bb8e446f7b45639b97cdb6630f2eb761848e37ee7553c53c3047df316cc08",
+      "triangles": 2971,
+      "textureResolution": 1024
     }
   }
 },
@@ -451,7 +453,7 @@ export const ITEM_CATALOG=freezeRecord(installLowPolyWeapons({
       "asset": "assets/models/weapons/batch-196/trident.glb",
       "attachment": "right-hand",
       "handsRequired": 2,
-      "poseProfileId": "two-handed-thrust",
+      "poseProfileId": "two-handed-spear",
       "primaryAxis": [
         0,
         1,
@@ -793,7 +795,7 @@ export const ITEM_CATALOG=freezeRecord(installLowPolyWeapons({
   },
   "flail": {
     "id": "flail",
-    "name": "Flail",
+    "name": "1.0 Flail",
     "category": "weapon",
     "slot": "weapon",
     "rules": {
@@ -811,8 +813,9 @@ export const ITEM_CATALOG=freezeRecord(installLowPolyWeapons({
       "appearanceId": "flail",
       "studioId": "flail",
       "visualClass": "flail",
-      "representation": "optimized-gltf-v1",
-      "asset": "assets/models/weapons/batch-196/flail.glb",
+      "representation": "baked-chain-gltf-v1",
+      "presetRevision": 2,
+      "asset": "assets/models/weapons/flail-pieces/flail.glb",
       "attachment": "right-hand",
       "handsRequired": 1,
       "poseProfileId": "one-handed-swing",
@@ -823,10 +826,10 @@ export const ITEM_CATALOG=freezeRecord(installLowPolyWeapons({
       ],
       "grip": [
         0,
-        0.15,
+        0,
         0
       ],
-      "nativeScale": 0.539583,
+      "nativeScale": 1,
       "defaultSizePercent": 100,
       "position": [
         0.015,
@@ -843,10 +846,10 @@ export const ITEM_CATALOG=freezeRecord(installLowPolyWeapons({
         "sourceSha256": "b0806245e893f8466e680b6db2925f8ec8ef7975ff4de325be69f3934baa72c3"
       },
       "runtimeAsset": {
-        "bytes": 416084,
-        "sha256": "683728f5311725f44d23dc607d4d8275b1655cefa0eaa4e579f153073ac097eb",
-        "triangles": 4800,
-        "textureResolution": 256
+        "bytes": 6351476,
+        "sha256": "23385514d04ffe4f6a42f8674ed53f3b7ab554db0aacca09293f2d8e39048b9c",
+        "triangles": 994,
+        "textureResolution": 2048
       }
     }
   },

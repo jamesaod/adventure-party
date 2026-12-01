@@ -172,7 +172,8 @@ function r219AutomatedStepDelay(mode,baseDelay){
     : delay;
 }
 
-AdventurePartyCombatServices.register('animateEntitySteps','r219-combat-presentation.js:174:animateEntitySteps',async function(entity,steps,stepProvider,delay=145){
+AdventurePartyCombatServices.register('animateEntitySteps','r219-combat-presentation.js:174:animateEntitySteps',async function(entity,steps,stepProvider,delay=145,movementBudget=steps){
+  let spent=0;movementBudget=Math.min(movementBudget,Number.isFinite(entity.move)?Math.max(0,entity.move-(entity.turnMoves||0)):movementBudget);
   try{
   const senseContext=createHiddenMobMovementSenseContext();
 
@@ -191,6 +192,8 @@ AdventurePartyCombatServices.register('animateEntitySteps','r219-combat-presenta
       return false;
     }
 
+    const waterCost=next.escape?1:(typeof combatWaterStepCost==='function'?combatWaterStepCost(entity,entity,next):1);
+    if(!Number.isFinite(waterCost)||spent+waterCost>movementBudget)return false;
     if(next.escape){
       const canLeave=await performLeavingHexFreeAttacks(
         entity,
@@ -272,10 +275,7 @@ AdventurePartyCombatServices.register('animateEntitySteps','r219-combat-presenta
       return false;
     }
 
-    const canLeave=await performLeavingHexFreeAttacks(
-      entity,
-      next
-    );
+    const canLeave=await performLeavingHexFreeAttacks(entity,next,()=>{if(unitTransitionBlocked(entity,entity,next))return false;updateFacingForStep(entity,next.x-entity.x,next.y-entity.y);return mobMovementPresentationMode(entity,next,senseContext)==='visible'?presentWalkTestStep(entity,prepareCombatReactiveWalkStep(entity,next,i<steps-1),true):true;});
 
     if(!canLeave){
       return false;
@@ -301,10 +301,9 @@ AdventurePartyCombatServices.register('animateEntitySteps','r219-combat-presenta
 
     // This service overrides the base movement owner; share its live walk
     // presentation before committing the integer gameplay coordinates.
-    if(mode==="visible" && !await presentWalkTestStep(entity,prepareCombatReactiveWalkStep(entity,next,i<steps-1),true)){
-      return false;
-    }
 
+
+    spent+=waterCost;entity.turnMoves=(entity.turnMoves||0)+waterCost;
     entity.x=next.x;
     entity.y=next.y;
 
@@ -373,6 +372,7 @@ AdventurePartyCombatServices.register('animateEntitySteps','r219-combat-presenta
 });
 
 AdventurePartyCombatServices.register('animateMobAlongPath','r219-combat-presentation.js:370:animateMobAlongPath',async function(mob,path,maxSteps){
+  let spent=0;const budget=Math.min(maxSteps,Number.isFinite(mob.move)?Math.max(0,mob.move-(mob.turnMoves||0)):maxSteps);
   path=prepareCombatWalkPath(mob,path,maxSteps);
   try{
   const steps=
@@ -385,14 +385,13 @@ AdventurePartyCombatServices.register('animateMobAlongPath','r219-combat-present
       return false;
     }
 
+    const waterCost=typeof combatWaterStepCost==='function'?combatWaterStepCost(mob,mob,path[i]):1;
+    if(!Number.isFinite(waterCost)||spent+waterCost>budget)return false;
     if(unitTransitionBlocked(mob,mob,path[i])){
       return false;
     }
 
-    const canLeave=await performLeavingHexFreeAttacks(
-      mob,
-      path[i]
-    );
+    const canLeave=await performLeavingHexFreeAttacks(mob,path[i],()=>{if(unitTransitionBlocked(mob,mob,path[i]))return false;updateFacingForStep(mob,path[i].x-mob.x,path[i].y-mob.y);return mobMovementPresentationMode(mob,path[i],senseContext)==='visible'?presentWalkTestStep(mob,path[i],true):true;});
 
     if(!canLeave){
       return false;
@@ -415,10 +414,9 @@ AdventurePartyCombatServices.register('animateMobAlongPath','r219-combat-present
       setUnitActionBanner(mob,"Moving");
     }
 
-    if(mode==="visible" && !await presentWalkTestStep(mob,path[i],true)){
-      return false;
-    }
 
+
+    spent+=waterCost;mob.turnMoves=(mob.turnMoves||0)+waterCost;
     mob.x=path[i].x;
     mob.y=path[i].y;
 

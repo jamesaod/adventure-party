@@ -1,4 +1,5 @@
-import {isSharedWorkshopTemplate} from './immutable-workshop-template.mjs';
+import {spearWielding} from './spear-wielding.mjs';
+import {isSharedWorkshopTemplate,workshopTemplateIdentity} from './immutable-workshop-template.mjs';
 import {ITEM_CATALOG} from './item-catalog.mjs?v=R238C204';
 import { studioWeapon } from './studio-equipment.mjs?v=R238C204';
 import { studioShield } from './studio-shield.mjs?v=R238C204';
@@ -132,7 +133,9 @@ export function appearanceRecipeForMob(unit, { modelId, modelHash, modelUrl = nu
   applyMobHeight(unit);
   const inventory = Array.isArray(unit.inventory) ? unit.inventory : [];
   const equipped = inventory.find(item => item?.slot === 'weapon' && item?.equipped && (!unit.workshopDefinition || item.startingLocation!=='off-hand')) || null;
-  const visual = equipped?.appearanceId ? VISIBLE_WEAPON_ASSETS[equipped.appearanceId] : null;
+  const baseVisual = equipped?.appearanceId ? VISIBLE_WEAPON_ASSETS[equipped.appearanceId] : null;
+  const spear=spearWielding(unit,equipped);
+  const visual=baseVisual&&spear?{...baseVisual,handsRequired:spear.handsRequired,poseProfileId:spear.poseProfileId}:baseVisual;
   const equippedShield=inventory.find(item=>item?.slot==='shield'&&item?.equipped)||null;
   const shieldVisual=equippedShield?.appearanceId?VISIBLE_SHIELD_ASSETS[equippedShield.appearanceId]:null;
   const animationState=resolveHumanoidAnimationState(unit,{
@@ -166,11 +169,11 @@ function canonical(value) {
   return JSON.stringify(value);
 }
 
-const sharedWorkshopKeys=new WeakMap();
 function compactWorkshopSettings(settings){
  const unit=settings?.workshopUnit;if(!isSharedWorkshopTemplate(unit))return settings;
- let key=sharedWorkshopKeys.get(unit);if(!key){const text=canonical(unit);let h=2166136261;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619);}key='runtime-workshop-v1-'+text.length+'-'+(h>>>0).toString(16);sharedWorkshopKeys.set(unit,key);}
- return {...settings,workshopUnit:{contentKey:key}};
+ // The repository shares one immutable template across every matching unit.
+ // Avoid walking/stringifying millions of animation values at combat entry.
+ return {...settings,workshopUnit:{runtimeIdentity:workshopTemplateIdentity(unit)}};
 }
 export function appearanceCacheKey(recipe) {
   // Deterministic non-cryptographic key suitable for an in-memory/browser cache namespace.

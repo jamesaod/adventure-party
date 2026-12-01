@@ -26,7 +26,17 @@ const popcount=n=>{n-=n>>>1&0x55555555;n=(n&0x33333333)+(n>>>2&0x33333333);retur
 export function createSnowCoatCoverage(){
  let width=0,height=0,bounds=[0,0,1,1],first=new Uint8Array(),second=new Uint8Array(),depth=new Uint8Array(),eligible=new Uint8Array(),missing=[new Uint32Array(),new Uint32Array()],rows=[new Int32Array(),new Int32Array()],stride=0;
  let waterIndices=[],waterKey=null,shoreKey=null,limits=new Uint8Array(),shoreLimited=false;const waterExclusion=new SnowWaterExclusion();
+ // Retained GPU eligibility bytes; level changes touch only changed texels.
+ let maskData=null,maskFull=true;const maskRows=new Map();
+ function dirtyMaskTexel(i){
+  if(maskFull||!maskData)return;
+  const k=i*4;for(let c=0;c<4;c++)maskData[k+c]=eligible[i]?limits[k+c]:0;
+  const y=Math.floor(i/width),x=i%width,row=maskRows.get(y);
+  if(row){row[0]=Math.min(row[0],x);row[1]=Math.max(row[1],x+1);}else maskRows.set(y,[x,x+1]);
+ }
  let manualHeights=null,extra=new Uint8Array(),exposure=null,exposureRevision=null;
+ let mutation=0,indexDirty=false,changed=null;
+ function ensureIndex(){if(indexDirty){recount();indexDirty=false;}}
  let total=0,counts=[0,0,0],progress=[0,0,0],regions=new Map();
  const limit=(layer,i)=>limits[i*4+layer]??255;
  const threshold=(layer,i)=>layer===2?thresholds[layer]:exposure?.[i]===0?0:Math.min(thresholds[layer],limit(layer,i));
@@ -40,7 +50,7 @@ export function createSnowCoatCoverage(){
   if(after)missing[layer][k]&=~bit;else missing[layer][k]|=bit;
   addRow(layer,y,after?-1:1);
  }
- function recount(){
+ function recount(){indexDirty=false;
   total=0;counts=[0,0,0];progress=[0,0,0];for(const m of missing)m.fill(0);for(const row of rows)row.fill(0);
   let c0=0,c1=0,c2=0,p0=0,p1=0,p2=0;
   for(let y=0;y<height;y++){
@@ -85,40 +95,86 @@ export function createSnowCoatCoverage(){
   throw Error('Snow coverage index is inconsistent');
  }
  function setEligible(i,allowed){
+  ensureIndex();
   const on=!!allowed;if(!!eligible[i]===on)return false;
   const fields=[first,second,depth],y=Math.floor(i/width),x=i%width,k=y*stride+(x>>>5),bit=1<<(x&31);
   if(!on){total--;for(let layer=0;layer<3;layer++){const v=fields[layer][i];progress[layer]-=valueProgress(layer,v,i);if(v>=threshold(layer,i))counts[layer]--;else if(layer<2){missing[layer][k]&=~bit;addRow(layer,y,-1);}fields[layer][i]=0;}extra[i]=0;if(manualHeights)manualHeights[i]=0;}
   else{total++;for(let layer=0;layer<3;layer++){progress[layer]+=valueProgress(layer,0,i);if(0>=threshold(layer,i))counts[layer]++;else if(layer<2){missing[layer][k]|=bit;addRow(layer,y,1);}}}
-  eligible[i]=on?1:0;return true;
+  eligible[i]=on?1:0;dirtyMaskTexel(i);return true;
  }
  return {
-  setExposureField(revision,sample){
-   if(exposureRevision===revision)return false;exposureRevision=revision;exposure=new Float32Array(width*height);
+  get mutation(){return mutation;},
+  exportDepositState(){ensureIndex();return {width,height,bounds,first,second,depth,extra,eligible,missing,rows,stride,limits,exposure,total,counts,progress,regions};},
+  importDepositState(s){maskData=null;maskFull=true;maskRows.clear();({width,height,bounds,first,second,depth,extra,eligible,missing,rows,stride,limits,exposure,total,counts,progress,regions}=s);indexDirty=false;manualHeights=null;},
+  packChangedField(){
+   if(!changed?.size)return null;
+   let x0=width,y0=height,x1=0,y1=0;
+   for(const i of changed){const x=i%width,y=Math.floor(i/width);x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+1);y1=Math.max(y1,y+1);}
+   const w=x1-x0,h=y1-y0,data=new Uint8Array(w*h*4);
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y+y0)*width+x+x0,j=(y*w+x)*4;data[j]=first[i];data[j+1]=second[i];data[j+2]=depth[i];data[j+3]=extra[i];}
+   return {data,width:w,height:h,x:x0,y:y0};
+  },
+  beginDepositPatch(){changed=new Set();},
+  takeDepositPatch(){const indices=Uint32Array.from(changed||[]),values=new Uint8Array(indices.length*4);indices.forEach((n,i)=>{values[i*4]=first[n];values[i*4+1]=second[n];values[i*4+2]=depth[n];values[i*4+3]=extra[n];});changed=null;return {indices,values,total,counts:[...counts],progress:[...progress]};},
+  applyDepositPatch(p){for(let j=0;j<p.indices.length;j++){const i=p.indices[j];first[i]=p.values[j*4];second[i]=p.values[j*4+1];depth[i]=p.values[j*4+2];extra[i]=p.values[j*4+3];}total=p.total;counts=p.counts;progress=p.progress;manualHeights=null;indexDirty=true;},
+  setExposureField(revision,sample,change=null){
+   if(exposureRevision===revision)return false;
+   ensureIndex();mutation++;
+   if(exposure&&change?.revision===revision&&change.previousRevision===exposureRevision&&Array.isArray(change.areas)){
+    const fields=[first,second,depth];
+    for(const area of change.areas){
+     const x0=Math.max(0,Math.floor((area[0]-bounds[0])*width/bounds[2])),x1=Math.min(width,Math.ceil((area[2]-bounds[0])*width/bounds[2]));
+     const y0=Math.max(0,Math.floor((area[1]-bounds[1])*height/bounds[3])),y1=Math.min(height,Math.ceil((area[3]-bounds[1])*height/bounds[3]));
+     for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
+      const i=y*width+x,next=Math.fround(Math.max(0,Math.min(1,sample(bounds[0]+(x+.5)*bounds[2]/width,bounds[1]+(y+.5)*bounds[3]/height))));
+      const before=exposure[i];if(before===next)continue;
+      // Only complete interception changes completion/progress accounting.
+      if(eligible[i]&&((before===0)!==(next===0)))for(let layer=0;layer<3;layer++){
+       exposure[i]=before;const value=fields[layer][i],was=value>=threshold(layer,i),oldProgress=valueProgress(layer,value,i);
+       exposure[i]=next;progress[layer]+=valueProgress(layer,value,i)-oldProgress;changeCoverage(layer,i,was,value>=threshold(layer,i));
+      }
+      exposure[i]=next;
+     }
+    }
+    exposureRevision=revision;return true;
+   }
+   exposureRevision=revision;exposure=new Float32Array(width*height);
    for(let i=0;i<exposure.length;i++)exposure[i]=Math.max(0,Math.min(1,sample(bounds[0]+(i%width+.5)*bounds[2]/width,bounds[1]+(Math.floor(i/width)+.5)*bounds[3]/height)));
    // Interception changes future deposits only. Never reveal hidden snow or erase retained coats.
    recount();return true;
   },
   get eligibility(){return {data:eligible,width,height};},
   get shoreLimited(){return shoreLimited;},
+  takeAccumulationLimits(force=false){
+   if(!width)return null;
+   if(maskFull||!maskData){
+    maskData=limits.slice();for(let i=0;i<eligible.length;i++)if(!eligible[i])maskData.fill(0,i*4,i*4+4);
+    maskFull=false;maskRows.clear();return {data:maskData,width,height,full:true,rows:[],rect:null};
+   }
+   if(!force&&!maskRows.size)return null;
+   const rows=[];let x0=width,y0=height,x1=0,y1=0;
+   for(const [y,[a,b]] of maskRows){rows.push({start:(y*width+a)*4,count:(b-a)*4});x0=Math.min(x0,a);x1=Math.max(x1,b);y0=Math.min(y0,y);y1=Math.max(y1,y+1);}
+   maskRows.clear();return {data:maskData,width,height,full:force,rows,rect:force?null:{x:x0,y:y0,width:x1-x0,height:y1-y0}};
+  },
   get accumulationLimits(){const data=limits.slice();for(let i=0;i<eligible.length;i++)if(!eligible[i])data.fill(0,i*4,i*4+4);return {data,width,height};},
   restrictWater(source){if(!source||!width)return false;let changed=false;
    if(waterKey!==source.revision){waterKey=source.revision;for(const i of waterIndices)changed=setEligible(i,true)||changed;waterExclusion.configure(waterIndices,width,height,bounds,source.threshold,(i,on)=>{changed=setEligible(i,on)||changed;});}
    waterExclusion.update(source.level,(i,on)=>{changed=setEligible(i,on)||changed;});
-   if(shoreKey!==source.revision){shoreKey=source.revision;limits.fill(255);manualHeights=null;shoreLimited=false;
+   if(shoreKey!==source.revision){ensureIndex();shoreKey=source.revision;maskFull=true;maskRows.clear();limits.fill(255);manualHeights=null;shoreLimited=false;
     if(source.snowLimit)for(let i=0;i<eligible.length;i++){
      const x=bounds[0]+(i%width+.5)*bounds[2]/width,y=bounds[1]+(Math.floor(i/width)+.5)*bounds[3]/height;
      const fraction=source.snowLimit(x,y);if(fraction>=1)continue;if(eligible[i])shoreLimited=true;encodeLimit(Math.max(0,fraction)*SNOW_MAX_METRES/SNOW_LAYER_METRES,i);
      first[i]=Math.min(first[i],limit(0,i));second[i]=Math.min(second[i],limit(1,i));depth[i]=Math.min(depth[i],limit(2,i));extra[i]=0;
     }recount();changed=true;
-   }return changed;
+   }if(changed)mutation++;return changed;
   },
-  configure(extent,w,h,cells){manualHeights=null;exposure=null;exposureRevision=null;
+  configure(extent,w,h,cells){maskData=null;maskFull=true;maskRows.clear();mutation++;manualHeights=null;exposure=null;exposureRevision=null;
    if(width!==w||height!==h||bounds.some((v,i)=>v!==extent[i])){width=w;height=h;bounds=Array.from(extent);first=new Uint8Array(w*h);second=new Uint8Array(w*h);depth=new Uint8Array(w*h);extra=new Uint8Array(w*h);eligible=new Uint8Array(w*h);stride=Math.ceil(w/32);missing=[new Uint32Array(stride*h),new Uint32Array(stride*h)];rows=[new Int32Array(h+1),new Int32Array(h+1)];}
    limits=new Uint8Array(w*h*4).fill(255);shoreKey=null;eligible.fill(0);waterKey=null;waterIndices=[];regions=new Map();for(const [key,cell] of cells){const spans=spansFor(cell.triangles);regions.set(key,spans);for(const [a,b] of spans)eligible.fill(1,a,b);for(const [a,b] of spansFor(cell.waterTriangles||[]))for(let i=a;i<b;i++)waterIndices.push(i);}waterIndices=[...new Set(waterIndices)];recount();
   },
-  fill(){manualHeights=null;extra.fill(0);for(let i=0;i<eligible.length;i++){first[i]=eligible[i]?limit(0,i):0;second[i]=eligible[i]?limit(1,i):0;depth[i]=eligible[i]?limit(2,i):0;}recount();},
-  clear(){manualHeights=null;extra.fill(0);first.fill(0);second.fill(0);depth.fill(0);recount();},
-  adjustDepth(layers){
+  fill(){mutation++;manualHeights=null;extra.fill(0);for(let i=0;i<eligible.length;i++){first[i]=eligible[i]?limit(0,i):0;second[i]=eligible[i]?limit(1,i):0;depth[i]=eligible[i]?limit(2,i):0;}recount();},
+  clear(){mutation++;manualHeights=null;extra.fill(0);first.fill(0);second.fill(0);depth.fill(0);recount();},
+  adjustDepth(layers){mutation++;
    const data=new Uint8Array(width*height*4),initialize=!manualHeights,ramp=depthRamp;if(initialize)manualHeights=new Float32Array(width*height);
    for(let i=0;i<eligible.length;i++){if(!eligible[i])continue;if(initialize)manualHeights[i]=blendProgress[first[i]]+blendProgress[second[i]]+depth[i]/255+extra[i]/255*3;let h=Math.max(0,Math.min(SNOW_MAX_METRES/SNOW_LAYER_METRES,Math.min(SNOW_MAX_METRES/SNOW_LAYER_METRES,manualHeights[i])+layers));if(Math.abs(h-Math.round(h))<.00001)h=Math.round(h);manualHeights[i]=h;
     first[i]=ramp[Math.round(Math.min(1,h)*1024)];second[i]=ramp[Math.round(Math.max(0,Math.min(1,h-1))*1024)];depth[i]=Math.round(Math.max(0,Math.min(1,h-2))*255);extra[i]=Math.round(Math.max(0,h-3)/3*255);
@@ -133,7 +189,7 @@ export function createSnowCoatCoverage(){
   sampleWorld(x,y){const px=Math.floor((x-bounds[0])*width/bounds[2]),py=Math.floor((y-bounds[1])*height/bounds[3]);if(px<0||py<0||px>=width||py>=height)return [0,0,0];const i=py*width+px;return eligible[i]?[first[i]/255,second[i]/255,depth[i]/255]:[0,0,0];},
   // Read-only CPU sample for regression checks against the rendered field.
   sample(x,y){const i=y*width+x;return {first:first[i],second:second[i],depth:depth[i],eligible:!!eligible[i]};},
-  deposit(point,random=Math.random){manualHeights=null;
+  deposit(point,random=Math.random){ensureIndex();manualHeights=null;
    if(!total)return null;
    const brushId=Math.min(15,Math.floor(random()*16)),brush=SNOW_BRUSHES[brushId];
    let x=Math.max(0,Math.min(width-1,Math.floor((point.x-bounds[0])*width/bounds[2]))),y=Math.max(0,Math.min(height-1,Math.floor((point.y-bounds[1])*height/bounds[3]))),layer=0;
@@ -147,14 +203,14 @@ export function createSnowCoatCoverage(){
    const field=layer===0?first:layer===1?second:depth;
    let completed=0,delta=0,row=-1,rowHoles=0;
    for(const p of brush){const px=x+p.x,py=y+p.y;if(px<0||py<0||px>=width||py>=height)continue;const i=py*width+px;if(!eligible[i]||exposure?.[i]===0)continue;
-    const previous=field[i];if(previous>=limit(layer,i))continue;const next=Math.min(limit(layer,i),previous+p.dose);field[i]=next;
+    const previous=field[i];if(previous>=limit(layer,i))continue;const next=Math.min(limit(layer,i),previous+p.dose);field[i]=next;if(changed)changed.add(i);
     delta+=valueProgress(layer,next,i)-valueProgress(layer,previous,i);
     if(previous<threshold(layer,i)&&next>=threshold(layer,i)){completed++;if(layer<2){missing[layer][py*stride+(px>>>5)]&=~(1<<(px&31));if(row!==py){if(rowHoles)addRow(layer,row,-rowHoles);row=py;rowHoles=0;}rowHoles++;}}
    }
    if(rowHoles)addRow(layer,row,-rowHoles);counts[layer]+=completed;progress[layer]+=delta;
    return {x:bounds[0]+(x+.5)*bounds[2]/width,y:bounds[1]+(y+.5)*bounds[3]/height,size:SNOW_BRUSH_SIZE,brush:brushId,layer};
   },
-  featherMelt(keys,radius,squash=1){
+  featherMelt(keys,radius,squash=1,{pack=true}={}){mutation++;
    manualHeights=null;const core=new Set(keys),neighbors=new Set(),triangles=[];
    for(const key of core){const [x,y]=key.split(',').map(Number);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,-1],[-1,1]]){const k=`${x+dx},${y+dy}`;if(!core.has(k))neighbors.add(k);}}
    // Distance to the real affected floor triangles, in uncompressed ground space.
@@ -172,14 +228,15 @@ export function createSnowCoatCoverage(){
      const dy=Math.max(box[1]-y,0,y-box[3]);distanceSquared=Math.min(distanceSquared,dx*dx+dy*dy);
     }
     const t=Math.min(1,Math.sqrt(distanceSquared)/radius),remaining=t*t*(3-2*t);
+    if(changed&&remaining<1)changed.add(i);
     first[i]=Math.round(first[i]*remaining);second[i]=Math.round(second[i]*remaining);depth[i]=Math.round(depth[i]*remaining);extra[i]=Math.round(extra[i]*remaining);
    }
-   recount();const data=new Uint8Array(width*height*4);for(let i=0;i<first.length;i++){data[i*4]=first[i];data[i*4+1]=second[i];data[i*4+2]=depth[i];data[i*4+3]=extra[i];}return {data,width,height};
+   recount();if(!pack)return null;const data=new Uint8Array(width*height*4);for(let i=0;i<first.length;i++){data[i*4]=first[i];data[i*4+1]=second[i];data[i*4+2]=depth[i];data[i*4+3]=extra[i];}return {data,width,height};
   },
-  melt(keys,amount){manualHeights=null;
+  melt(keys,amount){ensureIndex();mutation++;manualHeights=null;
    const remaining=1-Math.max(0,Math.min(1,amount)),fields=[first,second,depth];
    for(const key of new Set(keys))for(const [a,b] of regions.get(key)||[])for(let i=a;i<b;i++){
-    extra[i]=Math.round(extra[i]*remaining);for(let layer=0;layer<3;layer++){const field=fields[layer],previous=field[i],before=previous>=threshold(layer,i);field[i]=Math.round(previous*remaining);if(eligible[i]){progress[layer]+=valueProgress(layer,field[i],i)-valueProgress(layer,previous,i);changeCoverage(layer,i,before,field[i]>=threshold(layer,i));}}
+    if(changed)changed.add(i);extra[i]=Math.round(extra[i]*remaining);for(let layer=0;layer<3;layer++){const field=fields[layer],previous=field[i],before=previous>=threshold(layer,i);field[i]=Math.round(previous*remaining);if(eligible[i]){progress[layer]+=valueProgress(layer,field[i],i)-valueProgress(layer,previous,i);changeCoverage(layer,i,before,field[i]>=threshold(layer,i));}}
    }
   }
  };

@@ -7,19 +7,21 @@
 export const ACTION_POSES=Object.freeze(['ready','windup','attack','falling','prone','casting-windup','cast']);
 export const ACTION_POSE_LABELS=Object.freeze({ready:'Ready',windup:'Wind Up',attack:'Attack',falling:'Falling',prone:'Prone','casting-windup':'Casting Wind Up',cast:'Casting'});
 export const DEFAULT_ACTION_PROFILE_IDS=Object.freeze([
-  'one-handed-swing','two-handed-swing','one-handed-thrust','two-handed-thrust',
+  'one-handed-swing','two-handed-swing','one-handed-thrust','two-handed-thrust','two-handed-spear','polearm',
   'dual-wield','unarmed','spell-casting','bow','direct-fire','sling','throw','wizard-staff-grip'
 ]);
 const DEFINITIONS=Object.freeze([
   ['one-handed-swing','1H Swing (Slash / Bludgeon)','melee'],
   ['two-handed-swing','2H Swing (Slash / Bludgeon)','melee'],
   ['one-handed-thrust','1H Stab (Pierce)','melee'],
-  ['two-handed-thrust','2H Stab (Pierce)','melee'],
+  ['two-handed-thrust','2H Stab (legacy)','melee'],
+  ['two-handed-spear','Two-Handed Spear','melee'],
+  ['polearm','Polearm','melee'],
   ['dual-wield','Dual Weapons','melee'],
   ['unarmed','Bare Handed','melee'],
   ['spell-casting','Spell Casting','casting'],
   ['bow','Bow Weapons','ranged'],
-  ['direct-fire','Direct Fire Weapons (Crossbow)','ranged'],
+  ['direct-fire','Cross Bow','ranged'],
   ['sling','Slings','ranged'],
   ['throw','Throw','ranged'],
   ['wizard-staff-grip','Upright Staff Grip','melee']
@@ -43,7 +45,7 @@ export function defineActionProfile({id,label,category='custom',poses={},sharedP
 }
 export function createActionProfileCatalog(extraProfiles=[]){
   const catalog=new Map(DEFINITIONS.map(([id,label,category])=>[id,defineActionProfile({id,label,category,
-    fallbackId:id==='dual-wield'?'one-handed-swing':null})]));
+    fallbackId:id==='dual-wield'?'one-handed-swing':['two-handed-spear','polearm'].includes(id)?'two-handed-thrust':null})]));
   for(const profile of extraProfiles){
     const normalized=defineActionProfile(profile);
     if(catalog.has(normalized.id))throw new Error('Duplicate action profile: '+normalized.id);

@@ -1,5 +1,5 @@
 import * as THREE from '../assets/vendor/three/three.module.min.js';
-import {createCorpseSnowMap} from './combat-corpse-snow-map.mjs?v=tree-snow-grains1';
+import {createCorpseSnowMap} from './combat-corpse-snow-map.mjs?v=natural-ac1';
 import {SNOW_MAX_METRES} from './combat-snow-depth.mjs?v=shore-snow1';
 
 // Match terrain: thin coat is translucent; the completed powder coat is opaque.
@@ -32,7 +32,7 @@ export function branchSnowGeometry(source,{minimumHeight=-Infinity,transform=nul
 
 export function createFirSnowCaps(model){
  const started=performance.now(),foliage=[];
- model.traverse(o=>{if(o.isMesh&&o.material.alphaTest>0)foliage.push(o);});
+ model.traverse(o=>{if(o.isMesh&&!o.userData.debrisPatch&&o.material.alphaTest>0)foliage.push(o);});
  const mesh=new THREE.Group();mesh.name='fir-branch-surface-snow';mesh.visible=false;model.add(mesh);
  const records=[],opacityLimit={value:0},groundLight={value:new THREE.Vector3(1,1,1)},snowTint={value:new THREE.Vector3(.754,.775,.796)};let triangles=0,previous=-1;
  model.updateMatrixWorld(true);const inverse=model.matrixWorld.clone().invert();
@@ -47,6 +47,7 @@ export function createFirSnowCaps(model){
   deposit.texture.flipY=map.flipY;
   const geometry=branchSnowGeometry(leaf.geometry,model.userData.broadleaf?{minimumHeight:MODEL_UNITS_PER_METRE*.5,transform:inverse.clone().multiply(leaf.matrixWorld)}:{});triangles+=geometry.attributes.position.count/3;
   const material=new THREE.MeshStandardMaterial({color:0xf4f8ff,map,roughness:1,metalness:0,side:THREE.DoubleSide,alphaTest:.08,alphaToCoverage:true,premultipliedAlpha:true});
+  material.userData.combatFirSnowCap={branchSnowMap:{value:deposit.texture},branchSnowOpacity:opacityLimit,firGroundLight:groundLight,firSnowTint:snowTint};
   material.onBeforeCompile=shader=>{
    shader.uniforms.branchSnowMap={value:deposit.texture};shader.uniforms.branchSnowOpacity=opacityLimit;shader.uniforms.firGroundLight=groundLight;shader.uniforms.firSnowTint=snowTint;
    shader.vertexShader='uniform sampler2D branchSnowMap;varying vec2 branchSnowUv;varying float branchSnowSlope;\n'+shader.vertexShader;

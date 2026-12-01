@@ -26,8 +26,8 @@ export function createCombatFrameScheduler({render,requestFrame=requestAnimation
   if((dirty||smooth)&&enabled()){
    if(updateDue)dirty=false;rendering=true;const start=now();
    try{render(timestamp);didRender=true;renders++;if(first===null)first=start;if(presented.length&&start-presented.at(-1)>Math.max(interval*4,250))presented.length=0;presented.push(start);if(presented.length>60)presented.shift();}
-   catch(error){failure=error;onError(error);}
-   finally{rendering=false;const duration=Math.max(0,now()-start);totalMs+=duration;maxMs=Math.max(maxMs,duration);recent.push(duration);if(recent.length>60)recent.shift();}
+   catch(error){failure=error;globalThis.adventurePartyDiagnostics?.error(error,'render');onError(error);}
+   finally{rendering=false;const duration=Math.max(0,now()-start);if(duration>250)globalThis.adventurePartyDiagnostics?.record('slow-render',{ms:Math.round(duration)});totalMs+=duration;maxMs=Math.max(maxMs,duration);recent.push(duration);if(recent.length>60)recent.shift();}
   }else if(updateDue)dirty=false;
   for(const {resolve,reject} of completed)failure?reject(failure):resolve(didRender);
   ensure();

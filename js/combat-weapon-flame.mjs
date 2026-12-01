@@ -42,7 +42,7 @@ export function createWeaponFlameMask(){
  function maskMaterial(source,blade){
   let variants=cache.get(source);if(!variants)cache.set(source,variants=[]);const index=blade?1:0;if(variants[index])return variants[index];
   const m=new THREE.MeshBasicMaterial({map:source.map,alphaMap:source.alphaMap,alphaTest:source.alphaTest||0,side:source.side,depthTest:true,depthWrite:true,transparent:false,blending:THREE.NoBlending,toneMapped:false});
-  m.visible=source.visible;
+  m.visible=source.visible;m.userData.combatWeaponFlameMask={blade};
   m.onBeforeCompile=shader=>{
    if(blade){shader.vertexShader='attribute float flameBlade;varying float vFlameBlade;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvFlameBlade=flameBlade;');shader.fragmentShader='varying float vFlameBlade;\n'+shader.fragmentShader;}
    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',blade?'float blade=step(0.,vFlameBlade)*step(vFlameBlade,1.04);gl_FragColor=vec4(vec3(blade),blade);':'gl_FragColor=vec4(0.);');

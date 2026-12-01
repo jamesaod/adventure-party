@@ -26,14 +26,14 @@ console.log('PASS player/enemy impact persistence and boundary-wall impacts');
 // The shared silhouette draws a dark shaft, white feathers, and a separate soft shadow.
 const effectSource=readFileSync('js/combat-effect-animation.js','utf8');
 const helper=effectSource.slice(effectSource.indexOf('function combatArrowShadowPoint'),effectSource.indexOf('async function animateArrowProjectile'));
-const ink=[];const arrowCtx={save(){},restore(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},fill(){},stroke(){ink.push(this.strokeStyle)}};
+const ink=[];const arrowCtx={save(){},restore(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},fill(){},stroke(){ink.push(this.strokeStyle)},translate(){},rotate(){},drawImage(image){ink.push(image)}};
 let sun={direction:{x:1,y:1,z:0}};
-const arrowSandbox=vm.createContext({ctx:arrowCtx,AdventurePartyArrowVisual:ARROW_VISUAL,adventurePartySolar:{state:()=>sun},HEX_W:30,HEX_ROW:20,
+const arrowSandbox=vm.createContext({ctx:arrowCtx,AdventurePartyArrowVisual:{...ARROW_VISUAL,image:"arrow-model",shadowImage:"arrow-model-shadow"},adventurePartySolar:{state:()=>sun},HEX_W:30,HEX_ROW:20,
   combatSceneTerrain:{cellW:60,cellH:40},explorationEncounterApi:{SCENE_STYLE:{cellMetres:3,wallMetres:3.5,tacticalWallPixels:35}},
   screenPointForWorld:(p,h=0)=>({x:p.x,y:p.y-h}),battlefieldProjectVector:p=>p,isIndoorWorldPoint:()=>false});
 vm.runInContext(helper,arrowSandbox);
 arrowSandbox.drawCombatArrowSilhouette({x:0,y:0},{x:18,y:0});
-assert.deepEqual(ink,['rgba(0,0,0,.38)','rgba(0,0,0,.38)',ARROW_VISUAL.wood,ARROW_VISUAL.feather]);
+assert.deepEqual(ink,['arrow-model-shadow','arrow-model']);
 console.log('PASS shared wood shaft, pale fletching and soft arrow shadow');
 
 const east=arrowSandbox.combatArrowShadowPoint({x:50,y:30},10);
@@ -46,7 +46,7 @@ assert.equal(wallShadow.x,0);assert.equal(wallShadow.y,21,'Wall arrow projects o
 sun={direction:{x:1,y:-1,z:0}};
 assert.equal(arrowSandbox.combatArrowShadowPoint({x:50,y:30},10),null,'No solar shadow below horizon');
 ink.length=0;arrowSandbox.drawCombatArrowSilhouette({x:0,y:0},{x:18,y:0});
-assert.deepEqual(ink,[ARROW_VISUAL.wood,ARROW_VISUAL.feather]);
+assert.deepEqual(ink,['arrow-model']);
 console.log('PASS sun-directed ground/wall projections and night suppression');
 
 // Exercise the production miss resolver with controlled random draws.

@@ -1,4 +1,4 @@
-import {SNOW_SHELTER_GLSL,snowShelterUniforms} from './combat-snow-shelter.mjs?v=tree-snow-grains1';
+import {SNOW_SHELTER_GLSL,snowShelterUniforms} from './combat-snow-shelter.mjs?v=natural-ac1';
 import * as THREE from '../assets/vendor/three/three.module.min.js';
 import {SNOW_DEPTH_GLSL,SNOW_MAX_METRES} from './combat-snow-depth.mjs?v=shore-snow1';
 
@@ -13,23 +13,24 @@ export function unitSnowGroundMatrix(camera,options,view,target=new THREE.Matrix
  return target.multiply(camera.projectionMatrix).multiply(camera.matrixWorldInverse);
 }
 export function installUnitSnowOcclusion(material){
- const uniforms=material.userData.unitSnow={waterField:{value:false},waterStream:{value:null},waterBasins:{value:null},waterBounds:{value:new THREE.Vector4()},waterState:{value:new THREE.Vector3()},water:{value:0},enabled:{value:false},coats:{value:null},tracks:{value:null},bounds:{value:new THREE.Vector4()},ground:{value:new THREE.Matrix4()},metres:{value:1},rise:{value:new THREE.Vector2()}};
+ const uniforms=material.userData.unitSnow={waterlinePixels:{value:0},waterField:{value:false},waterStream:{value:null},waterBasins:{value:null},waterBounds:{value:new THREE.Vector4()},waterState:{value:new THREE.Vector3()},water:{value:0},enabled:{value:false},coats:{value:null},tracks:{value:null},bounds:{value:new THREE.Vector4()},ground:{value:new THREE.Matrix4()},metres:{value:1},rise:{value:new THREE.Vector2()}};
  const prior=material.onBeforeCompile,priorKey=material.customProgramCacheKey();
  material.onBeforeCompile=shader=>{
   prior(shader);
-  Object.assign(shader.uniforms,{...snowShelterUniforms,unitWaterField:uniforms.waterField,unitWaterStream:uniforms.waterStream,unitWaterBasins:uniforms.waterBasins,unitWaterBounds:uniforms.waterBounds,unitWaterState:uniforms.waterState,unitWaterDepth:uniforms.water,unitSnowEnabled:uniforms.enabled,unitSnowCoats:uniforms.coats,unitSnowTracks:uniforms.tracks,unitSnowBounds:uniforms.bounds,unitSnowGround:uniforms.ground,unitSnowMetres:uniforms.metres,unitSnowRise:uniforms.rise});
+  Object.assign(shader.uniforms,{...snowShelterUniforms,unitWaterlinePixels:uniforms.waterlinePixels,unitWaterField:uniforms.waterField,unitWaterStream:uniforms.waterStream,unitWaterBasins:uniforms.waterBasins,unitWaterBounds:uniforms.waterBounds,unitWaterState:uniforms.waterState,unitWaterDepth:uniforms.water,unitSnowEnabled:uniforms.enabled,unitSnowCoats:uniforms.coats,unitSnowTracks:uniforms.tracks,unitSnowBounds:uniforms.bounds,unitSnowGround:uniforms.ground,unitSnowMetres:uniforms.metres,unitSnowRise:uniforms.rise});
   shader.vertexShader='uniform mat4 unitSnowGround; varying vec3 unitSnowPoint;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
    vec3 snowWorld=(modelMatrix*vec4(transformed,1.)).xyz;
    unitSnowPoint=vec3((unitSnowGround*vec4(snowWorld.x,0.,snowWorld.z,1.)).xy,snowWorld.y);`);
-  shader.fragmentShader=`uniform bool unitWaterField;uniform sampler2D unitWaterStream,unitWaterBasins;uniform vec4 unitWaterBounds;uniform vec3 unitWaterState;uniform float unitWaterDepth;uniform bool unitSnowEnabled;uniform sampler2D unitSnowCoats,unitSnowTracks;uniform vec4 unitSnowBounds;uniform float unitSnowMetres;uniform vec2 unitSnowRise;varying vec3 unitSnowPoint;\n${SNOW_DEPTH_GLSL}\n${SNOW_SHELTER_GLSL}\n`+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+  shader.fragmentShader=`uniform float unitWaterlinePixels;uniform bool unitWaterField;uniform sampler2D unitWaterStream,unitWaterBasins;uniform vec4 unitWaterBounds;uniform vec3 unitWaterState;uniform float unitWaterDepth;uniform bool unitSnowEnabled;uniform sampler2D unitSnowCoats,unitSnowTracks;uniform vec4 unitSnowBounds;uniform float unitSnowMetres;uniform vec2 unitSnowRise;varying vec3 unitSnowPoint;\n${SNOW_DEPTH_GLSL}\n${SNOW_SHELTER_GLSL}\n`+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+   float unitSubmergedDepth=0.;float unitWaterSignedDepth=-100000.;
    if(unitWaterField){
     vec2 metres=unitSnowPoint.xy/vec2(128./3.,128./3.*.568329);
     vec4 channel=unitWaterState.x>0.?texture2D(unitWaterStream,(metres-unitWaterBounds.xy)/unitWaterBounds.zw):vec4(0.);
     float depth=texture2D(unitWaterBasins,metres/128.+.5).g*.1524;
     float water=max(0.,unitWaterState.y-.1524+depth);
     if(channel.r>.001){depth=channel.r;water=channel.g;}
-    if(water>.0005&&unitSnowPoint.z/max(.00001,unitSnowMetres)-unitWaterState.z<water-depth)discard;
-   }else if(unitWaterDepth>0.&&unitSnowPoint.z/max(.00001,unitSnowMetres)<unitWaterDepth)discard;
+    if(water>.0005){unitWaterSignedDepth=water-depth-(unitSnowPoint.z/max(.00001,unitSnowMetres)-unitWaterState.z);unitSubmergedDepth=max(0.,water-depth-(unitSnowPoint.z/max(.00001,unitSnowMetres)-unitWaterState.z));}
+   }else if(unitWaterDepth>0.){unitWaterSignedDepth=unitWaterDepth-unitSnowPoint.z/max(.00001,unitSnowMetres);unitSubmergedDepth=max(0.,unitWaterDepth-unitSnowPoint.z/max(.00001,unitSnowMetres));}
    if(unitSnowEnabled){
     vec2 snowUv=(unitSnowPoint.xy-unitSnowBounds.xy)/unitSnowBounds.zw;
     if(all(greaterThanEqual(snowUv,vec2(0.)))&&all(lessThanEqual(snowUv,vec2(1.)))){
@@ -51,12 +52,40 @@ export function installUnitSnowOcclusion(material){
      }}
     }
    }`);
+  // Preserve opaque depth writes: only the nearest surface contributes.
+  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+   float waterPixel=max(.000001,length(vec2(dFdx(unitWaterSignedDepth),dFdy(unitWaterSignedDepth))));
+   float waterCoverage=smoothstep(-waterPixel*.5,waterPixel*.5,unitWaterSignedDepth);
+   float unitWaterVisibility=mix(1.,.6*exp(-1.8*unitSubmergedDepth),waterCoverage);
+   float unitWaterTint=waterCoverage*(1.-.6*exp(-1.4*unitSubmergedDepth));
+   float unitWaterLuma=dot(outgoingLight,vec3(.2126,.7152,.0722));
+   outgoingLight=mix(outgoingLight,vec3(unitWaterLuma),unitWaterTint*.4);
+   outgoingLight*=mix(vec3(1.),vec3(.62,.82,.92),unitWaterTint)*exp(-.65*unitSubmergedDepth);
+   // Analytic half-display-pixel coverage, retained with the settled corpse image.
+   float lineDistance=abs(unitWaterSignedDepth)/waterPixel;
+   float lineHalf=unitWaterlinePixels*.5;
+   float waterline=clamp(lineHalf+.5-lineDistance,0.,1.)-clamp(-lineHalf+.5-lineDistance,0.,1.);
+   // Apply neutral darkening after tone mapping and output conversion below.
+   diffuseColor.a*=unitWaterVisibility;
+   #include <opaque_fragment>
+   #ifdef OPAQUE
+    gl_FragColor.a*=unitWaterVisibility;
+   #endif
+  `).replace('#include <premultiplied_alpha_fragment>',`#include <premultiplied_alpha_fragment>
+   #ifdef OPAQUE
+    #ifndef PREMULTIPLIED_ALPHA
+     gl_FragColor.rgb*=unitWaterVisibility;
+    #endif
+   #endif
+   gl_FragColor.rgb*=1.-.5*waterline;
+  `);
  };
- material.customProgramCacheKey=()=>priorKey+'|snow-burial-water-field-5';
+ material.customProgramCacheKey=()=>priorKey+'|snow-burial-water-depth-dark-line-9';
  return uniforms;
 }
-export function bindUnitSnowOcclusion(material,surface,matrix,modelUnitsPerMetre,enabled,waterDepth=0,waterSurface=null,bedDepth=0){
+export function bindUnitSnowOcclusion(material,surface,matrix,modelUnitsPerMetre,enabled,waterDepth=0,waterSurface=null,bedDepth=0,waterlinePixels=0){
  const u=material.userData.unitSnow;if(!u)return;
+ u.waterlinePixels.value=enabled?waterlinePixels:0;
  u.ground.value.copy(matrix);
  u.waterField.value=!!(enabled&&waterSurface?.active);
  if(waterSurface){u.waterStream.value=waterSurface.stream;u.waterBasins.value=waterSurface.basins;u.waterBounds.value.fromArray(waterSurface.bounds);u.waterState.value.set(waterSurface.enabled?1:0,waterSurface.level,bedDepth);}

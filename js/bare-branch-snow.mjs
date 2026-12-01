@@ -4,6 +4,7 @@ export function createBareBranchSnowState(){
  return {update(key,bare,clock={}){if(epoch!==clock.epoch){epoch=clock.epoch;records.clear();}const now=Number(clock.seconds)||0;if(!bare){records.delete(key);return 0;}let start=records.get(key);if(start===undefined){start=now;records.set(key,start);}return Math.floor(Math.max(0,Math.min(1,(now-start)/120))*120)/120;},clear(){records.clear();},get size(){return records.size;}};
 }
 export function installBareBranchSnow(material,amount){
+ (material.userData??={}).combatBareBranchSnow=amount;
  const prior=material.onBeforeCompile,key=material.customProgramCacheKey();
  material.onBeforeCompile=shader=>{prior.call(material,shader);shader.uniforms.bareBranchSnow=amount;
   shader.vertexShader='varying vec3 vBareSnowNormal;varying vec3 vBareSnowPosition;\n'+shader.vertexShader;

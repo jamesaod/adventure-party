@@ -11,7 +11,14 @@ assert.equal(libraryEntry.file,config.qaModel.path);
 assert.equal(libraryEntry.mobType,'orc');
 assert.equal(libraryEntry.upAxis,'Y');
 assert.equal(libraryEntry.retargetQa,undefined,'Embedded Blender turns play directly, without applying broken runtime retargeter');
-for(const asset of [config.originalOrc, config.donorCarl,config.qaModel,config.blenderProject]){
+const archive=JSON.parse(readFileSync('docs/ARCHIVED_SOURCE_FILES.json','utf8'));
+const archivedProject=archive.files.find(file=>file.path===config.blenderProject.path);
+assert.ok(archivedProject,'Editable Blender source must have an archive record');
+assert.equal(archivedProject.sha256,config.blenderProject.sha256);
+if(config.blenderProject.sizeBytes)assert.equal(archivedProject.bytes,config.blenderProject.sizeBytes);
+const localAssets=[config.originalOrc,config.donorCarl,config.qaModel];
+if(existsSync(config.blenderProject.path))localAssets.push(config.blenderProject);
+for(const asset of localAssets){
   assert.ok(existsSync(asset.path),'Missing model or editable source: '+asset.path);
   const bytes=readFileSync(asset.path);
   assert.equal(createHash('sha256').update(bytes).digest('hex'),asset.sha256,

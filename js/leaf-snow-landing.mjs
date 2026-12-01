@@ -1,13 +1,14 @@
 import * as THREE from '../assets/vendor/three/three.module.min.js';
 import {SNOW_DEPTH_GLSL,SNOW_MAX_METRES} from './combat-snow-depth.mjs?v=shore-snow1';
-import {SNOW_SHELTER_GLSL,snowShelterUniforms} from './combat-snow-shelter.mjs?v=tree-snow-grains1';
+import {SNOW_SHELTER_GLSL,snowShelterUniforms} from './combat-snow-shelter.mjs?v=natural-ac1';
 export const LEAF_SNOW_DECODE=`float leafSnowHeight(vec4 saved){return dot(saved.rg,vec2(65280.,255.))/65535.*${SNOW_MAX_METRES};}`;
 // One texel per persistent leaf cluster. Capture at landing, then only lower
 // its resting height when snow melts/gets compressed. Never read back to CPU.
 export function createLeafSnowLanding(renderer,snow){
  const targets=[0,1].map(()=>new THREE.WebGLRenderTarget(256,1,{depthBuffer:false,stencilBuffer:false,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter}));
- const uniform={value:targets[0].texture},geometry=new THREE.BufferGeometry(),scene=new THREE.Scene(),camera=new THREE.Camera();
- const material=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{...snowShelterUniforms,previous:{value:targets[1].texture},snowAccumulation:{value:snow.texture},snowFootprints:{value:snow.footprintTexture},snowBounds:{value:snow.bounds},now:{value:0},rows:{value:1}},vertexShader:`attribute vec2 landing;uniform float rows,now;uniform sampler2D previous,snowAccumulation,snowFootprints;uniform vec4 snowBounds;varying vec4 result;${SNOW_DEPTH_GLSL}${SNOW_SHELTER_GLSL}${LEAF_SNOW_DECODE}
+ const uniform={value:targets[0].texture},geometry=new THREE.BufferGeometry(),scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+ const makeMaterial=renderer?.combatMaterials?.leafLanding|| (parameters=>new THREE.ShaderMaterial(parameters));
+ const material=makeMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{...snowShelterUniforms,previous:{value:targets[1].texture},snowAccumulation:{value:snow.texture},snowFootprints:{value:snow.footprintTexture},snowBounds:{value:snow.bounds},now:{value:0},rows:{value:1}},vertexShader:`attribute vec2 landing;uniform float rows,now;uniform sampler2D previous,snowAccumulation,snowFootprints;uniform vec4 snowBounds;varying vec4 result;${SNOW_DEPTH_GLSL}${SNOW_SHELTER_GLSL}${LEAF_SNOW_DECODE}
  void main(){ivec2 cell=ivec2(int(landing.x)%256,int(landing.x)/256);gl_Position=vec4((vec2(cell)+.5)/vec2(256.,rows)*2.-1.,0.,1.);gl_PointSize=1.;result=vec4(0.);if(now<landing.y)return;vec2 uv=(position.xy-snowBounds.xy)/snowBounds.zw;float height=0.;if(all(greaterThanEqual(uv,vec2(0.)))&&all(lessThanEqual(uv,vec2(1.))))height=snowDeformedHeight(snowSampleDepth(snowAccumulation,uv),texture2D(snowFootprints,uv).rg);vec4 old=texelFetch(previous,cell,0);if(old.b>.5)height=min(height,leafSnowHeight(old));float q=floor(clamp(height/${SNOW_MAX_METRES},0.,1.)*65535.+.5);result=vec4(floor(q/256.)/255.,mod(q,256.)/255.,1.,1.);}`,fragmentShader:'varying vec4 result;void main(){gl_FragColor=result;}' });
  const mesh=new THREE.Points(geometry,material);mesh.frustumCulled=false;scene.add(mesh);let source=null,lookup=new Map(),current=0,revision=null,next=Infinity,passes=0;
  return {uniform,index:key=>(lookup.get(key)??-1)+1,update(leaves,now=performance.now()/1000){

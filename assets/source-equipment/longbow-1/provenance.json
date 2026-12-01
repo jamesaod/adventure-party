@@ -1,0 +1,26 @@
+{
+  "longbow-1": {
+    "bytes": 10308388,
+    "sha256": "9d92ed00acd27bac5ce72a3daa68965626431eada8d91470cf990d0ac2388b88",
+    "triangles": 1256,
+    "textureResolution": [
+      2048,
+      2048
+    ],
+    "bounds": {
+      "min": [
+        -0.09609490633010864,
+        0.0,
+        -0.014645399525761604
+      ],
+      "max": [
+        0.09609490633010864,
+        1.0,
+        0.014645399525761604
+      ]
+    },
+    "originalFilename": "Meshy_AI_fantasy_longbow_lowpoly_20261123_texture_fbx.zip",
+    "originalBytes": 15670656,
+    "originalSha256": "4ca7135314ce0d779a43ea78770e9d9989b842ca1d98ec7eaadcf6817dba9892"
+  }
+}

@@ -23,8 +23,7 @@ const read=path=>{const text=readFileSync(new URL(path,root),'utf8');return path
 const html=read('index.html');
 const entries=[...html.matchAll(/<script src="([^"]+)" type="text\/plain" data-game-script="(classic|module)"><\/script>/g)]
   .map(([,src,type])=>({src,type}));
-// Equipment test hook is deliberately last, outside the core startup tail.
-const extension=entries.pop();assert.equal(extension.src.split('?')[0],'js/low-poly-weapon-test.mjs');
+// Validate dependency order without hard-coding positions for unrelated extensions.
 const pathOf=entry=>entry.src.split('?')[0];
 assert.ok(entries.length>40,'The complete existing engine runs behind the startup gate');
 assert.equal(pathOf(entries[0]),'js/priest-spells.js');
@@ -35,21 +34,17 @@ assert(entries.findIndex(e=>pathOf(e)==='js/combat-render-frame.js')<entries.fin
 assert.equal(pathOf(entries[3]),'js/combat-turn-flow.js');
 assert(pathOf(entries.find(e=>pathOf(e)==='js/combat-missile-actions.js')));
 assert(entries.some(e=>pathOf(e)==='js/combat-spell-actions.js'));
-assert.equal(pathOf(entries.at(-7)),'js/sprite-set-runtime.mjs');
-assert.equal(entries.at(-7).type,'module');
-assert.equal(pathOf(entries.at(-1)),'js/exploration-combat-hooks.js');
-assert.equal(pathOf(entries.at(-2)),'js/combat-runtime.js');
-assert.equal(pathOf(entries.at(-3)),'js/combat-environment-actions.js');
-assert.equal(pathOf(entries.at(-4)),'js/combat-lighting-hooks.js');
-assert.equal(pathOf(entries.at(-5)),'js/combat-spell-results.js');
-assert.equal(pathOf(entries.at(-6)),'js/combat-result-panel.js');
+const tail=['sprite-set-runtime.mjs','combat-result-panel.js','combat-spell-results.js','combat-lighting-hooks.js','combat-environment-actions.js','combat-runtime.js','exploration-combat-hooks.js','low-poly-weapon-test.mjs','combat-diagnostics-browser.mjs','combat-diagnostic-hooks.js'];
+for(let i=1;i<tail.length;i++)assert(entries.findIndex(e=>pathOf(e)==='js/'+tail[i-1])<entries.findIndex(e=>pathOf(e)==='js/'+tail[i]),'Ordered startup dependency '+tail[i]);
+assert.equal(entries.find(e=>pathOf(e)==='js/sprite-set-runtime.mjs').type,'module');
 const activeSources=[...html.matchAll(/<script\b([^>]*src="[^"]+"[^>]*)>/g)]
   .filter(([,attributes])=>!attributes.includes('type="text/plain"'));
-assert.equal(activeSources.length,1,'No game script can bypass ordered startup');
-assert.ok(activeSources[0][1].includes('js/game-script-loader.mjs'));
+const bootstraps=['js/combat-diagnostics-browser.mjs','js/game-script-loader.mjs','js/combat-backend-entry.mjs'];
+assert.equal(activeSources.length,bootstraps.length,'Only the declared bootstraps bypass the ordered game gate');
+for(const [,attributes]of activeSources)assert(bootstraps.some(file=>attributes.includes(file)));
+const version=JSON.parse(read('js/runtime-version-manifest.json')).version;
 for(const entry of entries){
-  assert.match(entry.src,/\?v=R238C\d+$/,'Each game script has a versioned URL');
-  assert(Number(entry.src.match(/R238C(\d+)$/)[1])>=171,'Do not restore the former shared R238 cache token');
+  assert.equal(new URL(entry.src,'https://game.test/').searchParams.get('build'),version,'Each entry belongs to the generated runtime graph');
   if(entry.type==='classic')new vm.Script(read(pathOf(entry)),{filename:pathOf(entry)});
 }
 

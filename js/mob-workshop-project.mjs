@@ -1,6 +1,7 @@
+import {validateFlailPhysics} from './flail-tuning.mjs';
 import {normalizeQuiverArrows} from './quiver-arrow-settings.mjs?v=R238C312';
 import {normalizeBackEquipment} from './studio-back-equipment.mjs?v=R238C312';
-import {validateDraft} from './mob-workshop-core.mjs?v=R238C313';
+import {validateDraft} from './mob-workshop-core.mjs?v=scored-ai1';
 import {migrateFits,savedFit} from './mob-workshop-fit-store.mjs';
 
 // Validate portable dependencies before replacing the currently open project.
@@ -37,6 +38,7 @@ export function validateWorkshopProject(value) {
         throw Error('Animation key values are invalid: ' + track.name);
     }
   }
+  validateFlailPhysics(draft.flailPhysics);
   migrateFits(draft);
   normalizeBackEquipment({...savedFit(draft,'back'),item:draft.equipment.back});
   for (const settings of Object.values(draft.equipment.fitsByItem)) {

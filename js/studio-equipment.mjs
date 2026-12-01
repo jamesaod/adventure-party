@@ -1,9 +1,12 @@
+import {referenceWeaponFit} from './reference-weapon-fit.mjs';
+import {createFlailVisual} from './flail-visual.mjs?v=settle468';
+import {EQUIPMENT_POSITION_LIMITS} from './equipment-position-limits.mjs';
 import {muteBowLeather} from './muted-bow-leather.mjs';
-import {createBowString} from './procedural-bow-string.mjs?v=R238C312';
+import {createBowString} from './procedural-bow-string.mjs?v=gradual-draw2';
 import {catalogWeaponPreset} from './low-poly-weapons.mjs';
 import {normalizeShaftRoll,weaponGripQuaternion} from './weapon-shaft-roll.mjs?v=R238C194';
 import {worldGripPosition,setWorldGripAxis,applyEquipmentMaterialOverrides} from './equipment-adjustments.mjs?v=R238C176';
-import { ITEM_CATALOG, itemCatalogEntry } from './item-catalog.mjs?v=R238C204';
+import { ITEM_CATALOG, itemCatalogEntry } from './item-catalog.mjs?v=representations1';
 import {
   findHumanoidBone, humanoidFingerChains, normalizeHumanoidBoneName, analyzeHumanoidRig
 } from './humanoid-rig.mjs?v=R238C101';
@@ -91,7 +94,7 @@ const LEGACY_STUDIO_WEAPONS = Object.freeze([
       ...(appearance.secondaryGrip ? {secondaryGrip:appearance.secondaryGrip} : {}),
       nativeScale:appearance.nativeScale,position:appearance.position,
       rotation:appearance.rotationDegrees,defaultSizePercent:appearance.defaultSizePercent,
-      calibratedLengthInches:item.physical.calibratedLengthInches,presetRevision:1
+      calibratedLengthInches:item.physical.calibratedLengthInches,inchesPerLocalUnit:appearance.inchesPerLocalUnit,presetRevision:appearance.presetRevision||1
     });
   }),
   Object.freeze({
@@ -109,12 +112,12 @@ const LEGACY_STUDIO_WEAPONS = Object.freeze([
   })
 ]);
 
-const upgraded=Object.values(ITEM_CATALOG).filter(i=>i.slot==='weapon'&&i.appearance?.presetRevision===100);
+const upgraded=Object.values(ITEM_CATALOG).filter(i=>i.slot==='weapon'&&i.appearance?.presetRevision>=100);
 const upgradedPresets=new Map(upgraded.map(i=>[i.appearance.studioId,Object.freeze(catalogWeaponPreset(i))]));
 export const STUDIO_WEAPONS=Object.freeze([...LEGACY_STUDIO_WEAPONS.map(w=>upgradedPresets.get(w.id)||w),...Array.from(upgradedPresets.values()).filter(w=>!LEGACY_STUDIO_WEAPONS.some(old=>old.id===w.id))]);
 export const EQUIPMENT_LIMITS = Object.freeze({
-  sizePercent: Object.freeze({ min: 25, max: 200, step: 5 }),
-  position: Object.freeze({ min: -1, max: 1, step: 0.005 }),
+  sizePercent: Object.freeze({ min: 25, max: 250, step: 5 }),
+  position: EQUIPMENT_POSITION_LIMITS,
   rotation: Object.freeze({ min: -180, max: 180, step: 1 }),
   secondaryGripOffsetInches: Object.freeze({ min: -5, max: 5, step: 0.25 })
 });
@@ -189,7 +192,8 @@ function rotateJointToward(THREE, joint, fromWorld, toWorld, maxDegrees, weight 
 function twoHandedTargetWorld(THREE, attachment) {
   attachment.model.updateWorldMatrix(true, true);
   const target = new THREE.Vector3(...attachment.weapon.secondaryGrip);
-  const inchesPerLocalUnit = Number(attachment.weapon.calibratedLengthInches) || 60.6;
+  if(attachment.weapon.preserveAuthoredTorso && attachment.supportGripY != null)target.y=attachment.supportGripY;
+  const inchesPerLocalUnit = Number(attachment.weapon.inchesPerLocalUnit ?? attachment.weapon.calibratedLengthInches) || 60.6;
   const offset = attachment.secondaryGripOffsetInches || [0,0,0];
   target.x += offset[0] / inchesPerLocalUnit;
   target.y += offset[1] / inchesPerLocalUnit;
@@ -436,8 +440,8 @@ function applyTwoHandedFingerWrap(THREE, model, attachment) {
   return { bonesAdjusted, fingertips, wristOrientation };
 }
 
-function inferHandGripLocal(THREE, hand, model) {
-  const chains = humanoidFingerChains(model, 'left').filter(chain => chain.fingerName !== 'thumb');
+export function inferHandGripLocal(THREE, hand, model, side='left') {
+  const chains = humanoidFingerChains(model, side).filter(chain => chain.fingerName !== 'thumb');
   const fingerBases = chains.map(chain => chain.bones[0]).filter(Boolean);
   if (!hand || !fingerBases.length) return new THREE.Vector3();
   // Work in hand-local space even when a rig inserts palm/metacarpal helpers
@@ -461,10 +465,16 @@ export function solveTwoHandedGrip(THREE, {
   const hand = findLeftHand(model), forearm = findLeftForeArm(model), arm = findLeftArm(model);
   if (!hand || !forearm || !arm) return { active: true, solved: false, error: null, reason: 'left-arm-chain-missing' };
 
-  const bodyPose = applyTwoHandedBodyPose(THREE, model, attachment);
+  if(weapon.preserveAuthoredTorso){
+    iterations=Math.max(iterations,24);
+    const fit=referenceWeaponFit(THREE,model,weapon,'off');
+    if(fit){const local=attachment.model.worldToLocal(hand.localToWorld(new THREE.Vector3(...fit.position)));attachment.supportGripY=THREE.MathUtils.clamp(local.y,.08,.72);}
+  }
+  const bodyPose = weapon.preserveAuthoredTorso ? {applied:false,reason:"preserve-authored-polearm-torso"} : applyTwoHandedBodyPose(THREE, model, attachment);
   model.updateWorldMatrix(true, true);
   const target = twoHandedTargetWorld(THREE, attachment);
-  const handGripLocal = inferHandGripLocal(THREE, hand, model);
+  const reference = weapon.preserveAuthoredTorso && referenceWeaponFit(THREE,model,weapon,'off');
+  const handGripLocal = reference ? new THREE.Vector3(...reference.position) : inferHandGripLocal(THREE, hand, model);
   const effectorWorld = () => hand.localToWorld(handGripLocal.clone());
   const joints = [forearm, arm];
   const maxStep = THREE.MathUtils.degToRad(maxStepDegrees);
@@ -525,11 +535,12 @@ export function createWeaponAttachment(THREE, hand, model, settings, options = {
     socket.quaternion.copy(weaponGripQuaternion(THREE, normalized.rotation, weapon.primaryAxis, normalized.shaftRollDegrees));
     socket.scale.setScalar(weapon.nativeScale * normalized.sizePercent / 100);
     // Workshop source rigs may be authored in centimeters rather than meters.
-    // Keep equipment dimensions in world meters, while retaining the hand rotation.
+    // Keep physical dimensions in Workshop metres or calibrated combat units.
     let root=hand;while(root&&!root.userData.workshopPhysicalEquipment)root=root.parent;
     if(root){
       const inherited=hand.getWorldScale(new THREE.Vector3());
-      for(const axis of ['x','y','z'])if(Number.isFinite(inherited[axis])&&Math.abs(inherited[axis])>1e-8)socket.scale[axis]/=Math.abs(inherited[axis]);
+      const metresToWorld=root.userData.workshopEquipmentMetresToWorld??1;
+      for(const axis of ['x','y','z'])if(Number.isFinite(inherited[axis])&&Math.abs(inherited[axis])>1e-8)socket.scale[axis]*=metresToWorld/Math.abs(inherited[axis]);
     }
     attachment.secondaryGripOffsetInches = [...normalized.secondaryGripOffsetInches];
     socket.updateWorldMatrix(true, true);
@@ -544,8 +555,10 @@ export function createWeaponAttachment(THREE, hand, model, settings, options = {
   attachment.getArrowPickup=()=>bowString?.getPickup()||null;
   attachment.detach=()=>{bowString?.dispose();socket.removeFromParent();};
   attachment.setDrawn(false);
+  attachment.flail=weapon.id==='flail'?createFlailVisual(THREE,model):null;
   attachment.update = update;
   update(value);
+  attachment.flail?.rest();
   return attachment;
 }
 function captureBonePose(model) {
@@ -637,16 +650,16 @@ export function createStudioEquipment({ THREE, loadAsset, disposeObject, onChang
     model?.updateWorldMatrix(true, true);
     return true;
   }
-  function applyConstraints() {
+  function applyConstraints({handsRequired=attachment?.weapon?.handsRequired}={}) { attachment?.flail?.rest();
     if (disposed || offHand) return constraint;
-    if (attachment?.weapon?.handsRequired !== 2 || !attachment.weapon.secondaryGrip) {
+    if (handsRequired !== 2 || !attachment?.weapon?.secondaryGrip) {
       constraint = { active: false, solved: false, error: null };
       return constraint;
     }
     // Save the clean authored animation pose. It is restored before the next
     // mixer evaluation so IK/body/finger corrections never accumulate.
     preConstraintPose = captureBonePose(model);
-    constraint = solveTwoHandedGrip(THREE, { model, attachment });
+    constraint = solveTwoHandedGrip(THREE, { model, attachment:{...attachment,weapon:{...attachment.weapon,handsRequired}} });
     return constraint;
   }
   function setModel(next, value = {}) { ++request; detach(); model=next; settings=normalize(); loading=false; error=''; constraint={active:false,solved:false,error:null}; preConstraintPose=null; return select(value); }
@@ -655,3 +668,4 @@ export function createStudioEquipment({ THREE, loadAsset, disposeObject, onChang
   const withWorldPosition=(axis,value)=>({...normalize(settings),position:setWorldGripAxis(THREE,handFor(studioWeapon(settings.rightHand)),settings.position,axis,value)});
   return { setDrawn: value => attachment?.setDrawn(value), setBowState: state => attachment?.setBowState(state), getArrowPickup:()=>attachment?.getArrowPickup()||null, snapshot, select, setModel, restoreConstraints, applyConstraints, dispose, worldPosition, withWorldPosition, getAttachmentSocket: () => attachment?.socket || null };
 }
+

@@ -1,6 +1,9 @@
+import {assertActiveMob} from './retired-mob-models.mjs';
+import {autoEquipBestShield} from './auto-shield.mjs';
+if(typeof window!=='undefined')window.adventurePartyAutoShield=autoEquipBestShield;
 import * as armorRules from './armor-rules.mjs?v=R238C274';
 if(typeof window!=='undefined')window.adventurePartyArmorRules=armorRules;
-import {loadMobLibrary,encounterReadiness} from './mob-library.mjs?v=R238C313';
+import {loadMobLibrary,encounterReadiness} from './mob-library.mjs?v=prepared-spells1';
 import {generateMobRules} from './mob-class-rules.mjs?v=R238C203';
 import {sampleGeneration} from './mob-generation.mjs?v=R238C204';
 import {resolveEquipmentLibrary} from './equipment-library-core.mjs?v=R238C204';
@@ -8,10 +11,11 @@ import {normalizeMobDefinition} from './mob-definition.mjs?v=R238C204';
 import {poseWithFallback} from './pose-fallbacks.mjs?v=R238C176';
 import {spriteLayoutDimensions} from './sprite-layouts.mjs?v=R238C202';
 import {CAMERA_ELEVATION} from './studio-core.mjs?v=R238C99';
-import {isWorkshopUnit} from './workshop-unit-package.mjs?v=R238C313';
-import {createWorkshopRepositoryMob} from './workshop-repository-mob.mjs?v=R238C313';
+import {isWorkshopUnit} from './workshop-unit-package.mjs?v=scored-ai1';
+import {createWorkshopRepositoryMob} from './workshop-repository-mob.mjs?v=scored-ai1';
 
 export function createRepositoryMob(template,catalog){
+ assertActiveMob(template);
  if(isWorkshopUnit(template))return createWorkshopRepositoryMob(template);
  template=normalizeMobDefinition(template);
  const ITEM_CATALOG=resolveEquipmentLibrary(template.references.equipmentLibrary);
@@ -54,7 +58,7 @@ export function createRepositoryMob(template,catalog){
 export function createRepositoryMobRegistry(templates,catalog){
  const entries=new Map(templates.map(t=>[t.id,createRepositoryMob(t,catalog)]));
  if(entries.size!==templates.length)throw Error('Duplicate repository MOB ID.');
- const defaultMob=entries.get('orc-male-uniformed')||entries.values().next().value;
+ const defaultMob=entries.get('orc-warrior')||entries.values().next().value;
  return {apply:(unit,rng,id)=>{const api=id?entries.get(id):defaultMob;if(!api)throw Error('Unknown repository MOB: '+id);return api.apply(unit,rng);},
  recipe:unit=>{const api=entries.get(unit.repositoryMobId);if(!api)throw Error('Unknown repository MOB: '+unit.repositoryMobId);return api.recipe(unit);}};
 }
@@ -64,7 +68,7 @@ if(typeof window!=='undefined'&&document.getElementById('buildMetadata')){
  const runtimeEntries=new WeakMap();
  const apiFor=id=>{const mob=library.get(id);if(!mob)throw Error('MOB was deleted or is unavailable: '+id);let api=runtimeEntries.get(mob);if(!api){api=createRepositoryMob(mob,catalog);runtimeEntries.set(mob,api);}return api;};
  window.adventurePartyRepositoryMobs={
-  apply:(unit,rng,id)=>apiFor(id||'orc-male-uniformed').apply(unit,rng),
+  apply:(unit,rng,id)=>apiFor(id||'orc-warrior').apply(unit,rng),
   recipe:unit=>apiFor(unit.repositoryMobId).recipe(unit),
   get:id=>library.get(id),canTest:id=>{const mob=library.get(id);return !!mob&&encounterReadiness(mob,catalog).ready;},
   choices:()=>library.available().map(m=>['mob:'+m.id,m.name]),

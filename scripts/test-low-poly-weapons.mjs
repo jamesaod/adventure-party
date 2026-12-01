@@ -15,8 +15,9 @@ assert.ok(items['wooden-staff'].appearance.secondaryGrip);
 assert.equal(items['two-handed-falchion'].rules.damageSM,items['two-handed-sword'].rules.damageSM);
 assert.equal(items['long-sword'].rules.lightSource,undefined);assert.equal(items['long-sword'].rules.magicHitBonus,0);
 assert.ok(items['flaming-sword-5'].rules.lightSource);
-for(const id of ['longbow','composite-longbow']){
+assert.equal(items.longbow.appearance.asset,items['longbow-1'].appearance.asset);
+for(const id of ['composite-longbow']){
  const b=readFileSync(items[id].appearance.asset),j=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)).toString());
  assert.ok(j.nodes.some(n=>n.name==='BowRest'));assert.ok(j.nodes.some(n=>n.name==='BowDrawn'));
 }
-console.log('PASS low-poly weapons: requested stats, ordinary versus flaming sword, paired bow geometry');
+console.log('PASS low-poly weapons: requested stats, ordinary versus flaming sword, 1.0 longbow and legacy composite bow geometry');

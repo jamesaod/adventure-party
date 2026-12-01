@@ -3,9 +3,9 @@ import {readCombatFixture} from './combat-test-source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const renderer=readCombatFixture(new URL('../js/combat-mob-renderer.mjs?v=tree-snow-grains1', import.meta.url),'utf8');
+const renderer=readCombatFixture(new URL('../js/combat-mob-renderer.mjs?v=natural-ac1', import.meta.url),'utf8');
 const recipe=readCombatFixture(new URL('../js/combat-pose-recipe.mjs', import.meta.url),'utf8');
-const game=readCombatFixture(new URL('../js/adventure-party.js?v=tree-snow-grains1', import.meta.url),'utf8');
+const game=readCombatFixture(new URL('../js/adventure-party.js?v=natural-ac1', import.meta.url),'utf8');
 
 const index=readCombatFixture(new URL('../index.html', import.meta.url),'utf8');
 
@@ -71,7 +71,7 @@ assert.ok(renderer.includes("battlefieldCanvas=quantizedCanvas(") &&
 assert.ok(renderer.includes("[images[file],runtimeImages[runtimeFile]]=await Promise.all([loadImage(src),loadImage(runtimeSrc)])"),
   'Dynamic equipment renderer returns dedicated native combat images');
 assert.ok(game.includes('runtime.registerAppearance(result.spriteSet,'));
-assert.ok(game.includes('window.adventurePartySpriteSets?.register(set)'));
+assert.ok(game.includes('window.adventurePartySpriteSets?.register({...set,temporary:true})'),'Combat appearance generation must use temporary registration');
 assert.ok(game.includes('unit.dynamicAppearanceSpriteSetId=spriteSetId'));
 
 
@@ -83,7 +83,9 @@ assert.ok(game.includes('unit.dynamicAppearanceSpriteSetId=spriteSetId'));
 
 
 assert.ok(index.includes('<script type="importmap">'));
-assert.ok(index.includes('"three": "./assets/vendor/three/three.module.min.js"'));
+const runtimeMap=JSON.parse(index.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
+assert.match(runtimeMap.three,/^\.\/assets\/vendor\/three\/three\.module\.min\.js\?build=[a-f0-9]{20}$/);
+assert.equal(runtimeMap.three,runtimeMap['./assets/vendor/three/three.module.min.js']);
 console.log('PASS captured-pose combat generation, upright runtime frames, weapon/shield refresh and Studio QA integration');
 
 // Wind Up must survive source-capture recipe building, runtime offscreen

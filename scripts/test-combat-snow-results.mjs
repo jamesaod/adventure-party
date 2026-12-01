@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {captureSnowResults,treeSnowAmountFor} from '../js/combat-snow-results.mjs';
+const cells=new Map([['1,2',{amount:.8}]]);let samples=0;
+const snow={surfaceRevision:'a',coatCoverage:{first:.5,second:.2,depth:0,texels:100},coatProgress:2,hasCoverage:true,hasDepth:false,hexes:cells,sampleGround:(x,y)=>{samples++;return [x/10,y/10,0,0];}};
+const state={branchClock:{seconds:4,epoch:1},activeCount:3,commandJournal:{session:2,acknowledged:5}};
+const quiet=captureSnowResults(snow,state);assert.equal(samples,0);assert.equal(quiet.hexes.length,0);
+const result=captureSnowResults(snow,state,{hexes:[{x:1,y:2},{x:9,y:9}],groundPoints:[{x:3,y:4}]});
+assert.equal(samples,1);assert.deepEqual(result.hexes.map(v=>v.amount),[.8,0]);assert.equal(result.hexes[0].treeAmount,treeSnowAmountFor(2,.8));
+assert.deepEqual(result.groundPoints[0].coats,[.3,.4,0,0]);assert(result.groundPoints[0].depthMetres>0);assert.deepEqual(result.commandAck,{session:2,sequence:5});
+assert.deepEqual(structuredClone(result),result);state.branchClock.seconds=9;snow.coatCoverage.first=1;cells.get('1,2').amount=0;
+assert.equal(result.branchClock.seconds,4);assert.equal(result.coverage.first,.5);assert.equal(result.hexes[0].amount,.8);
+assert.throws(()=>captureSnowResults(snow,state,{groundPoints:[{x:NaN,y:0}]}),/finite coordinates/);
+console.log('PASS bounded snow queries, exact local values, detached results and invalid coordinates');

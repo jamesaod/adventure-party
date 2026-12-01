@@ -24,20 +24,33 @@ async function prepareCombatSession(){
  if(studioSpriteLoading.state==='pending')await studioSpriteLoading.ready;
 }
 async function startCombatSession(scenario,{isCurrent=()=>true}={}){
+ if(typeof releaseCombatNavigationPlanner==='function')releaseCombatNavigationPlanner();
  const generation=++combatSessionGeneration;
+ const current=()=>generation===combatSessionGeneration&&isCurrent();
  await prepareCombatSession();
- combatTreeCollision??=(await import('./tree-collision.mjs')).treeCollision;
+ if(!current())return false;
+ if(!combatTreeCollision){
+  const module=await import('./tree-collision.mjs?v=continuous1');
+  if(!current())return false;
+  combatTreeCollision??=module.treeCollision;
+ }
  if(scenario.source==='combat-test' && scenario.condition==='grass'){
   const familyIds=scenario.treeFamilyIds||['white-oak','sugar-maple','sugar-maple-tall','sugar-maple-broad','american-beech','sweet-birch'];const assetKey=familyIds?[...new Set(familyIds)].sort().join('|'):'all';
-  combatTreeAssets??=(await import('./combat-asset-cache.mjs')).createAssetCache();
-  combatFirTreesLoading=combatTreeAssets.select(assetKey,()=>import('./combat-fir-trees.mjs?v=tree-snow-grains1').then(module=>module.createCombatFirTrees({familyIds,includeFirs:false})));
-  const trees=await combatFirTreesLoading;if(!trees||generation!==combatSessionGeneration||!isCurrent())return false;combatFirTrees=trees;trees.activate?.();
+  if(!combatTreeAssets){
+   const module=await import('./combat-asset-cache.mjs');
+   if(!current())return false;
+   combatTreeAssets??=module.createAssetCache();
+  }
+  combatFirTreesLoading=combatTreeAssets.select(assetKey,()=>import('./combat-fir-trees.mjs?v=pan-placement470').then(module=>module.createCombatFirTrees({familyIds,includeFirs:false})));
+  const trees=await combatFirTreesLoading;if(!trees||!current())return false;combatFirTrees=trees;trees.activate?.();
  }
- if(generation!==combatSessionGeneration||!isCurrent())return false;
+ if(!current())return false;
  newGame(scenario.condition||'grass',scenario);
+ const combat=game;
+ if(typeof pruneTemporaryCombatAppearances==='function')pruneTemporaryCombatAppearances();
  combatGpu?.setStreamScene?.(combatSceneContext?.map);
  initializeFirMovementObstacles();
- const combat=game;
+ await prepareCombatBoulders();if(!current()||game!==combat)return false;initializeCombatBoulders();
  fitBattleCanvas();
  let timer,rejectStall;
  const heartbeat=()=>{if(timer!==undefined)clearTimeout(timer);timer=setTimeout(()=>rejectStall(Error('Unit rendering stopped making progress. Please retry.')),120000);};
@@ -45,10 +58,10 @@ async function startCombatSession(scenario,{isCurrent=()=>true}={}){
  document.addEventListener('adventure-party:unit-render-progress',heartbeat);
  try{await Promise.race([waitForCombatUnitRenders(allUnits()),stalled]);}
  finally{clearTimeout(timer);document.removeEventListener('adventure-party:unit-render-progress',heartbeat);}
- if(generation!==combatSessionGeneration||game!==combat||!isCurrent())return false;
+ if(!current()||game!==combat)return false;
  if(scenario.autoStart)startRound();
  await presentCombatFrame();
- if(generation!==combatSessionGeneration||game!==combat||!isCurrent())return false;
+ if(!current()||game!==combat)return false;
  canvas.dataset.combatEntry=scenario.source;
  canvas.dataset.combatPipeline='shared';
  return combat;
@@ -72,7 +85,7 @@ function createCombatGame(condition,{player,allies,enemies},scenario={}){
     over:false,
     // Capture the encounter's route now; later setup selections cannot change it.
     studioSpriteTest:!!scenario.studioSpriteTest,
-    session:{source:scenario.source||"combat-test",controlledActorId:scenario.controlledActorId||null,pauseAfterAction:!!scenario.pauseAfterAction,holdResults:!!scenario.holdResults},
+    session:{autonomous:!!scenario.autonomous,source:scenario.source||"combat-test",controlledActorId:scenario.controlledActorId||null,pauseAfterAction:!!scenario.pauseAfterAction,holdResults:!!scenario.holdResults},
     condition,
     player,
     partyStart:{x:player.x,y:player.y},
@@ -105,5 +118,6 @@ function createCombatGame(condition,{player,allies,enemies},scenario={}){
       : null
   };
 }
+
 
 

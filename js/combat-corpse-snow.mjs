@@ -1,7 +1,7 @@
 import {LIGHTING_GLSL,bindLightingProfile} from './combat-lighting-profile.mjs';
-import {installUnitSnowOcclusion} from './combat-unit-snow-occlusion.mjs?v=tree-snow-grains1';
+import {installUnitSnowOcclusion} from './combat-unit-snow-occlusion.mjs?v=natural-ac1';
 import {SNOW_COVERAGE_GLSL} from './combat-snow-coverage.mjs';
-import {CORPSE_SNOW_LAYER_SECONDS,createCorpseSnowMap} from './combat-corpse-snow-map.mjs?v=tree-snow-grains1';
+import {CORPSE_SNOW_LAYER_SECONDS,createCorpseSnowMap} from './combat-corpse-snow-map.mjs?v=natural-ac1';
 import {SNOW_DEPTH_GLSL} from './combat-snow-depth.mjs?v=shore-snow1';
 import {SNOW_LAYER_METRES} from './combat-snow-depth.mjs?v=shore-snow1';
 import * as THREE from '../assets/vendor/three/three.module.min.js';
@@ -10,6 +10,12 @@ import * as THREE from '../assets/vendor/three/three.module.min.js';
 // Inverse ACES encoding and a second highlight knee changed this baseline.
 export function snowAmbientDisplay(rgb){
  return new THREE.Vector3(...rgb.map(c=>Math.min(1,Math.max(0,Number.isFinite(c)?c:0))));
+}
+// Match the terrain footprint shadow palette, in display RGB.
+export const CORPSE_SNOW_SHADOW=Object.freeze([.62,.77,.93]);
+export function corpseSnowOutline(amount,light=[1,1,1]){
+ const coverage=Math.max(0,Math.min(1,(Number(amount)||0)/4)),tint=corpseSnowTint(amount);
+ return [.012,.015,.018].map((ink,i)=>ink+(Math.min(1,Math.max(0,light[i]??0))*tint[i]*CORPSE_SNOW_SHADOW[i]-ink)*coverage);
 }
 // Cool undertone returns gradually only as the third (depth) layer builds.
 export function corpseSnowTint(amount){
@@ -41,7 +47,7 @@ export function advanceCorpseSnow(hexes,delta){for(const r of records){const e=r
 export function meltCorpseSnow(keys,fraction){const cells=new Set(keys);for(const r of records)if(cells.has(`${r.entity.x},${r.entity.y}`))r.amount.value*=1-Math.min(1,Math.max(0,fraction));}
 export function registerCorpseSnow(entity){const amount={value:0};records.add({entity,amount});return amount;}
 export function prepareCorpseSnow(group,entity,amount=registerCorpseSnow(entity)){
- const meshes=[];group.traverse(o=>{if(o.isMesh)meshes.push(o);});
+ const meshes=[];group.traverse(o=>{if(o.isMesh&&!o.userData.embeddedArrow)meshes.push(o);});
  const box=new THREE.Box3();for(const m of meshes){m.geometry.computeBoundingBox();box.union(m.geometry.boundingBox);}
  const size=box.getSize(new THREE.Vector3()),res=64,top=new Float32Array(res*res).fill(-Infinity);
  const gx=x=>Math.max(0,Math.min(res-1,(x-box.min.x)/Math.max(size.x,.001)*(res-1)));
@@ -59,7 +65,7 @@ export function prepareCorpseSnow(group,entity,amount=registerCorpseSnow(entity)
  for(const m of meshes){const p=m.geometry.attributes.position,n=m.geometry.attributes.normal,mask=new Float32Array(p.count);
  for(let i=0;i<p.count;i++){const h=top[Math.round(gz(p.getZ(i)))*res+Math.round(gx(p.getX(i)))];mask[i]=p.getY(i)>=h-Math.max(size.y*.035,.002)?Math.max(0,n.getY(i)):0;}
  m.geometry.setAttribute('corpseSnowExposure',new THREE.BufferAttribute(mask,1));
- for(const mat of [m.material].flat()){mat.userData.corpseSnowGroundDisplay={value:new THREE.Vector3()};mat.userData.corpseSnowMetres={value:1};const prior=mat.onBeforeCompile,priorKey=mat.customProgramCacheKey();mat.onBeforeCompile=shader=>{prior(shader);shader.uniforms.corpseSnowAmount=amount;shader.uniforms.corpseSnowMap={value:snowMap.texture};shader.uniforms.corpseSnowMapBounds={value:mapBounds};shader.uniforms.corpseSnowMetres=mat.userData.corpseSnowMetres;shader.uniforms.corpseSnowGroundDisplay=mat.userData.corpseSnowGroundDisplay;
+ for(const mat of [m.material].flat()){mat.userData.corpseSnowGroundDisplay={value:new THREE.Vector3()};mat.userData.corpseSnowMetres={value:1};mat.userData.combatCorpseBody={amount};const prior=mat.onBeforeCompile,priorKey=mat.customProgramCacheKey();mat.onBeforeCompile=shader=>{prior(shader);shader.uniforms.corpseSnowAmount=amount;shader.uniforms.corpseSnowMap={value:snowMap.texture};shader.uniforms.corpseSnowMapBounds={value:mapBounds};shader.uniforms.corpseSnowMetres=mat.userData.corpseSnowMetres;shader.uniforms.corpseSnowGroundDisplay=mat.userData.corpseSnowGroundDisplay;
  shader.vertexShader='uniform sampler2D corpseSnowMap;uniform vec4 corpseSnowMapBounds;uniform float corpseSnowMetres; attribute float corpseSnowExposure; varying float snowExposure; varying vec3 snowPosition;\n'+SNOW_DEPTH_GLSL+'\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  snowExposure=corpseSnowExposure;snowPosition=position;
  vec2 corpseUv=(position.xz-corpseSnowMapBounds.xy)/corpseSnowMapBounds.zw;
@@ -93,7 +99,7 @@ export function prepareCorpseSnow(group,entity,amount=registerCorpseSnow(entity)
  const material=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,side:THREE.DoubleSide,transparent:true,depthWrite:false});
  bindLightingProfile(material);
  material.forceSinglePass=true;material.userData.corpseSnowShell=true;material.userData.baseColor=material.color.clone();material.userData.baseOpacity=1;material.userData.saturation={value:1};
- material.userData.corpseSnowGroundDisplay=source.userData.corpseSnowGroundDisplay;material.userData.corpseSnowMetres=source.userData.corpseSnowMetres;
+ material.userData.corpseSnowGroundDisplay=source.userData.corpseSnowGroundDisplay;material.userData.corpseSnowMetres=source.userData.corpseSnowMetres;material.userData.combatCorpseCap={map:{value:snowMap.texture}};
  material.onBeforeCompile=shader=>{
   shader.uniforms.apMaterial=material.userData.apMaterial;shader.uniforms.apLight=material.userData.apLight;
   shader.uniforms.corpseSnowMap={value:snowMap.texture};shader.uniforms.corpseSnowMetres=material.userData.corpseSnowMetres;shader.uniforms.corpseSnowGroundDisplay=material.userData.corpseSnowGroundDisplay;
@@ -109,11 +115,18 @@ export function prepareCorpseSnow(group,entity,amount=registerCorpseSnow(entity)
     corpsePointRadiance+=corpsePoint.color*max(0.,dot(geometryNormal,corpsePoint.direction))*RECIPROCAL_PI;
    }
    #endif
-   outgoingLight=apSnowDisplay(corpseSnowGroundDisplay*apLight.x,corpsePointRadiance*apLight.y*apLight.x);
+   // Shape the snow itself, without changing bare-body lighting or accumulation.
+   vec3 snowWorldNormal=inverseTransformDirection(geometryNormal,viewMatrix);
+   float snowShade=(1.-clamp(abs(snowWorldNormal.y),0.,1.))*.85;
+   #if NUM_DIR_LIGHTS > 0
+   if(dot(directionalLights[0].color,vec3(1.))>.0001)snowShade=max(snowShade,(1.-max(0.,dot(geometryNormal,directionalLights[0].direction)))*.55);
+   #endif
+   vec3 snowBase=corpseSnowGroundDisplay*mix(vec3(1.),vec3(.62,.77,.93),snowShade);
+   outgoingLight=apSnowDisplay(snowBase*apLight.x,corpsePointRadiance*apLight.y*apLight.x);
    #include <opaque_fragment>`);
   displaySpaceCorpseShader(shader,true);
  };
- material.customProgramCacheKey=()=>'corpse-snow-display-cap-391';installUnitSnowOcclusion(material);
+ material.customProgramCacheKey=()=>'corpse-snow-display-cap-blue-392';installUnitSnowOcclusion(material);
  const shell=new THREE.Mesh(geometry,material);shell.name='corpse-snow-cap';shell.userData.corpseSnowShell=true;shell.frustumCulled=false;group.add(shell);
  }else geometry.dispose();
  return amount;

@@ -44,6 +44,7 @@ export function createTreeFireParticles(capacity=192){
     gl_FragColor=vec4(color,alpha);
    }`
  });
+ material.userData.combatTreeFire='particles';
  const mesh=new THREE.Mesh(geometry,material);mesh.frustumCulled=false;mesh.renderOrder=10;
  const anchorCache=new WeakMap();
  return {mesh,update({samples,yaw=0,phase=0,time=0,count=capacity}){

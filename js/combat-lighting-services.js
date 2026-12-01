@@ -18,9 +18,22 @@ function combatUnitStreamPresentation(entity){
  const world=motion?worldPointForHex(motion.from.x+(motion.to.x-motion.from.x)*t,motion.from.y+(motion.to.y-motion.from.y)*t):worldPointForHex(entity.x,entity.y);
  if(!entity.alive&&entity.deathWorldOffset){const offset=corpsePresentationOffset(entity);world.x+=offset.x;world.y+=offset.y;}
  if(isIndoorWorldPoint(world))return {depth:0,water:0,drop:0};
- const sample=!entity.alive&&combatGpu.unitGroundSample?combatGpu.unitGroundSample(world.x,world.y):combatGpu.streamSample(world.x,world.y),smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
- const wear=Math.max(smooth(sample.depth/.14),smooth(sample.water/.02)),depth=sample.bedDepth??sample.depth*wear;
- return {depth,water:sample.water,drop:depth*combatShadowScale()[1],wetShade:!entity.alive?1-.35*smooth(sample.water/.06):1};
+ const sampleAt=p=>!entity.alive&&combatGpu.unitGroundSample?combatGpu.unitGroundSample(p.x,p.y):combatGpu.streamSample(p.x,p.y);
+ const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
+ const bed=sample=>sample.bedDepth??sample.depth*Math.max(smooth(sample.depth/.14),smooth(sample.water/.02));
+ const sample=sampleAt(world);
+ let depth=bed(sample),water=sample.water,settling=false;
+ // Keep the landing depth when a settled footprint reaches a shallower bank.
+ // A body extending into deeper water may sink, but caching must never lift it.
+ const resting=!entity.alive&&globalThis.adventurePartyDirectUnits?.corpseGroundPoint?.(entity);
+ if(resting&&!isIndoorWorldPoint(resting)){
+  const settled=sampleAt(resting),target=Math.max(depth,bed(settled));
+  const blend=globalThis.adventurePartyDirectUnits?.corpseGroundBlend?.(entity)??1;
+  settling=target>depth+.00001&&blend<1;
+  depth+=(target-depth)*blend;water=Math.max(water,settled.water);
+  if(settling&&typeof requestDirectMotionFrame==='function')requestDirectMotionFrame();
+ }
+ return {depth,water,drop:depth*combatShadowScale()[1],wetShade:1,settling};
 }
 
 function drawDirectCombatUnit(image,entity,center,width,height,anchor,opacity){
@@ -435,11 +448,12 @@ function queueCombatUnitGpuShadow(image,options){
  if(!combatGpu?.projectedShadows||!combatSceneTerrain)return false;
  const unit=globalThis.adventurePartySun?.caster;
  if(!unit||getUnitEffect(unit,'invisibility')||!shouldRenderUnitUnderPartyVisibility(unit))return true;
+ const bedDepth=typeof combatUnitStreamPresentation==='function'?combatUnitStreamPresentation(unit).depth||0:0;
  if(options.modelShadow&&combatGpu.projectedShadows.modelGeometry){
   const scale=combatShadowScale(),capture=options.modelShadow;
   const {x,y,width,height,anchorX=.5,anchorY=1,flip=false}=options;
   if(capture.gpu&&combatGpu.projectedShadows.queueModel){
-   const convert=(u,v,rise)=>{const point=combatShadowWorld({x:x+(u-anchorX)*width*(flip?-1:1),y:y+(v-anchorY)*height},0);point[1]=rise*height/scale[1];return point;};
+   const convert=(u,v,rise)=>{const point=combatShadowWorld({x:x+(u-anchorX)*width*(flip?-1:1),y:y+(v-anchorY)*height},0);point[1]=rise*height/scale[1]-bedDepth;return point;};
    const o=convert(0,0,0),a=convert(1,0,0),b=convert(0,1,0),c=convert(0,0,1);
    const transform=[...a.map((v,i)=>v-o[i]),0,...b.map((v,i)=>v-o[i]),0,...c.map((v,i)=>v-o[i]),0,...o,1];
    const world=worldPointForHex(unit.x,unit.y),origin=[world.x/scale[0],0,world.y/scale[2]];
@@ -450,7 +464,7 @@ function queueCombatUnitGpuShadow(image,options){
   for(let i=0;i<capture.positions.length;i+=3){
    const u=capture.positions[i],v=capture.positions[i+1],rise=capture.positions[i+2]*height;
    const ground=combatShadowWorld({x:x+(u-anchorX)*width*(flip?-1:1),y:y+(v-anchorY)*height},0);
-   ground[1]=Math.max(0,rise/scale[1]);points.push(ground);uv.push([.5,.5]);
+   ground[1]=Math.max(0,rise/scale[1])-bedDepth;points.push(ground);uv.push([.5,.5]);
   }
   const geometry=combatGpu.projectedShadows.modelGeometry({points,uv,indices:capture.indices});
   const world=worldPointForHex(unit.x,unit.y),origin=[world.x/scale[0],0,world.y/scale[2]];
@@ -465,7 +479,7 @@ function queueCombatUnitGpuShadow(image,options){
   const elevation=pose==='prone'?.6:Math.max(0,(foot/image.height-v)*height);
   const ground=combatShadowWorld({x:x+(u-anchorX)*width*(flip?-1:1),y:y+baseline},0);
   if(pose==='prone')ground[2]+=(v-anchorY)*height/scale[2]*.35;
-  ground[1]=elevation/scale[1];points.push(ground);uv.push([u,1-v]);
+  ground[1]=elevation/scale[1]-bedDepth;points.push(ground);uv.push([u,1-v]);
  }
  for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){const i=row*(cols+1)+col;indices.push(i,i+1,i+cols+2,i,i+cols+2,i+cols+1);}
  const origin=combatShadowWorld({x,y});
@@ -475,8 +489,7 @@ function queueCombatUnitGpuShadow(image,options){
 }
 function queueCombatArrowGpuShadow(tail,tip,{tailHeight=16,tipHeight=16,wall=null}={}){
  if(!combatGpu?.projectedShadows||!combatSceneTerrain)return false;
- let image=queueCombatArrowGpuShadow.image;
- if(!image){image=document.createElement('canvas');image.width=64;image.height=16;const c=image.getContext('2d');c.strokeStyle='#fff';c.lineWidth=5;c.beginPath();c.moveTo(2,8);c.lineTo(62,8);c.stroke();c.lineWidth=4;c.beginPath();c.moveTo(2,5);c.lineTo(16,5);c.moveTo(2,11);c.lineTo(16,11);c.stroke();queueCombatArrowGpuShadow.image=image;}
+ const image=globalThis.AdventurePartyArrowVisual?.shadowImage;if(!image)return false;
  const dx=tip.x-tail.x,dy=tip.y-tail.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,points=[],uv=[],indices=[],scale=combatShadowScale();
  for(let i=0;i<=8;i++)for(const side of [-1,1]){const t=i/8;points.push(combatShadowWorld({x:tail.x+dx*t+nx*side*1.4,y:tail.y+dy*t+ny*side*1.4},tailHeight+(tipHeight-tailHeight)*t));uv.push([t,side<0?0:1]);}
  for(let i=0;i<8;i++){const n=i*2;indices.push(n,n+1,n+3,n,n+3,n+2);}
@@ -488,8 +501,8 @@ function queueCombatArrowGpuShadow(tail,tip,{tailHeight=16,tipHeight=16,wall=nul
 }
 function queueFlyingArrowGpuShadow(){
  const fx=projectileFx;if(!fx||!['arrow','flame-arrow','acid-arrow'].includes(fx.kind))return;
- const {start,end,t}=fx,arc=Math.sin(Math.PI*t)*(fx.arcHeight||0),x=start.x+(end.x-start.x)*t,y=start.y+(end.y-start.y)*t-arc,angle=Math.atan2(end.y-start.y,end.x-start.x);
- queueCombatArrowGpuShadow({x:x-Math.cos(angle)*9,y:y-Math.sin(angle)*9},{x:x+Math.cos(angle)*9,y:y+Math.sin(angle)*9},{tailHeight:16+arc,tipHeight:16+arc});
+ const {start,end,t}=fx,arc=missileArcAt(fx,t),x=start.x+(end.x-start.x)*t,y=start.y+(end.y-start.y)*t-arc,angle=missileAngleAt(fx,t);
+ queueCombatArrowGpuShadow({x:x-Math.cos(angle)*16,y:y-Math.sin(angle)*16},{x,y},{tailHeight:(fx.startHeight??16)*(1-t)+(fx.endHeight??16)*t+arc,tipHeight:(fx.startHeight??16)*(1-t)+(fx.endHeight??16)*t+arc});
 }
 
 // Derive floor contacts from the same cropped sprite, anchor and mirroring used

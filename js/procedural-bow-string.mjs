@@ -1,3 +1,4 @@
+import {createArrowModel} from './arrow-model.mjs';
 import {ARROW_VISUAL} from './arrow-visual-profile.mjs?v=R238C305';
 import {createBowArrowPickup} from './bow-arrow-pickup.mjs?v=R238C312';
 import {findHumanoidBone} from './humanoid-rig.mjs';
@@ -17,12 +18,7 @@ export function createBowString(THREE, model, hand) {
  const lines=[0,1].map(()=>{const m=new THREE.Mesh(geometry,material);m.name='ProceduralBowString';m.frustumCulled=false;bow.add(m);return m;});
  // One prepared arrow per attachment; follows the drawing hand until release.
  const arrow=new THREE.Group();arrow.name='DrawnBowArrow';arrow.userData.drawnArrow=true;bow.add(arrow);
- const visual=ARROW_VISUAL,metres=value=>value/visual.pixelsPerMetre;
- const wood=new THREE.MeshStandardMaterial({color:visual.wood,roughness:1});
- const feather=new THREE.MeshStandardMaterial({color:visual.feather,roughness:1,side:THREE.DoubleSide});
- const shaft=new THREE.Mesh(new THREE.CylinderGeometry(metres(visual.shaftWidth)/2,metres(visual.shaftWidth)/2,1,6),wood);shaft.position.y=.5;arrow.add(shaft);
- const head=new THREE.Mesh(new THREE.ConeGeometry(metres(visual.headWidth)/2,metres(visual.headLength)/visual.lengthMetres,4),new THREE.MeshStandardMaterial({color:visual.head,roughness:.85}));head.position.y=1+metres(visual.headLength)/visual.lengthMetres/2;arrow.add(head);
- for(let i=0;i<3;i++){const vane=new THREE.Mesh(new THREE.PlaneGeometry(metres(visual.featherWidth),metres(visual.featherLength)/visual.lengthMetres),feather);vane.position.y=metres(visual.featherStart+visual.featherLength/2)/visual.lengthMetres;vane.rotation.y=i*Math.PI*2/3;arrow.add(vane);}
+ const visual=ARROW_VISUAL;arrow.add(createArrowModel(THREE));
  const pickup=createBowArrowPickup(THREE,rig,nockBone,arrow);
  const gripWorld=new THREE.Vector3(),tailWorld=new THREE.Vector3(),tipWorld=new THREE.Vector3();
  const tips=rest.map(p=>p.clone()),nock=new THREE.Vector3(),direction=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);
@@ -35,6 +31,9 @@ export function createBowString(THREE, model, hand) {
    nockBone.getWorldPosition(nock);bow.worldToLocal(nock);
    let lo=0,hi=1;for(let i=0;i<12;i++){const t=(lo+hi)/2;at(t);if(tips[0].distanceTo(nock)+tips[1].distanceTo(nock)>nominal)lo=t;else hi=t;}bend=(lo+hi)/2;
   }
+  // The string still follows the actual hand; only limb deformation is
+  // limited by the authored draw phase. Never smooth using frame history.
+  if(drawn&&Number.isFinite(state?.drawProgress))bend=Math.min(bend,Math.max(0,Math.min(1,state.drawProgress)));
   at(bend);
   if(!drawn||!nockBone)nock.copy(tips[0]).add(tips[1]).multiplyScalar(.5);
   if(bow.morphTargetInfluences)bow.morphTargetInfluences[bow.morphTargetDictionary?.Draw??0]=bend;

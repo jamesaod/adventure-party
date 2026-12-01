@@ -1,0 +1,202 @@
+[
+  {
+    "x": -4,
+    "y": 2,
+    "tileIndex": 5
+  },
+  {
+    "x": -2,
+    "y": 4,
+    "tileIndex": 11
+  },
+  {
+    "x": 3,
+    "y": 0,
+    "tileIndex": 17
+  },
+  {
+    "x": 3,
+    "y": -4,
+    "tileIndex": 23
+  },
+  {
+    "x": -3,
+    "y": -2,
+    "tileIndex": 29
+  },
+  {
+    "x": -6,
+    "y": 6,
+    "tileIndex": 35
+  },
+  {
+    "x": 11,
+    "y": 22,
+    "tileIndex": 5
+  },
+  {
+    "x": 4,
+    "y": 16,
+    "tileIndex": 11
+  },
+  {
+    "x": 6,
+    "y": -18,
+    "tileIndex": 17
+  },
+  {
+    "x": 17,
+    "y": 4,
+    "tileIndex": 5
+  },
+  {
+    "x": -26,
+    "y": 9,
+    "tileIndex": 5
+  },
+  {
+    "x": -8,
+    "y": -24,
+    "tileIndex": 5
+  },
+  {
+    "x": -6,
+    "y": -19,
+    "tileIndex": 23
+  },
+  {
+    "x": -20,
+    "y": 22,
+    "tileIndex": 29
+  },
+  {
+    "x": -18,
+    "y": -5,
+    "tileIndex": 5
+  },
+  {
+    "x": -28,
+    "y": 16,
+    "tileIndex": 17
+  },
+  {
+    "x": -23,
+    "y": 19,
+    "tileIndex": 29
+  },
+  {
+    "x": 24,
+    "y": -20,
+    "tileIndex": 23
+  },
+  {
+    "x": 13,
+    "y": 5,
+    "tileIndex": 17
+  },
+  {
+    "x": 25,
+    "y": -18,
+    "tileIndex": 17
+  },
+  {
+    "x": -22,
+    "y": 12,
+    "tileIndex": 17
+  },
+  {
+    "x": -28,
+    "y": 26,
+    "tileIndex": 5
+  },
+  {
+    "x": 5,
+    "y": 1,
+    "tileIndex": 35
+  },
+  {
+    "x": 2,
+    "y": 11,
+    "tileIndex": 11
+  },
+  {
+    "x": 15,
+    "y": -14,
+    "tileIndex": 29
+  },
+  {
+    "x": 0,
+    "y": 26,
+    "tileIndex": 17
+  },
+  {
+    "x": -10,
+    "y": 2,
+    "tileIndex": 11
+  },
+  {
+    "x": -35,
+    "y": 25,
+    "tileIndex": 29
+  },
+  {
+    "x": 15,
+    "y": -21,
+    "tileIndex": 17
+  },
+  {
+    "x": -25,
+    "y": 6,
+    "tileIndex": 29
+  },
+  {
+    "x": 0,
+    "y": -8,
+    "tileIndex": 23
+  },
+  {
+    "x": 19,
+    "y": -8,
+    "tileIndex": 29
+  },
+  {
+    "x": 22,
+    "y": -4,
+    "tileIndex": 29
+  },
+  {
+    "x": 13,
+    "y": 10,
+    "tileIndex": 29
+  },
+  {
+    "x": -5,
+    "y": -6,
+    "tileIndex": 17
+  },
+  {
+    "x": -15,
+    "y": 10,
+    "tileIndex": 35
+  },
+  {
+    "x": -6,
+    "y": 1,
+    "tileIndex": 29
+  },
+  {
+    "x": -2,
+    "y": -12,
+    "tileIndex": 5
+  },
+  {
+    "x": 6,
+    "y": -7,
+    "tileIndex": 11
+  },
+  {
+    "x": 21,
+    "y": -22,
+    "tileIndex": 17
+  }
+]

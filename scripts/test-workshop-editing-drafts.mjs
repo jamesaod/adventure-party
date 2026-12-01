@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {chooseEditingDraft,editingDraftKey} from '../js/workshop-editing-drafts.mjs';
+const entry={id:'orc-warrior'},make=(id,savedAt)=>({draft:{publishedSource:{id}},files:{'model.bin':new ArrayBuffer(4)},savedAt});
+const old=make(entry.id,1),latest=make(entry.id,2),other=make('wood-elf-archer',3);
+assert.equal(chooseEditingDraft(entry,old,latest),latest);
+assert.equal(chooseEditingDraft(entry,other,old),old);
+assert.equal(chooseEditingDraft(entry,other),null);
+assert.equal(chooseEditingDraft(entry,make(entry.id,undefined))?.draft.publishedSource.id,entry.id);
+assert.equal(chooseEditingDraft(entry,{draft:{publishedSource:entry}}),null);
+assert.notEqual(editingDraftKey(entry.id),editingDraftKey(other.draft.publishedSource.id));
+console.log('PASS per-MOB saved edits: newest selection, other MOB isolation, legacy current-draft recovery and required model bytes');

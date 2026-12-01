@@ -28,7 +28,7 @@ async function r226ProtectedLongbowMiss(attacker,defender,reason){
   await focusRangedAttacker(attacker,180,defender);
   attacker.weaponInHand="ranged";
   faceEntityToward(attacker,defender);
-  await prepareUnitAttackWindup(attacker,{bowAudio:true});
+  await prepareUnitAttackWindup(attacker,{bowAudio:true,target:defender});
   triggerUnitAttackPose(attacker);
   breakInvisibility(attacker,"making a Longbow attack");
   if(!usesSelectedBowAudio(attacker))playMissSound();
@@ -66,7 +66,7 @@ async function r226ProtectedSlingMiss(attacker,defender){
   await focusRangedAttacker(attacker,180,defender);
   setUnitActionBanner(attacker,"Preparing Sling");
   playSlingWindupSound();
-  await sleep(300);
+  await prepareUnitAttackWindup(attacker,{target:defender,projectileKind:"rock"});
 
   attacker.weaponInHand="ranged";
   triggerUnitAttackPose(attacker);
@@ -130,7 +130,7 @@ async function resolveLongbowHit(attacker,defender){
     defender.y-attacker.y
   );
 
-  await prepareUnitAttackWindup(attacker,{bowAudio:true});
+  await prepareUnitAttackWindup(attacker,{bowAudio:true,target:defender});
   if(!consumeMissileAmmo(attacker))return {hit:false,killed:false,damage:0,outOfAmmo:true};
   triggerUnitAttackPose(attacker);
   updateUi();
@@ -145,11 +145,10 @@ async function resolveLongbowHit(attacker,defender){
   const resolution=resolveMissileAttackD20(
     rawRoll,
     targetNumber,
-    totalAttackBonus
-  );
+    totalAttackBonus,defender);
 
   attacker.environmentMissileRoll={rawRoll,targetNumber,modifiedRoll:resolution.modifiedRoll};
-  playNaturalAttackRollSound(rawRoll);
+  if(!resolution.helpless)playNaturalAttackRollSound(rawRoll);
 
   setLastRoll(
     `${attacker.name} longbow [${position.label}]: RAW d20 ${rawRoll}`+
@@ -211,6 +210,7 @@ async function resolveLongbowHit(attacker,defender){
     return {hit:false,killed:false,damage:0,mirrorImage:true};
   }
 
+  globalThis.adventurePartyDirectUnits?.embedArrow?.(defender,flight?.impact);
   playBowImpactSound(attacker,true);
   const bow=getMissileCatalogEntry(attacker.missileCatalogId||"bow-long");
   const damageExpression=damageExpressionForSize(
@@ -366,7 +366,7 @@ async function resolveSlingHit(attacker,defender){
   attacker.weaponInHand="ranged";
   setUnitActionBanner(attacker,"Firing Sling");
 
-  await prepareUnitAttackWindup(attacker);
+  await prepareUnitAttackWindup(attacker,{target:defender,projectileKind:"rock"});
   triggerUnitAttackPose(attacker);
   playSlingReleaseSound();
 
@@ -404,10 +404,9 @@ async function resolveSlingHit(attacker,defender){
   const resolution=resolveMissileAttackD20(
     rawRoll,
     targetNumber,
-    totalAttackBonus
-  );
+    totalAttackBonus,defender);
 
-  playNaturalAttackRollSound(rawRoll);
+  if(!resolution.helpless)playNaturalAttackRollSound(rawRoll);
 
   const hit=resolution.hit;
 

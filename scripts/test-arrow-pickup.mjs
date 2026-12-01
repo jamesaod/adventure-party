@@ -43,13 +43,11 @@ pose(1.625);controller.update(false,bowArrowStateAt(assignment,1.625,3));assert.
 pose(0);controller.update(false,{phase:'idle',remaining:4});near(point(arrow),holder.getWorldPosition(new THREE.Vector3()),'next arrow remains in quiver during idle');
 controller.update(false,{phase:'idle',remaining:0});assert(!arrow.visible);assert(!controller.getPickup().bundle.children.some(n=>n.name==='QuiverSpareArrow'&&n.visible));
 controller.update(true,{phase:'nocked',remaining:4});
-const shaft=arrow.children.find(n=>n.geometry?.type==='CylinderGeometry');assert(Math.abs(shaft.geometry.parameters.radiusTop*2*ARROW_VISUAL.pixelsPerMetre-ARROW_VISUAL.shaftWidth)<1e-9);
-const feather=arrow.children.find(n=>n.geometry?.type==='PlaneGeometry');assert.equal(feather.geometry.parameters.width*ARROW_VISUAL.pixelsPerMetre,ARROW_VISUAL.featherWidth);
-// The actual flying/lodged renderer consumes those same visual dimensions.
+const model=arrow.getObjectByName('Arrow1Model');assert(model,'Uses the new arrow model');const mesh=model.children[0];assert.equal(mesh.geometry.index.count/3,230);mesh.geometry.computeBoundingBox();const radius=mesh.geometry.boundingBox.max.x;
 const source=readFileSync('js/combat-effect-animation.js','utf8'),start=source.indexOf('function drawCombatArrowSilhouette('),end=source.indexOf('async function animateArrowProjectile(',start);
-const strokes=[],fills=[],ctx={save(){},restore(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},stroke(){strokes.push({width:this.lineWidth,color:this.strokeStyle});},fill(){fills.push(this.fillStyle);}};
-const sandbox=vm.createContext({ctx,AdventurePartyArrowVisual:ARROW_VISUAL,combatArrowShadowPoint:()=>null});vm.runInContext(source.slice(start,end),sandbox);
-sandbox.drawCombatArrowSilhouette({x:0,y:0},{x:16,y:0});assert(Math.abs(strokes[0].width-shaft.geometry.parameters.radiusTop*2*ARROW_VISUAL.pixelsPerMetre)<1e-9);assert.equal(strokes[0].color,ARROW_VISUAL.wood);assert.equal(fills[0],ARROW_VISUAL.head);
+const draws=[],image={},ctx={save(){},restore(){},translate(){},rotate(){},drawImage(...args){draws.push(args)}};
+const sandbox=vm.createContext({ctx,AdventurePartyArrowVisual:{...ARROW_VISUAL,image},combatArrowShadowPoint:()=>null});vm.runInContext(source.slice(start,end),sandbox);
+sandbox.drawCombatArrowSilhouette({x:0,y:0},{x:16,y:0});assert.equal(draws[0][0],image);assert.equal(draws[0][3],16);
 // Match the map arrow at different real model-frame sizes, including close-up
 // models. The shaft must never lengthen to span the draw-hand/bow-hand distance.
 const camera=new THREE.OrthographicCamera(-2,2,2,-2,.1,100);camera.position.set(0,0,10);camera.updateMatrixWorld(true);
@@ -59,8 +57,8 @@ for(const width of [64,160,320]){
   pose(t);const state=bowArrowStateAt(assignment,t,4);controller.update(state.phase==='nocked',state,factor);
   const tail=point(arrow),tip=point(arrow,new THREE.Vector3(0,1,0));
   assert(Math.abs(tail.distanceTo(tip)*pixelsPerUnit-16)<1e-5,'Held shaft has the map arrow\'s 16px length before foreshortening');
-  const radius=shaft.geometry.parameters.radiusTop;
-  assert(Math.abs(point(arrow,new THREE.Vector3(radius,0,0)).distanceTo(tail)*2*pixelsPerUnit-ARROW_VISUAL.shaftWidth)<1e-5,'Held shaft matches map stroke width');
+
+  assert(Math.abs(point(arrow,new THREE.Vector3(radius,0,0)).distanceTo(tail)*2*pixelsPerUnit-radius*2*ARROW_VISUAL.pixelsPerMetre)<1e-5,'Model width follows physical arrow scale');
   const a=tail.clone().project(camera),b=tip.clone().project(camera);
   assert(Math.hypot(a.x-b.x,a.y-b.y)*width/2<=16.00001,'No oversized projected shaft');
  }

@@ -1,0 +1,142 @@
+[
+  {
+    "id": "orc-warrior",
+    "wid": "spear-1",
+    "name": "CombatIdlePolearm01",
+    "maxSupportError": 0.002996885448882877,
+    "review": "contact pass"
+  },
+  {
+    "id": "orc-warrior",
+    "wid": "spear-1",
+    "name": "AttackPolearm01",
+    "maxSupportError": 0.0029775908757550444,
+    "review": "contact pass"
+  },
+  {
+    "id": "orc-warrior",
+    "wid": "spear-1",
+    "name": "AttackPolearm02",
+    "maxSupportError": 0.057989348302321955,
+    "review": "needs animation-specific review"
+  },
+  {
+    "id": "orc-warrior",
+    "wid": "spear-1",
+    "name": "AttackPolearm03",
+    "maxSupportError": 0.0029938074231818075,
+    "review": "contact pass"
+  },
+  {
+    "id": "orc-warrior",
+    "wid": "spear-1",
+    "name": "AttackPolearm04",
+    "maxSupportError": 0.196410871377188,
+    "review": "needs animation-specific review"
+  },
+  {
+    "id": "orc-warrior",
+    "wid": "voulge-guisarme-1",
+    "name": "CombatIdlePolearm01",
+    "maxSupportError": 0.0029968854488828483,
+    "review": "contact pass"
+  },
+  {
+    "id": "orc-warrior",
+    "wid": "voulge-guisarme-1",
+    "name": "AttackPolearm01",
+    "maxSupportError": 0.0029775908757550093,
+    "review": "contact pass"
+  },
+  {
+    "id": "orc-warrior",
+    "wid": "voulge-guisarme-1",
+    "name": "AttackPolearm02",
+    "maxSupportError": 0.057989348302322004,
+    "review": "needs animation-specific review"
+  },
+  {
+    "id": "orc-warrior",
+    "wid": "voulge-guisarme-1",
+    "name": "AttackPolearm03",
+    "maxSupportError": 0.0029938074231817646,
+    "review": "contact pass"
+  },
+  {
+    "id": "orc-warrior",
+    "wid": "voulge-guisarme-1",
+    "name": "AttackPolearm04",
+    "maxSupportError": 0.196410871377188,
+    "review": "needs animation-specific review"
+  },
+  {
+    "id": "wood-elf-archer",
+    "wid": "spear-1",
+    "name": "CombatIdlePolearm01",
+    "maxSupportError": 0.002997359078546177,
+    "review": "contact pass"
+  },
+  {
+    "id": "wood-elf-archer",
+    "wid": "spear-1",
+    "name": "AttackPolearm01",
+    "maxSupportError": 0.0029665076139470674,
+    "review": "contact pass"
+  },
+  {
+    "id": "wood-elf-archer",
+    "wid": "spear-1",
+    "name": "AttackPolearm02",
+    "maxSupportError": 0.04531978323865449,
+    "review": "needs animation-specific review"
+  },
+  {
+    "id": "wood-elf-archer",
+    "wid": "spear-1",
+    "name": "AttackPolearm03",
+    "maxSupportError": 0.004546139879584481,
+    "review": "contact pass"
+  },
+  {
+    "id": "wood-elf-archer",
+    "wid": "spear-1",
+    "name": "AttackPolearm04",
+    "maxSupportError": 0.1799155864187526,
+    "review": "needs animation-specific review"
+  },
+  {
+    "id": "wood-elf-archer",
+    "wid": "voulge-guisarme-1",
+    "name": "CombatIdlePolearm01",
+    "maxSupportError": 0.00299735907854611,
+    "review": "contact pass"
+  },
+  {
+    "id": "wood-elf-archer",
+    "wid": "voulge-guisarme-1",
+    "name": "AttackPolearm01",
+    "maxSupportError": 0.0029665076139470674,
+    "review": "contact pass"
+  },
+  {
+    "id": "wood-elf-archer",
+    "wid": "voulge-guisarme-1",
+    "name": "AttackPolearm02",
+    "maxSupportError": 0.04531978323865427,
+    "review": "needs animation-specific review"
+  },
+  {
+    "id": "wood-elf-archer",
+    "wid": "voulge-guisarme-1",
+    "name": "AttackPolearm03",
+    "maxSupportError": 0.004546139879584634,
+    "review": "contact pass"
+  },
+  {
+    "id": "wood-elf-archer",
+    "wid": "voulge-guisarme-1",
+    "name": "AttackPolearm04",
+    "maxSupportError": 0.17991558641875258,
+    "review": "needs animation-specific review"
+  }
+]

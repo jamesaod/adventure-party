@@ -276,7 +276,7 @@ async function start(){
   action('testMap',()=>{save();sessionStorage.setItem(TEST_KEY,JSON.stringify({id:newId('test'),pack:copy(pack)}));globalThis.adventurePartyUiAudio?.prepareNavigation('open');location.assign(`exploration.html?test=1&map=${encodeURIComponent(mapId)}&entrance=${encodeURIComponent($('testEntrance').value)}`);});
   addEventListener('pagehide',event=>{if(!event.persisted)mapPreview?.dispose();});
   addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
-  const {library}=await loadMobLibrary();selectOptions($('encounterMob'),library.available().map(m=>[m.id,m.name]),'orc-male-uniformed');
+  const {library}=await loadMobLibrary();selectOptions($('encounterMob'),library.available().map(m=>[m.id,m.name]),'orc-warrior');
   action('setEncounter',()=>mutate(()=>{
     const name=$('encounterName').value.trim();if(!name)throw Error('Name the encounter.');
     const old=(map().encounters||[]).find(e=>e.id===activeEncounterId);

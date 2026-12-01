@@ -1,0 +1,24 @@
+{
+  "bytes": 8266600,
+  "sha256": "c45dbcacd46d80a4112b7d4828a5a17e64c913d01ddb2eacf9200cde598da76e",
+  "triangles": 1005,
+  "textureResolution": [
+    2048,
+    2048
+  ],
+  "bounds": {
+    "min": [
+      -0.029245739802718163,
+      0.0,
+      -0.010261543095111847
+    ],
+    "max": [
+      0.029245739802718163,
+      0.9999999403953552,
+      0.010261543095111847
+    ]
+  },
+  "originalFilename": "Meshy_AI_medieval_spear_lowpoly_20261123_texture_fbx.zip",
+  "originalBytes": 13155340,
+  "originalSha256": "4fa7ee971226ea8d2ded4364ea818e16a9cc55860de4bd24f8d186431f5ffebd"
+}

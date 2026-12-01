@@ -1,0 +1,85 @@
+{
+  "build": "R238C500 silhouette material groups",
+  "unit": "wood-elf-archer",
+  "inventory": [
+    {
+      "name": "tripo_node_30ca7bb2",
+      "materials": 1,
+      "groups": 0,
+      "skinned": true
+    },
+    {
+      "name": "ProceduralBow",
+      "materials": 1,
+      "groups": 0,
+      "skinned": false
+    },
+    {
+      "name": "ProceduralBowString",
+      "materials": 1,
+      "groups": 3,
+      "skinned": false
+    },
+    {
+      "name": "ProceduralBowString",
+      "materials": 1,
+      "groups": 3,
+      "skinned": false
+    },
+    {
+      "name": "",
+      "materials": 1,
+      "groups": 0,
+      "skinned": false
+    },
+    {
+      "name": "output_unwrapped",
+      "materials": 1,
+      "groups": 0,
+      "skinned": false
+    },
+    {
+      "name": "",
+      "materials": 1,
+      "groups": 0,
+      "skinned": false
+    },
+    {
+      "name": "",
+      "materials": 1,
+      "groups": 0,
+      "skinned": false
+    },
+    {
+      "name": "",
+      "materials": 1,
+      "groups": 0,
+      "skinned": false
+    },
+    {
+      "name": "",
+      "materials": 1,
+      "groups": 0,
+      "skinned": false
+    }
+  ],
+  "width": 128,
+  "height": 128,
+  "samples": 2,
+  "productionSamples": 2,
+  "shapeDifferences": 0,
+  "shapeMaxAlphaDifference": 0,
+  "referenceEdgePixels": 264,
+  "edgeDifferences": 0,
+  "edgeMaxAlphaDifference": 0,
+  "draws": {
+    "reference": 9,
+    "reuseCopy": 9
+  },
+  "cpuMsPerPass": {
+    "reference": 0.04800000011920929,
+    "reuseCopy": 0.05
+  },
+  "pixelParity": true,
+  "scope": "Isolated best-case aligned crop, same production pose/camera/materials, full occlusion coverage. CPU submission only; no whole-game or GPU-time claim. Candidate collapses fully covered visible material groups to a single override material; no geometry or animation edits. reuseCopy label denotes grouped silhouette rendering here."
+}

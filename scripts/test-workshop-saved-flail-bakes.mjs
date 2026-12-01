@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {migrateSavedFlailBakes,flailSignature} from '../js/flail-bake-signature.mjs';
+import {resolveAssignment} from '../js/mob-workshop-core.mjs';
+import {assignedFlailRows} from '../js/workshop-animation-context.mjs';
+const original=JSON.parse(fs.readFileSync(new URL('./fixtures/flail-bakes-v6.json',import.meta.url))).draft;
+const d=structuredClone(original),frames=JSON.stringify(Object.values(d.flailPhysics.bakes).map(b=>b.frames));
+const migrated=await migrateSavedFlailBakes(d,resolveAssignment);
+assert.equal(migrated,9,'All nine fixed version-6 fixture bakes must be accepted');
+assert.equal(JSON.stringify(Object.values(d.flailPhysics.bakes).map(b=>b.frames)),frames,'Never regenerate or change saved motion');
+for(const row of assignedFlailRows(d,resolveAssignment)){const record=d.flailPhysics.bakes[row.id];if(record)assert.equal(record.signature,await flailSignature(d,row,d.flailPhysics.tuning,d.equipment.grips.main));}
+assert.equal(await migrateSavedFlailBakes(JSON.parse(JSON.stringify(d)),resolveAssignment),0,'Saved migration is idempotent');
+const changed=structuredClone(original);changed.equipment.grips.main.position[0]+=.1;assert.equal(await migrateSavedFlailBakes(changed,resolveAssignment),0,'Changed fit must remain stale');
+const changedTuning=structuredClone(original);changedTuning.flailPhysics.tuning.length+=.1;assert.equal(await migrateSavedFlailBakes(changedTuning,resolveAssignment),0);
+const other=structuredClone(original);other.equipment.main='hand-axe';assert.equal(await migrateSavedFlailBakes(other,resolveAssignment),0);
+const corrupt=structuredClone(original);corrupt.flailPhysics.bakes['idle:0'].signature='invalid';
+assert.equal(await migrateSavedFlailBakes(corrupt,resolveAssignment),8,'Corrupt signature is not upgraded');
+assert.equal(corrupt.flailPhysics.bakes['idle:0'].signature,'invalid');
+const changedClip=structuredClone(original);changedClip.clips[0].data.duration=2;
+assert.equal(await migrateSavedFlailBakes(changedClip,resolveAssignment),0,'Changed clip invalidates historical bakes');
+console.log('PASS nine fixed legacy bakes preserved exactly, idempotent reopen, changed fit/tuning rejected and other weapons excluded');

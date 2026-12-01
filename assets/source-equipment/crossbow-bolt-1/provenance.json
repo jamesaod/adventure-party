@@ -1,0 +1,26 @@
+{
+  "bytes": 43722572,
+  "sha256": "aec01ffaec1e110260ed645c7091495947fe126449a0de53b97cb3f41f9a6ccd",
+  "triangles": 91758,
+  "textureResolution": [
+    4096,
+    4096
+  ],
+  "bounds": {
+    "min": [
+      -0.09512154012918472,
+      0.0,
+      -0.023527683690190315
+    ],
+    "max": [
+      0.09512154012918472,
+      1.0,
+      0.023527683690190315
+    ]
+  },
+  "originalFilename": "Meshy_AI_Crossbow_Bolt_20261123_image-to-3d-texture_fbx.zip",
+  "originalBytes": 65422061,
+  "originalSha256": "c6dfe354945bf7cf8305e0250a85dbe09686565da3c1a4628891baf399e21b2e",
+  "runtimeTextureCap": 128,
+  "notes": "91758 triangles: inspection only pending low-poly remesh. Not wired to projectiles."
+}

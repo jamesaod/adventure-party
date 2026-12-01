@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {Vector4} from '../assets/vendor/three/three.core.min.js';
+import {combatRenderViewport} from '../js/combat-render-viewport.mjs';
+const out=new Vector4();let target=null,mip=0;
+const native={getRenderTarget:()=>target,getViewport:v=>v.set(2,3,101,51),getPixelRatio:()=>1.5,getActiveMipmapLevel:()=>mip};
+assert.deepEqual(combatRenderViewport(native,out).toArray(),[3,4,151,76]);
+target={viewport:new Vector4(4,6,128,64)};
+assert.deepEqual(combatRenderViewport(native,out).toArray(),[4,6,128,64]);
+mip=1;assert.deepEqual(combatRenderViewport(native,out).toArray(),[4,6,64,32]);
+assert.deepEqual(combatRenderViewport({getCurrentViewport:v=>v.set(1,2,300,200)},out).toArray(),[1,2,300,200]);
+console.log('Combat physical viewport: WebGL, native screen DPR, target and mip passed.');

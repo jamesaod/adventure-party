@@ -1,0 +1,48 @@
+{
+  "unit": "wood-elf-archer",
+  "scope": "Single production appearance; temporary quiver omission measures an upper bound, not a visually acceptable optimization",
+  "batchesPerMode": 30,
+  "rendersPerBatch": 100,
+  "stats": [
+    {
+      "pass": "body",
+      "bodyCalls": 9,
+      "strippedCalls": 6,
+      "fullMedianMs": 0.029000000059604646,
+      "withoutQuiverMedianMs": 0.025,
+      "restoredPixelMismatches": 0
+    },
+    {
+      "pass": "outline",
+      "bodyCalls": 9,
+      "strippedCalls": 6,
+      "fullMedianMs": 0.032999999970197674,
+      "withoutQuiverMedianMs": 0.030999999940395356,
+      "restoredPixelMismatches": 0
+    }
+  ],
+  "shadowMeshParts": 9,
+  "ammoStates": [
+    {
+      "ammo": 0,
+      "visibleSpareMeshes": 0
+    },
+    {
+      "ammo": 1,
+      "visibleSpareMeshes": 0
+    },
+    {
+      "ammo": 2,
+      "visibleSpareMeshes": 1
+    },
+    {
+      "ammo": 4,
+      "visibleSpareMeshes": 3
+    },
+    {
+      "ammo": 20,
+      "visibleSpareMeshes": 3
+    }
+  ],
+  "gpuTiming": false
+}

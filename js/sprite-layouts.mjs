@@ -14,19 +14,19 @@ function preset(id, label, baseWidth, baseHeight, renderWidth, renderHeight, rot
 // The illustrated arrangements are the baseline East-facing footprints.
 export const SPRITE_LAYOUT_PRESETS = Object.freeze([
   preset('single', 'Single hex', 160, 200, 48, 60, false, [[0, 0]]),
-  preset('triangle3', '3 hexes · triangle', 320, 280, 96, 84, true, [[0, 0], [1, 0], [1, -1]]),
-  preset('triangle3-inverted', '3 hexes · inverted triangle', 320, 280, 96, 84, true, [[0, 0], [1, 0], [0, 1]]),
-  preset('hex7', '7 hexes · center and ring', 480, 400, 144, 120, false,
+  preset('triangle3', '3 hexes Â· triangle', 320, 280, 96, 84, true, [[0, 0], [1, 0], [1, -1]]),
+  preset('triangle3-inverted', '3 hexes Â· inverted triangle', 320, 280, 96, 84, true, [[0, 0], [1, 0], [0, 1]]),
+  preset('hex7', '7 hexes Â· center and ring', 480, 400, 144, 120, false,
     [[0, 0], [1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]])
 ]);
 
 // Rev 47 exports and saved workspaces must remain recoverable. These formats
 // are deliberately separate from the choices offered for a new sprite set.
 export const SPRITE_LEGACY_LAYOUT_PRESETS = Object.freeze([
-  preset('wide2', '2 hexes · wide', 320, 200, 96, 60, true, [[0, 0], [1, 0]]),
-  preset('trapezoid5', '5 hexes · trapezoid', 480, 320, 144, 96, true,
+  preset('wide2', '2 hexes Â· wide', 320, 200, 96, 60, true, [[0, 0], [1, 0]]),
+  preset('trapezoid5', '5 hexes Â· trapezoid', 480, 320, 144, 96, true,
     [[0, 0], [1, 0], [2, 0], [1, -1], [2, -1]]),
-  preset('diamond4', '4 hexes · tall diamond', 320, 480, 96, 144, true,
+  preset('diamond4', '4 hexes Â· tall diamond', 320, 480, 96, 144, true,
     [[0, 0], [1, 0], [1, -1], [0, 1]])
 ]);
 
@@ -38,13 +38,12 @@ export const SPRITE_MOBS = Object.freeze([
   { id: 'kobold-bodyguard', label: 'Kobold Body Guard', defaultLayout: 'single', targetKind: 'monster' },
   { id: 'kobold-slinger', label: 'Kobold Slinger', defaultLayout: 'single', targetKind: 'monster' },
   { id: 'orc', label: 'Orc', defaultLayout: 'single', targetKind: 'monster' },
-  { id: 'orc-archer', label: 'Orc Archer', modelId:'orc-leader-male-uniformed', package:'data/mobs/orc-archer.unit-package.json', defaultLayout: 'single', targetKind: 'monster' },
   { id: 'orc-leader', label: 'Orc Leader', defaultLayout: 'single', targetKind: 'monster' },
   { id: 'orc-shaman', label: 'Orc Shaman', defaultLayout: 'single', targetKind: 'monster' },
   { id: 'juvenile-red-dragon', label: 'Juvenile Red Dragon', defaultLayout: 'hex7', targetKind: 'monster' },
-  { id: 'fighter', label: 'Dungeon Crawler Carl — Fighter (test player)', defaultLayout: 'single', targetKind: 'player' },
-  { id: 'ranger', label: 'Elven Ranger — Ranger (test player)', defaultLayout: 'single', targetKind: 'player' },
-  { id: 'mage', label: 'Baub — Mage (test player)', defaultLayout: 'single', targetKind: 'player' }
+  { id: 'fighter', label: 'Dungeon Crawler Carl â€” Fighter (test player)', defaultLayout: 'single', targetKind: 'player' },
+  { id: 'ranger', label: 'Elven Ranger â€” Ranger (test player)', defaultLayout: 'single', targetKind: 'player' },
+  { id: 'mage', label: 'Baub â€” Mage (test player)', defaultLayout: 'single', targetKind: 'player' }
 ].map(item => Object.freeze(item)));
 
 export function spriteLayout(id = 'single') {
@@ -65,7 +64,7 @@ export function createSpriteLayoutMetadata(id = 'single', resolutionPercent = 10
   const { min, max, step } = SPRITE_RESOLUTION;
   if (!Number.isInteger(resolutionPercent) || resolutionPercent < min || resolutionPercent > max ||
       (resolutionPercent - min) % step !== 0) {
-    throw new Error(`Sprite resolution must be ${min}–${max}% in ${step}% steps.`);
+    throw new Error(`Sprite resolution must be ${min}â€“${max}% in ${step}% steps.`);
   }
   return { id: layout.id, resolutionPercent };
 }
@@ -74,7 +73,7 @@ export function validateSpriteModelScale(modelScalePercent = 100) {
   const { min, max, step } = SPRITE_MODEL_SCALE;
   if (!Number.isInteger(modelScalePercent) || modelScalePercent < min || modelScalePercent > max ||
       (modelScalePercent - min) % step !== 0) {
-    throw new Error(`Sprite model scale must be ${min}–${max}% in ${step}% steps.`);
+    throw new Error(`Sprite model scale must be ${min}â€“${max}% in ${step}% steps.`);
   }
   return modelScalePercent;
 }

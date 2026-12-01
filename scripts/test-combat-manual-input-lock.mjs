@@ -1,0 +1,33 @@
+import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
+const movement=fs.readFileSync('js/combat-movement.js','utf8'),app=fs.readFileSync('js/adventure-party.js','utf8');
+let quick=false,actor={id:'friendly',alive:true},clicks=0,moveCalls=0,handler;
+const c={game:{round:1,active:'friendly'},currentScreen:'combat',quickCommandRunning:false,activePlayerControlledUnit:()=>actor,isQuickCommandUnit:()=>quick,aimMode:false,clickMovementRunning:false,isCombatActionPauseActive:()=>false,canvas:{addEventListener:(type,fn)=>handler=fn},canvasEventPoint:()=>({x:1,y:1}),hexAtCanvasPoint:()=>({x:1,y:1}),inside:()=>true,clickPathStep:()=>clicks++};
+vm.createContext(c);vm.runInContext(movement.slice(movement.indexOf('function combatManualTurnActive'),movement.indexOf('function combatMovementSelectionActive')),c);
+const start=app.indexOf('canvas.addEventListener("click",');vm.runInContext(app.slice(start,app.indexOf('ui.restartButton',start)),c);
+handler({});assert.equal(clicks,1,'manual click allowed');
+quick=true;handler({});assert.equal(clicks,1,'queued Quick blocks click before AI starts');
+quick=false;c.quickCommandRunning=true;handler({});assert.equal(clicks,1,'running Quick blocks clicks');
+c.quickCommandRunning=false;actor=null;handler({});assert.equal(clicks,1,'friendly NPC blocks click');
+actor={id:'friendly',alive:true};c.game.active='other';handler({});assert.equal(clicks,1,'other actor turn blocks click');
+// Reject direct calls as well, before any movement/pathfinding side effect.
+const a=movement.indexOf('async function clickPathStep(');vm.runInContext(movement.slice(a,movement.indexOf('function fleeStep(',a)),c);
+c.game.active='friendly';quick=true;await c.clickPathStep({x:1,y:1});
+const k=movement.indexOf('let heldCombatMove=');vm.runInContext(movement.slice(k,movement.indexOf('async function tryPlayerMove(',k)),c);
+await c.beginKeyboardCombatMove('KeyD',1,0);
+assert.equal(c.combatManualTurnActive(),false);
+quick=false;assert.equal(c.combatManualTurnActive(),true,'manual control restores when Quick stops');
+console.log('PASS queued/running Quick, friendly NPC, turn-owner click locks, direct path/keyboard locks and manual restoration');
+
+const keyStart=app.indexOf('function handleCombatKey(');
+vm.runInContext(app.slice(keyStart,app.indexOf('function handleCombatConditionsKey(',keyStart)),c);
+quick=true;let prevented=0;
+for(const [key,code]of [['d','KeyD'],['g','KeyG'],[' ','Space'],['a','KeyA']])c.handleCombatKey({key,code,preventDefault:()=>prevented++});
+assert.equal(prevented,4,'movement, guard, done and aim keys locked before dispatch');
+let buttonHandler;c.combatScreen={addEventListener:(type,fn)=>buttonHandler=fn};
+const capture=app.indexOf('combatScreen.addEventListener("click",event=>');
+vm.runInContext(app.slice(capture,app.indexOf('document.getElementById("aimButton").addEventListener',capture)),c);
+let stopped=0;buttonHandler({target:{closest:()=>true},preventDefault(){},stopImmediatePropagation(){stopped++;}});
+assert.equal(stopped,1,'manual action buttons blocked in capture phase');
+quick=false;buttonHandler({target:{closest:()=>true},preventDefault(){},stopImmediatePropagation(){stopped++;}});
+assert.equal(stopped,1,'buttons return to manual control');
+console.log('PASS keyboard action and toolbar locks during automated turns');

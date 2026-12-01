@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {createBudgetedAssetCache} from '../js/combat-budgeted-asset-cache.mjs';
+const disposed=[],cache=createBudgetedAssetCache({maxEntries:2,maxBytes:10,measure:v=>v.bytes,dispose:v=>disposed.push(v.id)});
+let loads=0;const load=id=>async()=>{loads++;return {id,bytes:6};};
+const a=await cache.acquire('a',load('a')),same=await cache.acquire('a',load('a'));assert.equal(loads,1);
+const b=await cache.acquire('b',load('b'));assert.equal(cache.snapshot().overBudget,true);assert.deepEqual(disposed,[],'Leased sources stay alive over budget');
+a.release();assert.deepEqual(disposed,[]);same.release();assert.deepEqual(disposed,['a']);same.release();assert.deepEqual(disposed,['a']);
+b.release();cache.clear();assert.deepEqual(disposed,['a','b']);assert.equal(cache.snapshot().estimatedBytes,0);
+let resolve;const pending=cache.acquire('pending',()=>new Promise(r=>resolve=r));await Promise.resolve();cache.clear();resolve({id:'pending',bytes:20});const lease=await pending;assert.equal(cache.snapshot().overBudget,true);lease.release();assert.equal(cache.snapshot().entries,0,'Oversized source removed immediately after last lease');
+await assert.rejects(cache.acquire('bad',()=>Promise.reject(Error('load failed'))));assert.equal(cache.snapshot().entries,0);const retry=await cache.acquire('bad',load('retry'));retry.release();cache.clear();
+const lru=createBudgetedAssetCache({maxEntries:2,maxBytes:100,measure:()=>1,dispose:v=>disposed.push(v.id)});
+for(const id of ['x','y','x','z']){const e=await lru.acquire(id,load(id));e.release();}assert.equal(disposed.at(-1),'y','Least-recent unused source evicted');
+console.log('PASS byte and count budgets, concurrent leases, deterministic eviction, explicit clear, oversize loads, failures and LRU');

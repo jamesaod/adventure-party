@@ -1,3 +1,4 @@
+import {ITEM_CATALOG} from './item-catalog.mjs?v=representations1';
 // Durable fits belong to a model, item and socket; the slot mirror is legacy UI state.
 export function fitKey(draft, slot, item = draft.equipment[slot]) {
   if (!['main', 'off', 'shield', 'back'].includes(slot)) throw Error('Unknown equipment fit slot.');
@@ -18,6 +19,17 @@ export function migrateFits(draft) {
 export function savedFit(draft, slot, item = draft.equipment[slot]) {
   migrateFits(draft);
   const fit = draft.equipment.fitsByItem[fitKey(draft, slot, item)];
+  const appearance = ITEM_CATALOG[item]?.appearance;
+  const source = appearance?.representationSourceId;
+  // Legacy inventory IDs retain their rules, but share the replacement model's fit.
+  if (source && (!fit || (fit.presetRevision ?? 0) < appearance.presetRevision)) {
+    const sourceAppearance = ITEM_CATALOG[source]?.appearance;
+    const replacement = draft.equipment.fitsByItem[fitKey(draft, slot, sourceAppearance?.studioId || source)];
+    if (replacement && sourceAppearance?.asset === appearance.asset &&
+        (replacement.presetRevision ?? 0) >= (sourceAppearance.presetRevision ?? 0)) {
+      return {...structuredClone(replacement), rightHand: item, presetRevision: appearance.presetRevision};
+    }
+  }
   return fit ? structuredClone(fit) : null;
 }
 export function saveFit(draft, slot, settings) {

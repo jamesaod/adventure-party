@@ -4,7 +4,7 @@ import * as THREE from '../assets/vendor/three/three.module.min.js';
 import {newDraft,assignClip,validateDraft} from '../js/mob-workshop-core.mjs';
 import {bowDrawnAt,warmBowMaterials} from '../js/equipment-visual-states.mjs';
 import {createWorkshopAnimationSelector,workshopAttackTiming} from '../js/workshop-animation-runtime.mjs';
-import {createWeaponAttachment,studioWeapon} from '../js/studio-equipment.mjs';
+import {createWeaponAttachment,studioWeapon,weaponAssetUrl} from '../js/studio-equipment.mjs';
 import {snapshotGpuCaster} from '../js/combat-gpu-casters.mjs';
 const d=newDraft();d.clips=[{id:'bow',duration:5}];
 const a={clipId:'bow',start:1,end:5,speed:2,loop:false,bowTiming:{draw:2,release:4}};
@@ -29,5 +29,14 @@ let compiled=0;const renderer={initTexture(){},compile(){compiled++;assert.ok(ro
 warmBowMaterials(renderer,hand,new THREE.PerspectiveCamera(),root);warmBowMaterials(renderer,hand,new THREE.PerspectiveCamera(),root);
 assert.equal(compiled,1);assert.equal(root.getObjectByName('BowRest').visible,false);
 mount.setDrawn(false);assert.equal(root.getObjectByName('BowDrawn').visible,false);
-for(const id of ['longbow','composite-longbow']){const p=studioWeapon(id),b=readFileSync(p.file),json=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)));assert.ok(json.nodes.some(n=>n.name==='BowRest'));assert.ok(json.nodes.some(n=>n.name==='BowDrawn'));}
+// Current assets use a Draw morph; inspect the runtime-resolved asset.
+for(const id of ['longbow','composite-longbow']){
+ const p=studioWeapon(id),b=readFileSync(weaponAssetUrl(p,new URL('../',import.meta.url))),json=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)));
+ const node=json.nodes.find(n=>n.extras?.bowStringAnchors);assert(node,id+': runtime string anchors');
+ const anchors=JSON.parse(node.extras.bowStringAnchors);
+ for(const state of ['rest','drawn']){assert.equal(anchors[state].length,2);assert(anchors[state].every(p=>p.length===3&&p.every(Number.isFinite)));}
+ assert.notDeepEqual(anchors.rest,anchors.drawn,id+': distinct bent tips');
+ const mesh=json.meshes[node.mesh],draw=mesh.extras.targetNames.indexOf('Draw');assert(draw>=0);
+ assert(mesh.primitives.every(p=>Number.isInteger(p.targets?.[draw]?.POSITION)),id+': Draw displacement accessor');
+}
 console.log('PASS bow markers: export, trim/speed, release timing, shared mount/shadow visibility and one-time material warmup');

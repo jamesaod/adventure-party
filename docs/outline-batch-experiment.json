@@ -1,0 +1,24 @@
+{
+  "outlines": 7,
+  "rows": [
+    {
+      "overlap": false,
+      "different": 0,
+      "max": 0
+    },
+    {
+      "overlap": true,
+      "different": 0,
+      "max": 0
+    }
+  ],
+  "draws": {
+    "false": 7,
+    "true": 7
+  },
+  "cpuMs": {
+    "individual": 0.017999999821186066,
+    "batched": 0.012999999821186065
+  },
+  "scope": "Captured production outline textures/materials. Isolated CPU renderer submission; excludes silhouette builds, mask prep and queue management. No total FPS or GPU timing claim."
+}

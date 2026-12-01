@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import * as T from '../assets/vendor/three/three.module.min.js';
+import {registerLiveAppearance,snapshotLiveAppearanceMemory} from '../js/combat-live-memory.mjs';
+const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([0,0,0,1,0,0,0,1,0],3));
+const texture=new T.DataTexture(new Uint8Array(16),2,2);texture.generateMipmaps=false;
+const material=new T.MeshBasicMaterial({map:texture}),a=new T.Group(),b=new T.Group();a.add(new T.Mesh(g,material));b.add(new T.Mesh(g,material));
+const clip=new T.AnimationClip('walk',1,[new T.NumberKeyframeTrack('.position[x]',[0,1],[0,1])]);
+registerLiveAppearance(a,{label:'A',clips:[clip]});registerLiveAppearance(a);registerLiveAppearance(b,{label:'B',clips:[clip]});
+const r=snapshotLiveAppearanceMemory();assert.equal(r.appearances.length,2);assert.equal(r.appearances[0].label,'A');assert.equal(r.unique.geometryBytes,36);assert.equal(r.unique.animationBytes,16);assert.equal(r.unique.decodedImageBytes,16);assert.equal(r.unique.textureStorageEstimate,16);assert.equal(r.unique.materials,1);assert.equal(r.appearances[1].geometryBytes,36);
+assert.equal(a.children[0].geometry,g);assert.equal(b.children[0].material,material);
+console.log('PASS appearance accounting deduplicates resources and repeated registration without changing ownership');
