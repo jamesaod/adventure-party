@@ -1,0 +1,35 @@
+{
+  "particles": 384,
+  "rings": 15,
+  "uniqueChecks": 1,
+  "originalMainMs": 0.03759999999403953,
+  "optimizedMainMs": 0.011,
+  "worker": {
+    "captureMs": 0.0866666649778684,
+    "submitMs": 0.1299999997019768,
+    "applyMs": 0,
+    "computeMs": 0.0666666661699613,
+    "roundTripMs": 11.730000000198682,
+    "mainMs": 0.2166666646798452
+  },
+  "exactWorkerComparisons": 30,
+  "rainToggleFrames": 70,
+  "liveContacts": {
+    "calls": 70,
+    "totalMs": 6.300000086426735,
+    "maxMs": 0.20000000298023224,
+    "maxMovers": 19,
+    "averageMs": 0.09000000123466764
+  },
+  "liveRain": {
+    "calls": 70,
+    "totalMs": 2.69999997317791,
+    "maxMs": 0.29999999701976776,
+    "averageMs": 0.03857142818825585
+  },
+  "normalRain": {
+    "particles": 104,
+    "originalMainMs": 0.01380000001192093,
+    "optimizedMainMs": 0.011200000017881394
+  }
+}

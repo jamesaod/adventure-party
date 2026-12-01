@@ -4,8 +4,10 @@ import {combatPerformance as perf} from './combat-performance.mjs';
 
 // Snapshot transforms/bone palettes, never evaluated vertices. Shared loadout
 // rigs can be posed for another actor before the shadow queue is flushed.
-export function snapshotGpuCaster(root,camera){
- root.updateMatrixWorld(true);camera.updateMatrixWorld(true);
+export function snapshotGpuCaster(root,camera,{transformsReady=false}={}){
+ if(!transformsReady)root.updateMatrixWorld(true);
+ else perf.count('shadowTransformTraversalsReused');
+ camera.updateMatrixWorld(true);
  const parts=[],palettes=new Map();
  root.traverseVisible(mesh=>{
   if(!mesh.isMesh||!mesh.geometry?.attributes.position)return;

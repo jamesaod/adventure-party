@@ -24,9 +24,14 @@ function combatWaterStepCost(unit,from,to,facing=null){
  if(cache.count<32768){edges.set(edge,cost);cache.count++;}
  return cost;
 }
+function combatNavigationContext(){return {minX:MAP_MIN_X,maxX:MAP_MAX_X,minY:MAP_MIN_Y,maxY:MAP_MAX_Y,hexW:HEX_W,hexRow:HEX_ROW,dirs:HEX_DIRS,spaces:architecturalSpaces};}
 function computeCombatWaterStepCost(unit,from,to,facing=null){
  if(!unit||typeof combatGpu==='undefined'||!combatGpu?.streamSample)return 1;
  const height=combatWadingHeight(unit),offsets=typeof footprintOffsetsForFacing==='function'?footprintOffsetsForFacing(unit,facing??facingDirectionIndex(unit)):[{x:0,y:0}];let cost=1;
+ if(globalThis.adventurePartyNavigationWorker!==false&&combatGpu.navigationWaterDepth){
+  const depth=combatGpu.navigationWaterDepth(from,to,offsets,combatNavigationContext());
+  if(depth!==null)return combatWadingCost(depth,height);
+ }
  for(const offset of offsets)for(let i=0;i<=8;i++){
   const t=i/8,p=worldPointForHex(from.x+(to.x-from.x)*t+offset.x,from.y+(to.y-from.y)*t+offset.y);
   if(typeof isIndoorWorldPoint==='function'&&isIndoorWorldPoint(p))continue;

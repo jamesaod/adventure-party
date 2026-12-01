@@ -1,3 +1,5 @@
+import {preparePuddleRings} from './combat-puddle-preparation.mjs';
+import {createNavigationClient} from './combat-navigation-client.mjs';
 import {treeSnowAmountFor} from './combat-snow-results.mjs';
 import {captureRenderEnvironment} from './combat-render-environment.mjs';
 import {releasePresentationOwner} from './combat-presentation-owner.mjs';
@@ -460,6 +462,7 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
  const stream=createStreamField({size:1024,fit:true,groundDepth:(x,y)=>-groundWear.elevation(x,y,1,1)}),streamPixels=new Uint16Array(stream.data.length),streamMap=new THREE.DataTexture(streamPixels,stream.size,stream.size,THREE.RGBAFormat,THREE.HalfFloatType);streamMap.minFilter=streamMap.magFilter=THREE.LinearFilter;streamMap.needsUpdate=true;
  const streamSnowLimit=createStreamSnowLimit();
  const streamShoreDistance=createStreamShoreDistance(),streamShorePixels=new Uint16Array(stream.size*stream.size),streamShoreMap=new THREE.DataTexture(streamShorePixels,stream.size,stream.size,THREE.RedFormat,THREE.HalfFloatType);streamShoreMap.minFilter=streamShoreMap.magFilter=THREE.LinearFilter;streamShoreMap.needsUpdate=true;
+ const navigation=createNavigationClient();
  let streamScene=null,streamPath=null,streamOptions={...STREAM_DEFAULTS};
  const streamAt=(x,y,unit=128/3,squash=.568329)=>stream.sample(x/unit,y/(unit*squash));
  let streamGeometryKey='';
@@ -483,6 +486,12 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
   setStreamScene(id){if(streamScene!==id){streamScene=id;streamPath=null;streamOptions={...STREAM_DEFAULTS,...id?.streamSettings};configureStream();groundCover.invalidate();}},
   configureStream(options){const revision=stream.revision;configureStream(options);if(stream.revision!==revision)groundCover.invalidate();},
   streamState:()=>({...stream.settings,speed:streamOptions.speed,ripple:streamOptions.ripple,rockCount:0,revision:stream.revision,path:stream.path}),
+  prepareNavigationWater(context){
+   const {minX,maxX,minY,maxY,hexW,hexRow,dirs,spaces}=context;
+   navigation.prepare([streamScene,stream.revision,spaces,spaces.length,minX,maxX,minY,maxY,hexW,hexRow],()=>({minX:minX-16,maxX:maxX+16,minY:minY-16,maxY:maxY+16,hexW,hexRow,dirs:dirs.map(d=>({...d})),spaces:spaces.map(s=>({environment:s?.environment,polygon:s?.polygon?.map(p=>({x:p.x,y:p.y}))})),field:{data:stream.data.slice(),size:stream.size,bounds:[...stream.bounds],enabled:stream.settings.enabled}}));
+  },
+  navigationWaterDepth(from,to,offsets,context){this.prepareNavigationWater(context);return navigation.depth(from,to,offsets);},
+  navigationStats:()=>({...navigation.stats}),
   streamSample:streamAt,
   get waterMovementRevision(){return stream.revision;},
   unitGroundSample(x,y){const channel=streamAt(x,y);if(channel.depth>.001)return {...channel,bedDepth:-groundElevation(x,y,128/3,.568329)};const depth=-groundWear.elevation(x,y);return {depth,bedDepth:depth,water:Math.max(0,wetBasins.water-.1524+depth)};},
@@ -498,7 +507,7 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
   groundFootfall:(entity,x,y)=>puddles.plant(entity,x,y),
   waterClubImpact:(x,y)=>puddles.impact(x,y),
   puddleEffectsState:()=>puddles.snapshot(),
-  corpseWaterSample:(x,y)=>{const channel=waterAt(x,y,128/3,.568329);if(channel)return channel;const depth=-groundWear.elevation(x,y,128/3,.568329);return {depth,water:Math.max(0,wetBasins.water-.1524+depth)};},
+  corpseWaterSample:(x,y)=>{const channel=waterAt(x,y,128/3,.568329);if(channel)return {...channel,basinDepth:null};const depth=-groundWear.elevation(x,y,128/3,.568329);return {depth,water:Math.max(0,wetBasins.water-.1524+depth),basinDepth:depth};},
   drawPuddles(movers){corpseWaterlineMask.update(movers);const contacts=collectWaterContacts(movers,(x,y)=>puddles.sample(x,y),(x,y)=>waterAt(x,y,128/3,.568329)?.water??null);waterContactCount=contacts.length;for(let i=0;i<contacts.length;i++){const c=contacts[i];waterContacts.set([c.x,c.y,c.rx,c.ry],i*4);waterContactAxes.set([Math.cos(c.heading),Math.sin(c.heading)],i*2);}puddles.walk(movers);if(puddleParticles.update(puddles,view,canvas.width/view.width)){flush();paint(puddleParticles.mesh,'Puddle splashes');needsBackdrop=true;}},
   wetGroundState:()=>wetBasins.snapshot(),
   snowScene:(id,extent)=>{if(streamScene!==id){streamScene=id;streamPath=null;streamOptions={...STREAM_DEFAULTS,...id?.streamSettings};configureStream();}wetBasins.scene(id);puddles.scene(id);groundCover.scene(id);if(id!==corpseSceneId){corpseImages.clear();treeImages.clear();corpseSceneId=id;}return snow.scene(id,extent);},
@@ -596,7 +605,7 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
    if(lost||disposed)return false;
    environment=captureRenderEnvironment(nextView.environment??host.captureEnvironment?.());
    wetBasins.update(environment.time,environment.weather,environment.hidden);
-   puddles.begin(environment.time,environment.weather,{hidden:environment.hidden,snow:snow.hasCoverage});puddleRings.fill(0);for(let i=0;i<puddles.rings.length;i++){const p=puddles.rings[i];puddleRings.set([p.x,p.y,.02+p.reach*p.age/p.life,(1-p.age/p.life)*(p.strength??.75)],i*4);}
+   puddles.begin(environment.time,environment.weather,{hidden:environment.hidden,snow:snow.hasCoverage});preparePuddleRings(puddles.rings,puddleRings);
    gpuPerf.begin();if(!nextView.profileStarted)perf.begin();const finishGpuSetup=perf.start('gpuSetup');view=captureCombatView(nextView);coverDepth?.reset();groundCover.begin(view);snow.begin();projectedShadows.begin();lighting=null;slot=0;frameOpen=true;needsBackdrop=false;clearRaster();renderer.info.reset();
    const width=canvas.width,height=canvas.height;
    const maxTextureSize=renderDevice?.device.limits.maxTextureDimension2D??renderer.capabilities.maxTextureSize;
@@ -677,7 +686,7 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
   orderSurfaceActors,
   gpuOutlineCoverage:!!renderDevice,
   diagnostics(){return {backend,targetPool:unitTargets.stats(),particleTarget:particleTargets.stats(),woodTarget:woodTargets.stats(),corpseImageCache:corpseImages.stats(),treeImageCache:treeImages.stats(),groundCover:groundCover.diagnostics(),contextLost:lost,drawCalls:drawCalls(),geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures};},
-  dispose(){if(disposed)return;disposed=true;releasePresentationOwner(api);unsubscribeLost?.();canvas.removeEventListener('webglcontextlost',lostListener);canvas.removeEventListener('webglcontextrestored',restoredListener);
+  dispose(){if(disposed)return;disposed=true;navigation.dispose();releasePresentationOwner(api);unsubscribeLost?.();canvas.removeEventListener('webglcontextlost',lostListener);canvas.removeEventListener('webglcontextrestored',restoredListener);
    coverDepth?.dispose();corpseWaterlineMask.dispose();streamShoreMap.dispose();streamMap.dispose();puddleParticles.dispose();groundWear.dispose();groundCover.dispose();weaponFlameMask.dispose();weaponFlameTargets.dispose();fireballEffect.dispose();burnSmoke.dispose();burnEffect.dispose();gpuPerf.dispose();pendingUnits=[];outlines.dispose();snow.dispose();projectedShadows.dispose();records.forEach(release);textures.forEach(t=>t.dispose());treeTarget.dispose();woodTargets.dispose();particleTargets.dispose();unitTargets.dispose();corpseScratch.dispose();corpseImages.clear();treeImages.clear();treeCompositeMaterial.dispose();quadGeometry.dispose();quadMaterial.dispose();rasterTexture.dispose();maskTexture.dispose();if(renderDevice)renderDevice.dispose();else renderer.dispose();}
  };
  return api;

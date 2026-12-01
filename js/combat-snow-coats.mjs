@@ -26,6 +26,14 @@ const popcount=n=>{n-=n>>>1&0x55555555;n=(n&0x33333333)+(n>>>2&0x33333333);retur
 export function createSnowCoatCoverage(){
  let width=0,height=0,bounds=[0,0,1,1],first=new Uint8Array(),second=new Uint8Array(),depth=new Uint8Array(),eligible=new Uint8Array(),missing=[new Uint32Array(),new Uint32Array()],rows=[new Int32Array(),new Int32Array()],stride=0;
  let waterIndices=[],waterKey=null,shoreKey=null,limits=new Uint8Array(),shoreLimited=false;const waterExclusion=new SnowWaterExclusion();
+ // Retained GPU eligibility bytes; level changes touch only changed texels.
+ let maskData=null,maskFull=true;const maskRows=new Map();
+ function dirtyMaskTexel(i){
+  if(maskFull||!maskData)return;
+  const k=i*4;for(let c=0;c<4;c++)maskData[k+c]=eligible[i]?limits[k+c]:0;
+  const y=Math.floor(i/width),x=i%width,row=maskRows.get(y);
+  if(row){row[0]=Math.min(row[0],x);row[1]=Math.max(row[1],x+1);}else maskRows.set(y,[x,x+1]);
+ }
  let manualHeights=null,extra=new Uint8Array(),exposure=null,exposureRevision=null;
  let mutation=0,indexDirty=false,changed=null;
  function ensureIndex(){if(indexDirty){recount();indexDirty=false;}}
@@ -92,12 +100,12 @@ export function createSnowCoatCoverage(){
   const fields=[first,second,depth],y=Math.floor(i/width),x=i%width,k=y*stride+(x>>>5),bit=1<<(x&31);
   if(!on){total--;for(let layer=0;layer<3;layer++){const v=fields[layer][i];progress[layer]-=valueProgress(layer,v,i);if(v>=threshold(layer,i))counts[layer]--;else if(layer<2){missing[layer][k]&=~bit;addRow(layer,y,-1);}fields[layer][i]=0;}extra[i]=0;if(manualHeights)manualHeights[i]=0;}
   else{total++;for(let layer=0;layer<3;layer++){progress[layer]+=valueProgress(layer,0,i);if(0>=threshold(layer,i))counts[layer]++;else if(layer<2){missing[layer][k]|=bit;addRow(layer,y,1);}}}
-  eligible[i]=on?1:0;return true;
+  eligible[i]=on?1:0;dirtyMaskTexel(i);return true;
  }
  return {
   get mutation(){return mutation;},
   exportDepositState(){ensureIndex();return {width,height,bounds,first,second,depth,extra,eligible,missing,rows,stride,limits,exposure,total,counts,progress,regions};},
-  importDepositState(s){({width,height,bounds,first,second,depth,extra,eligible,missing,rows,stride,limits,exposure,total,counts,progress,regions}=s);indexDirty=false;manualHeights=null;},
+  importDepositState(s){maskData=null;maskFull=true;maskRows.clear();({width,height,bounds,first,second,depth,extra,eligible,missing,rows,stride,limits,exposure,total,counts,progress,regions}=s);indexDirty=false;manualHeights=null;},
   packChangedField(){
    if(!changed?.size)return null;
    let x0=width,y0=height,x1=0,y1=0;
@@ -137,11 +145,22 @@ export function createSnowCoatCoverage(){
   },
   get eligibility(){return {data:eligible,width,height};},
   get shoreLimited(){return shoreLimited;},
+  takeAccumulationLimits(force=false){
+   if(!width)return null;
+   if(maskFull||!maskData){
+    maskData=limits.slice();for(let i=0;i<eligible.length;i++)if(!eligible[i])maskData.fill(0,i*4,i*4+4);
+    maskFull=false;maskRows.clear();return {data:maskData,width,height,full:true,rows:[],rect:null};
+   }
+   if(!force&&!maskRows.size)return null;
+   const rows=[];let x0=width,y0=height,x1=0,y1=0;
+   for(const [y,[a,b]] of maskRows){rows.push({start:(y*width+a)*4,count:(b-a)*4});x0=Math.min(x0,a);x1=Math.max(x1,b);y0=Math.min(y0,y);y1=Math.max(y1,y+1);}
+   maskRows.clear();return {data:maskData,width,height,full:force,rows,rect:force?null:{x:x0,y:y0,width:x1-x0,height:y1-y0}};
+  },
   get accumulationLimits(){const data=limits.slice();for(let i=0;i<eligible.length;i++)if(!eligible[i])data.fill(0,i*4,i*4+4);return {data,width,height};},
   restrictWater(source){if(!source||!width)return false;let changed=false;
    if(waterKey!==source.revision){waterKey=source.revision;for(const i of waterIndices)changed=setEligible(i,true)||changed;waterExclusion.configure(waterIndices,width,height,bounds,source.threshold,(i,on)=>{changed=setEligible(i,on)||changed;});}
    waterExclusion.update(source.level,(i,on)=>{changed=setEligible(i,on)||changed;});
-   if(shoreKey!==source.revision){ensureIndex();shoreKey=source.revision;limits.fill(255);manualHeights=null;shoreLimited=false;
+   if(shoreKey!==source.revision){ensureIndex();shoreKey=source.revision;maskFull=true;maskRows.clear();limits.fill(255);manualHeights=null;shoreLimited=false;
     if(source.snowLimit)for(let i=0;i<eligible.length;i++){
      const x=bounds[0]+(i%width+.5)*bounds[2]/width,y=bounds[1]+(Math.floor(i/width)+.5)*bounds[3]/height;
      const fraction=source.snowLimit(x,y);if(fraction>=1)continue;if(eligible[i])shoreLimited=true;encodeLimit(Math.max(0,fraction)*SNOW_MAX_METRES/SNOW_LAYER_METRES,i);
@@ -149,7 +168,7 @@ export function createSnowCoatCoverage(){
     }recount();changed=true;
    }if(changed)mutation++;return changed;
   },
-  configure(extent,w,h,cells){mutation++;manualHeights=null;exposure=null;exposureRevision=null;
+  configure(extent,w,h,cells){maskData=null;maskFull=true;maskRows.clear();mutation++;manualHeights=null;exposure=null;exposureRevision=null;
    if(width!==w||height!==h||bounds.some((v,i)=>v!==extent[i])){width=w;height=h;bounds=Array.from(extent);first=new Uint8Array(w*h);second=new Uint8Array(w*h);depth=new Uint8Array(w*h);extra=new Uint8Array(w*h);eligible=new Uint8Array(w*h);stride=Math.ceil(w/32);missing=[new Uint32Array(stride*h),new Uint32Array(stride*h)];rows=[new Int32Array(h+1),new Int32Array(h+1)];}
    limits=new Uint8Array(w*h*4).fill(255);shoreKey=null;eligible.fill(0);waterKey=null;waterIndices=[];regions=new Map();for(const [key,cell] of cells){const spans=spansFor(cell.triangles);regions.set(key,spans);for(const [a,b] of spans)eligible.fill(1,a,b);for(const [a,b] of spansFor(cell.waterTriangles||[]))for(let i=a;i<b;i++)waterIndices.push(i);}waterIndices=[...new Set(waterIndices)];recount();
   },

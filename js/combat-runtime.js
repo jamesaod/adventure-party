@@ -24,6 +24,7 @@ async function prepareCombatSession(){
  if(studioSpriteLoading.state==='pending')await studioSpriteLoading.ready;
 }
 async function startCombatSession(scenario,{isCurrent=()=>true}={}){
+ if(typeof releaseCombatNavigationPlanner==='function')releaseCombatNavigationPlanner();
  const generation=++combatSessionGeneration;
  const current=()=>generation===combatSessionGeneration&&isCurrent();
  await prepareCombatSession();

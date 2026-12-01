@@ -1,3 +1,7 @@
+import {createFramePoseCoordinator,framePoseInputKey} from './combat-frame-pose.mjs';
+import {visitCombatMaterials} from './combat-material-bindings.mjs';
+import {registerLiveAppearance,snapshotLiveAppearanceMemory} from './combat-live-memory.mjs';
+import {createPreparedPoseCache} from './combat-prepared-pose.mjs';
 import {createSharedResourceOwner} from './combat-shared-resource-owner.mjs';
 import {presentationOwnerFor} from './combat-presentation-owner.mjs';
 import {captureUnitPresentation} from './combat-unit-presentation.mjs';
@@ -91,7 +95,7 @@ export function captureDirectUnit(root,camera,{shareTextures=false}={}){
   camera.updateMatrixWorld(true);
   return {group,camera:camera.clone(),triangles,preparationMs:performance.now()-started};
 }
-export function setDirectUnit(image,asset,yaw){frames.set(image,{asset,yaw});}
+export function setDirectUnit(image,asset,yaw){frames.set(image,{asset,yaw});registerLiveAppearance(asset.group);}
 export function directUnitFrame(image){return frames.get(image);}
 
 let embeddedTemplate;
@@ -154,7 +158,22 @@ function draw(gpu,image,options){
 }
 // Main-thread resource owner. Only presentation.data is transferable; actor/rig
 // ownership and side effects remain local until their worker protocol is defined.
+const preparedPoses=createPreparedPoseCache();
+const framePoses=createFramePoseCoordinator({sample:sampleDirectPose,count:name=>perf.count(name)});
+function framePoseEligible(frame,entity){return globalThis.adventurePartyFramePosePilot!==false&&globalThis.adventurePartyReusePreparedPoses!==false&&perf.frame>0&&entity?.alive&&frame?.asset.framePosePilot&&frame.asset.preparedPoseSafe&&!embeddedArrows.revision(entity)&&!entity.treeInteraction&&!entity.carriedTreeLog&&!entity.carriedBoulder;}
+function useFramePose(frame,entity,width,seconds,consume){
+ seconds??=entity.walkPresentation?.seconds;
+ return framePoses.use(entity,frame,width,perf.frame,framePoseInputKey(entity,seconds,globalThis.adventurePartyUnitViewYawOffset?.()||0),seconds,consume);
+}
+
 function executeDirectUnitCommand(command,renderer,view){
+ const frame=command.owner.resolve(command.model,'model'),entity=command.owner.resolve(command.actor,'actor');
+ const render=pose=>executePreparedUnitCommand(command,renderer,view,pose);
+ if(framePoseEligible(frame,entity))return useFramePose(frame,entity,command.presentation.data.width,command.presentation.data.walkSeconds,render);
+ if(globalThis.adventurePartyReusePreparedPoses===false||!frame?.asset.preparedPoseSafe||embeddedArrows.revision(entity))return render(null);
+ return preparedPoses.use(entity,frame,command.presentation.data.width,perf.frame,render,command.presentation.data.walkSeconds);
+}
+function executePreparedUnitCommand(command,renderer,view,preparedPose){
  const {gpu,owner,actor,model,presentation,now,weaponFlame}=command;
  const frame=owner.resolve(model,'model'),entity=owner.resolve(actor,'actor');
  if(!frame||(actor&&!entity))return false;
@@ -171,12 +190,15 @@ function executeDirectUnitCommand(command,renderer,view){
  const {x,y,width,height,anchor,solar,ambientPercent,outdoor,localLights,opacity=1,saturation=1}=options;
 
     // Shared rigs must be sampled when the batch executes, not when queued.
-    const {asset,yaw,animating}=sampleDirectPose(frame,options.entity,options.walkSeconds,undefined,width);
+    const {asset,yaw,animating}=preparedPose||sampleDirectPose(frame,options.entity,options.walkSeconds,undefined,width);
+    if(preparedPose)perf.count('preparedBodyPoseReuses');
     asset.captureBoulder?.(options.entity,options);
+    let transformsChanged=!!asset.captureBoulder;
     if(animating)options.requestMotionFrame?.();
     setCorpseSnowWater(asset.corpseSnow,options.stream?.water||0);
     if(asset.corpseSnow?.value>0&&!asset.corpseSnowPrepared){
       perf.measure('corpseSnowBake',()=>prepareCorpseSnow(asset.group,options.entity,asset.corpseSnow));asset.corpseSnowPrepared=true;
+      transformsChanged=true;
       asset.group.traverse(mesh=>{if(!mesh.userData.corpseSnowShell)return;const resource={geometry:mesh.geometry,materials:[mesh.material],sharedTextures:true};trackDirectResources(mesh,resource);});
     }
     if(asset.corpseSnowPrepared)updateCorpseSnowMap(asset.corpseSnow);
@@ -201,7 +223,9 @@ function executeDirectUnitCommand(command,renderer,view){
       const [lx,ly,lz]=source.position;light.position.set((c*lx-s*lz)*factor,ly*factor,(s*lx+c*lz)*factor);
       light.color.setRGB(...source.color,profile.linearLightColors?THREE.SRGBColorSpace:THREE.LinearSRGBColorSpace);light.distance=source.range*factor;light.decay=2;light.intensity=source.intensity*factor*factor*profile.local;
     });
-    asset.group.updateMatrixWorld(true);
+    // sampleDirectPose already updated the rig; only later mutations need another traversal.
+    if(transformsChanged||globalThis.adventurePartyReusePoseTransforms===false)asset.group.updateMatrixWorld(true);
+    else perf.count('bodyTransformTraversalsReused');
     if(weaponFlame){weaponFlame.root=asset.group;weaponFlame.camera=camera;}
     sampleSnowFootfalls(asset.group,options.entity,{...options,y:options.y-(options.stream?.drop||0),poseSeconds:modelPoseSeconds(now/1000),modelUnitsPerMetre:factor,onGroundRig:()=>emit('groundRig'),onGroundFootfall:(x,y)=>emit('groundFootfall',{x,y})},view,original);
     asset.group.traverse(node=>{
@@ -215,22 +239,22 @@ function executeDirectUnitCommand(command,renderer,view){
     if(snowSurface||gpu.unitWaterSurface?.active||options.stream?.water>0||asset.workshopPoseKey==='settled')unitSnowGroundMatrix(original,groundOptions,view,snowGroundMatrix);
     if(asset.workshopPoseKey==='settled'&&options.outdoor!==false)pressCorpseIntoSnow(asset.group,options.entity,snowGroundMatrix);
     if(asset.workshopPoseKey==='settled'&&options.outdoor!==false&&gpu.corpseWaterSample){
-      if(cacheCorpseWaterline(asset.group,options.entity,snowGroundMatrix,factor,options.stream?.depth||0,gpu.corpseWaterSample,[gpu.unitWaterSurface?.revision,gpu.unitWaterSurface?.level].join(':')))options.requestMotionFrame?.();
+      if(cacheCorpseWaterline(asset.group,options.entity,snowGroundMatrix,factor,options.stream?.depth||0,gpu.corpseWaterSample,{terrain:gpu.unitWaterSurface?.revision,level:gpu.unitWaterSurface?.level}))options.requestMotionFrame?.();
     }else if(standingWaterlineEligible(options.entity)&&options.walkSeconds===undefined&&options.outdoor!==false&&gpu.corpseWaterSample&&(gpu.unitWaterSurface?.active||options.stream?.water>0)){
-      if(cacheStandingWaterline(asset.group,options.entity,snowGroundMatrix,factor,options.stream?.depth||0,gpu.corpseWaterSample,[gpu.unitWaterSurface?.revision,gpu.unitWaterSurface?.level].join(':'),asset.workshopPoseKey||frame.yaw))options.requestMotionFrame?.();
+      if(cacheStandingWaterline(asset.group,options.entity,snowGroundMatrix,factor,options.stream?.depth||0,gpu.corpseWaterSample,{terrain:gpu.unitWaterSurface?.revision,level:gpu.unitWaterSurface?.level},asset.workshopPoseKey||frame.yaw))options.requestMotionFrame?.();
     }else if(clearUnitWaterline(options.entity)){
       options.requestMotionFrame?.();
     }
     const snowTint=asset.corpseSnow?.value>0?corpseSnowTint(asset.corpseSnow.value):null;
     const snowLight=asset.corpseSnow?.value>0?snowAmbientDisplay((options.snowGroundLight||[0,0,0]).map((v,i)=>v*snowTint[i])):null;
-    asset.group.traverse(object=>{if(!object.isMesh)return;for(const m of Array.isArray(object.material)?object.material:[object.material]){
+    visitCombatMaterials(asset.group,m=>{
       bindLightingProfile(m,profile);
       bindUnitSnowOcclusion(m,snowSurface,snowGroundMatrix,factor,!!options.entity&&options.outdoor!==false,options.stream?.water||0,gpu.unitWaterSurface,options.stream?.depth||0,options.entity?.alive===false ? 1*(renderer.getRenderTarget()?.width||view.crop?.width||view.width)/(view.crop?.width||view.width):0);
       if(m.userData.corpseSnowMetres)m.userData.corpseSnowMetres.value=factor;
       if(snowLight&&m.userData.corpseSnowGroundDisplay)m.userData.corpseSnowGroundDisplay.value.copy(snowLight);
       m.color.copy(m.userData.baseColor);if(options.entity?.fireDeath&&!options.entity.alive)m.color.multiplyScalar(.045);m.userData.saturation.value=options.entity?.fireDeath&&!options.entity.alive?0:saturation;
       m.opacity=m.userData.baseOpacity*opacity;const transparent=!!m.userData.corpseSnowShell||m.opacity<1||m.userData.baseOpacity<1;if(m.transparent!==transparent){m.transparent=transparent;m.needsUpdate=true;}
-    }});
+    },{unique:asset.deduplicateMaterialBindings&&globalThis.adventurePartyDeduplicateMaterialBindings!==false});
     scene.add(asset.group);try{
       warmBowMaterials(renderer,scene,camera,asset.group);
       const target=renderer.getRenderTarget();if(target){target.userData??={};target.userData.corpseDisplaySpace=!!asset.corpseSnowPrepared;}
@@ -314,7 +338,12 @@ function liveShadow(image,entity,width){
  const frame=frames.get(image);if(!frame)return null;
  // Prepared standing poses must use the same geometry/camera as the body too.
  // Older saved 2D shadow captures can have a different pose or scale.
+ if(framePoseEligible(frame,entity))return useFramePose(frame,entity,width,undefined,pose=>shadowForPose(frame,entity,width,pose));
  const pose=sampleDirectPose(frame,entity,undefined,undefined,width);
+ if(globalThis.adventurePartyReusePreparedPoses!==false&&perf.frame>0&&pose.animating&&entity?.alive&&pose.asset.preparedPoseSafe&&!embeddedArrows.revision(entity))preparedPoses.save(entity,frame,width,perf.frame,pose);
+ return shadowForPose(frame,entity,width,pose);
+}
+function shadowForPose(frame,entity,width,pose){
  const time=entity?.walkPresentation?modelPoseSeconds(entity.walkPresentation.seconds):(pose.animating?modelPoseSeconds(Math.max(0,performance.now()-entity.deathPresentationStartedAt)/1000):'held');
  const key=[pose.yaw,...pose.asset.group.quaternion.toArray(),pose.asset.workshopPoseKey??time,entity?.deathPresentationStartedAt,embeddedArrows.revision(entity)].join(':');
  const cached=entity&&liveShadowCache.get(entity);if(cached?.key===key&&cached.asset===pose.asset)return cached.geometry;
@@ -324,7 +353,7 @@ function liveShadow(image,entity,width){
  let geometry=shared?.get(sharedKey);
  if(geometry){shared.delete(sharedKey);shared.set(sharedKey,geometry);perf.count('sharedStandingShadowHits');}
  else{
-  geometry=perf.measure('shadowSnapshot',()=>snapshotGpuCaster(pose.asset.group,pose.asset.camera));
+  geometry=perf.measure('shadowSnapshot',()=>snapshotGpuCaster(pose.asset.group,pose.asset.camera,{transformsReady:!pose.asset.captureBoulder&&globalThis.adventurePartyReuseShadowTransforms!==false}));
   if(share){if(!shared){shared=new Map();sharedStandingShadows.set(pose.asset,shared);}shared.set(sharedKey,geometry);if(shared.size>24)shared.delete(shared.keys().next().value);}
  }
  if(entity)liveShadowCache.set(entity,{key,asset:pose.asset,geometry});
@@ -332,7 +361,11 @@ function liveShadow(image,entity,width){
 }
 function liveOutline(image,entity,width,height){
  const frame=frames.get(image);if(!frame)return null;
- const pose=sampleDirectPose(frame,entity,undefined,undefined,width);if(!pose.live)return null;
+ if(framePoseEligible(frame,entity))return useFramePose(frame,entity,width,undefined,pose=>renderLiveOutlinePose(pose,width,height));
+ return renderLiveOutlinePose(sampleDirectPose(frame,entity,undefined,undefined,width),width,height);
+}
+function renderLiveOutlinePose(pose,width,height){
+ if(!pose.live)return null;
  maskRenderer ||= new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
  maskRenderer.setPixelRatio(1);maskRenderer.setSize(Math.max(1,Math.ceil(width)),Math.max(1,Math.ceil(height)),false);
  maskRenderer.setClearColor(0,0);maskScene.overrideMaterial=maskMaterial;maskScene.add(pose.asset.group);
@@ -342,14 +375,35 @@ function liveOutline(image,entity,width,height){
 }
 function gpuOutline(gpu,image,entity,options){
  const frame=frames.get(image);if(!frame||!gpu?.unitOutline)return false;
- const {pad,width,height}=options,pose=sampleDirectPose(frame,entity,undefined,undefined,width),original=pose.asset.camera;
+ const {pad,width,height}=options;
+ if(framePoseEligible(frame,entity)){
+  // Release the borrowed rig before unitOutline flushes pending body commands.
+  const shapeCache=useFramePose(frame,entity,width,undefined,pose=>{
+   const camera=pose.asset.camera;camera.updateMatrixWorld(true);
+   return pose.animating?null:{owner:pose.asset,key:[pose.asset.workshopPoseKey||'held',pose.yaw,...pose.asset.group.quaternion.toArray(),width,height,pad,...camera.projectionMatrix.elements,...camera.matrixWorld.elements].join(':')};
+  });
+  return gpu.unitOutline(renderer=>useFramePose(frame,entity,width,undefined,pose=>renderOutlinePose(renderer,pose,width,height,pad)),{...options,shapeCache});
+ }
+ // Borrow inside the callback, after unitOutline flushes queued body draws.
+ if(globalThis.adventurePartyReusePreparedPoses!==false&&globalThis.adventurePartyReuseOutlinePoses!==false&&frame.asset.preparedPoseSafe&&!embeddedArrows.revision(entity)){
+  const available=preparedPoses.has(entity,frame,width,perf.frame);
+  if(available)return gpu.unitOutline(renderer=>preparedPoses.use(entity,frame,width,perf.frame,prepared=>{
+   const pose=prepared||sampleDirectPose(frame,entity,undefined,undefined,width);
+   if(prepared)perf.count('preparedOutlinePoseReuses');
+   renderOutlinePose(renderer,pose,width,height,pad);
+  }),{...options,shapeCache:null});
+ }
+ const pose=sampleDirectPose(frame,entity,undefined,undefined,width),original=pose.asset.camera;
  original.updateMatrixWorld(true);
  const shapeCache=pose.animating?null:{owner:pose.asset,key:[pose.asset.workshopPoseKey||'held',embeddedArrows.revision(entity),pose.yaw,...pose.asset.group.quaternion.toArray(),width,height,pad,...original.projectionMatrix.elements,...original.matrixWorld.elements].join(':')};
- return gpu.unitOutline(renderer=>{
-  const camera=original.clone(),dx=(camera.right-camera.left)/width*pad,dy=(camera.top-camera.bottom)/height*pad;
-  camera.left-=dx;camera.right+=dx;camera.top+=dy;camera.bottom-=dy;camera.updateProjectionMatrix();
-  maskScene.overrideMaterial=maskMaterial;maskScene.add(pose.asset.group);try{renderer.render(maskScene,camera);}finally{maskScene.remove(pose.asset.group);}
- },{...options,shapeCache});
+ return gpu.unitOutline(renderer=>renderOutlinePose(renderer,pose,width,height,pad),{...options,shapeCache});
+}
+function renderOutlinePose(renderer,pose,width,height,pad){
+ const original=pose.asset.camera;original.updateMatrixWorld(true);
+ const camera=original.clone(),dx=(camera.right-camera.left)/width*pad,dy=(camera.top-camera.bottom)/height*pad;
+ camera.left-=dx;camera.right+=dx;camera.top+=dy;camera.bottom-=dy;camera.updateProjectionMatrix();
+ maskScene.overrideMaterial=maskMaterial;maskScene.add(pose.asset.group);
+ try{renderer.render(maskScene,camera);}finally{maskScene.remove(pose.asset.group);}
 }
 
-globalThis.adventurePartyDirectUnits={prepareArrowImpact:(entity,impact)=>embedArrow(entity,impact,true),embedArrow,clearEmbeddedArrows:entity=>{embeddedArrows.clear(entity);arrowImpactViews.delete(entity);},draw,gpuOutline,liveShadow,liveOutline,corpseSnowAmount,corpseGroundPoint,corpseGroundBlend,enabled:()=>true};
+globalThis.adventurePartyDirectUnits={memorySnapshot:snapshotLiveAppearanceMemory,prepareArrowImpact:(entity,impact)=>embedArrow(entity,impact,true),embedArrow,clearEmbeddedArrows:entity=>{embeddedArrows.clear(entity);arrowImpactViews.delete(entity);},draw,gpuOutline,liveShadow,liveOutline,corpseSnowAmount,corpseGroundPoint,corpseGroundBlend,enabled:()=>true};

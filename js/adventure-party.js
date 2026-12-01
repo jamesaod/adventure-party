@@ -14310,7 +14310,8 @@ async function friendlyNpcTurn(npc){
   await selectCombatAiWeapon(npc);
   if(await repositionElvenArcher(npc))return;
   if(!unitHasRangedWeaponInHand(npc)&&Array.isArray(npc.inventory)){
-    const choice=selectMobPartyTarget(npc),target=choice.target;
+    const choice=typeof chooseCombatNavigationTarget==='function'?await chooseCombatNavigationTarget(npc):selectMobPartyTarget(npc);
+    if(!choice)return;const target=choice.target;
     if(target){
       if(!canMeleeReach(npc,target))await animateAiAlongPath(npc,choice.path||[],npc.move);
       if(npc.alive&&!game.over&&canMeleeReach(npc,target)&&npc.turnMoves<=npc.halfMove)await attack(npc,target);
@@ -14359,7 +14360,8 @@ async function friendlyNpcTurn(npc){
   let target=bestRangedAiTargetFrom(npc,npc);
 
   if(!target&&!isElvenBowTactician(npc)){
-    const plan=pathToNearestRangedFiringHex(npc,{avoidThreatened:true});
+    const plan=typeof pathToNearestRangedFiringHexAsync==='function'?await pathToNearestRangedFiringHexAsync(npc,{avoidThreatened:true}):pathToNearestRangedFiringHex(npc,{avoidThreatened:true});
+    if(plan?.cancelled)return;
 
     if(plan?.path?.length>1){
       const stepsToFiringHex=plan.path.length-1;
@@ -15055,7 +15057,8 @@ async function runQuickCommandPlayerTurn(token=quickCommandGeneration){
         continue;
       }
 
-      const choice=chooseQuickCommandTarget(p);
+      const choice=typeof chooseCombatNavigationTarget==='function'?await chooseCombatNavigationTarget(p,{quick:true}):chooseQuickCommandTarget(p);
+      if(!choice||token!==quickCommandGeneration||!game||game.over||game.active!==p.id||!p.alive||p.fled)break;
 
       if(!choice.target){
         playerDone();
@@ -16507,12 +16510,8 @@ async function juvenileRedDragonTurn(dragon,target){
     return;
   }
 
-  const path=pathToClosestReachable(
-    dragon,
-    target,
-    dragon,
-    dragon.move
-  );
+  const path=typeof pathToClosestReachableAsync==='function'?await pathToClosestReachableAsync(dragon,target,dragon,dragon.move):pathToClosestReachable(dragon,target,dragon,dragon.move);
+  if(!path)return;
   const steps=Math.max(0,path.length-1);
 
   if(steps>0){
@@ -16660,15 +16659,10 @@ async function mobTurn(mob){
     ? getUnitById(taunt.data?.sourceUnitId)
     : null;
 
-  const targetChoice=
-    tauntSource?.alive
-      ? {
-          target:tauntSource,
-          path:mobPathToPartyTarget(mob,tauntSource),
-          reachable:true,
-          nearest:tauntSource
-        }
-      : selectMobPartyTarget(mob);
+  const targetChoice=typeof chooseCombatNavigationTarget==='function'
+    ? await chooseCombatNavigationTarget(mob,{forced:tauntSource?.alive?tauntSource:null})
+    : tauntSource?.alive?{target:tauntSource,path:mobPathToPartyTarget(mob,tauntSource),reachable:true,nearest:tauntSource}:selectMobPartyTarget(mob);
+  if(!targetChoice)return;
 
   const target=targetChoice.target;
 
@@ -16759,7 +16753,8 @@ async function mobTurn(mob){
           : null;
 
       if(!firingTarget&&!isElvenBowTactician(mob)){
-        const plan=pathToNearestRangedFiringHex(mob,{avoidThreatened:true});
+        const plan=typeof pathToNearestRangedFiringHexAsync==='function'?await pathToNearestRangedFiringHexAsync(mob,{avoidThreatened:true}):pathToNearestRangedFiringHex(mob,{avoidThreatened:true});
+    if(plan?.cancelled)return;
 
         if(plan?.path?.length>1){
           const stepsToFiringHex=plan.path.length-1;
@@ -16866,12 +16861,8 @@ async function mobTurn(mob){
     the best melee hexes. Search every legal hex this mob can reach this turn
     and fill the one with the smallest remaining distance to the target.
   */
-  const path=pathToClosestReachable(
-    mob,
-    target,
-    mob,
-    mob.move
-  );
+  const path=typeof pathToClosestReachableAsync==='function'?await pathToClosestReachableAsync(mob,target,mob,mob.move):pathToClosestReachable(mob,target,mob,mob.move);
+  if(!path)return;
 
   const steps=Math.max(0,path.length-1);
 

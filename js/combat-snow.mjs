@@ -28,8 +28,38 @@ export function createSnowAccumulation(renderer,host=createBrowserSnowHost()){
  let waterSource=null,waterMaskDirty=true;
  const waterMask=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1,THREE.RGBAFormat);waterMask.minFilter=waterMask.magFilter=THREE.NearestFilter;waterMask.needsUpdate=true;
  const waterGeometry=new THREE.PlaneGeometry(2,2),waterMaterial=snowMaterial('snowCopy',{transparent:true,depthTest:false,depthWrite:false,toneMapped:false,blending:THREE.CustomBlending,blendEquation:THREE.MinEquation,blendEquationAlpha:THREE.MinEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneFactor,uniforms:{mask:{value:waterMask}},vertexShader:'varying vec2 uvMask;void main(){uvMask=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D mask;varying vec2 uvMask;void main(){gl_FragColor=texture2D(mask,uvMask);}'}),waterScene=new THREE.Scene();waterScene.add(new THREE.Mesh(waterGeometry,waterMaterial));
- function maskWater(){if(!coatGroundReady)return;const old=renderer.getRenderTarget();renderer.setRenderTarget(target);renderer.render(waterScene,camera);renderer.setRenderTarget(old);}
- function syncWater(){if(!coatGroundReady)return;const changed=coats.restrictWater(waterSource?.());if(!changed&&!waterMaskDirty)return;waterMaskDirty=false;const field=coats.accumulationLimits;if(waterMask.image.width!==field.width||waterMask.image.height!==field.height)waterMask.dispose();waterMask.image=field;waterMask.needsUpdate=true;maskWater();surfaceRevision++;depositionClock.prime(coats.coverage.texels);}
+ function updateWaterMask(){
+  const field=coats.takeAccumulationLimits(waterMaskDirty);if(!field)return null;
+  waterMaskDirty=false;
+  const resized=waterMask.image.width!==field.width||waterMask.image.height!==field.height;
+  if(resized)waterMask.dispose();
+  waterMask.image={data:field.data,width:field.width,height:field.height};waterMask.clearUpdateRanges();
+  // Bound driver calls when flooding touches many separate rows. Full uploads
+  // reuse the retained bytes too; they never allocate/rescan the whole field.
+  const full=field.full||resized||field.rows.length>128;
+  if(!full)for(const range of field.rows)waterMask.addUpdateRange(range.start,range.count);
+  waterMask.needsUpdate=true;
+  perf.count('snowWaterMaskUploadBytes',full?field.data.byteLength:field.rows.reduce((n,r)=>n+r.count,0));
+  return field;
+ }
+ function maskWater(changedOnly=false){
+  if(!coatGroundReady)return;
+  const field=updateWaterMask();if(changedOnly&&!field)return;
+  const old=renderer.getRenderTarget(),scissor=target.scissor.clone(),scissorTest=target.scissorTest;
+  const rect=changedOnly?field?.rect:null;
+  if(rect){target.scissor.set(rect.x,rect.y,rect.width,rect.height);target.scissorTest=true;}
+  try{renderer.setRenderTarget(target);renderer.render(waterScene,camera);perf.count('snowWaterMaskPasses');}
+  finally{target.scissor.copy(scissor);target.scissorTest=scissorTest;renderer.setRenderTarget(old);}
+ }
+ function syncWater(){
+  if(!coatGroundReady)return;
+  const changed=coats.restrictWater(waterSource?.());if(!changed&&!waterMaskDirty)return;
+  // CPU eligibility and worker mutation revisions remain current even when the
+  // empty GPU snow target needs neither an upload nor a masking draw.
+  if(hasCoverage){maskWater(true);surfaceRevision++;}
+  else perf.count('snowWaterMaskEmptySkips');
+  depositionClock.prime(coats.coverage.texels);
+ }
  function syncExposure(){if(coatGroundReady&&coats.setExposureField(snowShelterRevision(),snowExposureAt,snowShelterChange()))surfaceRevision++;}
  const atlas=new THREE.DataTexture(snowBrushAtlas(),SNOW_BRUSHES.length*SNOW_BRUSH_SIZE,SNOW_BRUSH_SIZE);atlas.minFilter=atlas.magFilter=THREE.NearestFilter;atlas.generateMipmaps=false;atlas.needsUpdate=true;
  const batch=createSnowDepositBatch(32768*SNOW_GRAIN_RATE_SCALE,{grainScale:SNOW_GRAIN_RATE_SCALE}),texelSize=new THREE.Vector2(1/1024,1/1024);

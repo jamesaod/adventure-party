@@ -1,0 +1,9 @@
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+(async()=>{const browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE,headless:true});try{const p=await browser.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto('http://127.0.0.1:8276/');await p.waitForFunction(()=>window.adventurePartyGameStartup&&!document.querySelector('#gameStartup'),{},{timeout:120000});await p.evaluate(async()=>{currentScreen='combat';combatScreen.classList.add('active');await startCombatSession({source:'combat-test',condition:'grass'});});console.log(await p.evaluate(async()=>{
+ const THREE=await import('./assets/vendor/three/three.module.min.js'),original=THREE.Object3D.prototype.updateMatrixWorld;let traversals=0;
+ THREE.Object3D.prototype.updateMatrixWorld=function(...args){traversals++;return original.apply(this,args);};const results=[];
+ try{for(const enabled of [false,true,false,true]){globalThis.adventurePartyReusePoseTransforms=enabled;let elapsed=0,calls=0,reused=0,samples=0;
+ for(let i=0;i<50;i++){const before=traversals,frameBefore=adventurePartyCombatPerformance.frame;draw();await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);const s=adventurePartyCombatPerformance.snapshot(),frames=Math.max(1,s.frame-frameBefore);if(i>=10){calls+=(traversals-before)/frames;elapsed+=s.cpuMs.modelTotal||0;reused+=s.counters.bodyTransformTraversalsReused||0;samples++;}}
+ results.push({enabled,transformCallsPerDraw:calls/samples,modelMs:elapsed/samples,reusedPerDraw:reused/samples});}
+ }finally{THREE.Object3D.prototype.updateMatrixWorld=original;delete globalThis.adventurePartyReusePoseTransforms;}return results;
+ }));if(errors.length)throw Error(errors.join('\n'));}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

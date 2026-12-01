@@ -1,3 +1,4 @@
+import {registerLiveAppearance} from './combat-live-memory.mjs';
 import {markFlamingBlade,preparedBladeTemplates,restorePreparedBlade} from './combat-weapon-flame.mjs?v=R238C299';
 import {studioWeapon,weaponAssetUrl} from './studio-equipment.mjs?v=hand-range20';
 import {preparedVisualKey} from './prepared-visual-key.mjs';
@@ -61,6 +62,7 @@ export async function hydratePreparedAsset(pack){
       asset={group,camera:await loader.parseAsync(frame.camera),triangles:frame.triangles};assets.set(frame.object,asset);}
     const image=await decodeImage(pack.sources[file]);
     (file.endsWith('-battlefield.png')?runtimeImages:images)[file]=image;
+    registerLiveAppearance(asset.group,{label:(pack.manifest.label||pack.manifest.id||pack.key)+' / prepared '+frame.object});
     setDirectUnit(image,asset,frame.yaw);
     setModelShadow(image,{positions:new Float32Array(frame.shadow.positions),indices:new Uint32Array(frame.shadow.indices),stats:frame.shadow.stats});
   }

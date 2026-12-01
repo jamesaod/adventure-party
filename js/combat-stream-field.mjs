@@ -33,11 +33,11 @@ export function streamBankProfile(along,signedDistance,width,turn=0){
 }
 export function createStreamField({size=512,span=128,fit=false,groundDepth=null}={}){
  const bounds=[-span/2,-span/2,span,span];
- const data=new Float32Array(size*size*4);let settings={...STREAM_DEFAULTS,enabled:false},revision=0,path=[];
+ const data=new Float32Array(size*size*4),sampleState={data,size,bounds,enabled:false};let settings={...STREAM_DEFAULTS,enabled:false},revision=0,path=[];
  function configure(points,options={}){
   const next=streamSettings(options),trace=next.enabled?traceStream(points):[];
   // Validate before replacing any usable field.
-  settings=next;path=points;data.fill(0);revision++;
+  settings=next;sampleState.enabled=next.enabled;path=points;data.fill(0);revision++;
   if(!next.enabled)return;
   if(fit){const pad=next.width*.65+3,x=trace.map(p=>p.x),y=trace.map(p=>p.y);bounds[0]=Math.min(...x)-pad;bounds[1]=Math.min(...y)-pad;bounds[2]=Math.max(...x)+pad-bounds[0];bounds[3]=Math.max(...y)+pad-bounds[1];}
   const banks=new Float32Array(size*size),closest=new Float32Array(size*size);closest.fill(Infinity);
@@ -57,7 +57,8 @@ export function createStreamField({size=512,span=128,fit=false,groundDepth=null}
   // A landward apron of varying width, always above the local water surface.
   for(let k=0;k<banks.length;k++){const o=k*4;data[o]=Math.max(data[o],banks[k]);data[o+1]=Math.max(0,data[o]+next.level-data[o+2]*.0015);}
  }
- function sample(x,y){if(!settings.enabled||x<=bounds[0]||y<=bounds[1]||x>=bounds[0]+bounds[2]||y>=bounds[1]+bounds[3])return {depth:0,water:0,height:0,along:0};const fx=(x-bounds[0])/bounds[2]*size-.5,fy=(y-bounds[1])/bounds[3]*size-.5,ix=Math.floor(fx),iy=Math.floor(fy),u=fx-ix,v=fy-iy,at=(a,b,c)=>data[(Math.max(0,Math.min(size-1,b))*size+Math.max(0,Math.min(size-1,a)))*4+c],value=c=>(at(ix,iy,c)*(1-u)+at(ix+1,iy,c)*u)*(1-v)+(at(ix,iy+1,c)*(1-u)+at(ix+1,iy+1,c)*u)*v,depth=value(0),water=value(1);return {depth,water,height:water-depth,along:value(2)};}
+ function sample(x,y){return sampleStreamField(sampleState,x,y);}
+
  return {data,size,span,bounds,configure,sample,get settings(){return {...settings};},get revision(){return revision;},get path(){return path;}};
 }
 
@@ -104,3 +105,5 @@ export function smoothStreamInlets(data,base,size,bounds,settings){
  for(let i=0;i<3;i++){pass(rx,false);pass(ry,true);}
  for(let k=0;k<field.length;k++){const o=k*4;data[o]=base[o]+field[k];data[o+1]=Math.max(0,data[o]+settings.level-data[o+2]*.0015);}
 }
+
+export function sampleStreamField({data,size,bounds,enabled},x,y){if(!enabled||x<=bounds[0]||y<=bounds[1]||x>=bounds[0]+bounds[2]||y>=bounds[1]+bounds[3])return {depth:0,water:0,height:0,along:0};const fx=(x-bounds[0])/bounds[2]*size-.5,fy=(y-bounds[1])/bounds[3]*size-.5,ix=Math.floor(fx),iy=Math.floor(fy),u=fx-ix,v=fy-iy,at=(a,b,c)=>data[(Math.max(0,Math.min(size-1,b))*size+Math.max(0,Math.min(size-1,a)))*4+c],value=c=>(at(ix,iy,c)*(1-u)+at(ix+1,iy,c)*u)*(1-v)+(at(ix,iy+1,c)*(1-u)+at(ix+1,iy+1,c)*u)*v,depth=value(0),water=value(1);return {depth,water,height:water-depth,along:value(2)};}

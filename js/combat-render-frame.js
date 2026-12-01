@@ -15,6 +15,7 @@ function draw(){
   if(typeof combatFrames!=="undefined"&&combatFrames&&!combatFrames.rendering){combatFrames.request();return;}
   combatLightingFrame++;
   if(!game) return;
+  if(globalThis.adventurePartyNavigationWorker!==false&&typeof combatNavigationContext==='function')combatGpu?.prepareNavigationWater?.(combatNavigationContext());
   const profile=globalThis.adventurePartyCombatPerformance;
   const timed=(name,fn)=>profile?profile.measure(name,fn):fn();
   profile?.begin();let finishSection=profile?.start('frameSetup')||(()=>{});

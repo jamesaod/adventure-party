@@ -1,3 +1,6 @@
+import {shareBodyGeometryArrays} from './combat-body-arrays.mjs';
+import {preparedAnimationArrays} from './combat-animation-arrays.mjs';
+import {registerLiveAppearance} from './combat-live-memory.mjs';
 import {loadBrowserFrameImage} from './combat-frame-handle.mjs';
 import {createWorkshopTrackBinder} from './workshop-track-binding.mjs';
 import {createRangedAim,rangedAimWeight} from './combat-ranged-aim.mjs';
@@ -26,12 +29,16 @@ export async function loadWorkshopCombatUnit(recipe,{onProgress,createFrameImage
  const pack=validateWorkshopUnit(recipe.renderSettings.workshopUnit),draft=pack.draft;
  onProgress?.({step:'Loading Workshop unit',reason:'Loading the published rig and authored clips directly; no sprite baking.'});
  const gltf=await loadCombatModel(new URL('../'+pack.model.file,import.meta.url),{sha256:pack.model.sha256}),model=gltf.scene;
+ shareBodyGeometryArrays(model,{enabled:globalThis.adventurePartyShareBodyArrays!==false,label:draft.name+' / '+appearanceCacheKey(recipe)});
  setModelAppearance(model,draft.modelAppearance);
  const mixer=new THREE.AnimationMixer(model),actions=new Map(),bindTracks=createWorkshopTrackBinder(model);
  for(const source of draft.clips){
   const clip=THREE.AnimationClip.parse(source.data);
   bindTracks(clip);
-  actions.set(source.id,mixer.clipAction(removeWorkshopRootTravel(clip,model,{locomotion:isWorkshopLocomotionClip(draft,source)})));
+  removeWorkshopRootTravel(clip,model,{locomotion:isWorkshopLocomotionClip(draft,source)});
+  // No track-array mutation after this point; each mixer/action remains private.
+  preparedAnimationArrays.share(clip);
+  actions.set(source.id,mixer.clipAction(clip));
  }
  const oriented=new THREE.Group();oriented.add(model);applyModelUpAxis(THREE,oriented,draft.modelUpAxis||'Y');oriented.updateMatrixWorld(true);
  const local=structuredClone(recipe),group=buildSceneGraph(oriented,local),frame=normalizedFrame(local),camera=configureCamera(local,frame);
@@ -61,6 +68,7 @@ export async function loadWorkshopCombatUnit(recipe,{onProgress,createFrameImage
  const treeHauler=recipe.renderSettings.treeHauler?await (await import('./tree-hauler-presentation.mjs')).prepareTreeHauler(model,group,mixer,actions,restoreDirectMaterials,draft,treeMetresToModel):null;
  const select=createWorkshopAnimationSelector(draft,{preparedAssignments:true,weaponProfile:recipe.equipment?.poseProfileId}),shared={key:null,entity:null};
  const weaponSlot=treeHauler?'two-handed-swing':recipe.renderSettings.equipment?.rightHand==='flail'?'flail':canonicalWeaponProfile(recipe.equipment?.poseProfileId)||'one-handed-swing';
+ registerLiveAppearance(group,{label:draft.name+' / '+appearanceCacheKey(recipe),clips:[...actions.values()].map(action=>action.getClip())});
  const poses={},images={},sourceUrls={};
  const mapping={ready:'idle',windup:weaponSlot,attack:weaponSlot,falling:'death',prone:'death','casting-windup':'cast',cast:'aim-fire-spell'};
  // Dimensions-only handles preserve the existing renderer dispatch interface.
@@ -68,7 +76,7 @@ export async function loadWorkshopCombatUnit(recipe,{onProgress,createFrameImage
  const src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${frame.width}" height="${frame.height}"/>`);
  for(const [pose,slot] of Object.entries(mapping)){
   poses[pose]={frames:{}};
-  const asset={group,camera,triangles,captureBoulder:(entity,projection)=>treeHauler?.capture(entity,projection?{...projection,camera}:null),workshopSample(entity,walkSeconds,now,arrowScale=1){
+  const asset={group,camera,triangles,deduplicateMaterialBindings:pack.id==='wood-elf-archer',framePosePilot:['wood-elf-archer','wood-elf-mage','orc-warrior'].includes(pack.id),preparedPoseSafe:!treeHauler&&!flail,captureBoulder:treeHauler?((entity,projection)=>treeHauler.capture(entity,projection?{...projection,camera}:null)):undefined,workshopSample(entity,walkSeconds,now,arrowScale=1){
    let selected=treeHauler?.select(entity,now)||select(entity,slot,walkSeconds,now);
    treeHauler?.update(entity);
    const settle=selected.slot==='death'?giantSettleProgress(entity,now):0;

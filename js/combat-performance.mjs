@@ -24,7 +24,7 @@ export function drawCombatPerformanceChart(ctx,width){
  for(const [label,key]of extra)rows.push([label,key,key.startsWith('cover')?'#a3c779':'#c0a7d9']);
  const detail=globalThis.adventurePartyPerformanceDetail||'all';if(detail==='cover')for(let i=rows.length-1;i>=0;i--)if(!rows[i][1].startsWith('cover')&&!['groundCover','frameSubmission','unattributed','modelTotal'].includes(rows[i][1]))rows.splice(i,1);
  rows.sort((a,b)=>(t[b[1]]||0)-(t[a[1]]||0));rows.length=Math.min(rows.length,18);
- const max=Math.max(1,...rows.map(r=>t[r[1]]||0)),w=292,h=rows.length*17+152,x=Math.max(8,width-w-12),y=12;
+ const max=Math.max(1,...rows.map(r=>t[r[1]]||0)),w=292,h=rows.length*17+184,x=Math.max(8,width-w-12),y=12;
  ctx.save();ctx.globalAlpha=1;ctx.fillStyle='rgba(8,12,20,.88)';ctx.fillRect(x,y,w,h);ctx.font='12px monospace';ctx.textBaseline='top';ctx.textAlign='left';ctx.fillStyle='#fff';ctx.fillText('MAIN THREAD — rolling average',x+10,y+8);
  ctx.font='10px monospace';ctx.fillStyle='#aab6c4';ctx.fillText('Snow GPU updates / models / scene / draws',x+10,y+26);ctx.font='12px monospace';
  rows.forEach(([label,key,color],i)=>{const ms=t[key]||0,yy=y+48+i*17;ctx.fillStyle=color;ctx.fillText(label,x+10,yy);ctx.fillStyle='#25303a';ctx.fillRect(x+128,yy+2,98,10);ctx.fillStyle=color;ctx.fillRect(x+128,yy+2,98*ms/max,10);ctx.fillStyle='#eee';ctx.fillText(ms.toFixed(2)+' ms',x+232,yy);});
@@ -33,8 +33,9 @@ export function drawCombatPerformanceChart(ctx,width){
  ctx.fillText('Logical CPUs: '+(report.execution.logicalProcessors??'?')+'; physical core IDs unavailable',x+8,y+rows.length*17+65);
  ctx.fillStyle='#c3e8ff';ctx.fillText('WORKERS: '+workers.filter(s=>!['fallback','unavailable'].includes(s.state)).length+' active'+(worker?' | snow: '+worker.state:''),x+8,y+rows.length*17+80);
  if(worker){ctx.fillText('Last job: '+worker.computeMs.toFixed(2)+' ms | round trip: '+worker.roundTripMs.toFixed(2)+' ms',x+8,y+rows.length*17+94);ctx.fillText('Apply: '+worker.applyMs.toFixed(2)+' ms | queued grains: '+worker.pendingGrains,x+8,y+rows.length*17+108);}
- ctx.fillStyle='#aab6c4';ctx.fillText(worker?.error?'Worker failed; snow uses main thread':worker?'Worker: grains / melt / softened edges':'Snow simulation remains on main thread',x+8,y+h-30);
- const grass=workers.find(s=>s.name==='Grass preparation');if(grass)ctx.fillText('Grass: '+grass.state+' | '+grass.computeMs.toFixed(1)+' ms/job | queue '+grass.pending,x+8,y+h-15);
+ ctx.fillStyle='#aab6c4';ctx.fillText(worker?.error?'Worker failed; snow uses main thread':worker?'Worker: grains / melt / softened edges':'Snow simulation remains on main thread',x+8,y+h-62);
+ const grass=workers.find(s=>s.name==='Grass preparation');if(grass)ctx.fillText('Grass: '+grass.state+' | '+grass.computeMs.toFixed(1)+' ms/job | queue '+grass.pending,x+8,y+h-47);
+ const navigation=workers.find(s=>s.name==='Navigation planning');if(navigation){ctx.fillText('Navigation: '+navigation.state+' | '+navigation.roundTripMs.toFixed(1)+' ms/plan',x+8,y+h-32);ctx.fillText('Rules: '+navigation.lastRuleMs.toFixed(1)+' ms | max batch '+navigation.maxRuleBatchMs.toFixed(1)+' ms',x+8,y+h-18);}
  const pace=report.framePacing;if(pace)ctx.fillText('Frames ms: '+pace.median.toFixed(1)+' / '+pace.p95.toFixed(1)+' / '+pace.max.toFixed(1)+' (50/95/max)',x+8,y+h+2);ctx.restore();
  const gpu=chartSample.gpu;
  if(!gpu)return;

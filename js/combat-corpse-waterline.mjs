@@ -1,3 +1,4 @@
+import {BASIN_MAX_METRES} from './combat-wet-basins.mjs';
 import {createRenderCanvas} from './combat-render-host.mjs';
 import * as THREE from '../assets/vendor/three/three.module.min.js';
 const records=new WeakMap();
@@ -14,11 +15,20 @@ export function cacheCorpseWaterline(root,entity,matrix,factor,bedDepth,sample,r
  return cacheWaterline(root,entity,matrix,factor,bedDepth,sample,revision,'corpse','settled');
 }
 function cacheWaterline(root,entity,matrix,factor,bedDepth,sample,revision,kind,poseKey){
+ const waterState=revision&&typeof revision==='object'&&Number.isFinite(revision.level)?revision:null;
+ if(waterState)revision=JSON.stringify([waterState.terrain,waterState.level]);
  const key=[kind,poseKey,entity.deathPresentationStartedAt,entity.x,entity.y,bedDepth,factor,revision,...matrix.elements.map(v=>Math.round(v*1e5)/1e5),...root.quaternion.toArray()].join(':');
  if(records.get(entity)?.key===key&&records.get(entity)?.root===root)return false;
  const prior=records.get(entity),geometryKey=[kind,poseKey,entity.deathPresentationStartedAt,entity.x,entity.y,factor,...matrix.elements.map(v=>Math.round(v*1e5)/1e5),...root.quaternion.toArray()].join(':');
  const geometry=prior?.root===root&&prior.geometryKey===geometryKey?prior.geometry:[];
  const reuseGeometry=geometry.length>0;
+ // A stream does not rise with basin rainwater. Dry basin vertices stay fixed
+ // until their own flood threshold, including geometry spanning both regions.
+ const levelOnly=!!(reuseGeometry&&waterState&&prior.waterState&&prior.waterState.terrain===waterState.terrain&&prior.canReuseWaterSamples);
+ if(levelOnly&&prior.bedDepth===bedDepth&&Math.max(prior.waterState.level,waterState.level)<=prior.firstFlood){
+  prior.key=key;prior.revision=revision;prior.waterState={...waterState};return false;
+ }
+ let canReuseWaterSamples=levelOnly,firstFlood=levelOnly?prior.firstFlood:Infinity;
  const segments=[],p=new THREE.Vector3(),ground=new THREE.Vector3();
  if(!reuseGeometry){root.updateMatrixWorld(true);
  root.traverseVisible(mesh=>{
@@ -32,12 +42,16 @@ function cacheWaterline(root,entity,matrix,factor,bedDepth,sample,revision,kind,
   }
   geometry.push({vertices,index:g.index,n:g.index?g.index.count:pos.count});
  });}
- // Reuse water samples while only the corpse's vertical settling changes.
- // Rain/field revisions still resample every vertex in the affected geometry.
+ // Terrain is sampled once per posed geometry/terrain revision. Level-only
+ // changes use the exact production basin formula, never a new terrain lookup.
+ if(!levelOnly&&(!reuseGeometry||prior.revision!==revision))canReuseWaterSamples=!!waterState;
  for(const part of geometry){
   const vertices=part.vertices;
-  if(!reuseGeometry||prior.revision!==revision)for(const v of vertices){
+  if(levelOnly){for(const v of vertices)if(v.basinDepth!==null){const water=Math.max(0,waterState.level-BASIN_MAX_METRES+v.basinDepth);v.surface=water-v.basinDepth;v.wet=water>.0005;}}
+  else if(!reuseGeometry||prior.revision!==revision)for(const v of vertices){
    const w=sample(v.x,v.y);v.surface=(w?.water||0)-(w?.depth||0);v.wet=(w?.water||0)>.0005;
+   v.basinDepth=w?.basinDepth;
+   if(v.basinDepth!==null){if(Number.isFinite(v.basinDepth))firstFlood=Math.min(firstFlood,BASIN_MAX_METRES-v.basinDepth);else canReuseWaterSamples=false;}
   }
   for(const v of vertices)v.h=v.height-bedDepth-v.surface;
   const {index,n}=part;
@@ -65,7 +79,7 @@ function cacheWaterline(root,entity,matrix,factor,bedDepth,sample,revision,kind,
   for(const part of geometry)for(const v of part.vertices){minX=Math.min(minX,v.x);minY=Math.min(minY,v.y);maxX=Math.max(maxX,v.x);maxY=Math.max(maxY,v.y);}
   if(Number.isFinite(minX))groundPoint={x:(minX+maxX)/2,y:(minY+maxY)/2};
  }
- records.set(entity,{key,root,kind,segments,revision,geometryKey,geometry,groundPoint,restedAt:sameRest?prior.restedAt:performance.now(),started:entity.deathPresentationStartedAt,x:entity.x,y:entity.y});return true;
+ records.set(entity,{key,root,kind,segments,revision,waterState:waterState?{...waterState}:null,canReuseWaterSamples,firstFlood,bedDepth,geometryKey,geometry,groundPoint,restedAt:sameRest?prior.restedAt:performance.now(),started:entity.deathPresentationStartedAt,x:entity.x,y:entity.y});return true;
 }
 export function corpseGroundPoint(entity){
  const r=records.get(entity);

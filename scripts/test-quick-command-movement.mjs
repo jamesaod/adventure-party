@@ -1,10 +1,11 @@
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
 const source=fs.readFileSync('js/adventure-party.js','utf8');
 const start=source.indexOf('async function runQuickCommandPlayerTurn('),end=source.indexOf('function activateQuickCommand',start);
-for(const id of ['player','friendly-orc']){
+for(const id of ['player','friendly-orc','future-unit']){
  const unit={id,alive:true,x:0,y:0,type:'fighter'};let moves=0,sleeps=[];
  const noop=()=>{};
  const ctx={selectCombatAiWeapon:async()=>{},repositionElvenArcher:async()=>false,unitHasRangedWeaponInHand:()=>false,quickCommandGeneration:1,quickCommandUnitId:id,quickCommandRunning:false,game:{active:id,over:false},getUnitById:()=>unit,isQuickCommandUnit:()=>moves<3,isPlayerControlledUnit:()=>true,exitAimMode:noop,closeCharacterSheet:noop,combatActionPauseRemaining:()=>0,activeEnemies:()=>[],chooseQuickCommandTarget:()=>({target:{},path:[{x:unit.x,y:0},{x:unit.x+1,y:0}]}),tryPlayerMove:async(dx,dy,options)=>{assert.equal(options.continuous,true);unit.x+=dx;moves++;unit.walkPresentation={};unit.walkStepClock={};},sleep:async ms=>sleeps.push(ms),updateUi:noop,draw:noop};
+ ctx.chooseCombatNavigationTarget=async()=>ctx.chooseQuickCommandTarget();
  vm.createContext(ctx);vm.runInContext(source.slice(start,end),ctx);await ctx.runQuickCommandPlayerTurn(1);
  assert.equal(moves,3);assert.deepEqual(sleeps,[],'production Quick Command must not pause between movement steps');assert.equal(unit.walkPresentation,undefined);assert.equal(unit.walkStepClock,undefined);assert.equal(ctx.quickCommandRunning,false);
 }
@@ -22,6 +23,7 @@ for(const reason of ['water-budget','occupied','reaction']){
  activePlayerControlledUnit:()=>unit,sweepInProgress:false,mobGuardReactionInProgress:reason==='reaction',freeStrikeInProgress:false,isCombatActionPauseActive:()=>false,
  combatWaterStepCost:()=>1.5,hexDirectionIndexToward:()=>0,isWall:()=>false,architecturalWallBlocksStep:()=>false,enemyAtHex:()=>null,occupiedByAnyUnit:()=>reason==='occupied',unitTransitionBlocked:()=>false,log:noop,
  playerDone:()=>{done++;},updateUi:noop,draw:noop};
+ ctx.chooseCombatNavigationTarget=async()=>ctx.chooseQuickCommandTarget();
  vm.createContext(ctx);vm.runInContext(movement.slice(moveStart,moveEnd),ctx);vm.runInContext(source.slice(start,end),ctx);
  await ctx.runQuickCommandPlayerTurn(1);assert.equal(selections,1,reason);assert.equal(done,1,reason);assert.equal(unit.x,3);assert.equal(ctx.quickCommandRunning,false);
 }

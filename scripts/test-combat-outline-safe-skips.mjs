@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+let draws=0,allocations=0;const counters={};
+const unit={entity:{alive:true,id:1,faction:'player'},index:0,x:20,y:20,width:20,height:20};
+const tree={x:0,y:0,outlineFrame:null};
+const c={hiddenOutlineUnits:[unit],battlefieldZoom:1,battlefieldViewportBounds:()=>({left:0,top:0,right:100,bottom:100}),treeFallFor:()=>null,hexCenter:()=>({x:unit.x+10,y:unit.y+20}),activeCombatTerrainTileSet:()=>({treeDrawHeight:60}),treeSizeScale:()=>1,getUnitEffect:()=>null,shouldRenderUnitUnderPartyVisibility:()=>true,isPlayerControlledUnit:()=>true,combatLightingFrame:1,game:{},directFirRendering:()=>true,combatGpu:{unitOutline:true,gpuOutlineCoverage:true},adventurePartyCombatPerformance:{count:k=>counters[k]=(counters[k]||0)+1},adventurePartyDirectUnits:{gpuOutline:()=>{draws++;return true;}},document:{createElement:()=>{allocations++;return {width:0,height:0,getContext:()=>({setTransform(){},clearRect(){},translate(){},drawImage(){},getImageData(){throw Error('Unexpected synchronous readback');}})};}}};
+vm.createContext(c);vm.runInContext(readFileSync('js/combat-render-units.js','utf8'),c);const run=()=>c.drawHiddenUnitOutlines([{}, {tree}]);
+run();run();assert.equal(draws,0);assert.equal(counters.outlineEmptyMaskSkips,2,'Never-painted masks skip even when cached');
+c.adventurePartySkipEmptyOutlines=false;run();assert.equal(draws,1,'Comparison switch preserves legacy native behavior');
+c.adventurePartySkipEmptyOutlines=true;tree.outlineFrame={image:{},sx:0,sy:0,sourceTileWidth:30,sourceTileHeight:30,drawX:20,drawY:20,drawW:30,drawH:30};run();assert.equal(draws,2,'Actual possible coverage retains silhouette');
+unit.x=200;const before=allocations;run();assert.equal(draws,2);assert.equal(allocations,before,'Offscreen rejection precedes mask preparation');assert.equal(counters.outlineViewportSkips,1);
+unit.x=104;run();assert.equal(draws,3,'Padded edge crossing is conservatively retained');
+const bounds={left:0,top:0,right:100,bottom:100};assert.equal(c.hiddenOutlineOutsideViewport({...unit,x:105},5,bounds),false,'Exact padded boundary is retained');assert.equal(c.hiddenOutlineOutsideViewport({...unit,x:106},5,bounds),true);assert.equal(c.hiddenOutlineOutsideViewport({...unit,x:NaN},5,bounds),false,'Invalid coordinates fail open');assert.equal(c.hiddenOutlineOutsideViewport(unit,5,null),false);
+console.log('PASS native empty-mask caching, no readbacks, viewport padding, boundary inclusion and legacy comparison');

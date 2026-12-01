@@ -1,0 +1,43 @@
+{
+  "build": "R238C499",
+  "width": 1620,
+  "height": 900,
+  "rows": [
+    {
+      "panHexes": 0,
+      "visibleOutlinePixels": 2070,
+      "differingChannels": 0,
+      "beforePasses": 7,
+      "afterPasses": 7,
+      "beforeMaskBuilds": 14,
+      "afterMaskBuilds": 12,
+      "viewportSkips": 3,
+      "emptyMaskSkips": 5,
+      "noOccluderSkips": 4
+    },
+    {
+      "panHexes": 8,
+      "visibleOutlinePixels": 1290,
+      "differingChannels": 0,
+      "beforePasses": 7,
+      "afterPasses": 7,
+      "beforeMaskBuilds": 14,
+      "afterMaskBuilds": 14,
+      "viewportSkips": 0,
+      "emptyMaskSkips": 7,
+      "noOccluderSkips": 5
+    },
+    {
+      "panHexes": -8,
+      "visibleOutlinePixels": 2070,
+      "differingChannels": 0,
+      "beforePasses": 7,
+      "afterPasses": 7,
+      "beforeMaskBuilds": 14,
+      "afterMaskBuilds": 7,
+      "viewportSkips": 12,
+      "emptyMaskSkips": 0,
+      "noOccluderSkips": 0
+    }
+  ]
+}

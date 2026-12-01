@@ -3,7 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 const ROOT=fileURLToPath(new URL('../',import.meta.url));
-const WORKERS=['js/combat-cover-placement-worker.mjs','js/combat-snow-deposit-worker.mjs'];
+const WORKERS=['js/combat-cover-placement-worker.mjs','js/combat-snow-deposit-worker.mjs','js/combat-navigation-worker.mjs'];
 const literals=/(['"])([^'"\r\n]+)\1/g;
 const slash=p=>p.split(path.sep).join('/');
 const normalize=s=>s.replace(/\r\n/g,'\n');

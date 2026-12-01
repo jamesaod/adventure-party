@@ -1,0 +1,114 @@
+{
+  "build": "R238C500 experiment",
+  "rows": [
+    {
+      "scenario": "moving",
+      "dimensions": [
+        1024,
+        569
+      ],
+      "differingChannels": 0,
+      "maxDifference": 0,
+      "beforeParts": 108,
+      "afterParts": 9,
+      "stationaryReuses": 1,
+      "partsSkipped": 99
+    },
+    {
+      "scenario": "overlap",
+      "dimensions": [
+        1024,
+        569
+      ],
+      "differingChannels": 0,
+      "maxDifference": 0,
+      "beforeParts": 108,
+      "afterParts": 9,
+      "stationaryReuses": 1,
+      "partsSkipped": 99
+    },
+    {
+      "scenario": "camera-pan",
+      "dimensions": [
+        1024,
+        569
+      ],
+      "differingChannels": 0,
+      "maxDifference": 0,
+      "beforeParts": 108,
+      "afterParts": 9,
+      "stationaryReuses": 1,
+      "partsSkipped": 99
+    },
+    {
+      "scenario": "zoom",
+      "dimensions": [
+        1024,
+        569
+      ],
+      "differingChannels": 0,
+      "maxDifference": 0,
+      "beforeParts": 108,
+      "afterParts": 9,
+      "stationaryReuses": 1,
+      "partsSkipped": 99
+    },
+    {
+      "scenario": "caster-removed",
+      "dimensions": [
+        1024,
+        569
+      ],
+      "differingChannels": 0,
+      "maxDifference": 0,
+      "beforeParts": 99,
+      "afterParts": 9,
+      "stationaryReuses": 1,
+      "partsSkipped": 90
+    },
+    {
+      "scenario": "stopped",
+      "dimensions": [
+        1024,
+        569
+      ],
+      "differingChannels": 0,
+      "maxDifference": 0,
+      "beforeParts": 99,
+      "afterParts": 99,
+      "stationaryReuses": 0,
+      "partsSkipped": 0
+    }
+  ],
+  "timing": [
+    {
+      "enabled": false,
+      "samples": 35,
+      "meanMs": 1.1285714268684388,
+      "medianMs": 1.0999999940395355,
+      "partsPerFrame": 108
+    },
+    {
+      "enabled": true,
+      "samples": 35,
+      "meanMs": 0.3228571457522256,
+      "medianMs": 0.30000001192092896,
+      "partsPerFrame": 9
+    },
+    {
+      "enabled": false,
+      "samples": 35,
+      "meanMs": 0.7257142841815949,
+      "medianMs": 0.699999988079071,
+      "partsPerFrame": 108
+    },
+    {
+      "enabled": true,
+      "samples": 35,
+      "meanMs": 0.30285713417189464,
+      "medianMs": 0.20000001788139343,
+      "partsPerFrame": 9
+    }
+  ],
+  "scope": "Production directional-shadow mask pixels, one animated archer; CPU submission timing only, no GPU-time or overall FPS claim"
+}

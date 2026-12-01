@@ -1,0 +1,245 @@
+[
+  {
+    "phase": "clear",
+    "frames": 549,
+    "median": 8.299999997019768,
+    "max": 12.5,
+    "cpu": {
+      "gpuSetup": 0.02240437166069809,
+      "unitShadows": 0.8586520946742408,
+      "waterEffects": 0.08706739517726099,
+      "modelTotal": 2.228415300978012,
+      "weatherVfx": 0.0016393442731520301,
+      "frameSubmission": 8.4646630237907
+    },
+    "wet": {
+      "wetness": 0,
+      "waterMetres": 0,
+      "active": false
+    },
+    "puddles": {
+      "rings": 0,
+      "particles": 0,
+      "rainHits": 0,
+      "footHits": 0,
+      "idleHits": 0,
+      "wetUnits": 0
+    }
+  },
+  {
+    "phase": "rain-start",
+    "frames": 939,
+    "median": 9.5,
+    "max": 98,
+    "cpu": {
+      "gpuSetup": 0.020660276920460283,
+      "unitShadows": 0.7976570819069149,
+      "waterEffects": 0.17635782746969067,
+      "modelTotal": 2.165388711455404,
+      "weatherVfx": 1.0055378062196305,
+      "frameSubmission": 10.003194888163044
+    },
+    "wet": {
+      "wetness": 0.31964479999995227,
+      "waterMetres": 0,
+      "active": true
+    },
+    "puddles": {
+      "rings": 42,
+      "particles": 52,
+      "rainHits": 392,
+      "footHits": 0,
+      "idleHits": 0,
+      "wetUnits": 0
+    }
+  },
+  {
+    "phase": "rain-steady",
+    "frames": 485,
+    "median": 9.300000004470348,
+    "max": 13.900000005960464,
+    "cpu": {
+      "gpuSetup": 0.01546391755649724,
+      "unitShadows": 0.7585567007513391,
+      "waterEffects": 0.15731958742301488,
+      "modelTotal": 2.0944329893773364,
+      "weatherVfx": 1.0150515464163319,
+      "frameSubmission": 9.684123711134355
+    },
+    "wet": {
+      "wetness": 0.483369600000143,
+      "waterMetres": 0,
+      "active": true
+    },
+    "puddles": {
+      "rings": 51,
+      "particles": 64,
+      "rainHits": 602,
+      "footHits": 0,
+      "idleHits": 0,
+      "wetUnits": 0
+    }
+  },
+  {
+    "phase": "no-streaks",
+    "frames": 585,
+    "median": 7.5999999940395355,
+    "max": 12.300000004470348,
+    "cpu": {
+      "gpuSetup": 0.018461538545596293,
+      "unitShadows": 0.7740170939737915,
+      "waterEffects": 0.158803418584359,
+      "modelTotal": 2.0827350427961755,
+      "weatherVfx": 0.0025641025131584233,
+      "frameSubmission": 8.026837606829964
+    },
+    "wet": {
+      "wetness": 0.6456416000001429,
+      "waterMetres": 0,
+      "active": true
+    },
+    "puddles": {
+      "rings": 57,
+      "particles": 64,
+      "rainHits": 805,
+      "footHits": 0,
+      "idleHits": 0,
+      "wetUnits": 0
+    }
+  },
+  {
+    "phase": "no-ripples",
+    "frames": 415,
+    "median": 9.399999998509884,
+    "max": 418.29999999701977,
+    "cpu": {
+      "gpuSetup": 0.06795180720019053,
+      "unitShadows": 0.9125301202377641,
+      "waterEffects": 0.23445783121040067,
+      "modelTotal": 2.257108433472823,
+      "weatherVfx": 0.9537349396441356,
+      "frameSubmission": 10.905301205023944
+    },
+    "wet": {
+      "wetness": 0.8157269000001474,
+      "waterMetres": 0.0013762346301896958,
+      "active": true
+    },
+    "puddles": {
+      "rings": 0,
+      "particles": 56,
+      "rainHits": 1002,
+      "footHits": 0,
+      "idleHits": 0,
+      "wetUnits": 0
+    }
+  },
+  {
+    "phase": "rain-restored",
+    "frames": 486,
+    "median": 9.299999997019768,
+    "max": 16.299999997019768,
+    "cpu": {
+      "gpuSetup": 0.06893004122891544,
+      "unitShadows": 0.772633744855967,
+      "waterEffects": 0.16090534992301414,
+      "modelTotal": 2.151646090633094,
+      "weatherVfx": 0.9277777777440509,
+      "frameSubmission": 9.636419752926983
+    },
+    "wet": {
+      "wetness": 0.994639900000043,
+      "waterMetres": 0.006987068936940193,
+      "active": true
+    },
+    "puddles": {
+      "rings": 47,
+      "particles": 62,
+      "rainHits": 1204,
+      "footHits": 0,
+      "idleHits": 0,
+      "wetUnits": 0
+    }
+  },
+  {
+    "phase": "no-waterlines",
+    "frames": 489,
+    "median": 8.899999998509884,
+    "max": 16.5,
+    "cpu": {
+      "gpuSetup": 0.07750511234949947,
+      "unitShadows": 0.7746421267375624,
+      "waterEffects": 0.15828220835736437,
+      "modelTotal": 2.0775051127761177,
+      "weatherVfx": 0.9171779140190113,
+      "frameSubmission": 9.560940695427556
+    },
+    "wet": {
+      "wetness": 1,
+      "waterMetres": 0.014815232936945024,
+      "active": true
+    },
+    "puddles": {
+      "rings": 39,
+      "particles": 38,
+      "rainHits": 1400,
+      "footHits": 0,
+      "idleHits": 0,
+      "wetUnits": 0
+    }
+  },
+  {
+    "phase": "fixed-waterlevel",
+    "frames": 494,
+    "median": 8.899999998509884,
+    "max": 135.89999999850988,
+    "cpu": {
+      "gpuSetup": 0.01761133605350367,
+      "unitShadows": 0.7396761135986218,
+      "waterEffects": 0.16012145776437361,
+      "modelTotal": 2.3020242913984337,
+      "weatherVfx": 0.8744939272009168,
+      "frameSubmission": 9.488461538334848
+    },
+    "wet": {
+      "wetness": 1,
+      "waterMetres": 0.014815232936945024,
+      "active": true
+    },
+    "puddles": {
+      "rings": 41,
+      "particles": 46,
+      "rainHits": 1606,
+      "footHits": 0,
+      "idleHits": 0,
+      "wetUnits": 0
+    }
+  },
+  {
+    "phase": "rain-water-restored",
+    "frames": 471,
+    "median": 9.300000004470348,
+    "max": 15.799999997019768,
+    "cpu": {
+      "gpuSetup": 0.08492568989468229,
+      "unitShadows": 0.8180467093288266,
+      "waterEffects": 0.19363057327055375,
+      "modelTotal": 2.1522292991637424,
+      "weatherVfx": 0.9961783441293771,
+      "frameSubmission": 9.958598726035557
+    },
+    "wet": {
+      "wetness": 1,
+      "waterMetres": 0.022658138936952267,
+      "active": true
+    },
+    "puddles": {
+      "rings": 57,
+      "particles": 68,
+      "rainHits": 1833,
+      "footHits": 0,
+      "idleHits": 0,
+      "wetUnits": 0
+    }
+  }
+]

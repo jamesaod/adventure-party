@@ -17,3 +17,9 @@ The battle axe card is now also stored at Current Source Assets/repo/assets/sour
 
 ## Complete offline recovery â€” supersedes separate incremental restore
 The existing full repo backup folder is maintained in place with current files. Transfer only changed/new files, retaining replaced files in Version History. Prior incremental folders are retained as historical checkpoints, but restoring the latest files must not depend on combining them. Keep a verified Git bundle alongside the full repo folder for recovery without GitHub. Preserve original assets and reference images independently of Git tracking.
+
+Pending user instruction (29 November 2026): at the NEXT push, change the repo backup to a current mirror with one replaceable verified Git bundle, rather than accumulating timestamped history. Do not perform archive cleanup before that push. Preserve original authoring/source assets stored only in Proton. Existing Version History/older-bundle cleanup is deferred to that checkpoint.
+
+## Current policy — 1 December 2026 (supersedes version accumulation)
+
+At the authorized push, maintain the current tracked repository files in the existing full backup folder, and replace repository-history-current.bundle after verification. Do not create new timestamped history copies. Preserve original/source-only assets, Current Source Assets and ARCHIVED_SOURCE_FILES entries. Remove obsolete history bundles only after the current full-history bundle verifies. Historical working-file archives may contain source-only material: preserve those unless independently classified as redundant. Verify copied files with SHA-256; report local verification separately from cloud sync.

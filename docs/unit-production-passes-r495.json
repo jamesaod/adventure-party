@@ -1,0 +1,663 @@
+{
+  "build": "R238C495",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "scenario": "Normal production grass battlefield, standing roster, no visual omissions",
+  "frames": 80,
+  "archerCaptured": true,
+  "rows": {
+    "frame / unlabelled / renderer.clear": {
+      "calls": 160,
+      "totalMs": 0.699999988079071,
+      "maxMs": 0.10000000894069672,
+      "msPerFrame": 0.008749999850988389
+    },
+    "phase:lightingSetup": {
+      "calls": 80,
+      "totalMs": 4.299999982118607,
+      "maxMs": 0.20000000298023224,
+      "msPerFrame": 0.05374999977648258
+    },
+    "phase:shadowSetup": {
+      "calls": 80,
+      "totalMs": 1.1999999731779099,
+      "maxMs": 0.10000000894069672,
+      "msPerFrame": 0.014999999664723873
+    },
+    "phase:surfaceBuffers": {
+      "calls": 1520,
+      "totalMs": 35.099999994039536,
+      "maxMs": 0.20000000298023224,
+      "msPerFrame": 0.4387499999254942
+    },
+    "frame / surfaceDraw / renderer.render": {
+      "calls": 1760,
+      "totalMs": 22.699999809265137,
+      "maxMs": 1.3999999910593033,
+      "msPerFrame": 0.2837499976158142
+    },
+    "phase:surfaceDraw": {
+      "calls": 1760,
+      "totalMs": 23.5999998152256,
+      "maxMs": 1.3999999910593033,
+      "msPerFrame": 0.29499999769032004
+    },
+    "phase:terrain": {
+      "calls": 80,
+      "totalMs": 77.30000004172325,
+      "maxMs": 2.9000000059604645,
+      "msPerFrame": 0.9662500005215406
+    },
+    "phase:shadowDraw": {
+      "calls": 240,
+      "totalMs": 9.399999961256981,
+      "maxMs": 0.20000000298023224,
+      "msPerFrame": 0.11749999951571226
+    },
+    "phase:treePipeline": {
+      "calls": 4000,
+      "totalMs": 43.69999997317791,
+      "maxMs": 1.300000011920929,
+      "msPerFrame": 0.5462499996647239
+    },
+    "phase:workshopPoseSampling": {
+      "calls": 3360,
+      "totalMs": 63.79999987781048,
+      "maxMs": 1.3999999910593033,
+      "msPerFrame": 0.797499998472631
+    },
+    "archer liveShadow": {
+      "calls": 480,
+      "totalMs": 5.199999913573265,
+      "maxMs": 0.19999998807907104,
+      "msPerFrame": 0.06499999891966582
+    },
+    "frame / shadowDraw / renderer.setRenderTarget": {
+      "calls": 160,
+      "totalMs": 0.09999999403953552,
+      "maxMs": 0.09999999403953552,
+      "msPerFrame": 0.001249999925494194
+    },
+    "frame / shadowDraw / renderer.render": {
+      "calls": 80,
+      "totalMs": 1.1000000089406967,
+      "maxMs": 0.10000000894069672,
+      "msPerFrame": 0.013750000111758708
+    },
+    "frame / unlabelled / renderer.setRenderTarget": {
+      "calls": 160,
+      "totalMs": 0.19999998807907104,
+      "maxMs": 0.09999999403953552,
+      "msPerFrame": 0.002499999850988388
+    },
+    "phase:coverDebris": {
+      "calls": 80,
+      "totalMs": 0.19999998807907104,
+      "maxMs": 0.09999999403953552,
+      "msPerFrame": 0.002499999850988388
+    },
+    "phase:groundCover": {
+      "calls": 12320,
+      "totalMs": 44.19999997317791,
+      "maxMs": 1.7000000029802322,
+      "msPerFrame": 0.5524999996647239
+    },
+    "phase:waterEffects": {
+      "calls": 80,
+      "totalMs": 7.9000000059604645,
+      "maxMs": 0.20000000298023224,
+      "msPerFrame": 0.09875000007450581
+    },
+    "phase:coverDraw": {
+      "calls": 12240,
+      "totalMs": 24.000000029802322,
+      "maxMs": 1.7000000029802322,
+      "msPerFrame": 0.30000000037252905
+    },
+    "phase:actorDispatch": {
+      "calls": 12160,
+      "totalMs": 127.90000031888485,
+      "maxMs": 1.300000011920929,
+      "msPerFrame": 1.5987500039860607
+    },
+    "phase:treeTotal": {
+      "calls": 2960,
+      "totalMs": 26.900000005960464,
+      "maxMs": 0.20000000298023224,
+      "msPerFrame": 0.3362500000745058
+    },
+    "frame / modelTotal / renderer.setRenderTarget": {
+      "calls": 3840,
+      "totalMs": 2.7000000178813934,
+      "maxMs": 0.10000000894069672,
+      "msPerFrame": 0.033750000223517415
+    },
+    "frame / modelTotal / renderer.clear": {
+      "calls": 1280,
+      "totalMs": 0.3999999910593033,
+      "maxMs": 0.10000000894069672,
+      "msPerFrame": 0.004999999888241291
+    },
+    "frame / unitSubmission / renderer.clear": {
+      "calls": 1280,
+      "totalMs": 0.20000000298023224,
+      "maxMs": 0.10000000894069672,
+      "msPerFrame": 0.002500000037252903
+    },
+    "frame / unitSubmission / gl.texSubImage2D": {
+      "calls": 720,
+      "totalMs": 2.799999937415123,
+      "maxMs": 0.10000000894069672,
+      "msPerFrame": 0.03499999921768904
+    },
+    "frame / unitSubmission / gl.blitFramebuffer": {
+      "calls": 800,
+      "totalMs": 0.09999999403953552,
+      "maxMs": 0.09999999403953552,
+      "msPerFrame": 0.001249999925494194
+    },
+    "frame / unitSubmission / renderer.render": {
+      "calls": 800,
+      "totalMs": 48.69999983906746,
+      "maxMs": 0.29999999701976776,
+      "msPerFrame": 0.6087499979883433
+    },
+    "phase:unitSubmission": {
+      "calls": 1280,
+      "totalMs": 150.199999704957,
+      "maxMs": 1.5999999940395355,
+      "msPerFrame": 1.8774999963119625
+    },
+    "frame / composite / renderer.render": {
+      "calls": 2640,
+      "totalMs": 13.699999883770943,
+      "maxMs": 0.20000000298023224,
+      "msPerFrame": 0.1712499985471368
+    },
+    "phase:composite": {
+      "calls": 2640,
+      "totalMs": 15.09999993443489,
+      "maxMs": 0.20000000298023224,
+      "msPerFrame": 0.18874999918043614
+    },
+    "frame / coverDepthMask / renderer.setRenderTarget": {
+      "calls": 5280,
+      "totalMs": 1.5,
+      "maxMs": 0.10000000894069672,
+      "msPerFrame": 0.01875
+    },
+    "frame / coverDepthMask / renderer.render": {
+      "calls": 2640,
+      "totalMs": 10.300000056624413,
+      "maxMs": 0.10000000894069672,
+      "msPerFrame": 0.12875000070780515
+    },
+    "phase:coverDepthMask": {
+      "calls": 2640,
+      "totalMs": 15.300000071525574,
+      "maxMs": 0.10000000894069672,
+      "msPerFrame": 0.19125000089406968
+    },
+    "phase:modelTotal": {
+      "calls": 1280,
+      "totalMs": 176.49999967217445,
+      "maxMs": 1.7000000029802322,
+      "msPerFrame": 2.206249995902181
+    },
+    "frame / treeTotal / renderer.setRenderTarget": {
+      "calls": 3040,
+      "totalMs": 1.1000000089406967,
+      "maxMs": 0.10000000894069672,
+      "msPerFrame": 0.013750000111758708
+    },
+    "frame / treeTotal / renderer.clear": {
+      "calls": 320,
+      "totalMs": 0.20000000298023224,
+      "maxMs": 0.10000000894069672,
+      "msPerFrame": 0.002500000037252903
+    },
+    "frame / treeSubmission / gl.blitFramebuffer": {
+      "calls": 320,
+      "totalMs": 0,
+      "maxMs": 0,
+      "msPerFrame": 0
+    },
+    "frame / treeSubmission / renderer.render": {
+      "calls": 320,
+      "totalMs": 4.099999964237213,
+      "maxMs": 0.10000000894069672,
+      "msPerFrame": 0.051249999552965164
+    },
+    "phase:treeSubmission": {
+      "calls": 320,
+      "totalMs": 4.699999988079071,
+      "maxMs": 0.10000000894069672,
+      "msPerFrame": 0.05874999985098839
+    },
+    "archer queue": {
+      "calls": 480,
+      "totalMs": 6.500000029802322,
+      "maxMs": 0.7999999970197678,
+      "msPerFrame": 0.08125000037252902
+    },
+    "archer body callback / unitSubmission / gl.texSubImage2D": {
+      "calls": 480,
+      "totalMs": 1.1000000089406967,
+      "maxMs": 0.10000000894069672,
+      "msPerFrame": 0.013750000111758708
+    },
+    "archer body callback / unitSubmission / gl.blitFramebuffer": {
+      "calls": 480,
+      "totalMs": 0.20000000298023224,
+      "maxMs": 0.10000000894069672,
+      "msPerFrame": 0.002500000037252903
+    },
+    "archer body callback / unitSubmission / renderer.render": {
+      "calls": 480,
+      "totalMs": 30.899999797344208,
+      "maxMs": 0.29999999701976776,
+      "msPerFrame": 0.3862499974668026
+    },
+    "archer body callback": {
+      "calls": 480,
+      "totalMs": 49.199999898672104,
+      "maxMs": 1.5999999940395355,
+      "msPerFrame": 0.6149999987334013
+    },
+    "phase:coverFlush": {
+      "calls": 80,
+      "totalMs": 0.20000000298023224,
+      "maxMs": 0.10000000894069672,
+      "msPerFrame": 0.002500000037252903
+    },
+    "phase:coverSubmit": {
+      "calls": 240,
+      "totalMs": 5.599999949336052,
+      "maxMs": 0.20000000298023224,
+      "msPerFrame": 0.06999999936670065
+    },
+    "phase:weatherVfx": {
+      "calls": 80,
+      "totalMs": 0.4999999850988388,
+      "maxMs": 0.10000000894069672,
+      "msPerFrame": 0.006249999813735485
+    },
+    "phase:visibilityOverlays": {
+      "calls": 80,
+      "totalMs": 0,
+      "maxMs": 0,
+      "msPerFrame": 0
+    },
+    "frame / hiddenOutlines / renderer.setRenderTarget": {
+      "calls": 640,
+      "totalMs": 0.30000002682209015,
+      "maxMs": 0.10000000894069672,
+      "msPerFrame": 0.003750000335276127
+    },
+    "frame / hiddenOutlines / renderer.render": {
+      "calls": 320,
+      "totalMs": 1.9000000059604645,
+      "maxMs": 0.10000000894069672,
+      "msPerFrame": 0.023750000074505805
+    },
+    "archer gpuOutline / hiddenOutlines / renderer.setRenderTarget": {
+      "calls": 960,
+      "totalMs": 0.29999999701976776,
+      "maxMs": 0.10000000894069672,
+      "msPerFrame": 0.003749999962747097
+    },
+    "archer gpuOutline / hiddenOutlines / renderer.render": {
+      "calls": 480,
+      "totalMs": 1.300000011920929,
+      "maxMs": 0.10000000894069672,
+      "msPerFrame": 0.016250000149011613
+    },
+    "archer gpuOutline": {
+      "calls": 480,
+      "totalMs": 6.500000014901161,
+      "maxMs": 0.10000000894069672,
+      "msPerFrame": 0.08125000018626452
+    },
+    "phase:hiddenOutlines": {
+      "calls": 80,
+      "totalMs": 54.200000032782555,
+      "maxMs": 2.2000000029802322,
+      "msPerFrame": 0.677500000409782
+    },
+    "phase:terrainAhead": {
+      "calls": 80,
+      "totalMs": 3.7000000178813934,
+      "maxMs": 0.20000000298023224,
+      "msPerFrame": 0.04625000022351742
+    },
+    "phase:snowWorkerApply": {
+      "calls": 80,
+      "totalMs": 0.29999999701976776,
+      "maxMs": 0.10000000894069672,
+      "msPerFrame": 0.003749999962747097
+    },
+    "phase:snow": {
+      "calls": 80,
+      "totalMs": 2.900000035762787,
+      "maxMs": 0.10000000894069672,
+      "msPerFrame": 0.03625000044703484
+    },
+    "phase:diagnostics": {
+      "calls": 4,
+      "totalMs": 1.4999999850988388,
+      "maxMs": 0.5,
+      "msPerFrame": 0.018749999813735485
+    }
+  },
+  "gpuDiagnostics": {
+    "backend": "three-webgl2",
+    "targetPool": {
+      "entries": 8,
+      "bytes": 10641408,
+      "hits": 3158,
+      "allocations": 8
+    },
+    "particleTarget": {
+      "entries": 0,
+      "width": 0,
+      "height": 0,
+      "samples": -1,
+      "allocations": 0,
+      "hits": 0,
+      "bytes": 0
+    },
+    "woodTarget": {
+      "entries": 0,
+      "width": 0,
+      "height": 0,
+      "samples": -1,
+      "allocations": 0,
+      "hits": 0,
+      "bytes": 0
+    },
+    "corpseImageCache": {
+      "entries": 0,
+      "bytes": 0,
+      "maxBytes": 67108864
+    },
+    "treeImageCache": {
+      "entries": 13,
+      "bytes": 54223848,
+      "maxBytes": 67108864
+    },
+    "groundCover": {
+      "instances": 179991,
+      "draws": 3,
+      "triangles": 3646836,
+      "cacheEntries": 1823,
+      "faceMapReused": true,
+      "layoutReused": true,
+      "cameraReducedDetail": false,
+      "fastGroundCover": false,
+      "placementWorker": {
+        "name": "Grass preparation",
+        "state": "running",
+        "jobs": 195,
+        "computeMs": 0,
+        "roundTripMs": 8.599999994039536,
+        "applyMs": 0,
+        "pending": 13,
+        "error": null
+      },
+      "renderer": "depth",
+      "preparedFaces": 195,
+      "preparedInstances": 30419,
+      "debrisPressure": {
+        "bakes": 1,
+        "strength": 0
+      },
+      "leafSnow": {
+        "leaves": 0,
+        "passes": 4
+      },
+      "leafInstances": 0,
+      "leafSpeciesCounts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "leafTriangles": 0,
+      "canopyInstances": 179733,
+      "canopyBlades": 718932
+    },
+    "contextLost": false,
+    "drawCalls": 196,
+    "geometries": 168,
+    "textures": 186
+  },
+  "profile": {
+    "execution": {
+      "logicalProcessors": 24,
+      "workers": [
+        {
+          "name": "Snow deposition",
+          "state": "idle",
+          "jobs": 0,
+          "computeMs": 0,
+          "roundTripMs": 0,
+          "applyMs": 0,
+          "discarded": 0,
+          "pendingGrains": 0,
+          "meltMs": 0,
+          "meltOperations": 0,
+          "error": null
+        },
+        {
+          "name": "Navigation water field",
+          "state": "ready",
+          "jobs": 1,
+          "computeMs": 88.70000000298023,
+          "roundTripMs": 94.70000000298023,
+          "applyMs": 0,
+          "hits": 0,
+          "fallbacks": 0,
+          "discarded": 0,
+          "bytes": 508896,
+          "error": null,
+          "evaluatedEdges": 3808
+        },
+        {
+          "name": "Grass preparation",
+          "state": "running",
+          "jobs": 195,
+          "computeMs": 0,
+          "roundTripMs": 8.599999994039536,
+          "applyMs": 0,
+          "pending": 13,
+          "error": null
+        }
+      ]
+    },
+    "frame": 250,
+    "counters": {
+      "viewportHexCacheHits": 4,
+      "snowWaterMaskEmptySkips": 2,
+      "floorDescriptionReuses": 1,
+      "surfaceRevisionReuses": 1,
+      "surfaceSourceReused": 1,
+      "surfaceSourceTriangles": 5340,
+      "triangles:Floor": 85440,
+      "faces:Floor": 1628,
+      "draws:Floor": 1,
+      "surfaceAttributesReused": 36,
+      "triangles:Fir contact": 722,
+      "faces:Fir contact": 270,
+      "draws:Fir contact": 1,
+      "triangles:Ground shadows": 4455,
+      "faces:Ground shadows": 1360,
+      "draws:Ground shadows": 17,
+      "workshopPoseEvaluations": 10,
+      "shadowMaskReuses": 1,
+      "offscreenModelPassesSkipped": 20,
+      "offscreenUnitsSkipped": 3,
+      "unitTargetPixels": 142780,
+      "unitPasses": 16,
+      "bodyTransformTraversalsReused": 16,
+      "draws:Composite": 33,
+      "unitCompositeBatches": 16,
+      "unitBatchMembers": 16,
+      "treeTargetPixels": 2585931,
+      "treePasses": 4,
+      "treeImageCacheHits": 13,
+      "coverMoverCandidates": 3419829,
+      "coverMoverSelected": 3419829,
+      "draws:Ground cover": 3,
+      "outlineMaskHits": 19,
+      "outlineShapeCacheHits": 10,
+      "gpuOutlinePasses": 10,
+      "terrainAheadCandidates": 16,
+      "snowFirstCoveragePermille": 32,
+      "snowSecondCoveragePermille": 43,
+      "snowDepthCoveragePermille": 0
+    },
+    "cpuMs": {
+      "frameInterval": 8.599999994039536,
+      "frameSetup": 0,
+      "gpuSetup": 0,
+      "lightingSetup": 0.09999999403953552,
+      "shadowSetup": 0,
+      "surfaceBuffers": 0.5999999940395355,
+      "surfaceDraw": 0.29999999701976776,
+      "terrain": 0.7999999970197678,
+      "shadowDraw": 0.09999999403953552,
+      "treePipeline": 0.10000000894069672,
+      "sceneQueue": 1.300000011920929,
+      "workshopPoseSampling": 0.6000000089406967,
+      "unitShadows": 0.699999988079071,
+      "actorOrdering": 0,
+      "coverInputs": 0,
+      "coverDebris": 0,
+      "coverValidation": 0,
+      "coverLayout": 0.10000000894069672,
+      "coverPacking": 0,
+      "coverUniforms": 0,
+      "groundCover": 0.5999999940395355,
+      "waterEffects": 0.09999999403953552,
+      "coverDraw": 0.3999999910593033,
+      "actorDispatch": 1.2000000178813934,
+      "treeTotal": 0.19999998807907104,
+      "unitSubmission": 1.7999999672174454,
+      "composite": 0.09999999403953552,
+      "coverDepthMask": 0,
+      "modelTotal": 1.7999999672174454,
+      "treeSubmission": 0.09999999403953552,
+      "coverFlush": 0,
+      "coverSubmit": 0.09999999403953552,
+      "foregroundFx": 0,
+      "visibilityOverlays": 0,
+      "weatherVfx": 0,
+      "hiddenOutlines": 0.6000000089406967,
+      "hudLabels": 0,
+      "diagnostics": 0.19999998807907104,
+      "terrainAhead": 0.09999999403953552,
+      "snowWorkerApply": 0,
+      "snow": 0.10000000894069672,
+      "frameSubmission": 8,
+      "unattributed": 0.40000003576278687
+    },
+    "averageCpuMs": {
+      "frameInterval": 12.716666666666665,
+      "frameSetup": 0.025833333159486462,
+      "gpuSetup": 0.04583333308498061,
+      "lightingSetup": 0.04999999987582361,
+      "shadowSetup": 0.015833332886298502,
+      "surfaceBuffers": 0.43666666634380813,
+      "surfaceDraw": 0.2949999986837308,
+      "terrain": 0.9641666675607368,
+      "shadowDraw": 0.3133333329111343,
+      "treePipeline": 0.5399999998509882,
+      "sceneQueue": 1.4583333334575086,
+      "workshopPoseSampling": 0.7941666663934788,
+      "unitShadows": 1.0699999995529637,
+      "actorOrdering": 0.10416666728754834,
+      "coverInputs": 0.03583333281179269,
+      "coverDebris": 0.0008333332836627961,
+      "coverValidation": 0.16250000024835276,
+      "coverLayout": 0.014166666691501939,
+      "coverPacking": 0.0016666668156782786,
+      "coverUniforms": 0.012500000000000002,
+      "groundCover": 0.5333333334575096,
+      "waterEffects": 0.10083333328366274,
+      "coverDraw": 0.275833333407839,
+      "actorDispatch": 1.6516666700442637,
+      "treeTotal": 0.32000000042219945,
+      "unitSubmission": 4.422499997541308,
+      "composite": 0.18583333256343995,
+      "coverDepthMask": 0.16750000081956382,
+      "modelTotal": 4.741666663189731,
+      "treeSubmission": 0.0591666661202907,
+      "coverFlush": 0.0016666666915019354,
+      "coverSubmit": 0.07083333296080424,
+      "foregroundFx": 0.03999999947845935,
+      "visibilityOverlays": 0.0016666668156782786,
+      "weatherVfx": 0.004166666542490323,
+      "hiddenOutlines": 0.736666666964691,
+      "hudLabels": 0.042499999701976765,
+      "diagnostics": 0.021666666492819786,
+      "terrainAhead": 0.04250000007450579,
+      "snowWorkerApply": 0.0024999999751647312,
+      "snow": 0.034166667113701504,
+      "frameSubmission": 12.005833333358177,
+      "unattributed": 0.2758333337803682,
+      "shadowSnapshot": 0.0008333334078391393
+    },
+    "samples": 120,
+    "framePacing": {
+      "median": 9.700000002980232,
+      "p95": 12.600000008940697,
+      "max": 329.29999999701977
+    },
+    "slowestFrame": {
+      "frameInterval": 11.5,
+      "frameSetup": 0,
+      "gpuSetup": 0,
+      "lightingSetup": 0,
+      "shadowSetup": 0,
+      "surfaceBuffers": 0.20000000298023224,
+      "surfaceDraw": 0.30000001192092896,
+      "terrain": 1,
+      "shadowDraw": 13,
+      "treePipeline": 0.5999999940395355,
+      "sceneQueue": 1.699999988079071,
+      "shadowSnapshot": 0.10000000894069672,
+      "workshopPoseSampling": 1.2999999672174454,
+      "unitShadows": 14,
+      "actorOrdering": 0.20000000298023224,
+      "coverInputs": 0.10000000894069672,
+      "coverDebris": 0,
+      "coverValidation": 0.09999999403953552,
+      "coverLayout": 0,
+      "coverPacking": 0,
+      "coverUniforms": 0.09999999403953552,
+      "groundCover": 0.4999999850988388,
+      "waterEffects": 0.10000000894069672,
+      "coverDraw": 0.29999999701976776,
+      "actorDispatch": 3.0000000447034836,
+      "treeTotal": 0.4999999850988388,
+      "unitSubmission": 305.19999995827675,
+      "composite": 0.20000000298023224,
+      "coverDepthMask": 0.09999999403953552,
+      "modelTotal": 305.399999961257,
+      "treeSubmission": 0.19999998807907104,
+      "coverFlush": 0,
+      "coverSubmit": 0,
+      "foregroundFx": 0.09999999403953552,
+      "visibilityOverlays": 0,
+      "weatherVfx": 0,
+      "hiddenOutlines": 1.2000000029802322,
+      "hudLabels": 0.09999999403953552,
+      "diagnostics": 0.5999999940395355,
+      "terrainAhead": 0,
+      "snowWorkerApply": 0,
+      "snow": 0.10000000894069672,
+      "frameSubmission": 328.20000000298023,
+      "unattributed": 0.10000000894069672
+    }
+  },
+  "limitations": "Instrumented CPU elapsed time includes nested calls and browser/driver stalls, not GPU execution time. Renderer-wide phases include other units; only archer-labelled scopes are attributed to the pilot appearance."
+}
