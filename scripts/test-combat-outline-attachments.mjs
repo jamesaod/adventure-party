@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import * as T from '../assets/vendor/three/three.module.min.js';
+import {createOutlineAttachmentBatch} from '../js/combat-outline-attachments.mjs';
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(),mask=new T.MeshBasicMaterial(),root=new T.Group();scene.add(root);scene.overrideMaterial=mask;
+const geometry=()=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([0,0,0,1,0,0,0,1,0],3));return g;};
+const a=new T.Mesh(geometry(),new T.MeshBasicMaterial()),b=new T.Mesh(geometry(),new T.MeshBasicMaterial()),c=new T.Mesh(geometry(),new T.MeshBasicMaterial());root.add(a,b,c);const originals=[a.material,b.material,c.material];
+const batch=createOutlineAttachmentBatch({maxEntries:1,maxBytes:4096});let draws=0;const renderer={render(s){draws++;assert.equal(s.overrideMaterial,null);assert.equal(a.material.visible,false);assert.equal(s.children.length,2);}};
+assert.equal(batch.draw(renderer,scene,camera,root,mask),true);assert.equal(batch.diagnostics().entries,1);const bytes=batch.diagnostics().bytes;
+a.position.x=4;assert.equal(batch.draw(renderer,scene,camera,root,mask),true);assert.equal(batch.diagnostics().bytes,bytes);assert.deepEqual([a.material,b.material,c.material],originals);assert.equal(scene.overrideMaterial,mask);
+a.geometry.attributes.position.needsUpdate=true;assert.equal(batch.draw(renderer,scene,camera,root,mask),false);assert.equal(batch.diagnostics().entries,0);
+const flexible={render(s){assert.equal(a.material,mask);assert.equal(b.material.visible,false);assert.equal(c.material.visible,false);}};assert.equal(batch.draw(flexible,scene,camera,root,mask),true,'Changed geometry remains on ordinary path');
+b.visible=false;assert.equal(batch.draw(flexible,scene,camera,root,mask),false);b.visible=true;
+assert.throws(()=>batch.draw({render(){throw Error('injected');}},scene,camera,root,mask),/injected/);assert.deepEqual([a.material,b.material,c.material],originals);assert.equal(scene.children.length,1);assert.equal(scene.overrideMaterial,mask);
+const root2=root.clone();scene.add(root2);assert.equal(batch.draw({render(){}},scene,camera,root2,mask),true);assert.equal(batch.diagnostics().entries,1);assert.ok(batch.diagnostics().bytes<=4096);
+const line=new T.Line(geometry(),new T.LineBasicMaterial());root.add(line);assert.equal(batch.draw(renderer,scene,camera,root,mask),false,'Non-mesh renderables retain the original override path');root.remove(line);line.geometry.dispose();line.material.dispose();
+batch.clear();assert.equal(batch.diagnostics().bytes,0);batch.dispose();mask.dispose();for(const o of [a,b,c]){o.geometry.dispose();o.material.dispose();}console.log('PASS outline attachment transforms, bounded ownership, dynamic fallback, visibility, exception restoration and disposal');

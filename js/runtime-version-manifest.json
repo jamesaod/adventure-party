@@ -1,5 +1,5 @@
 {
-  "version": "6089a543ce6f56d3bcaa",
+  "version": "141b7b80acca02c44fc1",
   "files": [
     "assets/vendor/rapier/rapier-0.17.3.mjs",
     "assets/vendor/rapier/rapier.mjs",
@@ -160,6 +160,7 @@
     "js/combat-navigation-worker.mjs",
     "js/combat-oak-fall-leaves.mjs",
     "js/combat-oak-fall.mjs",
+    "js/combat-outline-attachments.mjs",
     "js/combat-performance.mjs",
     "js/combat-pose-recipe.mjs",
     "js/combat-prepared-assets.mjs",

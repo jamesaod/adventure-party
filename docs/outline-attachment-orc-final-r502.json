@@ -1,0 +1,445 @@
+{
+  "defaultEnabled": true,
+  "build": "R238C502 Orc Warrior pilot",
+  "equipment": [
+    {
+      "id": "roster-mob:orc-warrior-1",
+      "weapon": [
+        "flail",
+        "shield-orc",
+        "brigandine"
+      ]
+    },
+    {
+      "id": "roster-mob:orc-warrior-2",
+      "weapon": [
+        "flail",
+        "shield-orc",
+        "brigandine"
+      ]
+    },
+    {
+      "id": "roster-mob:orc-warrior-3",
+      "weapon": [
+        "axe-1",
+        "shield-orc",
+        "brigandine"
+      ]
+    },
+    {
+      "id": "roster-mob:orc-warrior-4",
+      "weapon": [
+        "flail",
+        "shield-orc",
+        "brigandine"
+      ]
+    },
+    {
+      "id": "roster-mob:orc-warrior-5",
+      "weapon": [
+        "flail",
+        "shield-orc",
+        "brigandine"
+      ]
+    },
+    {
+      "id": "roster-mob:orc-warrior-6",
+      "weapon": [
+        "axe-1",
+        "shield-orc",
+        "brigandine"
+      ]
+    },
+    {
+      "id": "roster-mob:orc-warrior-7",
+      "weapon": [
+        "axe-1",
+        "shield-orc",
+        "brigandine"
+      ]
+    },
+    {
+      "id": "roster-mob:orc-warrior-8",
+      "weapon": [
+        "axe-1",
+        "shield-orc",
+        "brigandine"
+      ]
+    },
+    {
+      "id": "roster-mob:orc-warrior-9",
+      "weapon": [
+        "flail",
+        "shield-orc",
+        "brigandine"
+      ]
+    },
+    {
+      "id": "roster-mob:orc-warrior-10",
+      "weapon": [
+        "flail",
+        "shield-orc",
+        "brigandine"
+      ]
+    },
+    {
+      "id": "roster-mob:orc-warrior-11",
+      "weapon": [
+        "flail",
+        "shield-orc",
+        "brigandine"
+      ]
+    },
+    {
+      "id": "roster-mob:orc-warrior-12",
+      "weapon": [
+        "axe-1",
+        "shield-orc",
+        "brigandine"
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "name": "walk",
+      "elapsed": 0.14,
+      "targets": 24,
+      "channels": 1026048,
+      "differences": 0,
+      "counters": {
+        "viewportHexCacheHits": 4,
+        "snowWaterMaskEmptySkips": 2,
+        "floorDescriptionReuses": 1,
+        "surfaceRevisionReuses": 1,
+        "surfaceSourceReused": 1,
+        "surfaceSourceTriangles": 5340,
+        "triangles:Floor": 85440,
+        "faces:Floor": 1628,
+        "draws:Floor": 1,
+        "surfaceAttributesReused": 32,
+        "triangles:Fir contact": 718,
+        "faces:Fir contact": 266,
+        "draws:Fir contact": 1,
+        "triangles:Ground shadows": 4156,
+        "faces:Ground shadows": 1268,
+        "draws:Ground shadows": 15,
+        "unitFramePreparations": 11,
+        "workshopPoseEvaluations": 26,
+        "shadowMaskReuses": 1,
+        "offscreenModelPassesSkipped": 19,
+        "treeTargetPixels": 2599548,
+        "treeImageCacheHits": 14,
+        "draws:Composite": 37,
+        "treePasses": 4,
+        "unitTargetPixels": 232117,
+        "unitPasses": 19,
+        "unitFramePoseReuses": 27,
+        "preparedBodyPoseReuses": 11,
+        "bodyTransformTraversalsReused": 19,
+        "unitCompositeBatches": 19,
+        "unitBatchMembers": 19,
+        "coverMoverCandidates": 3495107,
+        "coverMoverSelected": 3495107,
+        "draws:Ground cover": 3,
+        "outlineMaskHits": 19,
+        "outlineShapeCacheHits": 7,
+        "gpuOutlinePasses": 19,
+        "outlineAttachmentBuilds": 2,
+        "outlineAttachmentPartsCombined": 38,
+        "outlineAttachmentDrawsSaved": 26,
+        "outlineShapeBuilds": 12,
+        "outlineAttachmentHits": 10,
+        "terrainAheadCandidates": 12,
+        "snowFirstCoveragePermille": 36,
+        "snowSecondCoveragePermille": 47,
+        "snowDepthCoveragePermille": 0
+      },
+      "cache": {
+        "entries": 3,
+        "bytes": 448100,
+        "maxBytes": 2097152
+      }
+    },
+    {
+      "name": "walk",
+      "elapsed": 0.63,
+      "targets": 24,
+      "channels": 1026048,
+      "differences": 0,
+      "counters": {
+        "viewportHexCacheHits": 4,
+        "snowWaterMaskEmptySkips": 2,
+        "floorDescriptionReuses": 1,
+        "surfaceRevisionReuses": 1,
+        "surfaceSourceReused": 1,
+        "surfaceSourceTriangles": 5340,
+        "triangles:Floor": 85440,
+        "faces:Floor": 1628,
+        "draws:Floor": 1,
+        "surfaceAttributesReused": 32,
+        "triangles:Fir contact": 718,
+        "faces:Fir contact": 266,
+        "draws:Fir contact": 1,
+        "triangles:Ground shadows": 4156,
+        "faces:Ground shadows": 1268,
+        "draws:Ground shadows": 15,
+        "unitFramePreparations": 11,
+        "workshopPoseEvaluations": 26,
+        "shadowMaskReuses": 1,
+        "offscreenModelPassesSkipped": 19,
+        "treeTargetPixels": 2599548,
+        "treeImageCacheHits": 14,
+        "draws:Composite": 37,
+        "treePasses": 4,
+        "unitTargetPixels": 232117,
+        "unitPasses": 19,
+        "unitFramePoseReuses": 27,
+        "preparedBodyPoseReuses": 11,
+        "bodyTransformTraversalsReused": 19,
+        "unitCompositeBatches": 19,
+        "unitBatchMembers": 19,
+        "coverMoverCandidates": 3495107,
+        "coverMoverSelected": 3495107,
+        "draws:Ground cover": 3,
+        "outlineMaskHits": 19,
+        "outlineShapeCacheHits": 7,
+        "gpuOutlinePasses": 19,
+        "outlineAttachmentHits": 12,
+        "outlineAttachmentPartsCombined": 38,
+        "outlineAttachmentDrawsSaved": 26,
+        "outlineShapeBuilds": 12,
+        "terrainAheadCandidates": 16,
+        "snowFirstCoveragePermille": 36,
+        "snowSecondCoveragePermille": 47,
+        "snowDepthCoveragePermille": 0
+      },
+      "cache": {
+        "entries": 3,
+        "bytes": 448100,
+        "maxBytes": 2097152
+      }
+    },
+    {
+      "name": "windup",
+      "elapsed": 0.35,
+      "targets": 24,
+      "channels": 1026048,
+      "differences": 0,
+      "counters": {
+        "viewportHexCacheHits": 4,
+        "snowWaterMaskEmptySkips": 2,
+        "floorDescriptionReuses": 1,
+        "surfaceRevisionReuses": 1,
+        "surfaceSourceReused": 1,
+        "surfaceSourceTriangles": 5340,
+        "triangles:Floor": 85440,
+        "faces:Floor": 1628,
+        "draws:Floor": 1,
+        "surfaceAttributesReused": 32,
+        "triangles:Fir contact": 718,
+        "faces:Fir contact": 266,
+        "draws:Fir contact": 1,
+        "triangles:Ground shadows": 4156,
+        "faces:Ground shadows": 1268,
+        "draws:Ground shadows": 15,
+        "unitFramePreparations": 11,
+        "workshopPoseEvaluations": 21,
+        "shadowMaskReuses": 1,
+        "offscreenModelPassesSkipped": 19,
+        "treeTargetPixels": 2599548,
+        "treeImageCacheHits": 14,
+        "draws:Composite": 37,
+        "treePasses": 4,
+        "unitTargetPixels": 232117,
+        "unitPasses": 19,
+        "unitFramePoseReuses": 27,
+        "preparedBodyPoseReuses": 11,
+        "bodyTransformTraversalsReused": 19,
+        "unitCompositeBatches": 19,
+        "unitBatchMembers": 19,
+        "coverMoverCandidates": 3495107,
+        "coverMoverSelected": 3495107,
+        "draws:Ground cover": 3,
+        "outlineMaskHits": 19,
+        "outlineShapeCacheHits": 7,
+        "gpuOutlinePasses": 19,
+        "outlineAttachmentHits": 12,
+        "outlineAttachmentPartsCombined": 38,
+        "outlineAttachmentDrawsSaved": 26,
+        "outlineShapeBuilds": 12,
+        "terrainAheadCandidates": 16,
+        "snowFirstCoveragePermille": 36,
+        "snowSecondCoveragePermille": 47,
+        "snowDepthCoveragePermille": 0
+      },
+      "cache": {
+        "entries": 3,
+        "bytes": 448100,
+        "maxBytes": 2097152
+      }
+    },
+    {
+      "name": "attack",
+      "elapsed": 0.9,
+      "targets": 24,
+      "channels": 1026048,
+      "differences": 0,
+      "counters": {
+        "viewportHexCacheHits": 4,
+        "snowWaterMaskEmptySkips": 2,
+        "floorDescriptionReuses": 1,
+        "surfaceRevisionReuses": 1,
+        "surfaceSourceReused": 1,
+        "surfaceSourceTriangles": 5340,
+        "triangles:Floor": 85440,
+        "faces:Floor": 1628,
+        "draws:Floor": 1,
+        "surfaceAttributesReused": 32,
+        "triangles:Fir contact": 718,
+        "faces:Fir contact": 266,
+        "draws:Fir contact": 1,
+        "triangles:Ground shadows": 4156,
+        "faces:Ground shadows": 1268,
+        "draws:Ground shadows": 15,
+        "unitFramePreparations": 11,
+        "workshopPoseEvaluations": 21,
+        "shadowMaskReuses": 1,
+        "offscreenModelPassesSkipped": 19,
+        "treeTargetPixels": 2599548,
+        "treeImageCacheHits": 14,
+        "draws:Composite": 37,
+        "treePasses": 4,
+        "unitTargetPixels": 232117,
+        "unitPasses": 19,
+        "unitFramePoseReuses": 27,
+        "preparedBodyPoseReuses": 11,
+        "bodyTransformTraversalsReused": 19,
+        "unitCompositeBatches": 19,
+        "unitBatchMembers": 19,
+        "coverMoverCandidates": 3495107,
+        "coverMoverSelected": 3495107,
+        "draws:Ground cover": 3,
+        "outlineMaskHits": 19,
+        "outlineShapeCacheHits": 7,
+        "gpuOutlinePasses": 19,
+        "outlineAttachmentHits": 12,
+        "outlineAttachmentPartsCombined": 38,
+        "outlineAttachmentDrawsSaved": 26,
+        "outlineShapeBuilds": 12,
+        "terrainAheadCandidates": 1,
+        "snowFirstCoveragePermille": 36,
+        "snowSecondCoveragePermille": 47,
+        "snowDepthCoveragePermille": 0
+      },
+      "cache": {
+        "entries": 3,
+        "bytes": 448100,
+        "maxBytes": 2097152
+      }
+    },
+    {
+      "name": "attack",
+      "elapsed": 1.3,
+      "targets": 24,
+      "channels": 1026048,
+      "differences": 0,
+      "counters": {
+        "viewportHexCacheHits": 4,
+        "snowWaterMaskEmptySkips": 2,
+        "floorDescriptionReuses": 1,
+        "surfaceRevisionReuses": 1,
+        "surfaceSourceReused": 1,
+        "surfaceSourceTriangles": 5340,
+        "triangles:Floor": 85440,
+        "faces:Floor": 1628,
+        "draws:Floor": 1,
+        "surfaceAttributesReused": 32,
+        "triangles:Fir contact": 718,
+        "faces:Fir contact": 266,
+        "draws:Fir contact": 1,
+        "triangles:Ground shadows": 4156,
+        "faces:Ground shadows": 1268,
+        "draws:Ground shadows": 15,
+        "unitFramePreparations": 11,
+        "workshopPoseEvaluations": 21,
+        "shadowMaskReuses": 1,
+        "offscreenModelPassesSkipped": 19,
+        "treeTargetPixels": 2599548,
+        "treeImageCacheHits": 14,
+        "draws:Composite": 37,
+        "treePasses": 4,
+        "unitTargetPixels": 232117,
+        "unitPasses": 19,
+        "unitFramePoseReuses": 27,
+        "preparedBodyPoseReuses": 11,
+        "bodyTransformTraversalsReused": 19,
+        "unitCompositeBatches": 19,
+        "unitBatchMembers": 19,
+        "coverMoverCandidates": 3495107,
+        "coverMoverSelected": 3495107,
+        "draws:Ground cover": 3,
+        "outlineMaskHits": 19,
+        "outlineShapeCacheHits": 7,
+        "gpuOutlinePasses": 19,
+        "outlineAttachmentHits": 12,
+        "outlineAttachmentPartsCombined": 38,
+        "outlineAttachmentDrawsSaved": 26,
+        "outlineShapeBuilds": 12,
+        "terrainAheadCandidates": 3,
+        "snowFirstCoveragePermille": 36,
+        "snowSecondCoveragePermille": 47,
+        "snowDepthCoveragePermille": 0
+      },
+      "cache": {
+        "entries": 3,
+        "bytes": 448100,
+        "maxBytes": 2097152
+      }
+    }
+  ],
+  "timings": [
+    {
+      "enabled": false,
+      "samples": 80,
+      "medianMs": 2.5,
+      "p95Ms": 4.100000023841858,
+      "meanMs": 2.65
+    },
+    {
+      "enabled": true,
+      "samples": 80,
+      "medianMs": 2.300000011920929,
+      "p95Ms": 3.399999976158142,
+      "meanMs": 2.421249997988343
+    },
+    {
+      "enabled": true,
+      "samples": 80,
+      "medianMs": 2.2999999821186066,
+      "p95Ms": 3.300000011920929,
+      "meanMs": 2.4187500029802322
+    },
+    {
+      "enabled": false,
+      "samples": 80,
+      "medianMs": 2.600000023841858,
+      "p95Ms": 4,
+      "meanMs": 2.7575000006705523
+    },
+    {
+      "enabled": false,
+      "samples": 80,
+      "medianMs": 2.7000000178813934,
+      "p95Ms": 4.799999982118607,
+      "meanMs": 2.8225000012665986
+    },
+    {
+      "enabled": true,
+      "samples": 80,
+      "medianMs": 2.2000000178813934,
+      "p95Ms": 3.2000000178813934,
+      "meanMs": 2.3450000021606683
+    }
+  ],
+  "scope": "Private Orc placement at existing tree-occluded archer positions with friendly visibility for repeatable silhouette coverage. Only Orc eligibility is toggled; other types retain their settings. Actual production body and silhouette targets. CPU unit-outline category includes mask/preparation/submission work; no GPU execution or FPS guarantee."
+}

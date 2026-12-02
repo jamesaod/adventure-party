@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {readCombatFixture,extractCombatFunction} from './combat-test-source.mjs';
+const source=readCombatFixture('js/adventure-party.js','utf8');
+const ctx=vm.createContext({Math});
+for(const n of ['repositoryAttacksThisRound','fighterBaseAttacksThisRound','fighterSpecialistAttacksThisRound','fighterAttacksThisRound'])vm.runInContext(extractCombatFunction(source,n),ctx);
+const cases=[];
+for(const rate of [1,1.5,2,2.5,3])for(const round of [1,2,3,4])cases.push({policy:{kind:'repository',rate},round,expected:ctx.repositoryAttacksThisRound({attacksPerRound:rate},round)});
+for(const level of [1,6,7,12,13,20])for(const specialized of [false,true])for(const round of [1,2,3,4])cases.push({policy:{kind:'fighter',level,specialized},round,expected:ctx.fighterAttacksThisRound({level,weaponBaseName:'Longsword',specializedWeapon:specialized?'Longsword':null},round)});
+fs.writeFileSync('native/godot/generated/attack-budget-fixtures.json',JSON.stringify(cases,null,2)+'\n');
+console.log('Source attack-budget fixtures:',cases.length);

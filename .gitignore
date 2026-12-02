@@ -120,3 +120,10 @@ assets/combat-units/
 /assets/source-equipment/spear-1/*.png
 /assets/source-equipment/voulge-guisarme-1/*.png
 /assets/source-equipment/voulge-guisarme-concept/*.png
+
+# Native tree authoring and intermediate source exports: preserved privately in Proton.
+/tools/tree-production/**/*.sbk
+/tools/tree-production/**/*.stgmat
+/tools/tree-production/**/*.obj
+/tools/tree-production/**/*.mtl
+*.TMP

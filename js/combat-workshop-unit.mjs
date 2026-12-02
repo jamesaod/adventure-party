@@ -76,7 +76,7 @@ export async function loadWorkshopCombatUnit(recipe,{onProgress,createFrameImage
  const src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${frame.width}" height="${frame.height}"/>`);
  for(const [pose,slot] of Object.entries(mapping)){
   poses[pose]={frames:{}};
-  const asset={group,camera,triangles,deduplicateMaterialBindings:pack.id==='wood-elf-archer',framePosePilot:['wood-elf-archer','wood-elf-mage','orc-warrior'].includes(pack.id),preparedPoseSafe:!treeHauler&&!flail,captureBoulder:treeHauler?((entity,projection)=>treeHauler.capture(entity,projection?{...projection,camera}:null)):undefined,workshopSample(entity,walkSeconds,now,arrowScale=1){
+  const asset={group,camera,triangles,outlineAttachmentPilot:['wood-elf-archer','orc-warrior'].includes(pack.id),deduplicateMaterialBindings:pack.id==='wood-elf-archer',framePosePilot:['wood-elf-archer','wood-elf-mage','orc-warrior'].includes(pack.id),preparedPoseSafe:!treeHauler&&!flail,captureBoulder:treeHauler?((entity,projection)=>treeHauler.capture(entity,projection?{...projection,camera}:null)):undefined,workshopSample(entity,walkSeconds,now,arrowScale=1){
    let selected=treeHauler?.select(entity,now)||select(entity,slot,walkSeconds,now);
    treeHauler?.update(entity);
    const settle=selected.slot==='death'?giantSettleProgress(entity,now):0;

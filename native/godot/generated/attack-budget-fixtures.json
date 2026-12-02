@@ -1,0 +1,594 @@
+[
+  {
+    "policy": {
+      "kind": "repository",
+      "rate": 1
+    },
+    "round": 1,
+    "expected": 1
+  },
+  {
+    "policy": {
+      "kind": "repository",
+      "rate": 1
+    },
+    "round": 2,
+    "expected": 1
+  },
+  {
+    "policy": {
+      "kind": "repository",
+      "rate": 1
+    },
+    "round": 3,
+    "expected": 1
+  },
+  {
+    "policy": {
+      "kind": "repository",
+      "rate": 1
+    },
+    "round": 4,
+    "expected": 1
+  },
+  {
+    "policy": {
+      "kind": "repository",
+      "rate": 1.5
+    },
+    "round": 1,
+    "expected": 1
+  },
+  {
+    "policy": {
+      "kind": "repository",
+      "rate": 1.5
+    },
+    "round": 2,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "repository",
+      "rate": 1.5
+    },
+    "round": 3,
+    "expected": 1
+  },
+  {
+    "policy": {
+      "kind": "repository",
+      "rate": 1.5
+    },
+    "round": 4,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "repository",
+      "rate": 2
+    },
+    "round": 1,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "repository",
+      "rate": 2
+    },
+    "round": 2,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "repository",
+      "rate": 2
+    },
+    "round": 3,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "repository",
+      "rate": 2
+    },
+    "round": 4,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "repository",
+      "rate": 2.5
+    },
+    "round": 1,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "repository",
+      "rate": 2.5
+    },
+    "round": 2,
+    "expected": 3
+  },
+  {
+    "policy": {
+      "kind": "repository",
+      "rate": 2.5
+    },
+    "round": 3,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "repository",
+      "rate": 2.5
+    },
+    "round": 4,
+    "expected": 3
+  },
+  {
+    "policy": {
+      "kind": "repository",
+      "rate": 3
+    },
+    "round": 1,
+    "expected": 3
+  },
+  {
+    "policy": {
+      "kind": "repository",
+      "rate": 3
+    },
+    "round": 2,
+    "expected": 3
+  },
+  {
+    "policy": {
+      "kind": "repository",
+      "rate": 3
+    },
+    "round": 3,
+    "expected": 3
+  },
+  {
+    "policy": {
+      "kind": "repository",
+      "rate": 3
+    },
+    "round": 4,
+    "expected": 3
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 1,
+      "specialized": false
+    },
+    "round": 1,
+    "expected": 1
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 1,
+      "specialized": false
+    },
+    "round": 2,
+    "expected": 1
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 1,
+      "specialized": false
+    },
+    "round": 3,
+    "expected": 1
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 1,
+      "specialized": false
+    },
+    "round": 4,
+    "expected": 1
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 1,
+      "specialized": true
+    },
+    "round": 1,
+    "expected": 1
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 1,
+      "specialized": true
+    },
+    "round": 2,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 1,
+      "specialized": true
+    },
+    "round": 3,
+    "expected": 1
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 1,
+      "specialized": true
+    },
+    "round": 4,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 6,
+      "specialized": false
+    },
+    "round": 1,
+    "expected": 1
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 6,
+      "specialized": false
+    },
+    "round": 2,
+    "expected": 1
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 6,
+      "specialized": false
+    },
+    "round": 3,
+    "expected": 1
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 6,
+      "specialized": false
+    },
+    "round": 4,
+    "expected": 1
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 6,
+      "specialized": true
+    },
+    "round": 1,
+    "expected": 1
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 6,
+      "specialized": true
+    },
+    "round": 2,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 6,
+      "specialized": true
+    },
+    "round": 3,
+    "expected": 1
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 6,
+      "specialized": true
+    },
+    "round": 4,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 7,
+      "specialized": false
+    },
+    "round": 1,
+    "expected": 1
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 7,
+      "specialized": false
+    },
+    "round": 2,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 7,
+      "specialized": false
+    },
+    "round": 3,
+    "expected": 1
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 7,
+      "specialized": false
+    },
+    "round": 4,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 7,
+      "specialized": true
+    },
+    "round": 1,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 7,
+      "specialized": true
+    },
+    "round": 2,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 7,
+      "specialized": true
+    },
+    "round": 3,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 7,
+      "specialized": true
+    },
+    "round": 4,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 12,
+      "specialized": false
+    },
+    "round": 1,
+    "expected": 1
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 12,
+      "specialized": false
+    },
+    "round": 2,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 12,
+      "specialized": false
+    },
+    "round": 3,
+    "expected": 1
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 12,
+      "specialized": false
+    },
+    "round": 4,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 12,
+      "specialized": true
+    },
+    "round": 1,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 12,
+      "specialized": true
+    },
+    "round": 2,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 12,
+      "specialized": true
+    },
+    "round": 3,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 12,
+      "specialized": true
+    },
+    "round": 4,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 13,
+      "specialized": false
+    },
+    "round": 1,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 13,
+      "specialized": false
+    },
+    "round": 2,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 13,
+      "specialized": false
+    },
+    "round": 3,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 13,
+      "specialized": false
+    },
+    "round": 4,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 13,
+      "specialized": true
+    },
+    "round": 1,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 13,
+      "specialized": true
+    },
+    "round": 2,
+    "expected": 3
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 13,
+      "specialized": true
+    },
+    "round": 3,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 13,
+      "specialized": true
+    },
+    "round": 4,
+    "expected": 3
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 20,
+      "specialized": false
+    },
+    "round": 1,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 20,
+      "specialized": false
+    },
+    "round": 2,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 20,
+      "specialized": false
+    },
+    "round": 3,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 20,
+      "specialized": false
+    },
+    "round": 4,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 20,
+      "specialized": true
+    },
+    "round": 1,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 20,
+      "specialized": true
+    },
+    "round": 2,
+    "expected": 3
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 20,
+      "specialized": true
+    },
+    "round": 3,
+    "expected": 2
+  },
+  {
+    "policy": {
+      "kind": "fighter",
+      "level": 20,
+      "specialized": true
+    },
+    "round": 4,
+    "expected": 3
+  }
+]

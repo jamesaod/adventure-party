@@ -266,3 +266,11 @@ Giant footsteps use gain 0.6384 (+33%). The pushing turn retains the camera thro
 
 ### Startup correction — 19 November 2026
 The first debris-patch integration mutated the original limbs hierarchy. Later foliage snow preparation treated alpha-tested patch DataTextures as image-backed foliage and called canvas.drawImage on raw pixel data, preventing combat startup. Runtime limbs now clone their hierarchy before wrappers/patches are attached, and foliage snow explicitly excludes debrisPatch meshes. Added a regression exercising this exclusion with a real DataTexture. All 201 combat checks pass. Full headless production startup via the existing terrainLab route reached combat with 40 trees and 19 units, presented a frame, and reported no page errors. This supersedes the earlier isolated-only startup verification.
+
+## Godot seasonal proportion requirement — 1 December 2026
+
+For future fall/winter integration, retain the summer specimen's verified source-to-hex conversion, specimen transform and ground datum. Never normalize scale from seasonal foliage bounds. Validate trunk/root/major-branch alignment and fixed-camera season switching against calibrated units before enabling. See [Godot tree scale audit](GODOT_TREE_SCALE_AUDIT.md); the identified actor-to-hex correction remains pending and must be shared consistently across seasons.
+
+## Large-tree clearance rule — 2026-12-01
+
+Large authored trees (2026-12-01): require at least 10 feet from the ground datum to the underside of the lowest woody branch, including drooping twigs, at the final game scale. Exclude trunk and roots. Measure full and runtime exports; do not substitute branch attachment height or change whole-tree scale to pass. Preserve this clearance and shared skeleton in Summer/Fall/Winter revisions. Map coordinates remain hexes. First verified specimen: AmericanBeech_Green_Clearance03.spm; other specimens remain to audit.

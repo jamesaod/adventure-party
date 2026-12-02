@@ -1,0 +1,40 @@
+{
+  "key": "c306609ec96f6990a483516ca20b268e1326a84de78c6887b6ccc887d02befba",
+  "clips": {
+    "melee-hit": {
+      "file": "source-melee-hit.wav",
+      "gain": 1,
+      "source": "playAttackSound",
+      "sha256": "2f9efa40f6e4620961dceb777d35be4d8f1c001fd28723987778cd50937a91d5",
+      "peak": 0.26621395349502563
+    },
+    "agony": {
+      "file": "source-agony.wav",
+      "gain": 1,
+      "source": "playAgonySound",
+      "sha256": "3b1f0a806f4358154e49dbfc71f1bfb6c823a0f8365b5b9a3576021165b491ee",
+      "peak": 0.15391768515110016
+    },
+    "death": {
+      "file": "source-death.wav",
+      "gain": 1,
+      "source": "playDeathSound",
+      "sha256": "952e7dc7df680cc00d23971e17f9fef7399e028818d1665457725e988c02b650",
+      "peak": 0.1742827147245407
+    },
+    "critical-miss": {
+      "file": "source-critical-miss.wav",
+      "gain": 1,
+      "source": "playCriticalMissSound",
+      "sha256": "08f5ff9c825f2283dadf3c74fa2066a752d882b6ffa224d6bb0da3a6f68ef9be",
+      "peak": 0.19401608407497406
+    },
+    "critical-hit": {
+      "file": "source-critical-hit.wav",
+      "gain": 1,
+      "source": "playCriticalHitSound",
+      "sha256": "3e389713f85de4f8e479fe52660bb1041f74e5ed7dccb98159e5071a7dcb3abf",
+      "peak": 0.2098168432712555
+    }
+  }
+}

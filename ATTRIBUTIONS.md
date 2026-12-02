@@ -151,3 +151,11 @@ Local-only experiment using user-supplied Synty SIDEKICK Starter v1.0.4. Proprie
 
 ### Giant tree pickup — Wood Drag 1
 “Wood Drag 1.wav” by **Sophia O. Caldwell (Sophia_C)**, [Freesound](https://freesound.org/people/Sophia_C/sounds/525178/), [author website](https://industrialgradenerd.com). Licensed under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). Uses the unedited public high-quality MP3 preview, with playback volume adjusted. Runtime file: assets/audio/sfx/hill-giant/wood-drag-1.mp3.
+
+
+## Tree Generator | Blender 3.2
+
+- Source supplied by the project owner on 2 December 2026: https://coan.gumroad.com/l/treegen
+- Creator/storefront identifier: coan on Gumroad; exact credited author name pending package documentation.
+- Intended use: tree authoring for Adventure Party. Five Norway maple seed variants are integrated in the local Godot G059 summer import test. Runtime geometry and baked material atlases derive from the supplied generator; original generator is archived privately.
+- License and redistribution terms: not yet verified; retain the supplied package license when available. This source record does not establish permission to redistribute the generator or its source assets.

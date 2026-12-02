@@ -1,3 +1,4 @@
+import {createOutlineAttachmentBatch} from './combat-outline-attachments.mjs';
 import {preparePuddleRings} from './combat-puddle-preparation.mjs';
 import {createNavigationClient} from './combat-navigation-client.mjs';
 import {treeSnowAmountFor} from './combat-snow-results.mjs';
@@ -453,10 +454,12 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
  function flush(){flushUnits();if(!dirty||lost||disposed)return;perf.count('canvasUploads');rasterTexture.needsUpdate=true;paint(quad);clearRaster();needsBackdrop=true;}
  function release(record){record.gpuSurface?.dispose();record.mesh.geometry.dispose();record.mesh.material.dispose();}
  const projectedShadows=createProjectedShadowPass({renderer,camera,texture,flush,getView:()=>view,getSnow:()=>snow,getStream:()=>({map:streamMap,bounds:stream.bounds,enabled:stream.settings.enabled}),onPaint:()=>{needsBackdrop=true;}});
+ const outlineAttachments=renderDevice?null:createOutlineAttachmentBatch();
+ renderer.combatOutlineAttachments=outlineAttachments;
  const outlines=createGpuOutline(renderer,flush,()=>view,()=>{needsBackdrop=true;},renderDevice?parameters=>renderDevice.createOutlineMaterial(parameters.uniforms):undefined);
- const lostListener=event=>{event.preventDefault();lost=true;gpuPerf.contextLost();corpseImages.clear();treeImages.clear();onLost();};
+ const lostListener=event=>{event.preventDefault();lost=true;outlineAttachments?.clear();gpuPerf.contextLost();corpseImages.clear();treeImages.clear();onLost();};
  const restoredListener=()=>{lost=false;gpuPerf.contextRestored();projectedShadows.invalidate();for(const t of textures.values())t.needsUpdate=true;rasterTexture.needsUpdate=true;maskTexture.needsUpdate=true;onRestored();};
- const unsubscribeLost=renderDevice?.subscribeLost(error=>{lost=true;gpuPerf.contextLost();corpseImages.clear();treeImages.clear();onLost(error);});
+ const unsubscribeLost=renderDevice?.subscribeLost(error=>{lost=true;outlineAttachments?.clear();gpuPerf.contextLost();corpseImages.clear();treeImages.clear();onLost(error);});
  if(!renderDevice){canvas.addEventListener('webglcontextlost',lostListener);canvas.addEventListener('webglcontextrestored',restoredListener);}
  const groundWear=createGroundWear({loadTexture:host.loadTexture}),wetBasins=new CombatWetBasins();
  const stream=createStreamField({size:1024,fit:true,groundDepth:(x,y)=>-groundWear.elevation(x,y,1,1)}),streamPixels=new Uint16Array(stream.data.length),streamMap=new THREE.DataTexture(streamPixels,stream.size,stream.size,THREE.RGBAFormat,THREE.HalfFloatType);streamMap.minFilter=streamMap.magFilter=THREE.LinearFilter;streamMap.needsUpdate=true;
@@ -510,7 +513,7 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
   corpseWaterSample:(x,y)=>{const channel=waterAt(x,y,128/3,.568329);if(channel)return {...channel,basinDepth:null};const depth=-groundWear.elevation(x,y,128/3,.568329);return {depth,water:Math.max(0,wetBasins.water-.1524+depth),basinDepth:depth};},
   drawPuddles(movers){corpseWaterlineMask.update(movers);const contacts=collectWaterContacts(movers,(x,y)=>puddles.sample(x,y),(x,y)=>waterAt(x,y,128/3,.568329)?.water??null);waterContactCount=contacts.length;for(let i=0;i<contacts.length;i++){const c=contacts[i];waterContacts.set([c.x,c.y,c.rx,c.ry],i*4);waterContactAxes.set([Math.cos(c.heading),Math.sin(c.heading)],i*2);}puddles.walk(movers);if(puddleParticles.update(puddles,view,canvas.width/view.width)){flush();paint(puddleParticles.mesh,'Puddle splashes');needsBackdrop=true;}},
   wetGroundState:()=>wetBasins.snapshot(),
-  snowScene:(id,extent)=>{if(streamScene!==id){streamScene=id;streamPath=null;streamOptions={...STREAM_DEFAULTS,...id?.streamSettings};configureStream();}wetBasins.scene(id);puddles.scene(id);groundCover.scene(id);if(id!==corpseSceneId){corpseImages.clear();treeImages.clear();corpseSceneId=id;}return snow.scene(id,extent);},
+  snowScene:(id,extent)=>{if(streamScene!==id){streamScene=id;streamPath=null;streamOptions={...STREAM_DEFAULTS,...id?.streamSettings};configureStream();}wetBasins.scene(id);puddles.scene(id);groundCover.scene(id);if(id!==corpseSceneId){outlineAttachments?.clear();corpseImages.clear();treeImages.clear();corpseSceneId=id;}return snow.scene(id,extent);},
   firLitter(id,trees,bounds,radius,squash=1){const shelterKey=JSON.stringify([bounds,radius,squash,trees]);if(snowShelterUniforms.snowShelter.value.userData.shelterKey!==shelterKey){configureSnowShelter(trees,bounds,radius,squash);featherTrunkShelter(snowShelterUniforms.snowShelter.value.image.data);finalizeSnowShelter(snow.hasCoverage);snowShelterUniforms.snowShelter.value.userData.shelterKey=shelterKey;}if(shelterKey!==litterId){if(litter){const old=textures.get(litter.image);old?.dispose();textures.delete(litter.image);}litterId=shelterKey;litter=createFirLitter(trees,bounds,radius,squash,host.createCanvas);}},
   snowGround:faces=>snow.setGround(faces),
   snowCoatCoverage:()=>snow.coatCoverage,
@@ -609,7 +612,7 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
    gpuPerf.begin();if(!nextView.profileStarted)perf.begin();const finishGpuSetup=perf.start('gpuSetup');view=captureCombatView(nextView);coverDepth?.reset();groundCover.begin(view);snow.begin();projectedShadows.begin();lighting=null;slot=0;frameOpen=true;needsBackdrop=false;clearRaster();renderer.info.reset();
    const width=canvas.width,height=canvas.height;
    const maxTextureSize=renderDevice?.device.limits.maxTextureDimension2D??renderer.capabilities.maxTextureSize;
-   if(width>maxTextureSize||height>maxTextureSize)throw Error('Combat resolution exceeds this device’s graphics limits.');
+   if(width>maxTextureSize||height>maxTextureSize)throw Error('Combat resolution exceeds this deviceâ€™s graphics limits.');
    if(raster.width!==width||raster.height!==height){rasterTexture.dispose();raster.width=width;raster.height=height;}
    renderer.setViewport(0,0,width,height);renderer.clear(true,false,false);
    camera.right=view.width;camera.bottom=view.height;camera.updateProjectionMatrix();finishGpuSetup();return true;
@@ -687,7 +690,7 @@ export function createCombatRenderer(canvas,raster,{onLost=()=>{},onRestored=()=
   gpuOutlineCoverage:!!renderDevice,
   diagnostics(){return {backend,targetPool:unitTargets.stats(),particleTarget:particleTargets.stats(),woodTarget:woodTargets.stats(),corpseImageCache:corpseImages.stats(),treeImageCache:treeImages.stats(),groundCover:groundCover.diagnostics(),contextLost:lost,drawCalls:drawCalls(),geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures};},
   dispose(){if(disposed)return;disposed=true;navigation.dispose();releasePresentationOwner(api);unsubscribeLost?.();canvas.removeEventListener('webglcontextlost',lostListener);canvas.removeEventListener('webglcontextrestored',restoredListener);
-   coverDepth?.dispose();corpseWaterlineMask.dispose();streamShoreMap.dispose();streamMap.dispose();puddleParticles.dispose();groundWear.dispose();groundCover.dispose();weaponFlameMask.dispose();weaponFlameTargets.dispose();fireballEffect.dispose();burnSmoke.dispose();burnEffect.dispose();gpuPerf.dispose();pendingUnits=[];outlines.dispose();snow.dispose();projectedShadows.dispose();records.forEach(release);textures.forEach(t=>t.dispose());treeTarget.dispose();woodTargets.dispose();particleTargets.dispose();unitTargets.dispose();corpseScratch.dispose();corpseImages.clear();treeImages.clear();treeCompositeMaterial.dispose();quadGeometry.dispose();quadMaterial.dispose();rasterTexture.dispose();maskTexture.dispose();if(renderDevice)renderDevice.dispose();else renderer.dispose();}
+   coverDepth?.dispose();corpseWaterlineMask.dispose();streamShoreMap.dispose();streamMap.dispose();puddleParticles.dispose();groundWear.dispose();groundCover.dispose();weaponFlameMask.dispose();weaponFlameTargets.dispose();fireballEffect.dispose();burnSmoke.dispose();burnEffect.dispose();gpuPerf.dispose();pendingUnits=[];outlineAttachments?.dispose();renderer.combatOutlineAttachments=null;outlines.dispose();snow.dispose();projectedShadows.dispose();records.forEach(release);textures.forEach(t=>t.dispose());treeTarget.dispose();woodTargets.dispose();particleTargets.dispose();unitTargets.dispose();corpseScratch.dispose();corpseImages.clear();treeImages.clear();treeCompositeMaterial.dispose();quadGeometry.dispose();quadMaterial.dispose();rasterTexture.dispose();maskTexture.dispose();if(renderDevice)renderDevice.dispose();else renderer.dispose();}
  };
  return api;
 }

@@ -403,7 +403,7 @@ function renderOutlinePose(renderer,pose,width,height,pad){
  const camera=original.clone(),dx=(camera.right-camera.left)/width*pad,dy=(camera.top-camera.bottom)/height*pad;
  camera.left-=dx;camera.right+=dx;camera.top+=dy;camera.bottom-=dy;camera.updateProjectionMatrix();
  maskScene.overrideMaterial=maskMaterial;maskScene.add(pose.asset.group);
- try{renderer.render(maskScene,camera);}finally{maskScene.remove(pose.asset.group);}
+ try{if(!(globalThis.adventurePartyOutlineAttachmentPilot!==false&&pose.asset.outlineAttachmentPilot&&renderer.combatOutlineAttachments?.draw(renderer,maskScene,camera,pose.asset.group,maskMaterial,{transformsReady:true})))renderer.render(maskScene,camera);}finally{maskScene.remove(pose.asset.group);}
 }
 
 globalThis.adventurePartyDirectUnits={memorySnapshot:snapshotLiveAppearanceMemory,prepareArrowImpact:(entity,impact)=>embedArrow(entity,impact,true),embedArrow,clearEmbeddedArrows:entity=>{embeddedArrows.clear(entity);arrowImpactViews.delete(entity);},draw,gpuOutline,liveShadow,liveOutline,corpseSnowAmount,corpseGroundPoint,corpseGroundBlend,enabled:()=>true};

@@ -1,0 +1,422 @@
+{
+  "schema": 1,
+  "sourceHashes": {
+    "js/combat-selected-audio.js": "9b9b5488c8ba4486a004a954e0ff0c4f62290fd8f35435714f088fa8206804cf",
+    "js/bow-audio.js": "f1af9ffb3ea00289a6150af8664007890a531de560470fc68ea5b2b6ffc0b890",
+    "js/candidate-rev10-dqk-sfx.js": "c4fe8c80879fec3ba69a7f032056ae131686b294d2d70a984622b791d3d0d5a9",
+    "js/adventure-party.js": "9c88ca4167ae964db879e9dc2f868e9ad7ddffe036388d40d32a7caa68e581db",
+    "js/combat-audio-rules.js": "d112e768dac8d5d672b05bf123a3ffc7fdce4c16f489749ef08450e5c782bc84",
+    "js/combat-snow-footprints.mjs": "934ba22a0875b10fa4859b8fad88491f02f670b2c4e4cd7ca7099a1c5e509e2e",
+    "js/combat-puddle-effects.mjs": "d3cc7f10dd32387d7dcf6d2cc987cf23ba4cea7e90488ce03c90f20f270d446c",
+    "js/combat-result-panel.js": "174192be29952e926322e92e34098e52f1a4ecba7df7dd3aa020de6ceedc059b"
+  },
+  "pools": {
+    "step-grass": [
+      "step-grass-0",
+      "step-grass-1",
+      "step-grass-2",
+      "step-grass-3",
+      "step-grass-4",
+      "step-grass-5",
+      "step-grass-6",
+      "step-grass-7"
+    ],
+    "step-dirt": [
+      "step-dirt-0"
+    ],
+    "step-mud": [
+      "step-mud-0",
+      "step-mud-1",
+      "step-mud-2",
+      "step-mud-3",
+      "step-mud-4",
+      "step-mud-5",
+      "step-mud-6",
+      "step-mud-7",
+      "step-mud-8",
+      "step-mud-9"
+    ],
+    "step-water": [
+      "step-water-0",
+      "step-water-1",
+      "step-water-2",
+      "step-water-3",
+      "step-water-4",
+      "step-water-5",
+      "step-water-6",
+      "step-water-7",
+      "step-water-8",
+      "step-water-9",
+      "step-water-10"
+    ]
+  },
+  "clips": {
+    "step-grass-0": {
+      "file": "e5c8b78d84e0f7a7.wav",
+      "gain": 0.48,
+      "source": "assets/audio/sfx/terrain-steps/approved/grass-trexlasso-01.wav",
+      "sha256": "e5c8b78d84e0f7a7278e7abd1a656e128f6d188da9ad318375e63548fcd89178",
+      "generatedSha256": "e5c8b78d84e0f7a7278e7abd1a656e128f6d188da9ad318375e63548fcd89178",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "step-grass-1": {
+      "file": "401dfba0ee10104e.wav",
+      "gain": 0.48,
+      "source": "assets/audio/sfx/terrain-steps/approved/grass-trexlasso-02.wav",
+      "sha256": "401dfba0ee10104e572551e852d4c63641fc4ced3d3a9c82e1743972272f066f",
+      "generatedSha256": "401dfba0ee10104e572551e852d4c63641fc4ced3d3a9c82e1743972272f066f",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "step-grass-2": {
+      "file": "6a77cd0e030aa704.wav",
+      "gain": 0.48,
+      "source": "assets/audio/sfx/terrain-steps/approved/grass-trexlasso-03.wav",
+      "sha256": "6a77cd0e030aa704ea99cd6da7cb99f987525f010ebfa64ac34c5c21af8753ee",
+      "generatedSha256": "6a77cd0e030aa704ea99cd6da7cb99f987525f010ebfa64ac34c5c21af8753ee",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "step-grass-3": {
+      "file": "2059b65edceeea8d.wav",
+      "gain": 0.48,
+      "source": "assets/audio/sfx/terrain-steps/approved/grass-trexlasso-04.wav",
+      "sha256": "2059b65edceeea8da0e4c6655ce2202c94bc0e7909df2dee4c461330869c2099",
+      "generatedSha256": "2059b65edceeea8da0e4c6655ce2202c94bc0e7909df2dee4c461330869c2099",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "step-grass-4": {
+      "file": "d95504526999dd36.wav",
+      "gain": 0.48,
+      "source": "assets/audio/sfx/terrain-steps/approved/grass-trexlasso-05.wav",
+      "sha256": "d95504526999dd36ba8eeca1bd3c229404786efacbbe514cd4953a446b0549a4",
+      "generatedSha256": "d95504526999dd36ba8eeca1bd3c229404786efacbbe514cd4953a446b0549a4",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "step-grass-5": {
+      "file": "938d3a37d470a0e3.wav",
+      "gain": 0.48,
+      "source": "assets/audio/sfx/terrain-steps/approved/grass-trexlasso-06.wav",
+      "sha256": "938d3a37d470a0e37e772b3fed3698f8fd5d137fa97d503bb0e3ba0bcc8d68e9",
+      "generatedSha256": "938d3a37d470a0e37e772b3fed3698f8fd5d137fa97d503bb0e3ba0bcc8d68e9",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "step-grass-6": {
+      "file": "18ffc664abcb5bec.wav",
+      "gain": 0.48,
+      "source": "assets/audio/sfx/terrain-steps/approved/grass-trexlasso-07.wav",
+      "sha256": "18ffc664abcb5bec7e8d40782af40f73a7894b0926364e4612612f0cfda96c78",
+      "generatedSha256": "18ffc664abcb5bec7e8d40782af40f73a7894b0926364e4612612f0cfda96c78",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "step-grass-7": {
+      "file": "18aa0a8f8b02f8a4.wav",
+      "gain": 0.48,
+      "source": "assets/audio/sfx/terrain-steps/approved/grass-trexlasso-08.wav",
+      "sha256": "18aa0a8f8b02f8a4c9baaef4cd9d3d7da9ab30574a7ed5d13b566a5240950778",
+      "generatedSha256": "18aa0a8f8b02f8a4c9baaef4cd9d3d7da9ab30574a7ed5d13b566a5240950778",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "step-dirt-0": {
+      "file": "6cfb59d4b627f0f7.wav",
+      "gain": 0.24,
+      "source": "assets/audio/sfx/terrain-steps/dirt-1.wav",
+      "sha256": "6cfb59d4b627f0f72ab3136e84ed00d28f2c1d3a5635956026b23d053ec09c56",
+      "generatedSha256": "6cfb59d4b627f0f72ab3136e84ed00d28f2c1d3a5635956026b23d053ec09c56",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "step-mud-0": {
+      "file": "306a12268666ac76.wav",
+      "gain": 0.15,
+      "source": "assets/audio/sfx/terrain-steps/approved/mud-01.wav",
+      "sha256": "306a12268666ac76758a31d26d996443042659f9099ad4929728b6b5ca29219e",
+      "generatedSha256": "306a12268666ac76758a31d26d996443042659f9099ad4929728b6b5ca29219e",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "step-mud-1": {
+      "file": "b19d44169539e3af.wav",
+      "gain": 0.15,
+      "source": "assets/audio/sfx/terrain-steps/approved/mud-02.wav",
+      "sha256": "b19d44169539e3af7407711196f0090bf00cada57925f675b700bd997be67b90",
+      "generatedSha256": "b19d44169539e3af7407711196f0090bf00cada57925f675b700bd997be67b90",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "step-mud-2": {
+      "file": "722bcc0b99837df8.wav",
+      "gain": 0.15,
+      "source": "assets/audio/sfx/terrain-steps/approved/mud-03.wav",
+      "sha256": "722bcc0b99837df82820d0338900cf40d08c654779dc90610db2a09d4a47b3c1",
+      "generatedSha256": "722bcc0b99837df82820d0338900cf40d08c654779dc90610db2a09d4a47b3c1",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "step-mud-3": {
+      "file": "36fe81715e7fc57c.wav",
+      "gain": 0.15,
+      "source": "assets/audio/sfx/terrain-steps/approved/mud-04.wav",
+      "sha256": "36fe81715e7fc57c3634001965b61e92cd5c0d85a1f1f1ed349f0b241388dfeb",
+      "generatedSha256": "36fe81715e7fc57c3634001965b61e92cd5c0d85a1f1f1ed349f0b241388dfeb",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "step-mud-4": {
+      "file": "23e571fadb8b5dea.wav",
+      "gain": 0.15,
+      "source": "assets/audio/sfx/terrain-steps/approved/mud-05.wav",
+      "sha256": "23e571fadb8b5dead46aed929c973223786ac93ff41c5c0b6b4924bc02ad257a",
+      "generatedSha256": "23e571fadb8b5dead46aed929c973223786ac93ff41c5c0b6b4924bc02ad257a",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "step-mud-5": {
+      "file": "f3d6f2e8e628242b.wav",
+      "gain": 0.15,
+      "source": "assets/audio/sfx/terrain-steps/approved/mud-06.wav",
+      "sha256": "f3d6f2e8e628242b05a30dfce629e8fe44d3498bb9084cb9564aef5eeb543675",
+      "generatedSha256": "f3d6f2e8e628242b05a30dfce629e8fe44d3498bb9084cb9564aef5eeb543675",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "step-mud-6": {
+      "file": "8bdbc640c0695cb8.wav",
+      "gain": 0.15,
+      "source": "assets/audio/sfx/terrain-steps/approved/mud-07.wav",
+      "sha256": "8bdbc640c0695cb843203588fc5b9741b56898312bd66d58684017d570488eb2",
+      "generatedSha256": "8bdbc640c0695cb843203588fc5b9741b56898312bd66d58684017d570488eb2",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "step-mud-7": {
+      "file": "61556716a7be21ea.wav",
+      "gain": 0.15,
+      "source": "assets/audio/sfx/terrain-steps/approved/mud-08.wav",
+      "sha256": "61556716a7be21ea1ff2b63f936dd2b35de1194a05e9dd7a77b2006116061bb7",
+      "generatedSha256": "61556716a7be21ea1ff2b63f936dd2b35de1194a05e9dd7a77b2006116061bb7",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "step-mud-8": {
+      "file": "b1469b5ad396f32d.wav",
+      "gain": 0.15,
+      "source": "assets/audio/sfx/terrain-steps/approved/mud-09.wav",
+      "sha256": "b1469b5ad396f32dc50a1a6fba3514b9a8b3e8556155de8c5f56f379e53791c5",
+      "generatedSha256": "b1469b5ad396f32dc50a1a6fba3514b9a8b3e8556155de8c5f56f379e53791c5",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "step-mud-9": {
+      "file": "461fe2654bfc6ce2.wav",
+      "gain": 0.15,
+      "source": "assets/audio/sfx/terrain-steps/approved/mud-10.wav",
+      "sha256": "461fe2654bfc6ce264e630846237a073e8835257ee98cea08c428110cad93669",
+      "generatedSha256": "461fe2654bfc6ce264e630846237a073e8835257ee98cea08c428110cad93669",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "step-water-0": {
+      "file": "1598c16082d872b8.wav",
+      "gain": 0.3,
+      "source": "assets/audio/sfx/terrain-steps/approved/water-01.wav",
+      "sha256": "1598c16082d872b8618804372d611a1b2e2b67a9127d858365d3e39d693d8239",
+      "generatedSha256": "1598c16082d872b8618804372d611a1b2e2b67a9127d858365d3e39d693d8239",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "step-water-1": {
+      "file": "2ac6d8a276d7ef73.wav",
+      "gain": 0.3,
+      "source": "assets/audio/sfx/terrain-steps/approved/water-02.wav",
+      "sha256": "2ac6d8a276d7ef734eebd25595df1de0a5d9b6ebb79df9c04a2a2170cb9201aa",
+      "generatedSha256": "2ac6d8a276d7ef734eebd25595df1de0a5d9b6ebb79df9c04a2a2170cb9201aa",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "step-water-2": {
+      "file": "d248984ece7b42e9.wav",
+      "gain": 0.3,
+      "source": "assets/audio/sfx/terrain-steps/approved/water-03.wav",
+      "sha256": "d248984ece7b42e9788cc35383646b30e032195bb3cdfc0a5306be459e112a99",
+      "generatedSha256": "d248984ece7b42e9788cc35383646b30e032195bb3cdfc0a5306be459e112a99",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "step-water-3": {
+      "file": "b81d8095221e9abf.wav",
+      "gain": 0.3,
+      "source": "assets/audio/sfx/terrain-steps/approved/water-04.wav",
+      "sha256": "b81d8095221e9abf3aa4248ed3f7766eac265132c34ae1048dd4a459324ef565",
+      "generatedSha256": "b81d8095221e9abf3aa4248ed3f7766eac265132c34ae1048dd4a459324ef565",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "step-water-4": {
+      "file": "a4a745f2165b2a30.wav",
+      "gain": 0.3,
+      "source": "assets/audio/sfx/terrain-steps/approved/water-05.wav",
+      "sha256": "a4a745f2165b2a3001a7bb360723be47bd234e812546b3d4cd39add4c9e62827",
+      "generatedSha256": "a4a745f2165b2a3001a7bb360723be47bd234e812546b3d4cd39add4c9e62827",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "step-water-5": {
+      "file": "d81855f2645c7020.wav",
+      "gain": 0.3,
+      "source": "assets/audio/sfx/terrain-steps/approved/water-06.wav",
+      "sha256": "d81855f2645c7020956a3c268270cf3814bae4e00b456cfe34e1bbb35842d615",
+      "generatedSha256": "d81855f2645c7020956a3c268270cf3814bae4e00b456cfe34e1bbb35842d615",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "step-water-6": {
+      "file": "d2bec5df83c52181.wav",
+      "gain": 0.3,
+      "source": "assets/audio/sfx/terrain-steps/approved/water-07.wav",
+      "sha256": "d2bec5df83c521812ed8229890ade1d53bc766fb9f13d3f4f11a7882e67312ed",
+      "generatedSha256": "d2bec5df83c521812ed8229890ade1d53bc766fb9f13d3f4f11a7882e67312ed",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "step-water-7": {
+      "file": "3b50655ba3082434.wav",
+      "gain": 0.3,
+      "source": "assets/audio/sfx/terrain-steps/approved/water-08.wav",
+      "sha256": "3b50655ba30824348b9f8ab0ccf2a4c9b17e0a542c416d9928af95d70a53c4a3",
+      "generatedSha256": "3b50655ba30824348b9f8ab0ccf2a4c9b17e0a542c416d9928af95d70a53c4a3",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "step-water-8": {
+      "file": "e2dab8ec4780a270.wav",
+      "gain": 0.3,
+      "source": "assets/audio/sfx/terrain-steps/approved/water-09.wav",
+      "sha256": "e2dab8ec4780a270ff0fdbf60e09780e70894f3e785588b195b57299a2447a34",
+      "generatedSha256": "e2dab8ec4780a270ff0fdbf60e09780e70894f3e785588b195b57299a2447a34",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "step-water-9": {
+      "file": "c03e1d24be17f9c4.wav",
+      "gain": 0.3,
+      "source": "assets/audio/sfx/terrain-steps/approved/water-10.wav",
+      "sha256": "c03e1d24be17f9c41189d136684c744ca32e1e2119e9850b3ebbbc7d70a55b36",
+      "generatedSha256": "c03e1d24be17f9c41189d136684c744ca32e1e2119e9850b3ebbbc7d70a55b36",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "step-water-10": {
+      "file": "0410d115313e71d9.wav",
+      "gain": 0.3,
+      "source": "assets/audio/sfx/terrain-steps/approved/water-11.wav",
+      "sha256": "0410d115313e71d9a581c6e5fdc3f2ac6cccb28ec48c508698dbfd02367bf0d8",
+      "generatedSha256": "0410d115313e71d9a581c6e5fdc3f2ac6cccb28ec48c508698dbfd02367bf0d8",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "bow-draw": {
+      "file": "923d3cb69cc1087e.wav",
+      "gain": 0.425,
+      "source": "assets/audio/sfx/bow/draw.wav",
+      "sha256": "923d3cb69cc1087e95f49c595acc01db99567dac55106fd8059190d615844f33",
+      "generatedSha256": "923d3cb69cc1087e95f49c595acc01db99567dac55106fd8059190d615844f33",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "bow-release": {
+      "file": "1292e50ef95fda8f.wav",
+      "gain": 0.9,
+      "source": "assets/audio/sfx/bow/release.wav",
+      "sha256": "1292e50ef95fda8f04bfea0a6cf92f0cdde946839d42b20347ea07d7b6f8190a",
+      "generatedSha256": "1292e50ef95fda8f04bfea0a6cf92f0cdde946839d42b20347ea07d7b6f8190a",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "bow-flight": {
+      "file": "9e3e1cfaeb407b53.wav",
+      "gain": 0.5,
+      "source": "assets/audio/sfx/bow/flight.wav",
+      "sha256": "9e3e1cfaeb407b539fb31c110713822a6e27dbe5f4580a067f7233935af02524",
+      "generatedSha256": "9e3e1cfaeb407b539fb31c110713822a6e27dbe5f4580a067f7233935af02524",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "bow-hit": {
+      "file": "d50ea909fc220f9d.wav",
+      "gain": 0.9,
+      "source": "assets/audio/sfx/bow/hit.wav",
+      "sha256": "d50ea909fc220f9d0b5e05b2fa733de7b2044693d0a6b8b43f922efff1962f45",
+      "generatedSha256": "d50ea909fc220f9d0b5e05b2fa733de7b2044693d0a6b8b43f922efff1962f45",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "bow-miss": {
+      "file": "9d895fa6fa76392f.wav",
+      "gain": 0.85,
+      "source": "assets/audio/sfx/bow/miss.wav",
+      "sha256": "9d895fa6fa76392fac71e0984448fd9cf9415554bebfb43ad632c18b0a962364",
+      "generatedSha256": "9d895fa6fa76392fac71e0984448fd9cf9415554bebfb43ad632c18b0a962364",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "melee-miss": {
+      "file": "1f710681affe9862.wav",
+      "gain": 0.76,
+      "source": "assets/audio/sfx/combat/dqk-sfx-07-melee-miss.wav",
+      "sha256": "1f710681affe98623484850e765f06e9068cb9ae14b215911ac2e1f30d3c6036",
+      "generatedSha256": "894cc983b68db510f344092c66fcb94fa6685a37bfb414c709ca54ccc2df0066",
+      "processing": "WAV metadata removed; original fmt and sample bytes unchanged"
+    },
+    "melee-hit": {
+      "file": "source-melee-hit.wav",
+      "gain": 1,
+      "source": "playAttackSound",
+      "sha256": "2f9efa40f6e4620961dceb777d35be4d8f1c001fd28723987778cd50937a91d5",
+      "peak": 0.26621395349502563
+    },
+    "agony": {
+      "file": "source-agony.wav",
+      "gain": 1,
+      "source": "playAgonySound",
+      "sha256": "3b1f0a806f4358154e49dbfc71f1bfb6c823a0f8365b5b9a3576021165b491ee",
+      "peak": 0.15391768515110016
+    },
+    "death": {
+      "file": "source-death.wav",
+      "gain": 1,
+      "source": "playDeathSound",
+      "sha256": "952e7dc7df680cc00d23971e17f9fef7399e028818d1665457725e988c02b650",
+      "peak": 0.1742827147245407
+    },
+    "critical-miss": {
+      "file": "source-critical-miss.wav",
+      "gain": 1,
+      "source": "playCriticalMissSound",
+      "sha256": "08f5ff9c825f2283dadf3c74fa2066a752d882b6ffa224d6bb0da3a6f68ef9be",
+      "peak": 0.19401608407497406
+    },
+    "critical-hit": {
+      "file": "source-critical-hit.wav",
+      "gain": 1,
+      "source": "playCriticalHitSound",
+      "sha256": "3e389713f85de4f8e479fe52660bb1041f74e5ed7dccb98159e5071a7dcb3abf",
+      "peak": 0.2098168432712555
+    }
+  },
+  "unitProfiles": {
+    "wood-elf-archer": {
+      "schema": 1,
+      "source": "data/mobs/wood-elf-archer.workshop-unit.json",
+      "packageSha256": "e4aaa7936397f372dda6a8b2944b4ca8e185a3e1892553ac88c8958fcd06fcb2",
+      "profile": "original-physical",
+      "actions": {
+        "meleeHit": "melee-hit",
+        "meleeMiss": "melee-miss",
+        "agony": "agony",
+        "death": "death",
+        "bow": "bow"
+      },
+      "timing": "exported Workshop assignments"
+    },
+    "orc-warrior": {
+      "schema": 1,
+      "source": "data/mobs/orc-warrior.workshop-unit.json",
+      "packageSha256": "1aca7b4a6fc2dd46404a28890cccdb61b7673cf8f33bbe59dae1f820e5fd28ed",
+      "profile": "original-physical",
+      "actions": {
+        "meleeHit": "melee-hit",
+        "meleeMiss": "melee-miss",
+        "agony": "agony",
+        "death": "death",
+        "bow": "bow"
+      },
+      "timing": "exported Workshop assignments"
+    },
+    "orc-warrior-flail": {
+      "schema": 1,
+      "source": "data/mobs/orc-warrior.workshop-unit.json",
+      "packageSha256": "1aca7b4a6fc2dd46404a28890cccdb61b7673cf8f33bbe59dae1f820e5fd28ed",
+      "profile": "original-physical",
+      "actions": {
+        "meleeHit": "melee-hit",
+        "meleeMiss": "melee-miss",
+        "agony": "agony",
+        "death": "death",
+        "bow": "bow"
+      },
+      "timing": "exported Workshop assignments"
+    }
+  }
+}

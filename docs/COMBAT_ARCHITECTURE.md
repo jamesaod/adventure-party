@@ -562,6 +562,24 @@ Reproduce: `scripts/check-combat-outline-safe-skips.cjs`; raw results in `docs/o
 2026-11-30 outline-cache audit: see OUTLINE_CACHE_SHADOW_AUDIT.md. Held silhouettes reused correctly across static, tint/opacity and small pan scenarios. One moving unit invalidates the accumulated directional shadow mask and resubmits all caster parts; static/dynamic shadow-mask separation is the next experiment, not implemented. Runtime remains R238C499.
 
 
-### R238C500 — stationary directional shadow coverage
+### R238C500 ï¿½ stationary directional shadow coverage
 
 Unchanged immutable GPU captures now retain directional coverage while changing captures redraw into the combined MAX-blended mask. Independent unit animations and the single final shadow composite remain unchanged. Camera, receiver, light and caster membership changes invalidate coverage; empty frames release cache dependencies. Local-light/canvas/WebGPU custom-material paths keep their existing behavior. See [STATIONARY_SHADOW_CACHE.md](STATIONARY_SHADOW_CACHE.md) for bounds, comparison flag and measured scope.
+
+
+### R238C501 ï¿½ archer rigid-attachment silhouette pilot
+
+Renderer-owned GPU matrix batching reduces submissions for stable rigid archer attachments; skinned and deforming geometry retain the existing path. Cache bounds, invalidation and tests: [OUTLINE_ATTACHMENT_PILOT_R501.md](OUTLINE_ATTACHMENT_PILOT_R501.md). Artist workflow remains unchanged; future unit acceptance is documented in [UNIT_RENDER_OPTIMIZATION_PIPELINE.md](UNIT_RENDER_OPTIMIZATION_PIPELINE.md). Only Wood Elf Archer is opted in.
+
+
+### R238C502 ï¿½ Orc Warrior outline attachment validation
+
+Expanded the attachment silhouette allowlist to Orc Warrior after axe/flail production pixel comparisons and repeated full-outline CPU measurements. Existing fallback and memory limits remain unchanged. See [OUTLINE_ORC_PILOT_R502.md](OUTLINE_ORC_PILOT_R502.md). Other production types remain unmodified.
+
+
+## Renderer/platform research â€” December 1, 2026
+
+See [Renderer and platform proposal](RENDERER_PLATFORM_PROPOSAL.md) for the commercial-game / real-time exploration architecture, native Godot/Unity/Unreal comparison, ownership boundaries, production-slice plan and acceptance gates. This is a proposal, not an engine migration or runtime change. The current R238C502 game remains the reference; no native performance result is claimed.
+
+## Local Godot migration G001 (2026-12-01)
+The native production body import gate lives in [native/godot](../native/godot/README.md). It reuses published Workshop assets and root-travel preprocessing, validates independent actor animation state and sampled pose parity, and leaves the WebGL runtime unchanged. Equipment, battlefield and gameplay migration remain pending; this is not a performance replacement claim.

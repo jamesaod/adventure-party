@@ -1,0 +1,518 @@
+[
+  {
+    "distance": 1,
+    "start": 4.5,
+    "end": 0,
+    "speed": 225,
+    "expected": {
+      "angle": -1.351810066097542,
+      "seconds": 0.020458664333659015,
+      "distance": 1,
+      "startHeight": 4.5,
+      "endHeight": 0,
+      "speed": 225,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 1,
+    "start": 4.5,
+    "end": 0,
+    "speed": 400,
+    "expected": {
+      "angle": -1.3520268826198663,
+      "seconds": 0.011519221150096908,
+      "distance": 1,
+      "startHeight": 4.5,
+      "endHeight": 0,
+      "speed": 400,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 1,
+    "start": 4.5,
+    "end": 4.5,
+    "speed": 225,
+    "expected": {
+      "angle": 0.00031776792262595247,
+      "seconds": 0.004444444668836571,
+      "distance": 1,
+      "startHeight": 4.5,
+      "endHeight": 4.5,
+      "speed": 225,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 1,
+    "start": 4.5,
+    "end": 4.5,
+    "speed": 400,
+    "expected": {
+      "angle": 0.00010054375067760092,
+      "seconds": 0.0025000000126363074,
+      "distance": 1,
+      "startHeight": 4.5,
+      "endHeight": 4.5,
+      "speed": 400,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 1,
+    "start": 4.5,
+    "end": 15,
+    "speed": 225,
+    "expected": {
+      "angle": 1.476163455762475,
+      "seconds": 0.047035294905675436,
+      "distance": 1,
+      "startHeight": 4.5,
+      "endHeight": 15,
+      "speed": 225,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 1,
+    "start": 4.5,
+    "end": 15,
+    "speed": 400,
+    "expected": {
+      "angle": 1.4759452705725105,
+      "seconds": 0.02639667572100044,
+      "distance": 1,
+      "startHeight": 4.5,
+      "endHeight": 15,
+      "speed": 400,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 10,
+    "start": 4.5,
+    "end": 0,
+    "speed": 225,
+    "expected": {
+      "angle": -0.4196807568564614,
+      "seconds": 0.048667889203162985,
+      "distance": 10,
+      "startHeight": 4.5,
+      "endHeight": 0,
+      "speed": 225,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 10,
+    "start": 4.5,
+    "end": 0,
+    "speed": 400,
+    "expected": {
+      "angle": -0.421848942452593,
+      "seconds": 0.02740226161786798,
+      "distance": 10,
+      "startHeight": 4.5,
+      "endHeight": 0,
+      "speed": 400,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 10,
+    "start": 4.5,
+    "end": 4.5,
+    "speed": 225,
+    "expected": {
+      "angle": 0.0031777004041152355,
+      "seconds": 0.04444466884049653,
+      "distance": 10,
+      "startHeight": 4.5,
+      "endHeight": 4.5,
+      "speed": 225,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 10,
+    "start": 4.5,
+    "end": 4.5,
+    "speed": 400,
+    "expected": {
+      "angle": 0.0010054381776021398,
+      "seconds": 0.025000012636329436,
+      "distance": 10,
+      "startHeight": 4.5,
+      "endHeight": 4.5,
+      "speed": 400,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 10,
+    "start": 4.5,
+    "end": 15,
+    "speed": 225,
+    "expected": {
+      "angle": 0.8129719471736507,
+      "seconds": 0.06466124522758292,
+      "distance": 10,
+      "startHeight": 4.5,
+      "endHeight": 15,
+      "speed": 225,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 10,
+    "start": 4.5,
+    "end": 15,
+    "speed": 400,
+    "expected": {
+      "angle": 0.8107900744478941,
+      "seconds": 0.03628836890142822,
+      "distance": 10,
+      "startHeight": 4.5,
+      "endHeight": 15,
+      "speed": 400,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 50,
+    "start": 4.5,
+    "end": 0,
+    "speed": 225,
+    "expected": {
+      "angle": -0.0738897760663628,
+      "seconds": 0.22283023853055256,
+      "distance": 50,
+      "startHeight": 4.5,
+      "endHeight": 0,
+      "speed": 225,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 50,
+    "start": 4.5,
+    "end": 0,
+    "speed": 400,
+    "expected": {
+      "angle": -0.08473317463752397,
+      "seconds": 0.12545007826348187,
+      "distance": 50,
+      "startHeight": 4.5,
+      "endHeight": 0,
+      "speed": 400,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 50,
+    "start": 4.5,
+    "end": 4.5,
+    "speed": 225,
+    "expected": {
+      "angle": 0.01589107020006622,
+      "seconds": 0.2222502836317146,
+      "distance": 50,
+      "startHeight": 4.5,
+      "endHeight": 4.5,
+      "speed": 225,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 50,
+    "start": 4.5,
+    "end": 4.5,
+    "speed": 400,
+    "expected": {
+      "angle": 0.005027272203966632,
+      "seconds": 0.12500157960824754,
+      "distance": 50,
+      "startHeight": 4.5,
+      "endHeight": 4.5,
+      "speed": 400,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 50,
+    "start": 4.5,
+    "end": 15,
+    "speed": 225,
+    "expected": {
+      "angle": 0.22293667451411953,
+      "seconds": 0.2278612474304353,
+      "distance": 50,
+      "startHeight": 4.5,
+      "endHeight": 15,
+      "speed": 225,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 50,
+    "start": 4.5,
+    "end": 15,
+    "speed": 400,
+    "expected": {
+      "angle": 0.2120247853123737,
+      "seconds": 0.12786326463677,
+      "distance": 50,
+      "startHeight": 4.5,
+      "endHeight": 15,
+      "speed": 400,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 200,
+    "start": 4.5,
+    "end": 0,
+    "speed": 225,
+    "expected": {
+      "angle": 0.04113803363223126,
+      "seconds": 0.8896415697641451,
+      "distance": 200,
+      "startHeight": 4.5,
+      "endHeight": 0,
+      "speed": 225,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 200,
+    "start": 4.5,
+    "end": 0,
+    "speed": 400,
+    "expected": {
+      "angle": -0.0023911304705740524,
+      "seconds": 0.5000014293796371,
+      "distance": 200,
+      "startHeight": 4.5,
+      "endHeight": 0,
+      "speed": 400,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 200,
+    "start": 4.5,
+    "end": 4.5,
+    "speed": 225,
+    "expected": {
+      "angle": 0.06372596756563516,
+      "seconds": 0.890696836380401,
+      "distance": 200,
+      "startHeight": 4.5,
+      "endHeight": 4.5,
+      "speed": 225,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 200,
+    "start": 4.5,
+    "end": 4.5,
+    "speed": 400,
+    "expected": {
+      "angle": 0.02011417475659762,
+      "seconds": 0.5001011620598611,
+      "distance": 200,
+      "startHeight": 4.5,
+      "endHeight": 4.5,
+      "speed": 400,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 200,
+    "start": 4.5,
+    "end": 15,
+    "speed": 225,
+    "expected": {
+      "angle": 0.11639393028294139,
+      "seconds": 0.894944197331922,
+      "distance": 200,
+      "startHeight": 4.5,
+      "endHeight": 15,
+      "speed": 225,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 200,
+    "start": 4.5,
+    "end": 15,
+    "speed": 400,
+    "expected": {
+      "angle": 0.07258731982710084,
+      "seconds": 0.5013201277831683,
+      "distance": 200,
+      "startHeight": 4.5,
+      "endHeight": 15,
+      "speed": 400,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 600,
+    "start": 4.5,
+    "end": 0,
+    "speed": 225,
+    "expected": {
+      "angle": 0.18780730760647651,
+      "seconds": 2.7143966622000164,
+      "distance": 600,
+      "startHeight": 4.5,
+      "endHeight": 0,
+      "speed": 225,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 600,
+    "start": 4.5,
+    "end": 0,
+    "speed": 400,
+    "expected": {
+      "angle": 0.052946148713372755,
+      "seconds": 1.5021049295695157,
+      "distance": 600,
+      "startHeight": 4.5,
+      "endHeight": 0,
+      "speed": 400,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 600,
+    "start": 4.5,
+    "end": 4.5,
+    "speed": 225,
+    "expected": {
+      "angle": 0.195612682976998,
+      "seconds": 2.7185120405784593,
+      "distance": 600,
+      "startHeight": 4.5,
+      "endHeight": 4.5,
+      "speed": 225,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 600,
+    "start": 4.5,
+    "end": 4.5,
+    "speed": 400,
+    "expected": {
+      "angle": 0.06047357895324008,
+      "seconds": 1.502746975926553,
+      "distance": 600,
+      "startHeight": 4.5,
+      "endHeight": 4.5,
+      "speed": 400,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 600,
+    "start": 4.5,
+    "end": 15,
+    "speed": 225,
+    "expected": {
+      "angle": 0.21383148615266898,
+      "seconds": 2.7288153640491726,
+      "distance": 600,
+      "startHeight": 4.5,
+      "endHeight": 15,
+      "speed": 225,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 600,
+    "start": 4.5,
+    "end": 15,
+    "speed": 400,
+    "expected": {
+      "angle": 0.07803632150314556,
+      "seconds": 1.5045788681411174,
+      "distance": 600,
+      "startHeight": 4.5,
+      "endHeight": 15,
+      "speed": 400,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 3000,
+    "start": 4.5,
+    "end": 0,
+    "speed": 225,
+    "expected": null
+  },
+  {
+    "distance": 3000,
+    "start": 4.5,
+    "end": 0,
+    "speed": 400,
+    "expected": {
+      "angle": 0.3221026061251144,
+      "seconds": 7.906622487081148,
+      "distance": 3000,
+      "startHeight": 4.5,
+      "endHeight": 0,
+      "speed": 400,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 3000,
+    "start": 4.5,
+    "end": 4.5,
+    "speed": 225,
+    "expected": null
+  },
+  {
+    "distance": 3000,
+    "start": 4.5,
+    "end": 4.5,
+    "speed": 400,
+    "expected": {
+      "angle": 0.32379275049403844,
+      "seconds": 7.911095979986993,
+      "distance": 3000,
+      "startHeight": 4.5,
+      "endHeight": 4.5,
+      "speed": 400,
+      "gravity": 32.174
+    }
+  },
+  {
+    "distance": 3000,
+    "start": 4.5,
+    "end": 15,
+    "speed": 225,
+    "expected": null
+  },
+  {
+    "distance": 3000,
+    "start": 4.5,
+    "end": 15,
+    "speed": 400,
+    "expected": {
+      "angle": 0.3277383066182008,
+      "seconds": 7.921647016797418,
+      "distance": 3000,
+      "startHeight": 4.5,
+      "endHeight": 15,
+      "speed": 400,
+      "gravity": 32.174
+    }
+  }
+]
