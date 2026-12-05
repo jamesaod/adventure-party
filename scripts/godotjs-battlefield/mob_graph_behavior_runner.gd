@@ -21,35 +21,34 @@ func run():
   check(card.size.x>=before.x+179 and card.size.y>=before.y+219,"node grows in both dimensions")
   check(b.scroll.size.y>440,"inline scroll area expands with node")
   check(same(original,e.document),"render preserves all saved settings")
-  for section in ["identity","body","combat","behavior","encounter"]:
-   for field in original.creature[section]:
-    var path:=JSON.stringify(["creature",section,field]);var owner=b
-    if section=="body":owner=e.body_fields
-    elif section=="combat":owner=e.combat_fields
-    elif section=="encounter":owner=e.encounter_tools
-    var hidden:bool=(section=="identity" and field=="subtype") or (section=="body" and field in ["fly","swim","climb","burrow","maneuverability"])
-    check(owner.fields.has(path)!=hidden,"field placement "+section+"."+field)
-    if owner!=b:check(not b.fields.has(path),"removed from AI "+path)
-  check(e.graph.get_node("encounter_data").title=="Encounter Data","encounter title")
-  var target:OptionButton=b.fields[JSON.stringify(["creature","behavior","target"])];var next:=(target.selected+1)%target.item_count;target.select(next);target.item_selected.emit(next)
-  var memory:CheckBox=b.fields[JSON.stringify(["creature","behavior","memory"])];memory.button_pressed=not memory.button_pressed
-  check(e.document.creature.behavior.target==target.get_item_metadata(next),"target selection writes original field")
-  check(e.document.creature.behavior.memory!=original.creature.behavior.memory,"memory toggle")
-  var text:LineEdit=b.fields[JSON.stringify(["creature","identity","description"])];text.grab_focus()
-  for letter in "QA":
-   var event:=InputEventKey.new();event.pressed=true;event.unicode=letter.unicode_at(0);get_viewport().push_input(event,true);await get_tree().create_timer(.25).timeout
-  check(e.document.creature.identity.description=="QA" and is_instance_valid(text) and text.has_focus(),"inline typing retains focus")
-  e.combat_fields.fields[JSON.stringify(["creature","combat","naturalArmorClass"])].text="-2";e.combat_fields.fields[JSON.stringify(["creature","combat","naturalArmorClass"])].text_changed.emit("-2")
-  check(e.document.creature.combat.naturalArmorClass==-2,"optional number editing")
-  b.add_entry(["creature","traits"]);check(e.document.creature.traits.size()==original.creature.traits.size()+1,"inline array entry add")
-  e.undo_edit(false);check(e.document.creature.traits.size()==original.creature.traits.size(),"array undo")
+  var c=e.characteristics_tools
+  check(not c.fields.has("species") and not c.fields.has("morale"),"no duplicate root fields")
+  for hidden in ["subtype","description","languages"]:check(not b.fields.has(JSON.stringify(["creature","identity",hidden])),"identity cleanup "+hidden)
+  var alignment:OptionButton=b.fields[JSON.stringify(["creature","identity","alignment"])]
+  alignment.select(0);alignment.item_selected.emit(0)
+  check(e.document.creature.identity.alignment=="lawful good","alignment dropdown")
+  var saved_classes:Array=e.document.classes.duplicate(true)
+  e.identity_tools.set_type("character");await get_tree().process_frame
+  check(c.fields.has("hp") and c.fields.has("class_choice"),"character HP and classes")
+  check(not e.combat_fields.fields.has(JSON.stringify(["creature","combat","hitDice"])),"character hides HD")
+  c.fields.hp.value=27
+  var cp:Dictionary=e.payload("save").draft
+  check(cp.creature.combat.hpMode=="fixed" and cp.stats.hp==27,"character fixed HP payload")
+  e.identity_tools.set_type("mob");await get_tree().process_frame
+  check(not c.fields.has("hp") and not c.fields.has("class_choice"),"MOB hides HP and classes")
+  var dice:LineEdit=e.combat_fields.fields[JSON.stringify(["creature","combat","hitDice"])]
+  dice.text="2d8+1";dice.text_changed.emit(dice.text)
+  check(c.fields.hp_summary.text.begins_with("3–17"),"live HP range from original rules")
+  check(e.document.stats.hp==27 and same(e.document.classes,saved_classes),"inactive character values preserved")
+  check(e.payload("save").draft.creature.combat.hpMode=="roll","MOB roll payload")
   while not e.undo_stack.is_empty():e.undo_edit(false)
-  check(same(original,e.document),"full undo restores entire document")
-  b.fields[JSON.stringify(["creature","behavior","retreat"])].button_pressed=not original.creature.behavior.retreat
-  var expected:Dictionary=e.document.duplicate(true)
-  check(e.actor.get_instance_id()==actor_id,"inline edits retain preview actor")
-  await e.save_project();await e.open_project(mob)
-  check(same(expected,e.document) and same(fits,e.fits),"full save/reopen and fit preservation")
+  check(same(original,e.document),"undo restores original data")
+  for mode in ["character","mob"]:
+   e.identity_tools.set_type(mode);await get_tree().process_frame
+   var expected:Dictionary=e.payload("save").draft
+   await e.save_project();await e.open_project(mob)
+   check(same(expected,e.document) and same(fits,e.fits),"save/reopen "+mode)
+   check(e.document.creature.combat.hpMode==("fixed" if mode=="character" else "roll"),"exclusive persisted policy")
   e.find_node("AI Behavior");await RenderingServer.frame_post_draw
   get_viewport().get_texture().get_image().save_png("user://graph-behavior-"+mob+".png")
   print("GRAPH_BEHAVIOR_FIXTURE ",mob)

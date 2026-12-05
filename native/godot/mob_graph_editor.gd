@@ -206,7 +206,10 @@ func set_fields_editable(enabled:bool):
   if not is_instance_valid(control):continue
   if control is BaseButton:control.disabled=not enabled
   elif control is LineEdit or control is SpinBox or control is TextEdit:control.editable=enabled
-func payload(op:String)->Dictionary:return {"op":op,"id":mob_id,"revision":revision,"draft":document,"fits":fits}
+func payload(op:String)->Dictionary:
+ var draft:Dictionary=document.duplicate(true)
+ draft.creature.combat.hpMode="fixed" if draft.get("templateType","mob")=="character" else "roll"
+ return {"op":op,"id":mob_id,"revision":revision,"draft":draft,"fits":fits}
 func accept(result:Dictionary):
  if not result.has("pack"):return
  if mob_id!=result.pack.id:

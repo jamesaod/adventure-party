@@ -12,12 +12,17 @@ func populate(card:GraphNode):
  var panel:=StyleBoxFlat.new();panel.bg_color=Color("10283f");panel.border_color=Color("796e52");panel.set_border_width_all(1);panel.set_corner_radius_all(4);panel.content_margin_left=10;panel.content_margin_right=10;panel.content_margin_top=6;panel.content_margin_bottom=8
  card.add_theme_stylebox_override("panel",panel);card.add_theme_stylebox_override("panel_selected",panel)
  var body:=VBoxContainer.new();body.add_theme_constant_override("separation",4);card.add_child(body)
- var species_row:=HBoxContainer.new();body.add_child(species_row);caption(species_row,"Species")
- var species:=LineEdit.new();species.text=str(editor.document.stats.get("species",""));species.size_flags_horizontal=Control.SIZE_EXPAND_FILL;species_row.add_child(species);fields.species=species
- species.text_changed.connect(func(v):edit("species",v));species.focus_entered.connect(func():editor.epoch+=1)
+ var character:bool=editor.document.get("templateType","mob")=="character"
+ card.title="Characteristics & classes" if character else "Characteristics"
+ editor.combat_fields.fields.clear();editor.combat_fields.content=body
+ if not character:
+  editor.combat_fields.field(["creature","combat","hitDice"],editor.document.creature.combat.hitDice)
+  var summary:=Label.new();body.add_child(summary);fields.hp_summary=summary;update_hp_summary()
  var numbers:=GridContainer.new();numbers.columns=4;numbers.add_theme_constant_override("h_separation",8);numbers.add_theme_constant_override("v_separation",3);body.add_child(numbers)
  for item in NUMBERS:
-  caption(numbers,item[1]);var spin:=SpinBox.new();spin.min_value=item[2];spin.max_value=item[3];spin.allow_greater=true;spin.allow_lesser=true;spin.step=1;spin.value=float(editor.document.stats.get(item[0],0));spin.size_flags_horizontal=Control.SIZE_EXPAND_FILL;spin.custom_minimum_size.x=85;numbers.add_child(spin);fields[item[0]]=spin
+  if item[0] in ["morale"] or (item[0]=="hp" and not character):continue
+  var title:String="Maximum HP" if item[0]=="hp" else ("Earned XP" if character else "XP award") if item[0]=="xp" else item[1]
+  caption(numbers,title);var spin:=SpinBox.new();spin.min_value=item[2];spin.max_value=item[3];spin.allow_greater=true;spin.allow_lesser=true;spin.step=1;spin.value=float(editor.document.stats.get(item[0],0));spin.size_flags_horizontal=Control.SIZE_EXPAND_FILL;spin.custom_minimum_size.x=85;numbers.add_child(spin);fields[item[0]]=spin
   spin.get_line_edit().focus_entered.connect(func():editor.epoch+=1)
   spin.value_changed.connect(func(v):
    if item[0]=="morale":editor.identity_tools.race_edit("morale",clampi(int(v),2,20));sync_identity()
@@ -26,23 +31,28 @@ func populate(card:GraphNode):
   var line:=HBoxContainer.new();body.add_child(line);caption(line,item[1])
   var text:=TextEdit.new();text.text=str(editor.document.stats.get(item[0],""));text.custom_minimum_size=Vector2(280,52);text.size_flags_horizontal=Control.SIZE_EXPAND_FILL;text.wrap_mode=TextEdit.LINE_WRAPPING_BOUNDARY;line.add_child(text);fields[item[0]]=text
   text.focus_entered.connect(func():editor.epoch+=1);text.text_changed.connect(func():edit(item[0],text.text))
- var class_bar:=HBoxContainer.new();body.add_child(class_bar);caption(class_bar,"Classes")
- class_choice=OptionButton.new();class_choice.size_flags_horizontal=Control.SIZE_EXPAND_FILL;class_bar.add_child(class_choice);fields.class_choice=class_choice
- for id in editor.catalogs.classes:class_choice.add_item(str(id).capitalize());class_choice.set_item_metadata(class_choice.item_count-1,id)
- var add:=Button.new();add.text="Add";class_bar.add_child(add);fields.add_class=add;add.pressed.connect(func():add_class(str(class_choice.get_item_metadata(class_choice.selected))))
- classes_box=VBoxContainer.new();classes_box.add_theme_constant_override("separation",3);body.add_child(classes_box);render_classes()
- editor.combat_fields.fields.clear();editor.combat_fields.content=body
- editor.combat_fields.section_fields("combat",editor.document.creature.combat)
+ if character:
+  var class_bar:=HBoxContainer.new();body.add_child(class_bar);caption(class_bar,"Classes")
+  class_choice=OptionButton.new();class_choice.size_flags_horizontal=Control.SIZE_EXPAND_FILL;class_bar.add_child(class_choice);fields.class_choice=class_choice
+  for id in editor.catalogs.classes:class_choice.add_item(str(id).capitalize());class_choice.set_item_metadata(class_choice.item_count-1,id)
+  var add:=Button.new();add.text="Add";class_bar.add_child(add);fields.add_class=add;add.pressed.connect(func():add_class(str(class_choice.get_item_metadata(class_choice.selected))))
+  classes_box=VBoxContainer.new();classes_box.add_theme_constant_override("separation",3);body.add_child(classes_box);render_classes()
+ editor.label(body,"Combat & defenses",15)
+ for key in editor.document.creature.combat:
+  if key in ["hpMode","hitDice","hpRangeMin","hpRangeMax","hpRangeModifier","lessThanOneHitDie"]:continue
+  editor.combat_fields.field(["creature","combat",key],editor.document.creature.combat[key])
  card.set_slot(0,true,0,Color("d7b66b"),true,0,Color("72c9e8"));set_editable(not editor.client.busy)
 func caption(parent:Node,title:String):
  var text:=Label.new();text.text=title+":";parent.add_child(text)
 func edit(key:String,value):
  editor.edit_value(["stats",key],value);editor.refresh_timer.stop()
 func sync_identity():
- if fields.is_empty() or not is_instance_valid(fields.get("morale")):return
- fields.morale.set_value_no_signal(editor.document.stats.morale)
- if fields.species.text!=str(editor.document.stats.species):fields.species.text=str(editor.document.stats.species)
  set_editable(not editor.client.busy)
+func update_hp_summary():
+ if not fields.has("hp_summary") or not is_instance_valid(fields.hp_summary):return
+ var draft:Dictionary=editor.document.duplicate(true);draft.creature.combat.hpMode="roll"
+ var result:Dictionary=JSON.parse_string(get_node("/root/WorkshopLogic").call("query",JSON.stringify({"op":"hp","draft":draft})))
+ fields.hp_summary.text=str(result.summary)
 func render_classes():
  editor.clear(classes_box)
  for key in fields.keys():

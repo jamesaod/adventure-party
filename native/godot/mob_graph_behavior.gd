@@ -19,7 +19,7 @@ func populate(card:GraphNode):
  if node_size!=Vector2.ZERO:card.set_deferred("size",node_size)
  content=VBoxContainer.new();content.size_flags_horizontal=Control.SIZE_EXPAND_FILL;scroll.add_child(content)
  var creature:Dictionary=editor.document.get("creature",{})
- var sections:Array=["encounter"] if encounter_only else ["behavior","identity","attacks","traits","spells"]
+ var sections:Array=["encounter"] if encounter_only else ["behavior","identity"]
  for section in sections:
   if creature.has(section):section_fields(section,creature[section])
  for section in creature:
@@ -27,7 +27,7 @@ func populate(card:GraphNode):
  card.set_slot(0,true,0,Color("d7b66b"),true,0,Color("72c9e8"));set_editable(not editor.client.busy)
 func section_fields(section:String,value):
  var title:String={"behavior":"AI preferences","identity":"Creature identity","body":"Body & movement","combat":"Combat & defenses","attacks":"Natural attacks","traits":"Traits","spells":"Spells","encounter":"Encounter & lore"}.get(section,section.capitalize())
- editor.label(content,title,15)
+ if section!="identity":editor.label(content,title,15)
  if section=="behavior" and value is Dictionary:
   var ordered:Array=["target","style","memory","hazard","retreat","avoidOpportunity"]
   for key in value:
@@ -46,11 +46,12 @@ func draw_value(path:Array,value):
   if path[-1] in ["attacks","traits","spells"]:editor.button(content,"Add "+str(path[-1]).trim_suffix("s"),func():add_entry(path))
  else:field(path,value)
 func field(path:Array,value):
- if path==["creature","identity","subtype"]:return
+ if path.size()==3 and path[1]=="identity" and path[2] in ["subtype","description","languages"]:return
  var title:=str(path[-1]).capitalize();var options:Array=editor.options_for(path)
  for group in definitions.values():
   for spec in group:
    if path.size()==3 and spec[0]==str(path[1])+"."+str(path[2]):title=spec[1].split(" (")[0]
+ if path==["creature","identity","alignment"]:options=["lawful good","neutral good","chaotic good","lawful neutral","true neutral","chaotic neutral","lawful evil","neutral evil","chaotic evil"]
  if path==["creature","combat","hpMode"]:options=["fixed","roll","range"]
  var line:=HBoxContainer.new();content.add_child(line)
  var label:=Label.new();label.text=title+":";label.custom_minimum_size.x=200;label.size_flags_horizontal=Control.SIZE_EXPAND_FILL;label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;line.add_child(label)
@@ -77,6 +78,7 @@ func field(path:Array,value):
  c.focus_entered.connect(func():editor.epoch+=1)
 func edit(path:Array,value):
  editor.edit_value(path,value);editor.refresh_timer.stop()
+ if path==["creature","combat","hitDice"]:editor.characteristics_tools.update_hp_summary()
 func add_entry(path:Array):
  if editor.client.busy:return
  var rows:Array=editor.value_at(path).duplicate(true)

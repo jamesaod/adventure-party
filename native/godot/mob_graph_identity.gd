@@ -17,7 +17,7 @@ func populate(card:GraphNode):
  for race in editor.catalogs.races:races.append([race.id,race.label])
  choice("Race","raceId",races,func(v):race_edit("race",v))
  choice("Gender","gender",editor.catalogs.genders,func(v):edit("gender",v))
- choice("Type","templateType",[["mob","MOB"],["character","Character"]],func(v):edit("templateType",v))
+ choice("Type","templateType",[["mob","MOB"],["character","Character"]],func(v):set_type(v))
  var morale_row:=HBoxContainer.new();row("Morale",morale_row,"")
  var override_box:=CheckBox.new();override_box.text="Override";override_box.button_pressed=editor.document.get("moraleOverride")!=null;morale_row.add_child(override_box);fields.moraleOverride=override_box
  var spin:=SpinBox.new();spin.min_value=2;spin.max_value=20;spin.step=1;spin.value=float(editor.document.stats.morale);spin.size_flags_horizontal=Control.SIZE_EXPAND_FILL;morale_row.add_child(spin);fields.morale=spin
@@ -109,3 +109,7 @@ func replace_model(source:Dictionary):
  var result:Dictionary=await editor.request(operation)
  if result.is_empty():return
  editor.visible_clips.clear();editor.accept(result);await editor.build_preview()
+
+func set_type(value:String):
+ editor.edit_transaction([{ "path":["templateType"],"value":value},{"path":["creature","combat","hpMode"],"value":"fixed" if value=="character" else "roll"}])
+ editor.refresh_timer.stop();editor.render_graph()
