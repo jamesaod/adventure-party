@@ -710,3 +710,10 @@ Conditional poison, mental saves, spell immunities, system shock, resurrection a
 Sources: PHB Tables 1-6, including https://adnd2e.fandom.com/wiki/Constitution_(PHB), https://adnd2e.fandom.com/wiki/Wisdom_(PHB), https://adnd2e.fandom.com/wiki/Intelligence_(PHB), https://adnd2e.fandom.com/wiki/Charisma_(PHB); high-CON footnotes cross-checked against the Revised PHB transcription https://pdfcoffee.com/playerx27s-handbook-revised-2e-unlocked-pdf-free.html.
 
 Validation: test-high-abilities, test-graph-characteristics, test-cleric-phase-one, native ability_recovery_test, and packaged mob-graph-behavior-test. The historical test-mob-class-rules stops at missing data/mobs/orc-male-uniformed.unit-package.json; its preceding table/class assertions completed, but the complete test is not claimed as passing. Saved orc/elf fixtures remain unchanged. User visual acceptance remains pending.
+
+
+## DEV-JS-24.62: animation card grid
+
+The standalone Animations node contains a resizable, vertically scrollable grid: three weapon cards across, four when widened to 1480 graph units. Cards come from the original action-slot catalog, with Idle / Moving / Attack columns. Only explicitly saved assignments are displayed; empty slots remain blank, without showing fallback assignments. All saved variants remain visible. Clicking an assigned clip uses existing preview playback and sequence editing. Base Idle/Move, Death and other non-weapon slots remain below the weapon grid. No assignment data is rewritten and no Animation Book or new drag/drop workflow is introduced yet.
+
+Packaged regression checks cover the saved orc and elf, three/four-column resizing, explicit/empty assignment counts, playback, nonmutation, existing save/reopen and undo. Visual acceptance is with the user.

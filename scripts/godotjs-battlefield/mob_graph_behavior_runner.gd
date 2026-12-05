@@ -14,6 +14,24 @@ func run():
   if not e.graph.has_node("group_6"):
    push_error("GRAPH_OPEN_FAILED "+e.status.text);get_node("/root/EvaluationShutdown").shutdown();return
   var original:Dictionary=e.document.duplicate(true);var fits:Dictionary=e.fits.duplicate(true);var actor_id:int=e.actor.get_instance_id();var b=e.behavior_tools
+  var animations=e.animation_tools
+  check(animations.weapon_ids.size()>=14,"weapon cards from original catalog")
+  check(animations.grid.columns==3,"three initial columns")
+  var animation_node:GraphNode=e.graph.get_node("group_2")
+  animation_node.resize_request.emit(Vector2(1500,760));await get_tree().process_frame
+  check(animations.grid.columns==4,"four columns when widened")
+  animation_node.resize_request.emit(Vector2(1120,700));await get_tree().process_frame
+  check(animations.grid.columns==3,"three columns when narrowed")
+  for key in animations.slots:
+   check(animations.slots[key].size()==e.document.assignments.get(key,[]).size(),"explicit assignments only: "+key)
+  if animations.slots.get("one-handed-swing",[]).size()>0:
+   animations.slots["one-handed-swing"][0].pressed.emit()
+   check(e.playing and not e.action.is_empty(),"assigned card starts playback")
+  check(same(original,e.document),"animation grid does not change saved assignments")
+  e.find_node("Animations");e.graph.zoom=0.4
+  e.graph.scroll_offset=animation_node.position_offset*e.graph.zoom-e.graph.size*0.5+animation_node.size*e.graph.zoom*0.5
+  await RenderingServer.frame_post_draw
+  get_viewport().get_texture().get_image().save_png("user://graph-animation-grid-"+mob+".png")
   e.reveal(["creature"]);await get_tree().process_frame
   check(e.graph.get_node("group_6").title=="AI Behavior","node renamed")
   check(e.graph.get_node("group_6").get_child(0) is ScrollContainer,"fields live in node")

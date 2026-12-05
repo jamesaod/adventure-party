@@ -61,6 +61,7 @@ var rules_tools:Node
 var behavior_tools:Node
 var live_preview:Node
 var height_ruler:Control
+var animation_tools:Node
 var characteristics_tools:Node
 var identity_tools:Node
 var inventory_tools:Node
@@ -124,6 +125,7 @@ func _ready():
  rules_tools=preload("res://mob_graph_rules.gd").new();rules_tools.editor=self;add_child(rules_tools)
  behavior_tools=preload("res://mob_graph_behavior.gd").new();behavior_tools.editor=self;add_child(behavior_tools)
  live_preview=preload("res://mob_graph_live_preview.gd").new();live_preview.editor=self;add_child(live_preview)
+ animation_tools=preload("res://mob_graph_animations.gd").new();animation_tools.editor=self;add_child(animation_tools)
  characteristics_tools=preload("res://mob_graph_characteristics.gd").new();characteristics_tools.editor=self;add_child(characteristics_tools)
  identity_tools=preload("res://mob_graph_identity.gd").new();identity_tools.editor=self;add_child(identity_tools)
  refresh_timer=Timer.new();refresh_timer.one_shot=true;refresh_timer.wait_time=.18;add_child(refresh_timer);refresh_timer.timeout.connect(render_graph)
@@ -305,12 +307,15 @@ func render_graph():
   if i==6:
    add_node(id,"AI Behavior","",{"behavior":true,"fields":fields},pos)
    behavior_tools.populate(graph.get_node(NodePath(id)))
+  elif i==2:
+   add_node(id,"Animations","",{"animations":true,"fields":fields},pos)
+   animation_tools.populate(graph.get_node(NodePath(id)))
   elif i==3:
    add_node(id,GROUPS[i][0],"",{"characteristics":true,"fields":fields},pos)
    characteristics_tools.populate(graph.get_node(NodePath(id)))
   else:add_node(id,GROUPS[i][0],str(fields.size())+" sections",{"fields":fields,"expandable":true},pos)
   graph.connect_node("mob",0,id,0)
-  if i not in [3,6] and expanded.has(id):
+  if i not in [2,3,6] and expanded.has(id):
    for j in fields.size():branch(fields[j],id,Vector2(700,i*500+j*160),0)
  add_node("encounter_data","Encounter Data","",{"behavior":true,"fields":[["creature","encounter"]]},Vector2(1850,1040))
  encounter_tools.populate(graph.get_node("encounter_data"));graph.connect_node("mob",0,"encounter_data",0)
@@ -389,7 +394,7 @@ func show_inspector(spec:Dictionary):
  editing_tools.fit_enabled=false
  if document.is_empty():label(inspector,"Node properties",20);return
  label(inspector,"Node properties",20)
- if spec.get("identity",false) or spec.get("characteristics",false) or spec.get("behavior",false):return
+ if spec.get("animations",false) or spec.get("identity",false) or spec.get("characteristics",false) or spec.get("behavior",false):return
  if inventory_tools.handles(spec):inventory_tools.show(spec);return
  if spec.has("clip"):
   var clip:Dictionary=document.clips[spec.clip];label(inspector,clip.name);label(inspector,"%.3f seconds"%float(clip.duration));button(inspector,"Play clip",func():play_clip(spec.clip));editing_tools.show_animation(spec.clip,[]);return
