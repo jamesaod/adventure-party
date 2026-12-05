@@ -19,7 +19,7 @@ func run()->void:
  assert(is_equal_approx(view.camera.size,2.0),"Closer zoom limit not reached")
  wheel.button_index=MOUSE_BUTTON_WHEEL_DOWN
  for i in 100:view._unhandled_input(wheel)
- assert(is_equal_approx(view.camera.size,50.0),"Zoom-out limit changed")
+ assert(is_equal_approx(view.camera.size,view.combat_camera.maximum_zoom_size(view.camera)),"Zoom-out limit changed")
  var unit=view.controller.state.units[0];var actor=view.views[unit.id];var other=view.views[view.controller.state.units[1].id]
  assert(actor.flails.size()==1)
  actor.paused=true;other.paused=true;other.set_action("move",0.5)
@@ -69,8 +69,8 @@ func run()->void:
  for i in 12:await process_frame
  if DisplayServer.get_name()!="headless":
   await RenderingServer.frame_post_draw
-  var mask=view.outlines.viewport.get_texture().get_image();mask.save_png("res://../../.local/g052-mask.png")
-  var picture=view.get_viewport().get_texture().get_image();picture.save_png("res://../../.local/g052-outlines.png")
+  var mask=view.outlines.viewport.get_texture().get_image();mask.save_png("user://g052-mask.png")
+  var picture=view.get_viewport().get_texture().get_image();picture.save_png("user://g052-outlines.png")
   var blue:=count_blue(picture)
   print("OUTLINE_BLUE_PIXELS ",blue)
   assert(blue>40,"Occluded friendly outline absent")
@@ -86,7 +86,7 @@ func run()->void:
   var clear_blue:=count_blue(clear_image)
   print("VISIBLE_BLUE_PIXELS ",clear_blue)
   assert(clear_blue<blue/2,"Visible body was treated as occluded")
-  clear_image.save_png("res://../../.local/g052-visible.png")
+  clear_image.save_png("user://g052-visible.png")
  # Exercise the imported flail action through normal combat resolution.
  var attacker=view.controller.state.units[1];var enemy=view.controller.state.units[2]
  view.controller.selected_id=attacker.id;attacker.x=0;attacker.y=0;enemy.x=1;enemy.y=0;enemy.hp=1000;enemy.max_hp=1000

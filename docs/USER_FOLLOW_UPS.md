@@ -5,8 +5,8 @@ Persistent notes requested by James. Add new requested follow-ups here; retain c
 ## Open
 
 - **Tree snow choice — 2026-12-04:** James accepted the DEV-JS-24.35 result and selected Fearing for current use. Keep Hinks/Museth available as a retained alternative, not deleted. Fearing is already the default (method 0).
-- [ ] **QA: blood lighting at night — 2026-12-04:** Blood splatter remains bright red at night. Make its appearance respond to environmental lighting, including nighttime conditions. Not yet implemented.
-- [ ] **QA: running through snow particles — 2026-12-04:** Add snow particle effects from actors running through snow, with appropriate environmental lighting. Preserve the existing displacement, tracks and snow-pushing behavior. Not yet implemented.
+- [x] **QA: blood lighting at night — 2026-12-04:** Blood splatter remains bright red at night. Make its appearance respond to environmental lighting, including nighttime conditions. Implemented in DEV-JS-24.36; see PARTICLE_LIGHTING_DEV_JS_24_36.md.
+- [x] **QA: running through snow particles — 2026-12-04:** Add snow particle effects from actors running through snow, with appropriate environmental lighting. Preserve the existing displacement, tracks and snow-pushing behavior. Implemented in DEV-JS-24.36; see PARTICLE_LIGHTING_DEV_JS_24_36.md.
 
 - [ ] **Low-poly weapon replacement: confirmed rules** (2026-11-08): Apply these user-supplied rules during the selected-model migration. Two-Handed Falchion uses the existing Two-Handed Sword stats and two-hand requirement, with a distinct name/model. Staff uses Quarterstaff stats. Great Mace replaces the provisional Two-Handed Mace: 20 gp, 20 lb, size M, bludgeoning, speed 10, damage S/M 1d8+1 and L 2d4. Two-Handed Battle Axe: 10 gp, 10 lb, size M, slashing, speed 9, damage S/M 1d10 and L 2d8. Maul replaces the provisional Two-Handed Hammer: 5 gp, 10 lb, size L, bludgeoning, speed 9, damage S/M 2d4 and L 1d10. All three require two hands. These explicit values supersede the earlier closest-existing-stats fallback. This note records requirements; it does not mean the catalog migration is complete.
 

@@ -16,6 +16,7 @@ var ready_for_test := false
 var corpse_reservations: Dictionary={}
 var corpse_random:=RandomNumberGenerator.new()
 var blood:Node2D
+var snow_kickup:Node3D
 var outlines:Node3D
 var controller=Session.new()
 var camera: Camera3D
@@ -127,6 +128,7 @@ func prepare(snapshot: Dictionary,catalog: Dictionary) -> void:
 			if not is_inside_tree() or is_queued_for_deletion(): return
 	outlines=preload("res://unit_outlines.gd").new();add_child(outlines);outlines.prepare(self)
 	blood=preload("res://combat_blood.gd").new();add_child(blood);blood.view=self
+	snow_kickup=preload("res://snow_kickup.gd").new();add_child(snow_kickup)
 	ai.view=self
 	ai.enabled=ai_enabled
 	add_child(ai)
@@ -497,6 +499,11 @@ func on_foot_plant(id:String,point:Vector3) -> void:
 	var water:float=field.sample(point.x,point.z).y
 	var wear:float=field.wear_at(point.x,point.z)
 	var surface:=preload("res://combat_audio.gd").footstep_surface("grass",wear,0.0,water)
+	if is_instance_valid(snow_kickup) and outdoor_view.snow_system.ready_field:
+		var previous:Vector3=foot_state.get(id,{}).get("position",views[id].position)
+		var direction:Vector3=views[id].position-previous
+		if direction.length_squared()<.0001:direction=-views[id].global_basis.z
+		snow_kickup.emit_step(point,direction)
 	foot_sequence+=1
 	combat_event.emit("footstep",id+":"+str(foot_sequence),{"surface":surface,"position":point})
 	foot_state[id]={"last":Time.get_ticks_msec()/1000.0,"position":views[id].position,"distance":0.0}

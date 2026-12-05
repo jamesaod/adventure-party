@@ -4,7 +4,13 @@ extends Node2D
 var view:Node3D
 var bursts:Array=[]
 var rng:=RandomNumberGenerator.new()
-func _ready()->void:rng.randomize();set_process(false)
+var particles:MultiMeshInstance3D
+func _ready()->void:
+ rng.randomize();set_process(false)
+ particles=MultiMeshInstance3D.new();var mm:=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.use_custom_data=true
+ mm.mesh=QuadMesh.new();mm.instance_count=768;mm.visible_instance_count=0;particles.multimesh=mm
+ var material:=ShaderMaterial.new();material.shader=load("res://combat_particle.gdshader");particles.material_override=material
+ particles.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;particles.extra_cull_margin=1.;add_child(particles)
 # Keep the emitter on the posed body, including death animation and settling.
 func anchor_position(burst:Dictionary)->Vector3:
  var actor=burst.actor.get_ref()
@@ -50,9 +56,13 @@ func emit_burst(actor:Node3D,death:bool,hit:Dictionary={},direction:Vector3=Vect
 func _process(delta:float)->void:
  for burst in bursts:burst.age+=delta
  bursts=bursts.filter(func(b):return b.drops.any(func(d):return b.age<d.delay+d.duration))
- queue_redraw();set_process(not bursts.is_empty())
-func _draw()->void:
+ sync_particles();set_process(not bursts.is_empty())
+func sync_particles()->void:
+ if not is_instance_valid(particles):return
+ particles.multimesh.visible_instance_count=0
  if not is_instance_valid(view) or not is_instance_valid(view.camera):return
+ var count:=0
+ var pixel:float=view.camera.size/maxf(1.,view.camera.get_viewport().get_visible_rect().size.y)
  for burst in bursts:
   var actor=burst.actor.get_ref()
   if not is_instance_valid(actor) or not actor.is_visible_in_tree():continue
@@ -63,7 +73,8 @@ func _draw()->void:
    if drop.cone:p.y-=0.7*age*age
    else:p.y+=maxf(0,12+drop.up*age-60*age*age)*1.5/64
    if view.camera.is_position_behind(p):continue
-   var screen:Vector2=view.camera.unproject_position(p)
-   draw_set_transform(screen,0,Vector2(1,1.45))
-   draw_circle(Vector2.ZERO,drop.size,Color(0.455,0.094,0.106,0.9),true,-1,true)
- draw_set_transform(Vector2.ZERO)
+   var size:float=drop.size*pixel*2.
+   particles.multimesh.set_instance_transform(count,Transform3D(Basis.from_scale(Vector3(size,size*1.45,size)),p))
+   particles.multimesh.set_instance_custom_data(count,Color(p.x,p.z,.9,0.))
+   count+=1
+ particles.multimesh.visible_instance_count=count
