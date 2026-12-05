@@ -963,3 +963,5 @@ and correct tactical endpoints; track capture inspected. Packaged no-baseline-
 flag test explicitly asserts baseline owner, WorldSnowGauge and +3-inch world
 level; two scene transitions passed, worker count returned to zero. Export clean.
 User verification and repo push remain pending.
+
+User accepted DEV-JS-24.32 on December 4 and explicitly designated it the main candidate. Candidate integration includes the exact 653-file pending set verified by SHA256 against the archived checkpoint. No baseline files were deleted. The native candidate is the primary development build; the browser site remains a preserved migration reference.
