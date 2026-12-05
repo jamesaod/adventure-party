@@ -54,6 +54,7 @@ var library:Dictionary={}
 var source_rows:Array=[]
 var editing_tools:Node
 var camera_focus:Variant=null
+var characteristics_tools:Node
 var identity_tools:Node
 var inventory_tools:Node
 
@@ -108,6 +109,7 @@ func _ready():
  var scroll:=ScrollContainer.new();scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;dock.add_child(scroll)
  inspector=VBoxContainer.new();inspector.size_flags_horizontal=Control.SIZE_EXPAND_FILL;scroll.add_child(inspector)
  status=Label.new();status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;root.add_child(status)
+ characteristics_tools=preload("res://mob_graph_characteristics.gd").new();characteristics_tools.editor=self;add_child(characteristics_tools)
  identity_tools=preload("res://mob_graph_identity.gd").new();identity_tools.editor=self;add_child(identity_tools)
  refresh_timer=Timer.new();refresh_timer.one_shot=true;refresh_timer.wait_time=.18;add_child(refresh_timer);refresh_timer.timeout.connect(render_graph)
  var stored=JSON.parse_string(FileAccess.get_file_as_string(layout_path)) if FileAccess.file_exists(layout_path) else null
@@ -181,6 +183,7 @@ func request(operation:Dictionary)->Dictionary:
  if not response.get("ok",false):status.text=str(response.get("error","Operation failed"));return {}
  return response.result
 func set_fields_editable(enabled:bool):
+ if is_instance_valid(characteristics_tools):characteristics_tools.set_editable(enabled)
  if is_instance_valid(identity_tools):identity_tools.set_editable(enabled)
  if is_instance_valid(timeline):timeline.locked=not enabled;timeline.refresh()
  for control in controls.values():
@@ -249,7 +252,7 @@ func add_node(id:String,title:String,description:String,spec:Dictionary,position
  graph.add_child(n);nodes[id]=spec
  n.dragged.connect(func(_a,_b):store_positions.call_deferred())
  if spec.get("expandable",false):button(n,"Collapse" if expanded.has(id) else "Expand",func():toggle_node(id))
- if not spec.get("identity",false):button(n,"Properties",func():select_node(id))
+ if not spec.get("identity",false) and not spec.get("characteristics",false):button(n,"Properties",func():select_node(id))
 func toggle_node(id:String):
  store_positions()
  if expanded.has(id):expanded.erase(id)
@@ -275,10 +278,13 @@ func render_graph():
    covered.append(field)
    if document.has(field):fields.append([field])
   if i<2:continue
-  var id:="group_"+str(i);var pos:=Vector2(350+(i%3)*360,(i/3)*240)
-  add_node(id,GROUPS[i][0],str(fields.size())+" sections",{"fields":fields,"expandable":true},pos)
+  var id:="group_"+str(i);var pos:=Vector2(350+(i%3)*500,(i/3)*520)
+  if i==3:
+   add_node(id,GROUPS[i][0],"",{"characteristics":true,"fields":fields},pos)
+   characteristics_tools.populate(graph.get_node(NodePath(id)))
+  else:add_node(id,GROUPS[i][0],str(fields.size())+" sections",{"fields":fields,"expandable":true},pos)
   graph.connect_node("mob",0,id,0)
-  if expanded.has(id):
+  if i!=3 and expanded.has(id):
    for j in fields.size():branch(fields[j],id,Vector2(700,i*500+j*160),0)
  var extras:Array=[]
  for key in document:
@@ -355,7 +361,7 @@ func show_inspector(spec:Dictionary):
  editing_tools.fit_enabled=false
  if document.is_empty():label(inspector,"Node properties",20);return
  label(inspector,"Node properties",20)
- if spec.get("identity",false):return
+ if spec.get("identity",false) or spec.get("characteristics",false):return
  if inventory_tools.handles(spec):inventory_tools.show(spec);return
  if spec.has("clip"):
   var clip:Dictionary=document.clips[spec.clip];label(inspector,clip.name);label(inspector,"%.3f seconds"%float(clip.duration));button(inspector,"Play clip",func():play_clip(spec.clip));editing_tools.show_animation(spec.clip,[]);return
@@ -456,6 +462,7 @@ func add_record(kind:int):
  if document.is_empty() or client.busy:return
  if kind==0:inventory_tools.show({"path":["inventoryItems"]});return
  if kind==1:inventory_tools.add_loadout();return
+ if kind==2:characteristics_tools.add_class("fighter");find_node("Characteristics");return
  var path:Array;var entry:Dictionary
  match kind:
   0:path=["inventoryItems"];entry={"id":catalogs.items[0].id,"quantity":1,"location":"inventory"}
@@ -472,6 +479,8 @@ func add_record(kind:int):
    return
  var rows:Array=clone(value_at(path));rows.append(entry);epoch+=1;edit_value(path,rows);reveal(path+[rows.size()-1])
 func reveal(path:Array):
+ if path[0] in ["stats","classes"]:
+  render_graph();select_node("group_3");find_node("Characteristics");return
  for i in GROUPS.size():
   if path[0] in GROUPS[i][1]:expanded["group_"+str(i)]=true
  for length in range(1,path.size()):expanded[node_id(path.slice(0,length))]=true

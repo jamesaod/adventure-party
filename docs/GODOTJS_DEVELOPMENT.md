@@ -1073,3 +1073,7 @@ DEV-JS-24.51 (2026-12-05): compact Identity and Model & appearance controls
 consolidated in the root; internal step/module-order fields hidden. Root and model
 replacement tests passed in the packaged executable. Review via
 C:/Users/james/Tools/GodotJS-development/dist-24.51/Launch MOB Graph Editor.cmd.
+
+DEV-JS-24.52 (2026-12-05): Characteristics & classes edits directly in the
+compact node. Packaged orc/elf editing and save/reopen tests passed. Review via
+C:/Users/james/Tools/GodotJS-development/dist-24.52/Launch MOB Graph Editor.cmd.

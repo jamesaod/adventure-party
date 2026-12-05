@@ -1,0 +1,77 @@
+extends Node
+# Inline statistics and authored class rows. Values stay in the original draft paths.
+var editor:Control
+var fields:Dictionary={}
+var classes_box:VBoxContainer
+var class_choice:OptionButton
+const NUMBERS=[["hp","HP",1,1000000],["ac","AC",-100,100],["thaco","THAC0",-100,100],["move","Move",0,1000],["morale","Morale",2,20],["xp","XP",0,1000000000],["str","Strength",0,100],["dex","Dexterity",0,100],["con","Constitution",0,100],["int","Intelligence",0,100],["wis","Wisdom",0,100],["cha","Charisma",0,100]]
+func populate(card:GraphNode):
+ fields.clear()
+ for child in card.get_children():card.remove_child(child);child.queue_free()
+ card.custom_minimum_size.x=440
+ var panel:=StyleBoxFlat.new();panel.bg_color=Color("10283f");panel.border_color=Color("796e52");panel.set_border_width_all(1);panel.set_corner_radius_all(4);panel.content_margin_left=10;panel.content_margin_right=10;panel.content_margin_top=6;panel.content_margin_bottom=8
+ card.add_theme_stylebox_override("panel",panel);card.add_theme_stylebox_override("panel_selected",panel)
+ var body:=VBoxContainer.new();body.add_theme_constant_override("separation",4);card.add_child(body)
+ var species_row:=HBoxContainer.new();body.add_child(species_row);caption(species_row,"Species")
+ var species:=LineEdit.new();species.text=str(editor.document.stats.get("species",""));species.size_flags_horizontal=Control.SIZE_EXPAND_FILL;species_row.add_child(species);fields.species=species
+ species.text_changed.connect(func(v):edit("species",v));species.focus_entered.connect(func():editor.epoch+=1)
+ var numbers:=GridContainer.new();numbers.columns=4;numbers.add_theme_constant_override("h_separation",8);numbers.add_theme_constant_override("v_separation",3);body.add_child(numbers)
+ for item in NUMBERS:
+  caption(numbers,item[1]);var spin:=SpinBox.new();spin.min_value=item[2];spin.max_value=item[3];spin.allow_greater=true;spin.allow_lesser=true;spin.step=1;spin.value=float(editor.document.stats.get(item[0],0));spin.size_flags_horizontal=Control.SIZE_EXPAND_FILL;spin.custom_minimum_size.x=85;numbers.add_child(spin);fields[item[0]]=spin
+  spin.get_line_edit().focus_entered.connect(func():editor.epoch+=1)
+  spin.value_changed.connect(func(v):
+   if item[0]=="morale":editor.identity_tools.race_edit("morale",clampi(int(v),2,20));sync_identity()
+   else:edit(item[0],v))
+ for item in [["abilities","Abilities"],["notes","Notes"]]:
+  var line:=HBoxContainer.new();body.add_child(line);caption(line,item[1])
+  var text:=TextEdit.new();text.text=str(editor.document.stats.get(item[0],""));text.custom_minimum_size=Vector2(280,52);text.size_flags_horizontal=Control.SIZE_EXPAND_FILL;text.wrap_mode=TextEdit.LINE_WRAPPING_BOUNDARY;line.add_child(text);fields[item[0]]=text
+  text.focus_entered.connect(func():editor.epoch+=1);text.text_changed.connect(func():edit(item[0],text.text))
+ var class_bar:=HBoxContainer.new();body.add_child(class_bar);caption(class_bar,"Classes")
+ class_choice=OptionButton.new();class_choice.size_flags_horizontal=Control.SIZE_EXPAND_FILL;class_bar.add_child(class_choice);fields.class_choice=class_choice
+ for id in editor.catalogs.classes:class_choice.add_item(str(id).capitalize());class_choice.set_item_metadata(class_choice.item_count-1,id)
+ var add:=Button.new();add.text="Add";class_bar.add_child(add);fields.add_class=add;add.pressed.connect(func():add_class(str(class_choice.get_item_metadata(class_choice.selected))))
+ classes_box=VBoxContainer.new();classes_box.add_theme_constant_override("separation",3);body.add_child(classes_box);render_classes()
+ card.set_slot(0,true,0,Color("d7b66b"),true,0,Color("72c9e8"));set_editable(not editor.client.busy)
+func caption(parent:Node,title:String):
+ var text:=Label.new();text.text=title+":";parent.add_child(text)
+func edit(key:String,value):
+ editor.edit_value(["stats",key],value);editor.refresh_timer.stop()
+func sync_identity():
+ if fields.is_empty() or not is_instance_valid(fields.get("morale")):return
+ fields.morale.set_value_no_signal(editor.document.stats.morale)
+ if fields.species.text!=str(editor.document.stats.species):fields.species.text=str(editor.document.stats.species)
+ set_editable(not editor.client.busy)
+func render_classes():
+ editor.clear(classes_box)
+ for key in fields.keys():
+  if str(key).begins_with("class_") and key!="class_choice":fields.erase(key)
+ var rows:Array=editor.document.get("classes",[])
+ if rows.is_empty():
+  var empty:=Label.new();empty.text="None";classes_box.add_child(empty)
+ for i in rows.size():
+  var line:=HBoxContainer.new();classes_box.add_child(line)
+  var name:=Label.new();name.text=str(rows[i].id).capitalize();name.size_flags_horizontal=Control.SIZE_EXPAND_FILL;line.add_child(name)
+  caption(line,"Level");var spin:=SpinBox.new();spin.min_value=1;spin.max_value=40;spin.step=1;spin.value=rows[i].level;line.add_child(spin);fields["class_level_"+str(i)]=spin
+  spin.get_line_edit().focus_entered.connect(func():editor.epoch+=1)
+  spin.value_changed.connect(func(v):editor.edit_value(["classes",i,"level"],int(v));editor.refresh_timer.stop())
+  var remove:=Button.new();remove.text="Remove…";line.add_child(remove);fields["class_remove_"+str(i)]=remove;remove.pressed.connect(func():confirm_remove(i))
+ set_editable(not editor.client.busy)
+func add_class(id:String):
+ if editor.client.busy:return
+ var rows:Array=editor.document.get("classes",[]).duplicate(true)
+ for entry in rows:
+  if entry.id==id:editor.status.text="That class is already assigned.";return
+ rows.append({"id":id,"level":1});editor.epoch+=1;editor.edit_value(["classes"],rows);editor.refresh_timer.stop();render_classes()
+func confirm_remove(index:int):
+ if editor.client.busy:return
+ var dialog:=ConfirmationDialog.new();dialog.dialog_text="Remove "+str(editor.document.classes[index].id).capitalize()+"?";add_child(dialog)
+ dialog.confirmed.connect(func():remove_class(index);dialog.queue_free());dialog.canceled.connect(dialog.queue_free);dialog.popup_centered()
+func remove_class(index:int):
+ if editor.client.busy:return
+ var rows:Array=editor.document.classes.duplicate(true);rows.remove_at(index);editor.epoch+=1;editor.edit_value(["classes"],rows);editor.refresh_timer.stop();render_classes()
+func set_editable(enabled:bool):
+ for c in fields.values():
+  if not is_instance_valid(c):continue
+  if c is BaseButton:c.disabled=not enabled
+  elif c is LineEdit or c is SpinBox or c is TextEdit:c.editable=enabled
+ if fields.has("species") and is_instance_valid(fields.species):fields.species.editable=enabled and editor.document.get("raceId","unspecified")=="unspecified"

@@ -575,3 +575,34 @@ undo/redo, height/appearance, hidden metadata, drag/position, save/reopen,
 replacement cancellation and actual cross-model preview rebuild for orc and elf.
 Logs: .local/graph-root-package.log/.err. Screenshot inspected. Visual acceptance
 remains with the user; no remote publication.
+
+
+## DEV-JS-24.52 — inline Characteristics & classes (2026-12-05)
+
+Characteristics & classes now contains its editable data directly: species,
+HP, AC, THAC0, movement, morale, XP, six ability scores, abilities, notes and
+class rows with levels. Compact paired numeric rows reduce height. Expand and
+Properties are removed for this node; stats/classes navigation focuses the card.
+Class selection uses original WORKSHOP_CLASSES, duplicate rejection and 1–40
+level limits. Removal requires confirmation and is undoable. Existing saved
+fields and class entries remain on their original paths. Race-derived species
+is read-only for a specified race, matching the original Workshop. Editing morale
+sets the original override and synchronizes the root; race edits refresh displayed
+species/morale. Other combat/AI/HP-generation mechanisms are not changed.
+
+Typing and numeric edits do not rebuild the graph or steal focus. Class changes
+rebuild only the class rows. Busy controls lock, and undo/redo refreshes both root
+and characteristics. Saved node positions remain; fresh layouts allow more space.
+
+Validation: source and packaged --mob-graph-characteristics-test PASS for isolated
+orc-warrior and wood-elf-archer fixtures. Tests cover displayed saved numbers, real
+keyboard notes input across debounce, abilities, class add/duplicate rejection,
+levels, removal undo/redo, root synchronization, busy locks, complete undo and
+full-document/fitting save/reopen with hidden metadata retained. Packaged exit 0,
+empty stderr. Existing graph regression PASS (animation assignment/library,
+canvas interaction, persistence/ZIP, transitions); export passed without errors.
+Screenshot reviewed at normal graph zoom. User visual acceptance pending.
+Logs: .local/graph-characteristics-source.log, .local/graph-characteristics-package.log/.err,
+.local/graph-regression-24-52.log, .local/package-24-52.log.
+Review: C:/Users/james/Tools/GodotJS-development/dist-24.52/Launch MOB Graph Editor.cmd.
+Earlier packages and unrelated movement-lab work preserved; no remote publication.

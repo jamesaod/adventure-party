@@ -55,6 +55,7 @@ func race_edit(kind:String,value):
  fields.moraleOverride.set_pressed_no_signal(result.moraleOverride!=null)
  fields.morale.set_value_no_signal(result.morale)
  set_editable(true)
+ editor.characteristics_tools.sync_identity()
 func set_editable(enabled:bool):
  for field in fields.values():
   if not is_instance_valid(field):continue

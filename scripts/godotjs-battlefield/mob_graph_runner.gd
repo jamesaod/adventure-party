@@ -21,7 +21,7 @@ func run():
   editor.reveal(["stats"])
   var key:String=JSON.stringify(["stats","str"])
   var old:float=editor.document.stats.str
-  editor.controls[key].value=old+1
+  editor.characteristics_tools.fields.str.value=old+1
   check(editor.document.stats.str==old+1,"dedicated inspector edit")
   editor.undo_edit(false);check(editor.document.stats.str==old,"undo property")
   editor.undo_edit(true);check(editor.document.stats.str==old+1,"redo property")
