@@ -54,6 +54,7 @@ var library:Dictionary={}
 var source_rows:Array=[]
 var editing_tools:Node
 var camera_focus:Variant=null
+var inventory_tools:Node
 
 func _ready():
  set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -87,7 +88,7 @@ func _ready():
  button(bar,"Add clip / model",add_source)
  button(bar,"Animation sequence",func():editing_tools.show_sequence())
  var split:=HSplitContainer.new();split.size_flags_vertical=Control.SIZE_EXPAND_FILL;split.split_offset=900;root.add_child(split)
- graph=GraphEdit.new();graph.size_flags_horizontal=Control.SIZE_EXPAND_FILL;graph.size_flags_vertical=Control.SIZE_EXPAND_FILL;graph.custom_minimum_size=Vector2(450,400);graph.minimap_enabled=true;split.add_child(graph)
+ graph=GraphEdit.new();graph.zoom_min=.05;graph.size_flags_horizontal=Control.SIZE_EXPAND_FILL;graph.size_flags_vertical=Control.SIZE_EXPAND_FILL;graph.custom_minimum_size=Vector2(450,400);graph.minimap_enabled=true;split.add_child(graph)
  graph.node_selected.connect(func(node):select_node(node.name));graph.connection_request.connect(connect_nodes)
  var dock:=VSplitContainer.new();dock.custom_minimum_size.x=340;dock.split_offset=280;split.add_child(dock)
  button(bar,"Inspector",func():dock.visible=not dock.visible)
@@ -101,6 +102,7 @@ func _ready():
  camera=Camera3D.new();camera.projection=Camera3D.PROJECTION_ORTHOGONAL;world.add_child(camera);update_camera();frame.gui_input.connect(preview_input)
  timeline=preload("res://workshop_timeline.gd").new();preview_box.add_child(timeline);timeline.value_changed.connect(func(v):clock=v)
  editing_tools=preload("res://mob_graph_tools.gd").new();editing_tools.editor=self;add_child(editing_tools)
+ inventory_tools=preload("res://mob_graph_inventory.gd").new();inventory_tools.editor=self;add_child(inventory_tools)
  timeline.model_edited.connect(editing_tools.timeline_edited);timeline.interaction_started.connect(func():playing=false)
  var scroll:=ScrollContainer.new();scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;dock.add_child(scroll)
  inspector=VBoxContainer.new();inspector.size_flags_horizontal=Control.SIZE_EXPAND_FILL;scroll.add_child(inspector)
@@ -168,7 +170,7 @@ func set_fields_editable(enabled:bool):
  for control in controls.values():
   if not is_instance_valid(control):continue
   if control is BaseButton:control.disabled=not enabled
-  elif control is LineEdit or control is SpinBox:control.editable=enabled
+  elif control is LineEdit or control is SpinBox or control is TextEdit:control.editable=enabled
 func payload(op:String)->Dictionary:return {"op":op,"id":mob_id,"revision":revision,"draft":document,"fits":fits}
 func accept(result:Dictionary):
  if not result.has("pack"):return
@@ -281,7 +283,8 @@ func branch(path:Array,parent:String,position:Vector2,depth:int):
  if depth>6:return
  var value=value_at(path);var id:=node_id(path);var can_expand:bool=value is Dictionary or value is Array
  var input:=1 if path[0]=="assignments" and path.size()>=2 else 0
- add_node(id,str(path[-1]).capitalize(),summary(value),{"path":path,"expandable":can_expand and path[0] not in ["clips","flailPhysics","model"]},position,input,0)
+ var title:String=inventory_tools.node_title(path,value)
+ add_node(id,title,summary(value),{"path":path,"expandable":can_expand and path[0] not in ["clips","flailPhysics","model"]},position,input,0)
  # Structural membership is a second input for animation consumers.
  var port:=0
  if input==1:graph.get_node(NodePath(id)).set_slot(1,true,0,Color("d7b66b"),false,0,Color.WHITE);port=1
@@ -334,6 +337,7 @@ func show_inspector(spec:Dictionary):
  editing_tools.fit_enabled=false
  if document.is_empty():label(inspector,"Node properties",20);return
  label(inspector,"Node properties",20)
+ if inventory_tools.handles(spec):inventory_tools.show(spec);return
  if spec.has("clip"):
   var clip:Dictionary=document.clips[spec.clip];label(inspector,clip.name);label(inspector,"%.3f seconds"%float(clip.duration));button(inspector,"Play clip",func():play_clip(spec.clip));editing_tools.show_animation(spec.clip,[]);return
  if spec.has("fields"):
@@ -431,6 +435,8 @@ func field_control(path:Array,value):
 
 func add_record(kind:int):
  if document.is_empty() or client.busy:return
+ if kind==0:inventory_tools.show({"path":["inventoryItems"]});return
+ if kind==1:inventory_tools.add_loadout();return
  var path:Array;var entry:Dictionary
  match kind:
   0:path=["inventoryItems"];entry={"id":catalogs.items[0].id,"quantity":1,"location":"inventory"}

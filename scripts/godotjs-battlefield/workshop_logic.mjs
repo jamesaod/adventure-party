@@ -1,4 +1,5 @@
 import './workshop_plain_data.mjs';
+import {loadoutItems,normalizeWeaponLoadouts,sampleWeaponLoadout} from '../../js/workshop-weapon-loadouts.mjs';
 import {quiverArrowOffset} from '../../js/quiver-arrow-settings.mjs';
 import {bowArrowStateAt} from '../../js/equipment-visual-states.mjs';
 import {applyTailoredAnimationLabels} from '../../js/tailored-animation-labels.mjs';
@@ -12,6 +13,16 @@ import {filterAnimationClips,animationCategory,animationAttackType,animationSex,
 // The original pure browser functions run inside embedded V8. No UI/DOM recreation.
 export function evaluate(q){
  const model=q.model;
+ if(q.op==='loadout-catalog')return loadoutItems().map(({id,name})=>({id,name}));
+ if(q.op==='loadout-status'){
+  const result={total:(q.draft.weaponLoadouts?.options||[]).reduce((n,r)=>n+Number(r.weight||0),0),errors:[],warnings:[]};
+  try{normalizeWeaponLoadouts(q.draft.weaponLoadouts,{complete:true});}catch(e){result.errors.push(e.message);}
+  const issues=creatureIssues(q.draft);result.errors.push(...issues.errors);result.warnings.push(...issues.warnings);
+  return result;
+ }
+ if(q.op==='loadout-sample'){
+  try{return {ok:true,sample:sampleWeaponLoadout(q.draft)}}catch(e){return {ok:false,error:e.message}}
+ }
  if(q.op==='quiver-offsets')return Array.from({length:q.count},(_,i)=>quiverArrowOffset(i+1,q.spacing));
  if(q.op==='bow-state')return bowArrowStateAt(q.assignment,q.time);
  if(q.op==='hp')return {modes:HIT_POINT_MODES,parts:diceParts(q.draft.creature.combat.hitDice),summary:hitPointSummary(q.draft.stats,q.draft.creature.combat)};

@@ -1053,3 +1053,12 @@ and composer. Source connections remain visible on the graph. See
 NATIVE_MOB_WORKSHOP.md for controls, scope and isolated regression entry points.
 Review package: C:/Users/james/Tools/GodotJS-development/dist-24.48/AdventureParty.exe.
 No combat, snow, movement or original Workshop UI changes; no remote publication.
+
+## DEV-JS-24.49 — standalone inventory and loadouts
+
+Adds dedicated graph inspectors for always-carried inventory, armor/ammunition,
+notes, optional weighted loadouts, original hand validation and non-mutating
+sample rolls. Browser loadout functions run in embedded V8. See
+NATIVE_MOB_WORKSHOP.md for scope and isolated orc/elf regression checks.
+Review executable: C:/Users/james/Tools/GodotJS-development/dist-24.49/AdventureParty.exe.
+Original Workshop and accepted battlefield systems remain unchanged.

@@ -456,3 +456,56 @@ fullscreen scale; Kevin incremental import was 997 ms. Logs:
 .local/package-24-48-final.log. Original bow-animation-sequence,
 animation-timeline and native-workshop-fits JS regressions passed. Toolchain
 verification passed. User visual acceptance remains pending.
+
+## DEV-JS-24.49 — standalone inventory and loadouts
+
+The Inventory & loadouts graph group now opens dedicated inspectors implemented
+in mob_graph_inventory.gd. Always-carried items and optional loadout items remain
+separate nodes with descriptive names, quantities and probability labels. The
+existing graph palette opens the catalog inventory picker or adds a loadout.
+
+Inventory additions use the original add_inventory behavior: merge by catalog ID,
+preserve the existing starting location and other fields, cap quantities at 9999,
+and put newly added items on the back. Starting hand locations use the existing
+embedded inventory-location rule, including two-handed occupancy. Item edits,
+confirmed deletion and loadout edits use graph undo/redo. Armor, ammunition,
+ammunition quantity and multiline inventory notes are available in the inventory
+inspector. Opening inspectors does not initialize or rewrite saved tables.
+
+Optional loadout items come from the original loadoutItems catalog selector.
+Names, percentage weights, quantities and locations retain the original schema.
+Disabling a table retains its options. The inspector uses the original
+normalizeWeaponLoadouts and creatureIssues functions for totals and combined
+always-carried/optional hand-conflict feedback. Optional conflicts remain editable
+and visibly invalid, as in the original Workshop. No automatic normalization or
+silent changes to probabilities are performed. Roll sample loadout invokes the
+original sampleWeaponLoadout inside embedded V8 without saving, mutating the draft
+or rebuilding the preview actor. Incomplete enabled tables cannot be sampled.
+The original service still validates saves and combat activation.
+
+Source test: mob_graph_inventory_test.gd; packaged flag:
+--mob-graph-inventory-test. Isolated copies of orc-warrior and wood-elf-archer cover
+non-mutating inspection, original quantity merging/overflow, two-handed conflicts,
+probability feedback, disabled table preservation, fixed inventory sampling,
+optional combined conflicts, confirmed deletion/undo, full-document save/reopen,
+fit preservation and ZIP roundtrips. Original test-workshop-weapon-loadouts.mjs
+passed, including distribution boundaries and battlefield consumers.
+
+Review package: C:/Users/james/Tools/GodotJS-development/dist-24.49/AdventureParty.exe.
+Its Launch MOB Graph Editor.cmd opens the standalone editor directly. Existing
+Workshop UI, combat, movement, snow, original assets and older packages remain
+unchanged. User visual acceptance remains pending; no remote publication.
+
+Final DEV-JS-24.49 validation (2026-12-05): packaged inventory and existing graph
+regressions both passed with exit 0 and empty stderr. Both orc/elf inventory
+fixtures preserved full-document save/reopen, fits and ZIP data. Disabled tables
+retained authored options and produced fixed inventory samples. Original weighted
+loadout/combat-consumer tests and pinned toolchain verification passed. Fullscreen
+2x input, node movement/pan/zoom, undo/redo, animation wiring, incremental Kevin
+loading (994 ms), ZIP/model preservation and repeated title/editor transitions
+passed. Final logs: .local/graph-inventory-package-final.log/.err,
+.local/graph-regression-24-49-final.log/.err, .local/package-24-49-final.log.
+Screenshots reviewed: user://graph-inventory-orc-warrior.png and
+user://graph-inventory-wood-elf-archer.png. Fit canvas can now zoom out to include
+expanded inventory/loadout branches; unrelated behavior advice is omitted from
+the inventory feedback. User visual acceptance remains pending.
