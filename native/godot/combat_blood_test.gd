@@ -1,6 +1,7 @@
 extends SceneTree
 class Actor extends Node3D:
  var skeleton:Skeleton3D
+ var snow_body_shapes:Dictionary={}
 class Field extends Node3D:
  var controller={"field":{"radius":100,"blocked":{}}}
  var camera:Camera3D
@@ -35,6 +36,11 @@ func run():
  actor.position.x+=1.;falling.age=falling.drops[1].delay;blood.release_drops(falling)
  assert(falling.drops[0].released==first)
  assert(falling.drops[1].released.distance_to(blood.anchor_position(falling))<.0001,"Delayed emission missed moving wound")
+ actor.snow_body_shapes={0:{"lo":Vector3(-.2,-.2,-.2),"hi":Vector3(.2,.2,.2)}}
+ var center:Vector3=(actor.skeleton.global_transform*actor.skeleton.get_bone_global_pose(0)).origin
+ assert(blood.surface_origin(actor,center,Vector3.RIGHT).distance_to(center+Vector3.RIGHT*.22)<.0001,"Spray starts inside the body")
+ var outside:Vector3=center+Vector3.UP
+ assert(blood.surface_origin(actor,outside,Vector3.RIGHT)==outside,"Unrelated body box moved the wound")
  actor.hide();var count=blood.bursts.size();blood.emit_burst(actor,false)
  assert(blood.bursts.size()==count)
  actor.show();blood._process(10);assert(blood.bursts.is_empty())
