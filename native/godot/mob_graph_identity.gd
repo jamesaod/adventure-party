@@ -23,6 +23,10 @@ func populate(card:GraphNode):
  var spin:=SpinBox.new();spin.min_value=2;spin.max_value=20;spin.step=1;spin.value=float(editor.document.stats.morale);spin.size_flags_horizontal=Control.SIZE_EXPAND_FILL;morale_row.add_child(spin);fields.morale=spin
  override_box.toggled.connect(func(v):race_edit("morale",int(spin.value) if v else null))
  spin.value_changed.connect(func(v):race_edit("morale",int(v)))
+ var body_rows:=VBoxContainer.new();card.add_child(body_rows)
+ editor.body_fields.fields.clear();editor.body_fields.content=body_rows
+ for key in ["size","footprint"]:
+  if editor.document.creature.body.has(key):editor.body_fields.field(["creature","body",key],editor.document.creature.body[key])
  model_fields()
  card.set_slot(0,false,0,Color("d7b66b"),true,0,Color("72c9e8"))
  set_editable(not editor.client.busy)

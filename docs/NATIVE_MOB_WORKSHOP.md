@@ -674,3 +674,6 @@ Packaged 24.54 verification: GRAPH_BEHAVIOR_RESULT PASS and MOB_GRAPH_PASS; both
 
 DEV-JS-24.55: AI Behavior supports bottom-right corner resizing. Its inline scroll area expands with the card; the chosen size survives node rebuilds during the editor session. Data organization is unchanged pending user markup. Separate package: C:/Users/james/Tools/GodotJS-development/dist-24.55. Previous builds preserved.
 Packaged resize/edit/save tests passed for orc and elf: GRAPH_BEHAVIOR_RESULT PASS, exit 0, empty stderr. Resize signal grows both dimensions and the inline viewport; user corner-drag visual acceptance pending.
+
+DEV-JS-24.56: User-directed node organization. Encounter and lore fields now live in a standalone editable, resizable Encounter Data node. Size and Occupied hexes move into the root; Combat & defenses moves into Characteristics & classes. Subtype and fly/swim/climb/burrow/maneuverability controls are hidden. Original creature paths and all saved values remain intact; no combat rules changed. Previous builds retained. Review launcher: C:/Users/james/Tools/GodotJS-development/dist-24.56/Launch MOB Graph Editor.cmd.
+Packaged 24.56 tests: field ownership/absence checks, editing, undo and full save/reopen passed for orc and elf. GRAPH_BEHAVIOR_RESULT PASS, exit 0, empty stderr. Visual review remains with user.

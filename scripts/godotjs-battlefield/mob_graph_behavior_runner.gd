@@ -22,7 +22,15 @@ func run():
   check(b.scroll.size.y>440,"inline scroll area expands with node")
   check(same(original,e.document),"render preserves all saved settings")
   for section in ["identity","body","combat","behavior","encounter"]:
-   for field in original.creature[section]:check(b.fields.has(JSON.stringify(["creature",section,field])),"field present "+section+"."+field)
+   for field in original.creature[section]:
+    var path:=JSON.stringify(["creature",section,field]);var owner=b
+    if section=="body":owner=e.body_fields
+    elif section=="combat":owner=e.combat_fields
+    elif section=="encounter":owner=e.encounter_tools
+    var hidden:bool=(section=="identity" and field=="subtype") or (section=="body" and field in ["fly","swim","climb","burrow","maneuverability"])
+    check(owner.fields.has(path)!=hidden,"field placement "+section+"."+field)
+    if owner!=b:check(not b.fields.has(path),"removed from AI "+path)
+  check(e.graph.get_node("encounter_data").title=="Encounter Data","encounter title")
   var target:OptionButton=b.fields[JSON.stringify(["creature","behavior","target"])];var next:=(target.selected+1)%target.item_count;target.select(next);target.item_selected.emit(next)
   var memory:CheckBox=b.fields[JSON.stringify(["creature","behavior","memory"])];memory.button_pressed=not memory.button_pressed
   check(e.document.creature.behavior.target==target.get_item_metadata(next),"target selection writes original field")
@@ -31,7 +39,7 @@ func run():
   for letter in "QA":
    var event:=InputEventKey.new();event.pressed=true;event.unicode=letter.unicode_at(0);get_viewport().push_input(event,true);await get_tree().create_timer(.25).timeout
   check(e.document.creature.identity.description=="QA" and is_instance_valid(text) and text.has_focus(),"inline typing retains focus")
-  b.fields[JSON.stringify(["creature","combat","naturalArmorClass"])].text="-2";b.fields[JSON.stringify(["creature","combat","naturalArmorClass"])].text_changed.emit("-2")
+  e.combat_fields.fields[JSON.stringify(["creature","combat","naturalArmorClass"])].text="-2";e.combat_fields.fields[JSON.stringify(["creature","combat","naturalArmorClass"])].text_changed.emit("-2")
   check(e.document.creature.combat.naturalArmorClass==-2,"optional number editing")
   b.add_entry(["creature","traits"]);check(e.document.creature.traits.size()==original.creature.traits.size()+1,"inline array entry add")
   e.undo_edit(false);check(e.document.creature.traits.size()==original.creature.traits.size(),"array undo")

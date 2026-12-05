@@ -54,6 +54,9 @@ var library:Dictionary={}
 var source_rows:Array=[]
 var editing_tools:Node
 var camera_focus:Variant=null
+var encounter_tools:Node
+var combat_fields:Node
+var body_fields:Node
 var behavior_tools:Node
 var live_preview:Node
 var height_ruler:Control
@@ -114,6 +117,9 @@ func _ready():
  var scroll:=ScrollContainer.new();scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;dock.add_child(scroll)
  inspector=VBoxContainer.new();inspector.size_flags_horizontal=Control.SIZE_EXPAND_FILL;scroll.add_child(inspector)
  status=Label.new();status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;root.add_child(status)
+ encounter_tools=preload("res://mob_graph_behavior.gd").new();encounter_tools.editor=self;encounter_tools.encounter_only=true;add_child(encounter_tools)
+ combat_fields=preload("res://mob_graph_behavior.gd").new();combat_fields.editor=self;add_child(combat_fields)
+ body_fields=preload("res://mob_graph_behavior.gd").new();body_fields.editor=self;add_child(body_fields)
  behavior_tools=preload("res://mob_graph_behavior.gd").new();behavior_tools.editor=self;add_child(behavior_tools)
  live_preview=preload("res://mob_graph_live_preview.gd").new();live_preview.editor=self;add_child(live_preview)
  characteristics_tools=preload("res://mob_graph_characteristics.gd").new();characteristics_tools.editor=self;add_child(characteristics_tools)
@@ -190,6 +196,8 @@ func request(operation:Dictionary)->Dictionary:
  if not response.get("ok",false):status.text=str(response.get("error","Operation failed"));return {}
  return response.result
 func set_fields_editable(enabled:bool):
+ for helper in [encounter_tools,combat_fields,body_fields]:
+  if is_instance_valid(helper):helper.set_editable(enabled)
  if is_instance_valid(behavior_tools):behavior_tools.set_editable(enabled)
  if is_instance_valid(characteristics_tools):characteristics_tools.set_editable(enabled)
  if is_instance_valid(identity_tools):identity_tools.set_editable(enabled)
@@ -297,6 +305,8 @@ func render_graph():
   graph.connect_node("mob",0,id,0)
   if i not in [3,6] and expanded.has(id):
    for j in fields.size():branch(fields[j],id,Vector2(700,i*500+j*160),0)
+ add_node("encounter_data","Encounter Data","",{"behavior":true,"fields":[["creature","encounter"]]},Vector2(1850,1040))
+ encounter_tools.populate(graph.get_node("encounter_data"));graph.connect_node("mob",0,"encounter_data",0)
  var extras:Array=[]
  for key in document:
   if key not in covered and key not in ["moduleOrderVersion","step"]:extras.append([key])
@@ -491,7 +501,12 @@ func add_record(kind:int):
  var rows:Array=clone(value_at(path));rows.append(entry);epoch+=1;edit_value(path,rows);reveal(path+[rows.size()-1])
 func reveal(path:Array):
  if path[0]=="creature":
-  render_graph();select_node("group_6");find_node("AI Behavior");return
+  var id:="group_6";var title:="AI Behavior"
+  if path.size()>1:
+   if path[1]=="encounter":id="encounter_data";title="Encounter Data"
+   elif path[1]=="combat":id="group_3";title="Characteristics"
+   elif path[1]=="body":id="mob";title=str(document.name)
+  render_graph();select_node(id);find_node(title);return
  if path[0] in ["stats","classes"]:
   render_graph();select_node("group_3");find_node("Characteristics");return
  for i in GROUPS.size():

@@ -31,6 +31,8 @@ func populate(card:GraphNode):
  for id in editor.catalogs.classes:class_choice.add_item(str(id).capitalize());class_choice.set_item_metadata(class_choice.item_count-1,id)
  var add:=Button.new();add.text="Add";class_bar.add_child(add);fields.add_class=add;add.pressed.connect(func():add_class(str(class_choice.get_item_metadata(class_choice.selected))))
  classes_box=VBoxContainer.new();classes_box.add_theme_constant_override("separation",3);body.add_child(classes_box);render_classes()
+ editor.combat_fields.fields.clear();editor.combat_fields.content=body
+ editor.combat_fields.section_fields("combat",editor.document.creature.combat)
  card.set_slot(0,true,0,Color("d7b66b"),true,0,Color("72c9e8"));set_editable(not editor.client.busy)
 func caption(parent:Node,title:String):
  var text:=Label.new();text.text=title+":";parent.add_child(text)

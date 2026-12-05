@@ -1,6 +1,7 @@
 extends Node
 # All existing creature data stays at its original path; only presentation moves inline.
 var editor:Control
+var encounter_only:=false
 var fields:Dictionary={}
 var content:VBoxContainer
 var node_size:=Vector2.ZERO
@@ -18,10 +19,11 @@ func populate(card:GraphNode):
  if node_size!=Vector2.ZERO:card.set_deferred("size",node_size)
  content=VBoxContainer.new();content.size_flags_horizontal=Control.SIZE_EXPAND_FILL;scroll.add_child(content)
  var creature:Dictionary=editor.document.get("creature",{})
- for section in ["behavior","identity","body","combat","attacks","traits","spells","encounter"]:
+ var sections:Array=["encounter"] if encounter_only else ["behavior","identity","attacks","traits","spells"]
+ for section in sections:
   if creature.has(section):section_fields(section,creature[section])
  for section in creature:
-  if section not in ["version","behavior","identity","body","combat","attacks","traits","spells","encounter"]:section_fields(section,creature[section])
+  if not encounter_only and section not in ["version","behavior","identity","body","combat","attacks","traits","spells","encounter"]:section_fields(section,creature[section])
  card.set_slot(0,true,0,Color("d7b66b"),true,0,Color("72c9e8"));set_editable(not editor.client.busy)
 func section_fields(section:String,value):
  var title:String={"behavior":"AI preferences","identity":"Creature identity","body":"Body & movement","combat":"Combat & defenses","attacks":"Natural attacks","traits":"Traits","spells":"Spells","encounter":"Encounter & lore"}.get(section,section.capitalize())
@@ -44,6 +46,7 @@ func draw_value(path:Array,value):
   if path[-1] in ["attacks","traits","spells"]:editor.button(content,"Add "+str(path[-1]).trim_suffix("s"),func():add_entry(path))
  else:field(path,value)
 func field(path:Array,value):
+ if path==["creature","identity","subtype"]:return
  var title:=str(path[-1]).capitalize();var options:Array=editor.options_for(path)
  for group in definitions.values():
   for spec in group:
@@ -88,7 +91,7 @@ func confirm_remove(path:Array,index:int):
  var dialog:=ConfirmationDialog.new();dialog.dialog_text="Remove this entry?";add_child(dialog)
  dialog.confirmed.connect(func():var rows:Array=editor.value_at(path).duplicate(true);rows.remove_at(index);editor.epoch+=1;edit(path,rows);refresh();dialog.queue_free());dialog.canceled.connect(dialog.queue_free);dialog.popup_centered()
 func refresh():
- var offset:=scroll.scroll_vertical;populate(editor.graph.get_node("group_6"));scroll.set_deferred("scroll_vertical",offset)
+ var offset:=scroll.scroll_vertical;populate(editor.graph.get_node("encounter_data" if encounter_only else "group_6"));scroll.set_deferred("scroll_vertical",offset)
 func set_editable(enabled:bool):
  for c in fields.values():
   if not is_instance_valid(c):continue
