@@ -9,7 +9,7 @@ const GROUPS=[
  ["Characteristics & classes",["stats","classes"]],
  ["Equipment",["equipment"]],
  ["Inventory & loadouts",["inventoryItems","weaponLoadouts"]],
- ["Creature, behavior & spells",["creature"]],
+ ["AI Behavior",["creature"]],
  ["Flail simulation",["flailPhysics"]],
  ["Review & metadata",["checks","capabilities","publishedSource","schema","version"]]]
 var client:Node
@@ -54,6 +54,7 @@ var library:Dictionary={}
 var source_rows:Array=[]
 var editing_tools:Node
 var camera_focus:Variant=null
+var behavior_tools:Node
 var live_preview:Node
 var height_ruler:Control
 var characteristics_tools:Node
@@ -113,6 +114,7 @@ func _ready():
  var scroll:=ScrollContainer.new();scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;dock.add_child(scroll)
  inspector=VBoxContainer.new();inspector.size_flags_horizontal=Control.SIZE_EXPAND_FILL;scroll.add_child(inspector)
  status=Label.new();status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;root.add_child(status)
+ behavior_tools=preload("res://mob_graph_behavior.gd").new();behavior_tools.editor=self;add_child(behavior_tools)
  live_preview=preload("res://mob_graph_live_preview.gd").new();live_preview.editor=self;add_child(live_preview)
  characteristics_tools=preload("res://mob_graph_characteristics.gd").new();characteristics_tools.editor=self;add_child(characteristics_tools)
  identity_tools=preload("res://mob_graph_identity.gd").new();identity_tools.editor=self;add_child(identity_tools)
@@ -188,6 +190,7 @@ func request(operation:Dictionary)->Dictionary:
  if not response.get("ok",false):status.text=str(response.get("error","Operation failed"));return {}
  return response.result
 func set_fields_editable(enabled:bool):
+ if is_instance_valid(behavior_tools):behavior_tools.set_editable(enabled)
  if is_instance_valid(characteristics_tools):characteristics_tools.set_editable(enabled)
  if is_instance_valid(identity_tools):identity_tools.set_editable(enabled)
  if is_instance_valid(timeline):timeline.locked=not enabled;timeline.refresh()
@@ -257,7 +260,7 @@ func add_node(id:String,title:String,description:String,spec:Dictionary,position
  graph.add_child(n);nodes[id]=spec
  n.dragged.connect(func(_a,_b):store_positions.call_deferred())
  if spec.get("expandable",false):button(n,"Collapse" if expanded.has(id) else "Expand",func():toggle_node(id))
- if not spec.get("identity",false) and not spec.get("characteristics",false):button(n,"Properties",func():select_node(id))
+ if not spec.get("identity",false) and not spec.get("characteristics",false) and not spec.get("behavior",false):button(n,"Properties",func():select_node(id))
 func toggle_node(id:String):
  store_positions()
  if expanded.has(id):expanded.erase(id)
@@ -284,12 +287,15 @@ func render_graph():
    if document.has(field):fields.append([field])
   if i<2:continue
   var id:="group_"+str(i);var pos:=Vector2(350+(i%3)*500,(i/3)*520)
-  if i==3:
+  if i==6:
+   add_node(id,"AI Behavior","",{"behavior":true,"fields":fields},pos)
+   behavior_tools.populate(graph.get_node(NodePath(id)))
+  elif i==3:
    add_node(id,GROUPS[i][0],"",{"characteristics":true,"fields":fields},pos)
    characteristics_tools.populate(graph.get_node(NodePath(id)))
   else:add_node(id,GROUPS[i][0],str(fields.size())+" sections",{"fields":fields,"expandable":true},pos)
   graph.connect_node("mob",0,id,0)
-  if i!=3 and expanded.has(id):
+  if i not in [3,6] and expanded.has(id):
    for j in fields.size():branch(fields[j],id,Vector2(700,i*500+j*160),0)
  var extras:Array=[]
  for key in document:
@@ -366,7 +372,7 @@ func show_inspector(spec:Dictionary):
  editing_tools.fit_enabled=false
  if document.is_empty():label(inspector,"Node properties",20);return
  label(inspector,"Node properties",20)
- if spec.get("identity",false) or spec.get("characteristics",false):return
+ if spec.get("identity",false) or spec.get("characteristics",false) or spec.get("behavior",false):return
  if inventory_tools.handles(spec):inventory_tools.show(spec);return
  if spec.has("clip"):
   var clip:Dictionary=document.clips[spec.clip];label(inspector,clip.name);label(inspector,"%.3f seconds"%float(clip.duration));button(inspector,"Play clip",func():play_clip(spec.clip));editing_tools.show_animation(spec.clip,[]);return
@@ -484,6 +490,8 @@ func add_record(kind:int):
    return
  var rows:Array=clone(value_at(path));rows.append(entry);epoch+=1;edit_value(path,rows);reveal(path+[rows.size()-1])
 func reveal(path:Array):
+ if path[0]=="creature":
+  render_graph();select_node("group_6");find_node("AI Behavior");return
  if path[0] in ["stats","classes"]:
   render_graph();select_node("group_3");find_node("Characteristics");return
  for i in GROUPS.size():

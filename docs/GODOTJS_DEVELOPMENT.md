@@ -1082,3 +1082,7 @@ DEV-JS-24.53 (2026-12-05): live root height/tone preview plus a calibrated
 feet/inches ruler. Full model/up-axis rebuild remains separate. Review via
 C:/Users/james/Tools/GodotJS-development/dist-24.53/Launch MOB Graph Editor.cmd.
 Earlier packages preserved. See NATIVE_MOB_WORKSHOP.md for timing measurements.
+
+DEV-JS-24.54 (2026-12-05): AI Behavior node now contains all existing creature
+data as compact inline controls. Review via
+C:/Users/james/Tools/GodotJS-development/dist-24.54/Launch MOB Graph Editor.cmd.

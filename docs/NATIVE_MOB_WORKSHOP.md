@@ -644,3 +644,30 @@ Final DEV-JS-24.53 packaged verification PASS, exit 0 and empty stderr. Normal
 and zoomed ruler screenshots inspected; zoom retained authored height. Packaged
 elf 200-edit CPU total: 1.827 ms. Saved orc/elf values, undo/redo, actor/shader
 retention and automatic axis rebuild passed. Older builds retained; no push.
+
+
+## DEV-JS-24.54 — inline AI Behavior (2026-12-05)
+
+Renamed Creature, behavior & spells to AI Behavior. Its original creature data
+is editable inside a compact, vertically scrolling node; no Expand/Properties
+step or inspector form is needed. Common combat preferences appear first, followed
+by casting preferences. Existing identity, body, combat/defense, attack, trait,
+spell and encounter sections remain in this node on their original saved paths.
+Internal creature.version is preserved but not exposed as an editable setting.
+No combat or spellcasting algorithms changed. Existing field labels and enum
+choices reuse workshop_fields.json and editor catalogs. Array entries have inline
+add and confirmed removal; edits retain focus and array refresh retains scrolling.
+Creature navigation now focuses the inline node. Older layout positions survive.
+
+Source mob_graph_behavior_test PASS for isolated orc and elf: every saved scalar
+field present, viewing does not mutate data, target/memory edits, real keyboard
+text editing across debounce, optional numbers, array add/undo, complete undo,
+actor retention and full-document/fitting save/reopen. Original authored AI
+regression PASS, including browser archer/memory fixtures and saved metadata.
+Package export passed without errors. Packaged logs: .local/graph-behavior-package.log/.err
+and .local/graph-regression-24-54.log/.err. Source log .local/graph-behavior-source.log;
+original rules .local/graph-behavior-rules.log. User visual acceptance pending.
+Review: C:/Users/james/Tools/GodotJS-development/dist-24.54/Launch MOB Graph Editor.cmd.
+Older packages, source and unrelated movement-lab work retained. No remote push.
+
+Packaged 24.54 verification: GRAPH_BEHAVIOR_RESULT PASS and MOB_GRAPH_PASS; both processes exited 0 with empty stderr. Inspected the packaged elf node screenshot. User visual acceptance remains pending.
