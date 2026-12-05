@@ -1,0 +1,79 @@
+{
+  "species": "Norway maple",
+  "seeds": [
+    {
+      "leaf_probability": 0.30000001192092896,
+      "seed": 5,
+      "branch_start": 0.2,
+      "triangles": 11062,
+      "dimensions_source": [
+        12.126312255859375,
+        8.578660488128662,
+        12.790632201591507
+      ],
+      "branch_clearance_source": 3.5825399889145046,
+      "clearance_pass": true,
+      "sha256": "13720f6e2cfd32f3c45206b6810f7669837f039636c6c5bb7d4ca7fa36cd8e50"
+    },
+    {
+      "leaf_probability": 0.30000001192092896,
+      "seed": 12,
+      "branch_start": 0.225,
+      "triangles": 15086,
+      "dimensions_source": [
+        10.955163955688477,
+        11.195645332336426,
+        15.463770086702425
+      ],
+      "branch_clearance_source": 3.7421202015248127,
+      "clearance_pass": true,
+      "sha256": "c3ae0861688dfbc936cb70c42463e87a2438f87fc51a92b220755912697cc354"
+    },
+    {
+      "leaf_probability": 0.30000001192092896,
+      "seed": 23,
+      "branch_start": 0.375,
+      "triangles": 4900,
+      "dimensions_source": [
+        8.508830070495605,
+        10.292378425598145,
+        9.942578127607703
+      ],
+      "branch_clearance_source": 4.0744593646377325,
+      "clearance_pass": true,
+      "sha256": "d5df8ee5f5bf54109f18529d8c110e93b5d9b2bd128dbcf55901fbbd60124e10"
+    },
+    {
+      "leaf_probability": 0.30000001192092896,
+      "seed": 37,
+      "branch_start": 0.2,
+      "triangles": 11512,
+      "dimensions_source": [
+        10.361955165863037,
+        10.527562141418457,
+        15.416095025022514
+      ],
+      "branch_clearance_source": 3.3912165231304243,
+      "clearance_pass": true,
+      "sha256": "f4fb87c872eccc243ffc4b021e01b8addc700bf0eb811cf258ffa8a3c81caf55"
+    },
+    {
+      "leaf_probability": 0.30000001192092896,
+      "seed": 51,
+      "branch_start": 0.225,
+      "triangles": 11040,
+      "dimensions_source": [
+        10.449837684631348,
+        10.457493305206299,
+        12.844585468992591
+      ],
+      "branch_clearance_source": 3.5132227446883917,
+      "clearance_pass": true,
+      "sha256": "9485b8512cafddb8141e92929e864c66f43c0d1d4af1ef748d99aa5393745662"
+    }
+  ],
+  "source_unit": "Blender metric scale 1",
+  "world_scale": 0.4921259842519685,
+  "source_sha256": "f817165ec9e86c522c31f4405e32e1fa07c85b94a456edbb5bf1826d9dc1bfd0",
+  "scope": "summer-only visual import test; native scale, measured branch-start clearance adjustment"
+}

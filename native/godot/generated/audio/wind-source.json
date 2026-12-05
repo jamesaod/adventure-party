@@ -1,0 +1,5 @@
+{
+  "source": "js/adventure-party.js:startWindAmbience/createLoopingNoiseSource",
+  "sha256": "fe5e5870eddfdf5f7fbac008132edb5bf675a7a925658fb1908a1ab4a2511015",
+  "adaptation": "Source bandpass/lowpass baked at 0/50/100 percent; interpolated native loops. Original gain/LFO/random gust rates run in engine process, not timers."
+}

@@ -1,3 +1,4 @@
+import {STREAM_SHADOW_GLSL,streamShadowUniforms,updateStreamShadowUniforms} from './combat-stream-shadows.mjs';
 import {gpuCasterVertex} from './combat-gpu-casters.mjs';
 import {combatPerformance as perf} from './combat-performance.mjs';
 import * as THREE from '../assets/vendor/three/three.module.min.js';
@@ -92,39 +93,46 @@ void main(){
 
 // Per-source union mask: R stores local penumbra radius, A stores shadow coverage.
 export const projectedShadowComposite=`
+${STREAM_SHADOW_GLSL}
 uniform sampler2D snowMask;uniform vec4 snowBounds;uniform mat3 inverseView;uniform vec2 viewport,viewAnchor;uniform float viewZoom;uniform bool snowGround;
 uniform sampler2D mask;uniform vec2 texel;uniform bool localShadow;varying vec2 vUv;
 void main(){
+ vec2 outputScreen=vec2(vUv.x,1.-vUv.y)*viewport;
+ vec2 base=(inverseView*vec3(viewAnchor+(outputScreen-viewAnchor)/viewZoom,1.)).xy;
+ vec3 bed=bedShadowReceiver(base);vec2 sampleScreen=(bedShadowView*vec3(bed.xy,1.)).xy;
+ sampleScreen=viewAnchor+(sampleScreen-viewAnchor)*viewZoom;
+ vec2 shadowUv=bedShadowEnabled?vec2(sampleScreen.x/viewport.x,1.-sampleScreen.y/viewport.y):vUv;
+ if(any(lessThan(shadowUv,vec2(0.)))||any(greaterThan(shadowUv,vec2(1.))))discard;
  float a;
  if(!localShadow){
   // Preserve the sun's existing edge filter.
-  a=texture2D(mask,vUv).a*.6;
-  a+=(texture2D(mask,vUv+vec2(texel.x,0.)).a+texture2D(mask,vUv-vec2(texel.x,0.)).a+
-      texture2D(mask,vUv+vec2(0.,texel.y)).a+texture2D(mask,vUv-vec2(0.,texel.y)).a)*.1;
+  a=texture2D(mask,shadowUv).a*.6;
+  a+=(texture2D(mask,shadowUv+vec2(texel.x,0.)).a+texture2D(mask,shadowUv-vec2(texel.x,0.)).a+
+      texture2D(mask,shadowUv+vec2(0.,texel.y)).a+texture2D(mask,shadowUv-vec2(0.,texel.y)).a)*.1;
  }else{
-  vec4 center=texture2D(mask,vUv);float radius=center.r,nearby=center.a;
+  vec4 center=texture2D(mask,shadowUv);float radius=center.r,nearby=center.a;
   // Extend the radius field outside the silhouette so softness expands its edge.
   for(int i=0;i<8;i++){
    float angle=float(i)*.78539816339;vec2 offset=vec2(cos(angle),sin(angle))*texel*18.;
-   vec4 sampleValue=texture2D(mask,vUv+offset);radius=max(radius,sampleValue.r);nearby=max(nearby,sampleValue.a);
+   vec4 sampleValue=texture2D(mask,shadowUv+offset);radius=max(radius,sampleValue.r);nearby=max(nearby,sampleValue.a);
   }
   if(nearby<.00001)discard;
   vec2 spread=texel*(.35+24.*radius);
   a=center.a*.2;
   for(int i=0;i<4;i++){
    float angle=float(i)*1.57079632679;
-   a+=texture2D(mask,vUv+vec2(cos(angle),sin(angle))*spread*.45).a*.1;
+   a+=texture2D(mask,shadowUv+vec2(cos(angle),sin(angle))*spread*.45).a*.1;
   }
   for(int i=0;i<8;i++){
    float angle=float(i)*.78539816339;
-   a+=texture2D(mask,vUv+vec2(cos(angle),sin(angle))*spread).a*.05;
+   a+=texture2D(mask,shadowUv+vec2(cos(angle),sin(angle))*spread).a*.05;
   }
  }
  vec2 screen=vec2(vUv.x,1.-vUv.y)*viewport;
  vec2 world=(inverseView*vec3(viewAnchor+(screen-viewAnchor)/viewZoom,1.)).xy;
  vec2 suv=(world-snowBounds.xy)/snowBounds.zw;
  float snow=0.;if(!localShadow&&snowGround&&all(greaterThanEqual(suv,vec2(0.)))&&all(lessThanEqual(suv,vec2(1.))))snow=texture2D(snowMask,suv).r;
- gl_FragColor=vec4(vec3(.16,.34,.60)*snow,a);
+ gl_FragColor=vec4(vec3(.16,.34,.60)*snow,a*bed.z);
 }`;
 
 // A point above a lamp cannot cast onto the floor below it. Clip crossing
@@ -139,20 +147,32 @@ export function clipShadowTriangleAtLight(points,uv,lightHeight){
  return result;
 }
 
-export function createProjectedShadowPass({renderer,camera,texture,flush,getView,getSnow=()=>null,onPaint}){
+export function createProjectedShadowPass({renderer,camera,texture,flush,getView,getSnow=()=>null,getStream=()=>null,onPaint}){
+ const shadowMaterial=(parameters,gpu=false,skinned=false)=>renderer.combatMaterials?.projectedShadow?.(parameters,gpu,skinned)||new THREE.ShaderMaterial(parameters);
+ const resolveMaterial=parameters=>renderer.combatMaterials?.shadowResolve?.(parameters)||new THREE.ShaderMaterial(parameters);
  const solidMask=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);solidMask.needsUpdate=true;
  const palettes=new Map(),identityBones=new Float32Array(new THREE.Matrix4().elements);let paletteFrame=0;
  const scene=new THREE.Scene(),records=[],batches=new Map(),ids=new WeakMap();let lighting={solar:null,sources:[]};let sequence=0,slot=0,receiver=null,stats={batches:0,triangles:0};
  let retainedMaskKey=null,retainedTriangles=0;
+ let stationaryKey=null,stationaryTriangles=0,previousCaptures=new WeakSet();
+ const stationaryTarget=new THREE.WebGLRenderTarget(1,1,{depthBuffer:false,stencilBuffer:false});
+ const copyStationary=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({
+  uniforms:{source:{value:stationaryTarget.texture}},depthTest:false,depthWrite:false,toneMapped:false,blending:THREE.NoBlending,
+  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader:'uniform sampler2D source;varying vec2 vUv;void main(){gl_FragColor=texture2D(source,vUv);}'
+ }));copyStationary.frustumCulled=false;
+ const sameKey=(a,b)=>a&&b&&a.length===b.length&&a.every((v,i)=>Object.is(v,b[i]));
+ function casterKey(base,group){const result=[...base];for(const b of group)result.push(b.capture,b.part,...b.transform,...b.scale,...b.plane,...b.light.vector,b.light.power,b.light.range,b.opacity);return result;}
+
  const maskTarget=new THREE.WebGLRenderTarget(1,1,{depthBuffer:false,stencilBuffer:false});
- const maskQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:{snowMask:{value:null},snowBounds:{value:new THREE.Vector4()},inverseView:{value:new THREE.Matrix3()},viewport:{value:new THREE.Vector2()},viewAnchor:{value:new THREE.Vector2()},viewZoom:{value:1},snowGround:{value:false},mask:{value:maskTarget.texture},texel:{value:new THREE.Vector2(1,1)},localShadow:{value:false}},
+ const maskQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),resolveMaterial({uniforms:{...streamShadowUniforms(THREE),snowMask:{value:null},snowBounds:{value:new THREE.Vector4()},inverseView:{value:new THREE.Matrix3()},viewport:{value:new THREE.Vector2()},viewAnchor:{value:new THREE.Vector2()},viewZoom:{value:1},snowGround:{value:false},mask:{value:maskTarget.texture},texel:{value:new THREE.Vector2(1,1)},localShadow:{value:false}},
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:projectedShadowComposite,transparent:true,depthTest:false,depthWrite:false}));
  maskQuad.frustumCulled=false;
  function id(image){if(!ids.has(image))ids.set(image,++sequence);return ids.get(image);}
  function release(record){record.geometry.dispose();record.material.dispose();}
  return {
-  invalidate(){retainedMaskKey=null;},
+  invalidate(){retainedMaskKey=null;stationaryKey=null;previousCaptures=new WeakSet();},
   begin(){paletteFrame++;batches.clear();slot=0;stats={batches:0,triangles:0};},
   receiver(value){receiver=value;},
   contactLighting(){return {receiver,lighting};},
@@ -190,32 +210,40 @@ export function createProjectedShadowPass({renderer,camera,texture,flush,getView
    if(maskTarget.width!==width||maskTarget.height!==height)maskTarget.setSize(width,height);maskQuad.material.uniforms.texel.value.set(1/width,1/height);
    // Only a single directional-light mask with immutable captured GPU poses
    // can be retained. Local lights and canvas casters always use the live path.
-   let key=null;
+   let key=null,baseKey=null;
    if(groups.size===1&&lighting.sources.length===0&&[...batches.values()].every(b=>b.gpu&&b.light.vector[3]<.5)){
     const receiverTexture=texture(receiver.image);
-    key=[width,height,receiver.image,receiverTexture.version,...receiver.bounds,...view.matrix,view.width,view.height,view.zoom,view.anchor.x,view.anchor.y,lighting.solar?.daylight,lighting.solar?.sky];
-    for(const b of batches.values())key.push(b.capture,b.part,...b.transform,...b.scale,...b.plane,...b.light.vector,b.light.power,b.light.range,b.opacity);
+    baseKey=[width,height,receiver.image,receiverTexture.version,...receiver.bounds,...view.matrix,view.width,view.height,view.zoom,view.anchor.x,view.anchor.y,lighting.solar?.daylight,lighting.solar?.sky];
+    key=casterKey(baseKey,batches.values());
    }
    const reuse=key&&retainedMaskKey&&key.length===retainedMaskKey.length&&key.every((v,i)=>Object.is(v,retainedMaskKey[i]));
    retainedMaskKey=null;
    if(reuse){slot=records.length;for(const p of palettes.values())p.frame=paletteFrame;stats.triangles=retainedTriangles;stats.batches=batches.size;perf.count('shadowMaskReuses');}
-   try{for(const group of groups.values()){
-    if(!reuse){
-    renderer.setRenderTarget(maskTarget);renderer.setClearColor(0,0);renderer.clear(true,false,false);
-    for(const batch of group){
+   function drawCasters(casters){
+    for(const batch of casters){
+    const skinLayout=!!(renderer.combatMaterials?.projectedShadow&&batch.part?.bones);
     let record=records[slot++];
-    if(record&&record.gpu!==!!batch.gpu){release(record);records[slot-1]=record=null;}
-    if(!record){const geometry=new THREE.BufferGeometry(),material=new THREE.ShaderMaterial({vertexShader:batch.gpu?gpuCasterVertex(projectedShadowVertex):projectedShadowVertex,fragmentShader:batch.gpu?projectedShadowFragment.replace('varying vec3 vGround;','varying vec3 vProjected;').replace('void main(){','void main(){vec3 vGround=light.w>.5?vec3(vProjected.x/vProjected.y,0.,vProjected.z/vProjected.y):vProjected;'):projectedShadowFragment,
+    if(record&&(record.gpu!==!!batch.gpu||record.skinLayout!==skinLayout)){release(record);records[slot-1]=record=null;}
+    if(!record){const geometry=new THREE.BufferGeometry(),material=shadowMaterial({vertexShader:batch.gpu?gpuCasterVertex(projectedShadowVertex):projectedShadowVertex,fragmentShader:batch.gpu?projectedShadowFragment.replace('varying vec3 vGround;','varying vec3 vProjected;').replace('void main(){','void main(){vec3 vGround=light.w>.5?vec3(vProjected.x/vProjected.y,0.,vProjected.z/vProjected.y):vProjected;'):projectedShadowFragment,
       uniforms:{casterModel:{value:new THREE.Matrix4()},captureCamera:{value:new THREE.Matrix4()},frameToWorld:{value:new THREE.Matrix4()},bindMatrix:{value:new THREE.Matrix4()},bindMatrixInverse:{value:new THREE.Matrix4()},hasSkin:{value:false},bonePalette:{value:null},bonePaletteHeight:{value:1},strength:{value:1},shadowPixelScale:{value:1},lightPower:{value:1},lightRange:{value:1},solarAmbient:{value:new THREE.Vector2()},fillCount:{value:0},fillPosition:{value:new Float32Array(128)},fillRange:{value:new Float32Array(32)},light:{value:new THREE.Vector4()},receiverPlane:{value:new THREE.Vector4()},worldScale:{value:new THREE.Vector3()},combatView:{value:new THREE.Matrix3()},anchor:{value:new THREE.Vector2()},zoom:{value:1},
        artwork:{value:null},receiverMask:{value:null},maskBounds:{value:new THREE.Vector4()},texel:{value:new THREE.Vector2()},softness:{value:1},wallReceiver:{value:false},wallSpan:{value:new THREE.Vector4()},wallHeight:{value:3.5}},
-      side:THREE.DoubleSide,forceSinglePass:true,blending:THREE.CustomBlending,blendEquation:THREE.MaxEquation,blendEquationAlpha:THREE.MaxEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,transparent:true,depthTest:false,depthWrite:false,toneMapped:false});
-     const mesh=new THREE.Mesh(geometry,material);mesh.frustumCulled=false;record={geometry,material,mesh,gpu:!!batch.gpu};records[slot-1]=record;}
+      side:THREE.DoubleSide,forceSinglePass:true,blending:THREE.CustomBlending,blendEquation:THREE.MaxEquation,blendEquationAlpha:THREE.MaxEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,transparent:true,depthTest:false,depthWrite:false,toneMapped:false},batch.gpu,skinLayout);
+     const mesh=new THREE.Mesh(geometry,material);mesh.frustumCulled=false;record={geometry,material,mesh,gpu:!!batch.gpu,skinLayout};records[slot-1]=record;}
     if(batch.gpu){
      const part=batch.part,u=record.material.uniforms;
      if(record.source!==part.geometry){record.geometry.dispose();record.geometry=part.geometry.clone();record.mesh.geometry=record.geometry;record.mesh.updateMorphTargets();record.source=part.geometry;}
      const bones=part.bones||identityBones;
      let palette=palettes.get(bones);
-     if(!palette){const texture=new THREE.DataTexture(bones,4,bones.length/16,THREE.RGBAFormat,THREE.FloatType);texture.needsUpdate=true;palette={texture,frame:paletteFrame};palettes.set(bones,palette);perf.count('shadowPaletteUploads');}
+     if(!palette){
+      if(globalThis.adventurePartyReuseShadowPalettes!==false)for(const [oldBones,candidate] of palettes){
+       if(candidate.frame!==paletteFrame&&oldBones.length===bones.length){
+        palettes.delete(oldBones);palette=candidate;palette.texture.image.data=bones;
+        perf.count('shadowPaletteStorageReuses');break;
+       }
+      }
+      if(!palette){const texture=new THREE.DataTexture(bones,4,bones.length/16,THREE.RGBAFormat,THREE.FloatType);palette={texture,frame:paletteFrame};perf.count('shadowPaletteAllocations');}
+      palette.texture.needsUpdate=true;palettes.set(bones,palette);perf.count('shadowPaletteUploads');
+     }
      else perf.count('shadowPaletteReuses');
      palette.frame=paletteFrame;
      u.bonePalette.value=palette.texture;u.bonePaletteHeight.value=bones.length/16;u.hasSkin.value=!!part.bones;
@@ -245,14 +273,37 @@ export function createProjectedShadowPass({renderer,camera,texture,flush,getView
     if(batch.gpu){const range=batch.part.geometry.drawRange;record.geometry.clearGroups();for(const g of batch.part.groups){const start=Math.max(g.start,range.start),end=Math.min(g.start+g.count,range.start+range.count);record.geometry.addGroup(start,Math.max(0,end-start),0);stats.triangles+=Math.max(0,end-start)/3;}record.geometry.setDrawRange(range.start,range.count);record.mesh.material=[record.material];perf.count('gpuModelShadowDraws');}
     else stats.triangles+=batch.positions.length/9;
     stats.batches++;
-    }renderer.render(scene,camera);scene.clear();perf.count('shadowSceneSubmissions');}
-    const su=maskQuad.material.uniforms,snow=getSnow();su.snowGround.value=!!snow&&!group[0].wall;if(snow){su.snowMask.value=snow.texture;su.snowBounds.value.copy(snow.bounds);}const [va,vb,vc,vd,vtx,vty]=view.matrix;su.inverseView.value.set(va,vc,vtx,vb,vd,vty,0,0,1).invert();su.viewport.value.set(view.width,view.height);su.viewAnchor.value.set(view.anchor.x,view.anchor.y);su.viewZoom.value=view.zoom;
+    }renderer.render(scene,camera);scene.clear();perf.count('shadowSceneSubmissions');
+   }
+   try{for(const group of groups.values()){
+    if(!reuse){
+     // Reuse only immutable GPU captures under the existing directional-mask
+     // contract. Copy coverage, then MAX-blend moving casters into the same mask.
+     const split=key&&globalThis.adventurePartyStationaryShadowCache!==false&&!renderer.combatMaterials?.projectedShadow;
+     const stationary=split?group.filter(b=>previousCaptures.has(b.capture)):[],moving=split?group.filter(b=>!previousCaptures.has(b.capture)):group;
+     if(stationary.length&&moving.length){
+      const nextKey=casterKey(baseKey,stationary);
+      if(!sameKey(stationaryKey,nextKey)){
+       if(stationaryTarget.width!==width||stationaryTarget.height!==height)stationaryTarget.setSize(width,height);
+       renderer.setRenderTarget(stationaryTarget);renderer.setClearColor(0,0);renderer.clear(true,false,false);
+       const before=stats.triangles;drawCasters(stationary);stationaryTriangles=stats.triangles-before;stationaryKey=nextKey;
+       perf.count('stationaryShadowBuilds');
+      }else{slot+=stationary.length;stats.triangles+=stationaryTriangles;stats.batches+=stationary.length;perf.count('stationaryShadowReuses');perf.count('stationaryShadowPartsSkipped',stationary.length);}
+      renderer.setRenderTarget(maskTarget);renderer.setClearColor(0,0);renderer.clear(true,false,false);
+      scene.add(copyStationary);renderer.render(scene,camera);scene.remove(copyStationary);perf.count('stationaryShadowCopies');
+      drawCasters(moving);
+     }else{
+      stationaryKey=null;renderer.setRenderTarget(maskTarget);renderer.setClearColor(0,0);renderer.clear(true,false,false);drawCasters(group);
+     }
+    }
+    const su=maskQuad.material.uniforms,snow=getSnow();const field=getStream();updateStreamShadowUniforms(su,field&&{...field,enabled:field.enabled&&group.every(b=>!b.wall)},view,group[0].light.vector,group[0].scale);su.snowGround.value=!!snow&&!group[0].wall;if(snow){su.snowMask.value=snow.texture;su.snowBounds.value.copy(snow.bounds);}const [va,vb,vc,vd,vtx,vty]=view.matrix;su.inverseView.value.set(va,vc,vtx,vb,vd,vty,0,0,1).invert();su.viewport.value.set(view.width,view.height);su.viewAnchor.value.set(view.anchor.x,view.anchor.y);su.viewZoom.value=view.zoom;
  maskQuad.material.uniforms.localShadow.value=group[0].light.vector[3]>.5;renderer.setRenderTarget(target);scene.add(maskQuad);renderer.render(scene,camera);scene.remove(maskQuad);
    }}finally{scene.clear();renderer.setRenderTarget(target);renderer.setClearColor(oldColor,oldAlpha);}
+   previousCaptures=new WeakSet([...batches.values()].filter(b=>b.gpu).map(b=>b.capture));
    retainedMaskKey=key;retainedTriangles=stats.triangles;batches.clear();onPaint();
   },
-  end(){while(records.length>slot)release(records.pop());for(const [key,p] of palettes)if(p.frame!==paletteFrame){p.texture.dispose();palettes.delete(key);}},
+  end(){if(slot===0){retainedMaskKey=null;stationaryKey=null;previousCaptures=new WeakSet();}while(records.length>slot)release(records.pop());for(const [key,p] of palettes)if(p.frame!==paletteFrame){p.texture.dispose();palettes.delete(key);}},
   uses(image){return records.slice(0,slot).some(r=>r.material.uniforms.artwork.value?.image===image||r.material.uniforms.receiverMask.value?.image===image);},
-  diagnostics(){return {...stats};},dispose(){for(const p of palettes.values())p.texture.dispose();palettes.clear();records.forEach(release);records.length=0;batches.clear();solidMask.dispose();maskTarget.dispose();maskQuad.geometry.dispose();maskQuad.material.dispose();}
+  diagnostics(){return {...stats};},dispose(){for(const p of palettes.values())p.texture.dispose();palettes.clear();records.forEach(release);records.length=0;batches.clear();solidMask.dispose();maskTarget.dispose();stationaryTarget.dispose();copyStationary.geometry.dispose();copyStationary.material.dispose();maskQuad.geometry.dispose();maskQuad.material.dispose();}
  };
 }

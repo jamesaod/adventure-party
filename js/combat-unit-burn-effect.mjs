@@ -1,9 +1,10 @@
 import * as THREE from '../assets/vendor/three/three.module.min.js';
 // A single reusable GPU quad per burn reaction; no Canvas flame loops or textures.
-export function createUnitBurnEffect(){
+export function createUnitBurnEffect(renderer){
  const geometry=new THREE.PlaneGeometry(2,2);
  const uniforms={rect:{value:new THREE.Vector4()},viewport:{value:new THREE.Vector2()},time:{value:0},opacity:{value:0},core:{value:0},flameScale:{value:1},silhouette:{value:null}};
- const material=new THREE.ShaderMaterial({uniforms,transparent:true,depthTest:false,depthWrite:false,toneMapped:false,
+ const factory=renderer?.combatMaterials?.unitBurn||((parameters)=>new THREE.ShaderMaterial(parameters));
+ const material=factory({uniforms,transparent:true,depthTest:false,depthWrite:false,toneMapped:false,
  vertexShader:`uniform vec4 rect;uniform vec2 viewport;varying vec2 vUv;
  void main(){vUv=uv;vec2 p=rect.xy+vec2(uv.x,1.-uv.y)*rect.zw;gl_Position=vec4(p.x/viewport.x*2.-1.,1.-p.y/viewport.y*2.,0.,1.);}`,
  fragmentShader:`uniform float time,opacity,core,flameScale;uniform sampler2D silhouette;uniform vec4 rect;varying vec2 vUv;

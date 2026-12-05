@@ -1,0 +1,64 @@
+{
+  "baseline": {
+    "control_enqueue_ms": [
+      0.329
+    ],
+    "depth_change_presented_ms": 46.463,
+    "max_frame_ms": 16.89,
+    "median_frame_ms": 13.952,
+    "p95_frame_ms": 14.948,
+    "stats": {
+      "authority": "BASELINE TRIAL",
+      "baseline_inches": 16.8026133129004,
+      "eligible": 15697418,
+      "first_missing": 15240669,
+      "gpu_enqueue_ms": 0.393,
+      "pending_grains": 0.0,
+      "snow_seconds": 30.2613312900433,
+      "upload_bytes": 0
+    }
+  },
+  "cpu_v8": {
+    "control_enqueue_ms": [
+      0.316
+    ],
+    "max_frame_ms": 62.401,
+    "median_frame_ms": 7.402,
+    "p95_frame_ms": 9.53,
+    "stats": {
+      "apply_ms": 0.859,
+      "bulk_mirror_bytes": 67108864.0,
+      "depth_encode_ms": 439.0,
+      "depth_revision": 2,
+      "depth_roundtrip_ms": 498.422,
+      "eligible": 15697418,
+      "first_missing": 0,
+      "flakes": 8796,
+      "helper_error": "",
+      "mirror_ms": 0.008,
+      "pending_grains": 0.441624227009015,
+      "second_missing": 1835138,
+      "upload_bytes": 727768,
+      "v8_ms": 54.0,
+      "worker_ms": 144.387
+    }
+  },
+  "ordered_gpu": {
+    "control_enqueue_ms": [
+      0.348
+    ],
+    "max_frame_ms": 81.425,
+    "median_frame_ms": 14.975,
+    "p95_frame_ms": 78.978,
+    "stats": {
+      "authority": "GPU TRIAL",
+      "eligible": 15697418,
+      "first_missing": 15240669,
+      "gpu_deposits": 8192,
+      "gpu_enqueue_ms": 0.219,
+      "pending_grains": 7314097.84301177,
+      "upload_bytes": 0
+    }
+  },
+  "decision": "Opt-in only; CPU/V8 remains default. Serial reruns after user reported background GPU activity; not a controlled hardware benchmark."
+}

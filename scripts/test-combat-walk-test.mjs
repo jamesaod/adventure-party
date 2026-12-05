@@ -24,7 +24,7 @@ for(const service of ['animateEntitySteps','animateMobAlongPath']){
    const ctx={prepareCombatReactiveWalkStep:(u,p)=>p,prepareCombatWalkPath:(u,p)=>p,game:{over:false},
     AdventurePartyCombatServices:{register(name,owner,fn){if(name===service)this.fn=fn;}},
     createHiddenMobMovementSenseContext:()=>({}),mobMovementPresentationMode:()=>mode,
-    unitTransitionBlocked:()=>false,performLeavingHexFreeAttacks:async()=>true,
+    unitTransitionBlocked:()=>false,performLeavingHexFreeAttacks:async(unit,to,present)=>present?present():true,
     updateFacingForStep:noop,setUnitActionBanner:noop,getUnitEffect:()=>null,
     presentWalkTestStep:async(mover,to)=>{walkCalls++;assert.equal(mover.x,2);assert.equal(to.x,3);return !cancelled;},
     clearActivityDetectedFxForUnit:noop,maybeRecenterCamera:noop,centerCameraOn:noop,
@@ -74,8 +74,8 @@ console.log('PASS continuous multi-hex speed, pose phase and no catch-up after i
  const movement=fs.readFileSync('js/combat-movement.js','utf8');
  const start=movement.indexOf('let heldCombatMove='),end=movement.indexOf('async function tryPlayerMove(',start);
  const unit={id:'friendly',x:0,y:0,alive:true};let steps=0;
- const ctx={clickMovementRunning:false,game:{active:unit.id,over:false},activePlayerControlledUnit:()=>unit,draw:()=>{},tryPlayerMove:async(dx,dy,options)=>{assert.equal(options.continuous,true);unit.x+=dx;steps++;if(steps===2)vm.runInContext('releaseKeyboardCombatMove()',ctx);}};
- vm.createContext(ctx);vm.runInContext(movement.slice(start,end),ctx);
+ const ctx={isQuickCommandUnit:()=>false,quickCommandRunning:false,clickMovementRunning:false,game:{round:1,active:unit.id,over:false},activePlayerControlledUnit:()=>unit,draw:()=>{},tryPlayerMove:async(dx,dy,options)=>{assert.equal(options.continuous,true);unit.x+=dx;steps++;if(steps===2)vm.runInContext('releaseKeyboardCombatMove()',ctx);}};
+ vm.createContext(ctx);vm.runInContext(movement.slice(movement.indexOf('function combatManualTurnActive'),movement.indexOf('function combatMovementSelectionActive')),ctx);vm.runInContext(movement.slice(start,end),ctx);
  await vm.runInContext('beginKeyboardCombatMove("KeyD",1,0)',ctx);
  assert.equal(steps,2);assert.equal(unit.x,2);assert.equal(unit.walkPresentation,undefined);
 }

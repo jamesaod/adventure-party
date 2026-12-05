@@ -1,0 +1,28 @@
+{
+  "shortsword-1": {
+    "bytes": 39841244,
+    "sha256": "16a4b531599d28a847230072c1ab716b2754113d3eec24fa5e5f5d674f5c5299",
+    "triangles": 985,
+    "textureResolution": [
+      4096,
+      4096
+    ],
+    "bounds": {
+      "min": [
+        -0.1198664978146553,
+        0.0,
+        -0.030030999332666397
+      ],
+      "max": [
+        0.1198664978146553,
+        1.0,
+        0.030030999332666397
+      ]
+    },
+    "originalFilename": "Meshy_AI_medieval_shortsword_textured_20261123_texture_fbx.zip",
+    "originalBytes": 61631102,
+    "originalSha256": "5712c6cf130889ee5b719e9241de9b56df32d6aaa9122b6835d8d77580f6e171",
+    "lengthInches": 30,
+    "runtimeTextureCap": 128
+  }
+}

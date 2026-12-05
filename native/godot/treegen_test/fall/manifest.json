@@ -1,0 +1,80 @@
+{
+  "species": "Norway maple",
+  "seeds": [
+    {
+      "leaf_probability": 0.30000001192092896,
+      "seed": 5,
+      "branch_start": 0.2,
+      "triangles": 11062,
+      "dimensions_source": [
+        12.126312255859375,
+        8.578660488128662,
+        12.790632201591507
+      ],
+      "branch_clearance_source": 3.5825399889145046,
+      "clearance_pass": true,
+      "sha256": "931c1565738b3f23fa5e355be82c5de7f26ec2539fe3d1d57bfac83296571805"
+    },
+    {
+      "leaf_probability": 0.30000001192092896,
+      "seed": 12,
+      "branch_start": 0.225,
+      "triangles": 15086,
+      "dimensions_source": [
+        10.955163955688477,
+        11.195645332336426,
+        15.463770086702425
+      ],
+      "branch_clearance_source": 3.7421202015248127,
+      "clearance_pass": true,
+      "sha256": "9bce2e579b20c8931543d48931662cfcce7c22df77902007f873695f50dbcfb1"
+    },
+    {
+      "leaf_probability": 0.30000001192092896,
+      "seed": 23,
+      "branch_start": 0.375,
+      "triangles": 4900,
+      "dimensions_source": [
+        8.508830070495605,
+        10.292378425598145,
+        9.942578127607703
+      ],
+      "branch_clearance_source": 4.0744593646377325,
+      "clearance_pass": true,
+      "sha256": "b858474e3399d31d0fb47f2129d368d3111a07d1a347253908a7d3fa6c8a7db0"
+    },
+    {
+      "leaf_probability": 0.30000001192092896,
+      "seed": 37,
+      "branch_start": 0.2,
+      "triangles": 11512,
+      "dimensions_source": [
+        10.361955165863037,
+        10.527562141418457,
+        15.416095025022514
+      ],
+      "branch_clearance_source": 3.3912165231304243,
+      "clearance_pass": true,
+      "sha256": "e1e23de9b8e290be61b5ef4507c89126c8a0d2dab553e2eeecbb388bffc30a89"
+    },
+    {
+      "leaf_probability": 0.30000001192092896,
+      "seed": 51,
+      "branch_start": 0.225,
+      "triangles": 11040,
+      "dimensions_source": [
+        10.449837684631348,
+        10.457493305206299,
+        12.844585468992591
+      ],
+      "branch_clearance_source": 3.5132227446883917,
+      "clearance_pass": true,
+      "sha256": "618b263950203d8965b1aa69700b02775104e76299f6607d48b45df6640a92e8"
+    }
+  ],
+  "source_unit": "Blender metric scale 1",
+  "world_scale": 0.4921259842519685,
+  "source_sha256": "f817165ec9e86c522c31f4405e32e1fa07c85b94a456edbb5bf1826d9dc1bfd0",
+  "scope": "Peak autumn colors on retained summer canopy",
+  "season": "fall"
+}

@@ -804,7 +804,7 @@ function r220MobStepCost(mob,next,from=null){
       if(unitCanMakeLeavingHexFreeAttack(enemy,projected)&&movementLeavesMeleeReach(enemy,projected,next))reactionCost+=1000;
     }
   }
-  return 1+hazardCost+reactionCost;
+  return (typeof combatWaterStepCost==='function'?combatWaterStepCost(mob,from||mob,next):1)+hazardCost+reactionCost;
 }
 
 function r220ReconstructPath(came,start,end){
@@ -880,7 +880,8 @@ function r220WeightedPathSearch(
       if(!inside(next.x,next.y)) continue;
       if(unitTransitionBlocked(mob,cur,next)) continue;
 
-      const nextSteps=cur.steps+1;
+      const nextSteps=cur.steps+(typeof combatWaterStepCost==='function'?combatWaterStepCost(mob,cur,next):1);
+      if(nextSteps>maxSteps)continue;
       const nextCost=cur.cost+r220MobStepCost(mob,next,cur);
       const nk=key(next.x,next.y);
       const knownCost=bestCost.get(nk);
@@ -1020,7 +1021,8 @@ function r220WeightedClosestReachable(mob,target,maxSteps){
       if(!inside(next.x,next.y)) continue;
       if(unitTransitionBlocked(mob,cur,next)) continue;
 
-      const nextSteps=cur.steps+1;
+      const nextSteps=cur.steps+(typeof combatWaterStepCost==='function'?combatWaterStepCost(mob,cur,next):1);
+      if(nextSteps>maxSteps)continue;
       const nextCost=cur.cost+r220MobStepCost(mob,next,cur);
       const nk=key(next.x,next.y);
       const known=bestCost.get(nk);

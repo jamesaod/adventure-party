@@ -1,0 +1,9 @@
+Orc Warrior CC5 rig - 2026-11-20
+Source: tripo_convert_9cbf6c9a-3c43-445a-93b9-dd1b3b6e8f70.zip; spiked-cap warrior.
+CC5 Create Character > Humanoid, exit characterization > AccuRIG > Create Guides. Inspected front guides; accepted automatic placements, Force Symmetry, five fingers. Generated skeleton and bound skin. Type is Humanoid.
+14,767 mesh triangles. Original texture and geometry retained. Imported height 3.26 feet is source normalization, NOT approved gameplay height.
+Saved native editable Orc-Warrior-AccuRIG.ccProject. Reused assigned-staging/03 One Handed Swing.rlMotion and 02 Jog.rlMotion directly. Inspected swing frames 0,37,63 and jog frames 0,28. Face/helmet and limbs remained coherent in these samples; skirt bends with thighs. Limited sampled check, not full-frame QA. Project saved with Jog loaded at frame28.
+Reusable motion library remains work/cc5-elf-motions/assigned-staging; no animation reconversion or reauthoring performed.
+No FBX/GLB animation export or MOB registration in this rigging step. Source archive unchanged.
+
+2026-11-20 — Installed into existing orc-warrior MOB. Native CC5 Maya FBX batch: 35 motions at 60 FPS. Runtime GLB retains 14,767 triangles and embedded textures; existing 30 Workshop clips and assignment IDs retained. Upright default root corrected from native idle track. Height stays 1.8288 m (6 ft); neutral source height 0.994110919 m. Main-hand and shield fits converted using anatomical hand bases; item identities and sizes preserved. Importer runtime checks and live server verification passed. Runtime model SHA256: 85fbdc7f8cfca0bc4883f482a31d1222716a13088903e39f647e3acad690c51d. Previous MOB backed up under .local/workshop-imports/2026-11-20T16-54-20.600Z-orc-warrior-16be2f85. Visual combat QA remains with user.

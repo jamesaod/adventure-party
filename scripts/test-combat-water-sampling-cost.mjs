@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {CombatPuddleEffects} from '../js/combat-puddle-effects.mjs';
+import {createPuddleParticles} from '../js/combat-puddle-particles.mjs';
+let elevationCalls=0,waterCalls=0;
+const effects=new CombatPuddleEffects({elevation:()=>{elevationCalls++;return -.2;},water:()=>.3,waterAt:()=>{waterCalls++;return {water:.1,height:.2};}});
+const face={points:[{x:-1,y:-1},{x:1,y:-1},{x:1,y:1},{x:-1,y:1}]};
+for(let i=0;i<384;i++)assert.equal(effects.sampleFace(face,0,0).height,.2);
+assert.equal(elevationCalls,0);assert.equal(waterCalls,384);
+effects.waterAt=()=>null;effects.sampleFace(face,0,0);assert.equal(elevationCalls,1,'Missing local field still samples terrain');
+let samples=0;const render=createPuddleParticles(),view={matrix:[1,0,0,1,0,0],anchor:{x:0,y:0},zoom:1};
+const particle={face,x:0,y:0,age:1,vz:0,vx:0,vy:0,unit:1,squash:1,height:0,life:2,visibility:1};
+const scene={particles:Array.from({length:384},()=>({...particle})),sampleFace:()=>{samples++;return true;}};
+assert.equal(render.update(scene,view),0);assert.equal(samples,0,'Below-surface particles need no terrain sampling');
+scene.particles[0].age=0;assert.equal(render.update(scene,view),1);assert.equal(samples,1);render.dispose();
+console.log('PASS 384 local-field samples avoid 384 redundant elevation queries; 384 rejected particles avoid all terrain queries; fallback and visible output retained');

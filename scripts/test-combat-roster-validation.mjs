@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';import vm from 'node:vm';
+const source=fs.readFileSync(new URL('../js/adventure-party.js',import.meta.url),'utf8');
+const fn=name=>{const start=source.indexOf('function '+name+'(');return source.slice(start,source.indexOf('\n}',start)+2);};
+let checks=0,enabled=true;
+const registry={choices:()=>{checks++;return enabled?[['mob:warrior','Warrior']]:[];},managedTypes:[]};
+const context=vm.createContext({window:{adventurePartyRepositoryMobs:registry},COMBAT_MOB_CHOICES:[],combatMobRoster:[{type:'mob:warrior',count:12,faction:'hostile'}],makeLibraryMob:(id,index,position)=>({id,index,position})});
+vm.runInContext(['availableCombatMobChoices','readCombatMobRoster','makeStudioTestMob'].map(fn).join('\n'),context);
+const roster=context.readCombatMobRoster(),valid=new Set(roster.map(r=>r.type));
+for(let i=0;i<12;i++)assert.equal(context.makeStudioTestMob('mob:warrior',i,{x:0,y:0},valid).id,'warrior');
+assert.equal(checks,1,'one current library validation for the deployment');
+assert.throws(()=>context.makeStudioTestMob('mob:missing',0,{},valid),/disabled/);
+context.makeStudioTestMob('mob:warrior',0,{});assert.equal(checks,2,'standalone calls still validate');
+enabled=false;assert.throws(()=>context.readCombatMobRoster(),/disabled/);assert.throws(()=>context.makeStudioTestMob('mob:warrior',0,{}),/disabled/);
+console.log('Combat roster validates once per deployment; new deployments and standalone calls reject unavailable MOBs.');

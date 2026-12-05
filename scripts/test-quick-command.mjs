@@ -3,7 +3,7 @@ import {readCombatFixture} from './combat-test-source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-const source=readCombatFixture(new URL('../js/adventure-party.js?v=tree-snow-grains1',import.meta.url),'utf8');
+const source=readCombatFixture(new URL('../js/adventure-party.js?v=natural-ac1',import.meta.url),'utf8');
 const section=(from,to)=>{
  const a=source.indexOf(from),b=source.indexOf(to,a);
  assert.ok(a>=0 && b>a,`Missing production section: ${from}`);
@@ -20,9 +20,13 @@ function harness(active='player'){
   log:message=>logs.push(message),exitCombat:()=>exits++,setTimeout:callback=>timers.push(callback),
   runQuickCommandPlayerTurn:token=>runs.push(token),
   selectedPlayerUnitForQuickCommand:()=>{const u=roster.find(u=>u.id===context.game.active);return u?.controller==='player'?u:null;},
+  activeUnit:()=>roster.find(u=>u.id===context.game.active),
   activeCombatants:()=>roster.filter(u=>u.alive&&!u.fled)});
  vm.runInContext(section('const quickCommandUnitIds=new Set();','/* Most recent randomized MOB deployment')+
   extractCombatFunction(source,'isFriendlyCombatUnit')+
+  extractCombatFunction(source,'isPlayerControlledUnit')+
+  extractCombatFunction(source,'activePlayerControlledUnit')+
+  extractCombatFunction(fs.readFileSync(new URL('../js/combat-movement.js',import.meta.url),'utf8'),'combatManualTurnActive')+
   section('function cancelQuickCommandForUnit(','function chooseQuickCommandTarget(')+
   section('function activateQuickCommand(','function playerDone(')+
   section('function handleCombatKey(','function handleCombatConditionsKey('),context);
@@ -31,8 +35,10 @@ function harness(active='player'){
  return {context,roster,timers,runs,logs,key,ids,exits:()=>exits,generation:()=>vm.runInContext('quickCommandGeneration',context)};
 }
 const h=harness(),before=JSON.stringify(h.roster);
+assert.equal(h.context.combatManualTurnActive(),true);
 assert.equal(h.key('q',{ctrlKey:true}),true);
 assert.deepEqual(h.ids(),['player','ally','npc','friendly-orc']);
+assert.equal(h.context.combatManualTurnActive(),false,'Quick owns manual movement admission');
 assert.equal(JSON.stringify(h.roster),before,'Quick must not change controllers, allegiance or unit data');
 assert.equal(h.timers.length,1,'Only the current player actor starts now');
 const token=h.generation();
@@ -40,6 +46,7 @@ h.key('q',{ctrlKey:true});h.key('q',{ctrlKey:true,repeat:true});
 assert.equal(h.timers.length,1);assert.equal(h.generation(),token,'Repeated activation must not interrupt a running turn');
 h.key('Escape');
 assert.deepEqual(h.ids(),[]);assert.equal(h.exits(),0,'Canceling Quick keeps combat open');
+assert.equal(h.context.combatManualTurnActive(),true,'Escape restores manual turn admission');
 assert.ok(h.generation()>token);
 h.timers[0]();assert.equal(h.runs.length,0,'Escape cancels the pending Quick callback');
 

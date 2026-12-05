@@ -1,0 +1,70 @@
+; Elemental Plane Engine - local native migration, production body import gate.
+config_version=5
+
+[application]
+config/name="Adventure Party - Godot Migration G075"
+run/main_scene="res://app.tscn"
+config/features=PackedStringArray("4.7", "Forward Plus")
+config/use_custom_user_dir=true
+config/custom_user_dir_name="AdventureParty-Godot-Migration"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+
+[rendering]
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="forward_plus"
+textures/default_filters/use_nearest_mipmap_filter=false
+anti_aliasing/quality/msaa_3d=0
+anti_aliasing/quality/use_taa=true
+lights_and_shadows/directional_shadow/size=4096
+
+[debug]
+file_logging/enable_file_logging=true
+file_logging/log_path="user://logs/godot.log"
+
+[shader_globals]
+
+weather_wind={
+"type": "float",
+"value": 0.0
+}
+
+snow_track_bank={
+"type": "sampler2D",
+"value": ""
+}
+ground_snow={
+"type": "sampler2D",
+"value": ""
+}
+snow_clock={
+"type": "float",
+"value": 0.0
+}
+
+snow_bounds={
+"type": "vec4",
+"value": Vector4(-37.5,-37.5,72,72)
+}
+
+
+snow_ambient_irradiance={
+"type": "vec3",
+"value": Vector3(0.1,0.15,0.23)
+}
+snow_light_normalization={
+"type": "float",
+"value": 1.0
+}
+snow_constraints={
+"type": "sampler2D",
+"value": ""
+}
+
+
+snow_baseline_trial={"type":"bool","value":false}
+snow_uniform_baseline={"type":"float","value":0.0}
+snow_local_history={"type":"sampler2D","value":""}

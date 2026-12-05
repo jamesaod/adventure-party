@@ -1,0 +1,22 @@
+{
+  "build": "R238C498",
+  "unit": "wood-elf-archer",
+  "width": 128,
+  "height": 128,
+  "samples": 2,
+  "shapeDifferences": 90,
+  "shapeMaxAlphaDifference": 255,
+  "referenceEdgePixels": 264,
+  "edgeDifferences": 264,
+  "edgeMaxAlphaDifference": 132,
+  "draws": {
+    "reference": 9,
+    "reuseCopy": 1
+  },
+  "cpuMsPerPass": {
+    "reference": 0.04800000011920929,
+    "reuseCopy": 0.0019999998807907105
+  },
+  "pixelParity": false,
+  "scope": "Isolated best-case aligned crop, same production pose/camera/materials, full occlusion coverage. CPU submission only; no whole-game or GPU-time claim. Copy cost excludes retaining body targets, mixed-unit isolation and remapping/padding."
+}

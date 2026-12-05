@@ -1,0 +1,80 @@
+{
+  "species": "Norway maple",
+  "seeds": [
+    {
+      "leaf_probability": 0.30000001192092896,
+      "seed": 5,
+      "branch_start": 0.2,
+      "triangles": 3586,
+      "dimensions_source": [
+        12.126312255859375,
+        8.578660488128662,
+        12.790632201591507
+      ],
+      "branch_clearance_source": 3.5825399889145046,
+      "clearance_pass": true,
+      "sha256": "d951eb7b60ad2901eee21e035b0fdb597d137ff05f3acd1b9d031ee5f46611f6"
+    },
+    {
+      "leaf_probability": 0.30000001192092896,
+      "seed": 12,
+      "branch_start": 0.225,
+      "triangles": 5126,
+      "dimensions_source": [
+        10.955163955688477,
+        11.195645332336426,
+        15.463770086702425
+      ],
+      "branch_clearance_source": 3.7421202015248127,
+      "clearance_pass": true,
+      "sha256": "be5d6e90fcff9d971ae3b0e7d633630b022b84345910e1fb67a1bfdec2b68bf6"
+    },
+    {
+      "leaf_probability": 0.30000001192092896,
+      "seed": 23,
+      "branch_start": 0.375,
+      "triangles": 1624,
+      "dimensions_source": [
+        8.508830070495605,
+        10.292378425598145,
+        9.942578127607703
+      ],
+      "branch_clearance_source": 4.0744593646377325,
+      "clearance_pass": true,
+      "sha256": "eff007a42717564e13973071c2dfcfe09ba3cf1ce5010a3bb6428a4b71de3a64"
+    },
+    {
+      "leaf_probability": 0.30000001192092896,
+      "seed": 37,
+      "branch_start": 0.2,
+      "triangles": 4216,
+      "dimensions_source": [
+        10.361955165863037,
+        10.527562141418457,
+        15.416095025022514
+      ],
+      "branch_clearance_source": 3.3912165231304243,
+      "clearance_pass": true,
+      "sha256": "37a3b03fec361e6318a8ee1a86df0b120619933d5407fa75921267a7e42d7113"
+    },
+    {
+      "leaf_probability": 0.30000001192092896,
+      "seed": 51,
+      "branch_start": 0.225,
+      "triangles": 4020,
+      "dimensions_source": [
+        10.449837684631348,
+        10.457493305206299,
+        12.844585468992591
+      ],
+      "branch_clearance_source": 3.5132227446883917,
+      "clearance_pass": true,
+      "sha256": "f9549fe7d3e0c9d3c705d1d2f8605a16a443b68a23b8c13c24237d5db7bec89a"
+    }
+  ],
+  "source_unit": "Blender metric scale 1",
+  "world_scale": 0.4921259842519685,
+  "source_sha256": "f817165ec9e86c522c31f4405e32e1fa07c85b94a456edbb5bf1826d9dc1bfd0",
+  "scope": "Bare winter, exact summer wood",
+  "season": "winter"
+}

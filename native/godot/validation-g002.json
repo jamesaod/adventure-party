@@ -1,0 +1,27 @@
+{
+	"build": "G002",
+	"checks": [
+		{
+			"assignedClipsAnimate": true,
+			"independentDeath": true,
+			"independentSkeleton": true,
+			"sharedClips": true,
+			"sharedMesh": true,
+			"unit": "wood-elf-archer"
+		},
+		{
+			"assignedClipsAnimate": true,
+			"independentDeath": true,
+			"independentSkeleton": true,
+			"sharedClips": true,
+			"sharedMesh": true,
+			"unit": "orc-warrior"
+		}
+	],
+	"drawCalls": 12.0,
+	"engine": "4.7.2-stable (official)",
+	"maxEquipmentErrorSourceUnits": 0.00256024301052094,
+	"maxPoseErrorSourceUnits": 0.00155792920850217,
+	"poseLandmarks": 60,
+	"renderer": "mobile"
+}

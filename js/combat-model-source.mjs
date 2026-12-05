@@ -1,3 +1,5 @@
+import {createBudgetedAssetCache} from './combat-budgeted-asset-cache.mjs';
+import {estimateModelSourceBytes,disposeModelSource} from './combat-model-resource-accounting.mjs';
 import {muteBowLeather} from './muted-bow-leather.mjs';
 import * as THREE from '../assets/vendor/three/three.module.min.js';
 import {FBXLoader} from '../assets/vendor/three/addons/loaders/FBXLoader.js';
@@ -12,7 +14,9 @@ function clone(root){
 // Parsed source assets are immutable. Every rig owns its buffers/materials;
 // decoded image pixels may be shared safely between independently owned textures.
 import {registerShadowGeometry} from './combat-shadow-geometry.mjs';
-const sources=new Map();
+const sources=createBudgetedAssetCache({maxEntries:8,maxBytes:128*1024*1024,measure:estimateModelSourceBytes,dispose:disposeModelSource});
+export const combatModelSourceCacheStats=()=>sources.snapshot();
+export const clearUnusedCombatModelSources=()=>sources.clear();
 
 const shadowModels=new Set(['male-orc-blue.glb','male-orc.glb','dungeon-crawler-carl-v2-ual2-sword-test.glb']);
 async function sourceModel(key,expectedHash){
@@ -30,8 +34,9 @@ async function sourceModel(key,expectedHash){
 export async function loadCombatModel(url,{sha256}={}){
  const key=new URL(url,import.meta.url).href;
  const cacheKey=key+'#'+(sha256||'');
- if(!sources.has(cacheKey))sources.set(cacheKey,sourceModel(key,sha256).catch(error=>{sources.delete(cacheKey);throw error;}));
- const source=await sources.get(cacheKey),scene=clone(source.scene),materials=new Map(),textures=new Map();
+ const lease=await sources.acquire(cacheKey,()=>sourceModel(key,sha256));
+ try{
+ const source=lease.value,scene=clone(source.scene),materials=new Map(),textures=new Map();
  const originalMeshes=[];source.scene.traverse(o=>{if(o.isMesh)originalMeshes.push(o);});let meshIndex=0;
  scene.traverse(o=>{if(!o.isMesh)return;const original=originalMeshes[meshIndex++],association=source.parser?.associations.get(original);o.geometry=o.geometry.clone();
   const record=source.shadowPack?.meshes[association?.meshes+':'+association?.primitives];
@@ -40,9 +45,9 @@ export async function loadCombatModel(url,{sha256}={}){
   o.material=Array.isArray(o.material)?o.material.map(copy):copy(o.material);
  });
  if(/\/(?:bow_2(?:_1)?|quiver)\.glb(?:\?|$)/.test(key))muteBowLeather(scene);
- // Keep the source cache bounded. In-flight consumers already hold their source.
- if(sources.size>8){const oldest=sources.keys().next().value;const pending=sources.get(oldest);sources.delete(oldest);pending.then(asset=>{asset.scene.traverse(o=>{o.geometry?.dispose();for(const m of [o.material].flat().filter(Boolean)){for(const t of Object.values(m))if(t?.isTexture)t.dispose();m.dispose();}});}).catch(()=>{});}
- return {...source,scene,scenes:[scene],animations:source.animations.map(c=>c.clone())};
+ // Do not leak the source parser/cache graph through a cloned model result.
+ return {scene,scenes:[scene],animations:source.animations.map(c=>c.clone())};
+ }finally{lease.release();}
 }
 
 

@@ -1,0 +1,83 @@
+{
+  "build": "R238C500 MRT feasibility",
+  "unit": "wood-elf-archer",
+  "thresholdRows": [
+    {
+      "threshold": 0.01,
+      "differences": 164,
+      "maxAlpha": 132
+    },
+    {
+      "threshold": 0.125,
+      "differences": 164,
+      "maxAlpha": 132
+    },
+    {
+      "threshold": 0.25,
+      "differences": 164,
+      "maxAlpha": 132
+    },
+    {
+      "threshold": 0.375,
+      "differences": 164,
+      "maxAlpha": 132
+    },
+    {
+      "threshold": 0.5,
+      "differences": 139,
+      "maxAlpha": 132
+    },
+    {
+      "threshold": 0.625,
+      "differences": 139,
+      "maxAlpha": 132
+    },
+    {
+      "threshold": 0.75,
+      "differences": 139,
+      "maxAlpha": 132
+    },
+    {
+      "threshold": 0.875,
+      "differences": 139,
+      "maxAlpha": 132
+    },
+    {
+      "threshold": 0.99,
+      "differences": 139,
+      "maxAlpha": 132
+    }
+  ],
+  "ambiguousCoverage": [
+    {
+      "coverage": 127,
+      "outside": 48,
+      "inside": 40
+    },
+    {
+      "coverage": 255,
+      "outside": 2,
+      "inside": 697
+    }
+  ],
+  "bodyDifferent": 0,
+  "width": 128,
+  "height": 128,
+  "samples": 2,
+  "productionSamples": 2,
+  "shapeDifferences": 90,
+  "shapeMaxAlphaDifference": 255,
+  "referenceEdgePixels": 264,
+  "edgeDifferences": 264,
+  "edgeMaxAlphaDifference": 132,
+  "draws": {
+    "reference": 9,
+    "reuseCopy": 1
+  },
+  "cpuMsPerPass": {
+    "reference": 0.03600000023841858,
+    "reuseCopy": 0.0019999998807907105
+  },
+  "pixelParity": false,
+  "scope": "Isolated best-case aligned crop, same production pose/camera/materials, full occlusion coverage. CPU submission only; no whole-game or GPU-time claim. Dedicated attachment writes white coverage with the body materials; cannot recover fragments discarded by those materials. Timings are legacy mask versus attachment-copy only, NOT total MRT cost."
+}

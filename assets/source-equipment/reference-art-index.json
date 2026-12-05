@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "notes": "Original reference artwork; inventory-art candidates, not runtime texture replacements. Local archive checksums verified; Proton cloud sync unverified.",
+  "images": [
+    {
+      "item": "flail",
+      "part": "handle",
+      "kind": "meshy-generated-front",
+      "originalFilename": "Meshy_AI_flail_handle_front.png",
+      "localPath": "assets/source-equipment/flail-concept/meshy-flail-handle-front.png",
+      "archivePath": "Current Source Assets/repo/assets/source-equipment/flail-concept/meshy-flail-handle-front.png",
+      "sha256": "1650bc2e9328bbb55705ed09dc922f6034ceb954aba4a5e8c6af7af1cbcb717b",
+      "bytes": 866827
+    },
+    {
+      "item": "flail",
+      "part": "head",
+      "kind": "meshy-generated-front",
+      "originalFilename": "Meshy_AI_flail_head_front.png",
+      "localPath": "assets/source-equipment/flail-concept/meshy-flail-head-front.png",
+      "archivePath": "Current Source Assets/repo/assets/source-equipment/flail-concept/meshy-flail-head-front.png",
+      "sha256": "9f1cc738c484a149b28ec6c16ed364a3c11241bd69c05f8c28bb0a7573209c03",
+      "bytes": 1039561
+    },
+    {
+      "item": "battle-axe",
+      "part": "whole",
+      "kind": "meshy-generated-front",
+      "originalFilename": "Meshy_AI_battle_axe_front.png",
+      "localPath": "assets/source-equipment/battle-axe-concept/meshy-battle-axe-front.png",
+      "archivePath": "Current Source Assets/repo/assets/source-equipment/battle-axe-concept/meshy-battle-axe-front.png",
+      "sha256": "d8b1fb325109c278d756c18cc9aa60c15932d3f66599703517668592869486af",
+      "bytes": 371972
+    },
+    {
+      "item": "shield-orc",
+      "part": "whole",
+      "kind": "meshy-generated-front",
+      "originalFilename": "Meshy_AI_image_6461873f-45e9-4692-b507-5823164fcb9f_0.png",
+      "localPath": "assets/source-equipment/orc-shield/meshy-orc-shield-front.png",
+      "archivePath": "Current Source Assets/repo/assets/source-equipment/orc-shield/meshy-orc-shield-front.png",
+      "sha256": "b4cdd24b95d45f7bdfc1a354fe89511954c1f7b531632a70629ca3db4c2d3c75",
+      "bytes": 1813951
+    },
+    {
+      "item": "orc-quiver",
+      "part": "whole",
+      "kind": "meshy-generated-front",
+      "originalFilename": "Meshy_AI_image_e46ac212-ab56-4b8c-94aa-e78ec8d0aeda_0.png",
+      "localPath": "assets/source-equipment/orc-quiver/meshy-orc-quiver-front.png",
+      "archivePath": "Current Source Assets/repo/assets/source-equipment/orc-quiver/meshy-orc-quiver-front.png",
+      "sha256": "d3154cd8cd59e920852bf2a8736f18023cf0b12942387f3f108f1f9e0c08f402",
+      "bytes": 1149135
+    },
+    {
+      "item": "elf-quiver",
+      "part": "whole",
+      "kind": "meshy-generated-front",
+      "originalFilename": "Meshy_AI_image_c565fb96-67b6-4aeb-ab3d-deacd8277f0f_0.png",
+      "localPath": "assets/source-equipment/elf-quiver/meshy-elf-quiver-front.png",
+      "archivePath": "Current Source Assets/repo/assets/source-equipment/elf-quiver/meshy-elf-quiver-front.png",
+      "sha256": "80a0d00660c1d6cab5cc2245788426bf5a149070dce74b4e68a0f3d188cfc35f",
+      "bytes": 1054169
+    },
+    {
+      "kind": "reference-card",
+      "localPath": "assets/source-equipment/battle-axe-concept/battle-axe-four-view-white.png",
+      "archivePath": "Current Source Assets/repo/assets/source-equipment/battle-axe-concept/battle-axe-four-view-white.png",
+      "sha256": "f112c96b07bf871efa4e40fde260d9a124c972101b14c455bde192c703cb9ca3",
+      "bytes": 1177997
+    },
+    {
+      "kind": "reference-card",
+      "localPath": "assets/source-equipment/flail-concept/ball-four-view-white.png",
+      "archivePath": "Current Source Assets/repo/assets/source-equipment/flail-concept/ball-four-view-white.png",
+      "sha256": "dd8b4030841ad309eada08a8d17ae12d3069927640afee36bb28676327db616e",
+      "bytes": 1566623
+    },
+    {
+      "kind": "reference-card",
+      "localPath": "assets/source-equipment/flail-concept/handle-four-view-white.png",
+      "archivePath": "Current Source Assets/repo/assets/source-equipment/flail-concept/handle-four-view-white.png",
+      "sha256": "3373f7a85297efc94cbaa5de1e943fe35631746b58b8cbf120f1970bf99106fc",
+      "bytes": 1168894
+    },
+    {
+      "kind": "reference-card",
+      "localPath": "assets/source-equipment/orc-quiver/orc-quiver-four-view.png",
+      "archivePath": "Current Source Assets/repo/assets/source-equipment/orc-quiver/orc-quiver-four-view.png",
+      "sha256": "c6ed52d0b7e77a38717731cc38a430fe15d43f0f03e218c679d59821271d33c2",
+      "bytes": 1824904
+    },
+    {
+      "kind": "reference-card",
+      "localPath": "assets/source-equipment/orc-shield/orc-shield-four-view.png",
+      "archivePath": "Current Source Assets/repo/assets/source-equipment/orc-shield/orc-shield-four-view.png",
+      "sha256": "ecf50c90c1edf2a9a3fd56e8fa955337b0ac1ceadee15823c88d55913aa94cf2",
+      "bytes": 2226202
+    }
+  ]
+}

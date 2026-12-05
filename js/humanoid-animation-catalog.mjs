@@ -49,7 +49,8 @@ const CONDITION_ALIASES=Object.freeze({
 });
 
 const PROFILE_ALIASES=Object.freeze({
-  'one-handed-swing-v1':'one-handed-swing'
+  'one-handed-swing-v1':'one-handed-swing',
+  'two-handed-spear':'two-handed-thrust'
 });
 
 function freezeDeep(value){

@@ -1,0 +1,26 @@
+{
+  "voulge-guisarme-1": {
+    "bytes": 10185192,
+    "sha256": "4837b7103f29f4c2bf98d68208ce5e7d375abd2e7773395e68423c34cb43a7ed",
+    "triangles": 1322,
+    "textureResolution": [
+      2048,
+      2048
+    ],
+    "bounds": {
+      "min": [
+        -0.05487166345119476,
+        0.0,
+        -0.014871621504426003
+      ],
+      "max": [
+        0.05487166345119476,
+        1.0,
+        0.014871621504426003
+      ]
+    },
+    "originalFilename": "Meshy_AI_voulge_guisarme_lowpoly_20261123_texture_fbx.zip",
+    "originalBytes": 15982955,
+    "originalSha256": "08c975eb2069f4074ece7cef36c59c3ad4cd9c6e49bcbd19a8c76bf9612ec020"
+  }
+}

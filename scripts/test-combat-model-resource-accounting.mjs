@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import * as THREE from '../assets/vendor/three/three.module.min.js';
+import {estimateModelSourceBytes,disposeModelSource} from '../js/combat-model-resource-accounting.mjs';
+const geometry=new THREE.BufferGeometry(),data=new Float32Array(12);geometry.setAttribute('position',new THREE.BufferAttribute(data,3));geometry.setAttribute('normal',new THREE.BufferAttribute(data,3));
+const texture=new THREE.DataTexture(new Uint8Array(16),2,2),material=new THREE.MeshStandardMaterial({map:texture,alphaMap:texture});
+const scene=new THREE.Group();scene.add(new THREE.Mesh(geometry,material),new THREE.Mesh(geometry,material));
+const asset={scene,animations:[{tracks:[{times:new Float32Array(2),values:new Float32Array(6)}]}]};
+assert.equal(estimateModelSourceBytes(asset),48+16+8+24);
+const counts=[0,0,0];[geometry,material,texture].forEach((r,i)=>r.addEventListener('dispose',()=>counts[i]++));disposeModelSource(asset);assert.deepEqual(counts,[1,1,1]);
+console.log('PASS deduplicated geometry/image estimates and one disposal per shared resource');

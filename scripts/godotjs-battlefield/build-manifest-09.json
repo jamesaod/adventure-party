@@ -1,0 +1,17 @@
+{
+  "revision": "JS-EVAL-09",
+  "date": "2026-12-02",
+  "productionSwitched": false,
+  "files": {
+    "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\scripts\\godotjs-battlefield\\snow_js_prepare.mjs": "fa8102d4f40f8191f93a5361b6a2ba1d37e9c47fbd1da8f7dce1b84b5c5557e1",
+    "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\scripts\\godotjs-battlefield\\snow_js_worker.mjs": "62adb9bb59ecf37f0ebc092e278f902c0d8f5ca26fd26a3a53ac07250ab945d7",
+    "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\scripts\\godotjs-battlefield\\snow_js_bridge.gd": "8eb32bc8d35a6c91a1b4fdf6a73482e26daad308639e44e5c9f042e52a31044b",
+    "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\scripts\\godotjs-battlefield\\snow_js_host.js": "eba0ea7172c9297b15ebd3851867b6d60c46423e922747703068acb8ba544cf2",
+    "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\scripts\\godotjs-battlefield\\prepare.mjs": "b556646f94626ba02ea6d15330475bf881a397ddf5eed266ee7f46c97ec29d47",
+    "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\scripts\\godotjs-battlefield\\optimize-cold.mjs": "3bf9b502050ebe40b1c0fce0fc73305a7cf2a816105e4db60c32845845e8f66e",
+    "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\js\\combat-snow-coats.mjs": "d26652f5fd2cbe53f824da339dd78c5909e85a4135f354ee175747675feaeaaa",
+    "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\js\\combat-snow-shelter.mjs": "3114ad6429c20e621a431661123f9f671dfbcfb247f60eccb986151c371dcc3d",
+    "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\native\\godot\\snow_kernel.gd": "8240e7cdfb19eb08ca617b2e6ba8275c10814b76107f96d6bd5a197ba7de5336",
+    "C:\\Users\\james\\Tools\\GodotJS-evaluation\\dist\\GodotJS-Evaluation.pck": "b2e4b4f73ce3503ae82ec8b0e34972feb7f0b5aa5d410e537b6387a7be7c3429"
+  }
+}

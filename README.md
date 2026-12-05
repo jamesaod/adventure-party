@@ -1,4 +1,6 @@
-# Adventure Party R238
+# Elemental Plane Engine
+
+Elemental Plane Engine powers Adventure Party, the current game project. The engine name was adopted on November 20, 2026.
 
 Tree asset authoring and integration: [Tree production workflow](docs/TREE_PRODUCTION_WORKFLOW.md), with preserved SpeedTree sources and conversion references.
 

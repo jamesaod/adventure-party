@@ -1,0 +1,3 @@
+import {Fn,vec3,mat3,max,mix,pow,step} from '../assets/vendor/three-webgpu/three.tsl.min.js';
+// Accepted corpse/tree display transform, including its existing exposure.
+export const combatDisplayColor=Fn(([input])=>{const c=mat3(vec3(.59719,.076,.0284),vec3(.35458,.90834,.13383),vec3(.04823,.01566,.83777)).mul(input.mul(1.15/.6)).toVar();c.assign(c.mul(c.add(.0245786)).sub(.000090537).div(c.mul(c.mul(.983729).add(.432951)).add(.238081)));c.assign(max(vec3(0),mat3(vec3(1.60475,-.10208,-.00327),vec3(-.53108,1.10813,-.07276),vec3(-.07367,-.00605,1.07602)).mul(c)));return mix(c.mul(12.92),pow(c,vec3(1/2.4)).mul(1.055).sub(.055),step(vec3(.0031308),c));});

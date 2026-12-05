@@ -3,7 +3,7 @@ import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import * as THREE from '../assets/vendor/three/three.module.min.js';
 import {createStreamField,COMBAT_STREAM_PATH} from '../js/combat-stream-field.mjs';
-import {installUnitSnowOcclusion,bindUnitSnowOcclusion} from '../js/combat-unit-snow-occlusion.mjs?v=tree-snow-grains1';
+import {installUnitSnowOcclusion,bindUnitSnowOcclusion} from '../js/combat-unit-snow-occlusion.mjs?v=natural-ac1';
 const field=createStreamField({size:1024,fit:true});field.configure(COMBAT_STREAM_PATH);
 assert(field.bounds[2]/field.size<.03,'Fitted mask resolves narrow shores');
 assert(field.bounds[3]/field.size<.1,'Longitudinal resolution improves on old 25cm grid');
@@ -17,6 +17,6 @@ assert(maxWater>.4);assert.equal(previous,0);unit.walkPresentation.t=0;assert.eq
 field.configure(COMBAT_STREAM_PATH,{enabled:false});assert.equal(ctx.combatUnitStreamPresentation(unit).drop,0);
 const material=new THREE.MeshStandardMaterial(),u=installUnitSnowOcclusion(material),matrix=new THREE.Matrix4();
 bindUnitSnowOcclusion(material,null,matrix,2,true,.49);assert.equal(u.water.value,.49);assert.equal(u.metres.value,2);assert.equal(u.enabled.value,false,'Wading works without snow');
-const shader={uniforms:{},vertexShader:'#include <project_vertex>',fragmentShader:'#include <clipping_planes_fragment>'};material.onBeforeCompile(shader);assert(shader.fragmentShader.includes('unitSnowPoint.z/max(.00001,unitSnowMetres)<unitWaterDepth'));assert.equal(shader.uniforms.unitWaterDepth,u.water);
+const shader={uniforms:{},vertexShader:'#include <project_vertex>',fragmentShader:'#include <clipping_planes_fragment>'};material.onBeforeCompile(shader);assert(shader.fragmentShader.includes('unitSubmergedDepth=max(0.,unitWaterDepth-unitSnowPoint.z/max(.00001,unitSnowMetres))'));assert.equal(shader.uniforms.unitWaterDepth,u.water);
 bindUnitSnowOcclusion(material,null,matrix,1,true,0);assert.equal(u.water.value,0,'Shared materials reset for dry units');material.dispose();
-console.log('PASS fitted shoreline resolution, continuous wading, unchanged gameplay, cached queries, no-snow clipping and shared-material reset');
+console.log('PASS fitted shoreline resolution, continuous wading, unchanged gameplay, cached queries, no-snow water-depth shading and shared-material reset');

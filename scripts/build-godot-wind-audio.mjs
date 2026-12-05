@@ -1,0 +1,11 @@
+import fs from 'node:fs';import crypto from 'node:crypto';import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);const {chromium}=require('C:/Users/james/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+try{const page=await browser.newPage();for(const layer of ['low','mid','high']){
+ const samples=await page.evaluate(async layer=>{
+ const c=new OfflineAudioContext(1,48000*4,48000),buffer=c.createBuffer(1,96000,48000);let seed=8276;const a=buffer.getChannelData(0);for(let i=0;i<a.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;a[i]=seed/2147483648-1;}
+ const intensity={low:0,mid:.5,high:1}[layer];const src=c.createBufferSource();src.buffer=buffer;src.loop=true;
+const band=c.createBiquadFilter();band.type='bandpass';band.frequency.value=560+220*intensity;band.Q.value=.55;const low=c.createBiquadFilter();low.type='lowpass';low.frequency.value=2200+900*intensity;src.connect(band);band.connect(low);low.connect(c.destination);
+src.start();const result=await c.startRendering();return Array.from(result.getChannelData(0).slice(96000));},layer);
+ const b=Buffer.alloc(44+samples.length*2);b.write('RIFF');b.writeUInt32LE(b.length-8,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(48000,24);b.writeUInt32LE(96000,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(samples.length*2,40);samples.forEach((v,i)=>b.writeInt16LE(Math.round(Math.max(-1,Math.min(1,v))*32767),44+i*2));fs.writeFileSync('native/godot/generated/audio/wind-'+layer+'.wav',b);
+ }fs.writeFileSync('native/godot/generated/audio/wind-source.json',JSON.stringify({source:'js/adventure-party.js:startWindAmbience/createLoopingNoiseSource',sha256:crypto.createHash('sha256').update(fs.readFileSync('js/adventure-party.js')).digest('hex'),adaptation:'Source bandpass/lowpass baked at 0/50/100 percent; interpolated native loops. Original gain/LFO/random gust rates run in engine process, not timers.'},null,2));}finally{await browser.close();}

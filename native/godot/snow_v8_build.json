@@ -1,0 +1,7 @@
+{
+  "revision": "G076",
+  "date": "2026-12-02",
+  "scope": "Local V8 snowfall throughput experiment",
+  "activation": "--snow-v8",
+  "productionDefault": false
+}

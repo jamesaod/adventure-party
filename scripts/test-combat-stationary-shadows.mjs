@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import * as T from '../assets/vendor/three/three.module.min.js';
+import {createProjectedShadowPass} from '../js/combat-projected-shadows.mjs';
+globalThis.VideoFrame ??= class VideoFrame {};
+let target=null;const allocatedTargets=new Set();const events=[],view={matrix:[1,0,0,1,0,0],anchor:{x:50,y:50},zoom:1,width:100,height:100};
+const receiver={image:{width:100,height:100},bounds:[0,0,100,100]},receiverTexture={version:1};
+const renderer={render(scene){events.push({target,kind:scene.children[0]?.material.uniforms?.source?'copy':scene.children[0]?.material.uniforms?.localShadow?'composite':'casters',count:scene.children.length});},getRenderTarget:()=>target,setRenderTarget:t=>{target=t;if(t)allocatedTargets.add(t);},getClearColor:c=>c,getClearAlpha:()=>1,setClearColor(){},clear(){},getDrawingBufferSize:v=>v.set(100,100)};
+const pass=createProjectedShadowPass({renderer,camera:{},texture:image=>image===receiver.image?receiverTexture:{image},flush(){},getView:()=>view,onPaint(){}});
+const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute([0,1,0,1,1,0,0,1,1],3));
+const capture=()=>({gpu:true,parts:[{geometry,matrix:new T.Matrix4(),bones:null,groups:[{start:0,count:3,materialIndex:0}]}],camera:new T.Matrix4()});
+const a=capture(),sun={id:'sun',vector:[1,1,0,0],power:1,range:1};
+const frame=(captures,{fill=false}={})=>{events.length=0;pass.begin();pass.receiver(receiver);pass.lighting({solar:{daylight:1,sky:1},sources:fill?[{vector:[0,2,0,1],power:1,range:3}]:[]});for(const c of captures)pass.queueModel({capture:c,transform:new T.Matrix4().toArray(),light:sun,scale:[1,1,1],opacity:.3});pass.flush();pass.end();return {casters:events.filter(e=>e.kind==='casters').reduce((n,e)=>n+e.count,0),copies:events.filter(e=>e.kind==='copy').length,composites:events.filter(e=>e.kind==='composite').length};};
+const previous=globalThis.adventurePartyStationaryShadowCache;globalThis.adventurePartyStationaryShadowCache=true;
+try{
+ assert.deepEqual(frame([a,capture()]),{casters:2,copies:0,composites:1});
+ assert.deepEqual(frame([a,capture()]),{casters:2,copies:1,composites:1});
+ assert.deepEqual(frame([a,capture()]),{casters:1,copies:1,composites:1});
+ view.zoom=.8;assert.equal(frame([a,capture()]).casters,2,'View change rebuilds stationary mask');
+ assert.equal(frame([a,capture()]).casters,1);
+ receiverTexture.version++;assert.equal(frame([a,capture()]).casters,2,'Receiver change rebuilds');
+ sun.power=.7;assert.equal(frame([a,capture()]).casters,2,'Light change rebuilds');
+ assert.deepEqual(frame([capture()]),{casters:1,copies:0,composites:1},'Removing stationary caster cannot leave a cached shadow');
+ frame([a,capture()]);frame([a,capture()]);assert.equal(frame([a,capture()]).casters,1);
+ assert.deepEqual(frame([a,capture()],{fill:true}),{casters:2,copies:0,composites:1},'Local fill keeps original path');
+ pass.invalidate();assert.equal(frame([a,capture()]).copies,0,'Context invalidation drops capture history');
+ globalThis.adventurePartyStationaryShadowCache=false;assert.equal(frame([a,capture()]).copies,0);
+ globalThis.adventurePartyStationaryShadowCache=true;frame([a,capture()]);frame([a,capture()]);frame([]);assert.equal(frame([a,capture()]).copies,0,'Empty frames drop retained record dependencies');
+ const allocations=allocatedTargets;let disposed=0;for(const t of allocations)t.addEventListener('dispose',()=>disposed++);pass.dispose();assert.equal(disposed,allocations.size);
+}finally{globalThis.adventurePartyStationaryShadowCache=previous;geometry.dispose();}
+console.log('PASS stationary shadow reuse, view/receiver/light invalidation, removal, fallback, single composite and disposal');

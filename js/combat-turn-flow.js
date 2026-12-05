@@ -123,9 +123,10 @@ async function beginUnitTurn(){
     the active initiative actor. Camera focus is earned by LOS or a successful
     party Listen check during movement.
   */
-  if(actor.controller!=="mob" || mobPositionVisibleToFriendlyParty(actor)){
-    centerCameraOn(actor);
-  }
+  const canFocusActor=actor.controller!=="mob"||mobPositionVisibleToFriendlyParty(actor);
+  const cameraHandled=typeof restoreRangedCameraForTurn==='function'?await restoreRangedCameraForTurn(actor,canFocusActor):false;
+  if(game!==visualCheckGame||game.over||game.turnIndex!==visualCheckTurn)return;
+  if(canFocusActor&&!cameraHandled)centerCameraOn(actor);
 
   refreshTurnBanner();
   updateUi();
@@ -197,6 +198,8 @@ function startRound(){
   if(game.over) return;
 
   game.round++;
+  // Every controller spends movement points; replenish AI as well as player units.
+  for(const unit of [game.player,...(game.allies||[]),...(game.enemies||[])]){if(unit){unit.turnMoves=0;unit.fullMove=false;}}
   advanceFirFires();
   expireTimedUnitEffects();
   game.player.turnMoves=0;

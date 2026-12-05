@@ -165,6 +165,8 @@ function showLauncher(){
 
 let selectedCombatCondition="grass";
 let selectedMobEncounter="custom";
+let combatIncludeCarl=true;
+document.getElementById("combatIncludeCarl")?.addEventListener("change",event=>{combatIncludeCarl=event.target.checked;if(!combatIncludeCarl)selectedMobEncounter="custom";cancelPendingCombatStart();updateCombatMobSelection();});
 const combatMobRoster=[
   {rowId:1,type:"mob:orc-warrior",count:12,faction:"hostile"},
   {rowId:2,type:"mob:wood-elf-archer",count:6,faction:"friendly"}
@@ -178,9 +180,12 @@ const COMBAT_MOB_CHOICES=[
 ];
 function availableCombatMobChoices(){
  const registry=window.adventurePartyRepositoryMobs;
- if(!registry?.choices)return COMBAT_MOB_CHOICES;
- return [...registry.choices(),...COMBAT_MOB_CHOICES.filter(([id])=>!registry.managedTypes.includes(id)).map(([id,label])=>[id,label+' (built-in)'])];
+ // Retire only the selected legacy entries; newly authored MOBs remain eligible.
+ const retired=new Set(['mob:orc-archer','mob:orc-male-uniformed','mob:orc-male-uniformed-blue','kobold','kobold-bodyguard','kobold-slinger','orc','orc-archer','orc-leader','orc-shaman','juvenile-red-dragon']);
+ const choices=registry?.choices?[...registry.choices(),...COMBAT_MOB_CHOICES.filter(([id])=>!registry.managedTypes.includes(id)).map(([id,label])=>[id,label+' (built-in)'])]:COMBAT_MOB_CHOICES;
+ return choices.filter(([id])=>!retired.has(id));
 }
+
 function readCombatMobRoster(){
   const valid=new Set(availableCombatMobChoices().map(([id])=>id));
   for(const row of combatMobRoster)if(!valid.has(row.type))throw Error('A selected MOB is disabled or deleted. Return to setup and choose an available MOB.');
@@ -193,6 +198,12 @@ function updateCombatMobSelection(){
     : "Dungeon Crawler Carl";
   const testId=new URLSearchParams(window.location?.search||'').get('testMob');
   if(playerLabel&&testId&&new URLSearchParams(window.location?.search||'').get('testRole')!=='hostile')playerLabel.textContent=window.adventurePartyRepositoryMobs.get(testId)?.name||'Unavailable MOB';
+  const include=document.getElementById("combatIncludeCarl");
+  const special=!!testId;
+  if(include){include.checked=special||combatIncludeCarl;include.disabled=special;}
+  const autonomousHint=document.getElementById("combatAutonomousHint");
+  if(autonomousHint)autonomousHint.textContent=special?"The selected Workshop test character is included.":combatIncludeCarl?"Uncheck Include Carl to watch an autonomous battle between Friendly and Hostile MOBs.":"Autonomous battle: add at least one Friendly and one Hostile MOB. All units use AI; Carl is excluded.";
+  if(playerLabel&&!special&&!combatIncludeCarl)playerLabel.textContent="None — autonomous battle";
   const container=document.getElementById("combatMobRows");
   if(!container)return;
   container.replaceChildren();
@@ -391,9 +402,11 @@ async function activateLauncherSelection(){
     setLauncherMenu(target,{focus:true});return;
   }
   if(target==="equipment-library"){globalThis.adventurePartyUiAudio?.prepareNavigation('open');window.location.assign("./equipment-library.html");return;}
+  if(target==="combat-webgpu"){window.location.assign("./combat-webgpu-test.html");return;}
   if(target==="terrain-lab"){window.location.assign("./terrain-lab.html");return;}
   if(target==="combat-map"){globalThis.adventurePartyUiAudio?.prepareNavigation('open');window.location.assign("./combat-map-editor.html");return;}
   if(target==="combat"){
+    if(new URLSearchParams(location.search).get("combatRenderer")==="webgpu"){const {combatBackendEntry}=await import("./combat-render-backend.mjs");location.assign(combatBackendEntry(location.href,"webgl"));return;}
     showCombatConditions();
     return;
   }
@@ -409,6 +422,8 @@ async function activateLauncherSelection(){
   }
 
 
+  if(target==="synty-workshop"){globalThis.adventurePartyUiAudio?.prepareNavigation('open');window.location.assign("./synty-workshop.html");return;}
+  if(target==="character-creator"){globalThis.adventurePartyUiAudio?.prepareNavigation('open');window.location.assign("./character-creator.html");return;}
   if(target==="mob-workshop"){globalThis.adventurePartyUiAudio?.prepareNavigation('open');window.location.assign("./mob-workshop.html");return;}
   if(target==="mob-catalog"){
     globalThis.adventurePartyUiAudio?.prepareNavigation('open');window.location.assign("./mob-catalog.html");
@@ -1417,6 +1432,11 @@ function triggerDeathFx(entity){
     entity.deathFacingHex=facingDirectionIndex(entity);
     entity.deathRotationDelta=(Math.random()*2-1)*Math.PI;
     entity.deathWorldOffset=sampleCorpseOffset(entity);
+    if(typeof isGiantCorpse==='function'&&isGiantCorpse(entity)){
+      entity.corpseDropInPlace=true;
+      entity.deathRotationDelta=(Math.random()<.5?-1:1)*Math.PI/6;
+      if(entity.repositoryMobId==='hill-giant'||entity.type==='mob:hill-giant'){entity.deathRotationDelta=-Math.PI/6;scheduleGiantDeathImpact(entity);}
+    }
     if(!entity.fireDeath)startArrowBlood(entity,entity,1,{death:true});
   }
 
@@ -1523,12 +1543,12 @@ async function presentCombatFrame(){
 }
 addEventListener('visibilitychange',()=>combatFrames?.wake());
 async function ensureCombatRenderer(){
- if(!combatGpuReady)combatGpuReady=Promise.all([import("./combat-webgl.mjs?v=tree-snow-grains1"),import("./combat-frame-scheduler.mjs?v=R238C395")]).then(([{createCombatRenderer},{createCombatFrameScheduler}])=>{
+ if(!combatGpuReady)combatGpuReady=import('./combat-render-backend.mjs').then(({combatRenderBackend,combatRendererModule})=>Promise.all([import(combatRendererModule(combatRenderBackend(location.search))),import("./combat-frame-scheduler.mjs?v=R238C395")])).then(async([{createCombatRenderer},{createCombatFrameScheduler}])=>{
   const status=document.createElement("div");status.setAttribute("role","alert");status.hidden=true;
   status.style.cssText="position:absolute;inset:0;z-index:30;background:#08080cee;color:#ffe4a0;padding:24px;place-content:center;text-align:center";
   status.textContent="Graphics connection lost. Waiting for the browser to restore combat…";
   canvas.parentElement.append(status);
-  combatGpu=createCombatRenderer(canvas,combatRaster,{onLost:()=>{canvas.parentElement.append(status);status.hidden=false;status.style.display="grid";},onRestored:()=>{status.hidden=true;status.style.display="none";if(typeof combatFirTrees!=='undefined')combatFirTrees?.clearDirectShadows?.();draw();}});
+  try{combatGpu=await createCombatRenderer(canvas,combatRaster,{onLost:()=>{canvas.parentElement.append(status);status.hidden=false;status.style.display="grid";},onRestored:()=>{status.hidden=true;status.style.display="none";if(typeof combatFirTrees!=='undefined')combatFirTrees?.clearDirectShadows?.();draw();}});}catch(error){status.remove();throw error;}
   ctx=combatGpu.context;
   combatFrames=createCombatFrameScheduler({fps:0,presentationActive:()=>currentScreen==='combat'&&!!game&&!game.over&&!computerCameraFraming&&computerCameraEligible(activeUnit())&&!matchMedia('(prefers-reduced-motion: reduce)').matches,render:()=>{draw();canvas.dataset.frameStats=JSON.stringify(combatFrames.diagnostics());if(new URLSearchParams(location.search).has('combatDiagnostics'))canvas.dataset.combatDiagnostics=JSON.stringify({round:game?.round,active:game?.active,quick:quickCommandRunning,pause:combatActionPauseRemaining(),walk:!!globalThis.adventurePartyWalkBusy,spell:spellCastInProgress,beatActive:typeof candidateCombatBeatActive!=='undefined'&&candidateCombatBeatActive,units:allUnits().map(u=>({id:u.id,hp:u.hp,alive:u.alive,pose:u.poseName,until:u.poseUntil,attacks:u.attacksRemaining}))});},enabled:()=>!!game&&["combat","spell-preview"].includes(currentScreen)});
   return combatGpu;
@@ -2072,6 +2092,9 @@ updateWeatherTestControls();
 
 // Streak-only presentation; ground rings and splash particles retain their original owners.
 const rainStreakSprites=new Map();let rainStreakLast=null,rainStreakDrift=0;
+const rainStreakSeeds=[];
+function rainStreakSeed(i){return rainStreakSeeds[i]??=( {r0:weatherHash(i+11.3),r1:weatherHash(i+91.7),r2:weatherHash(i+213.1),glint:.7+.3*weatherHash(i+74.1)} );}
+
 function rainStreakSprite(tone){
  if(rainStreakSprites.has(tone))return rainStreakSprites.get(tone);
  const image=document.createElement('canvas');image.width=8;image.height=64;const brush=image.getContext('2d');
@@ -2100,9 +2123,7 @@ function drawRainWeather(now,severity){
   ctx.fillRect(0,0,width,height);
   ctx.lineCap="butt";
   for(let i=0;i<count;i++){
-    const r0=weatherHash(i+11.3);
-    const r1=weatherHash(i+91.7);
-    const r2=weatherHash(i+213.1);
+    const {r0,r1,r2,glint}=rainStreakSeed(i);
     const depth=0.55+r2*0.75;
     const fallSpeed=(0.20+r1*0.11)*depth*(0.85+severity.intensity*0.35);
     const driftSpeed=drift*.001*depth;
@@ -2113,7 +2134,7 @@ function drawRainWeather(now,severity){
     const lineDx=length*(driftSpeed/motionMagnitude);
     const lineDy=length*(fallSpeed/motionMagnitude);
     // Soft cached artwork: no per-drop gradients, lights, collision tests or new frame loop.
-    const glint=.7+.3*weatherHash(i+74.1);
+    
     ctx.save();ctx.translate(x,y);ctx.rotate(-Math.atan2(lineDx,lineDy));
     ctx.globalAlpha=(.09+.23*daylight)*glint*(.6+.4*severity.intensity);
     const streakWidth=1.1+1.15*r2;
@@ -2824,6 +2845,8 @@ function activeUnitPoseName(unit,now=performance.now()){
     unit.fallingPoseStartedAt=null;
   }
 
+  if(unit.alive&&unit.r230CastingToken&&unitPoseSupportsPose(definition,'casting-windup'))return 'casting-windup';
+
   if(
     unit.poseName &&
     Number.isFinite(unit.poseUntil) &&
@@ -2892,11 +2915,12 @@ function setTemporaryUnitPose(unit,poseName,durationMs=null){
 
 // Start an optional visual wind-up; the attack resolver can await this so
 // damage and hit effects happen after the preparation pose, not during it.
-async function prepareUnitAttackWindup(unit,{bowAudio=false}={}){
+async function prepareUnitAttackWindup(unit,{bowAudio=false,target=null,projectileKind="arrow"}={}){
   const definition=unitPoseDefinition(unit);
   if(!unit || !definition?.directionalSprites?.windup ||
     !Object.values(definition.directionalSprites.windup).some(frame=>frame?.image)) return;
   const duration=Math.max(0,Math.min(definition.actionProfileId==="bow"?60000:1500,definition.windupDurationMs ?? 250));
+  if(target)prepareRangedAim(unit,target,duration,projectileKind);
   if(!setTemporaryUnitPose(unit,"windup",duration)) return;
   unit.attackWindupPending=true;
   const drawSound=bowAudio?playBowDrawSound(unit,duration,definition.bowDrawDelayMs):null;
@@ -3342,9 +3366,14 @@ function treeSizeScale(tree){
   return .33+.67*(terrainHash(tree.x+12071,tree.y-3907)%10001)/10000;
 }
 
+function treeYawDegrees(tree){
+ let h=Math.imul(tree.x+7901,374761393)^Math.imul(tree.y-5107,668265263);
+ h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)%360;
+}
 function treeRotationFrame(tileSet,decoration,continuous=false){
   const frames=tileSet.treeRotationFrames || 1;
-  const rotation=terrainHash(decoration.x+7901,decoration.y-5107)%frames;
+  const degrees=treeYawDegrees(decoration);
+  const rotation=continuous?degrees/30:Math.round(degrees/30);
   return ((rotation-(continuous?battlefieldRotation*2:Math.round(battlefieldRotation*2)))%frames+frames)%frames;
 }
 
@@ -3364,7 +3393,7 @@ function liveFirTreeRender(tileSet,decoration,direct=null){
     burning:game.firFireStates?.[key(decoration.x,decoration.y)]?.state==='burning',
     firePhaseValue:terrainRand(decoration.x,decoration.y,911),fireParticles:Math.max(1,Math.min(192,Math.floor(2048/Math.max(1,firFireLightSources().length)))),
     motionTime:game.treeMotionTime,motionSource:(()=>{const p=worldPointForHex(decoration.x,decoration.y);return {x:p.x,z:p.y/.568329};})(),
-    snowAmount,snowGroundLight,fallState:adventurePartyTreeEnvironment.isBroadleaf(decoration)?treeFallFor(decoration):null,
+    snowAmount,snowBranchClock:combatGpu?.snowBranchClock?.(),snowGroundLight,fallState:adventurePartyTreeEnvironment.isBroadleaf(decoration)?treeFallFor(decoration):null,
     burnt:game.firFireStates?.[key(decoration.x,decoration.y)]?.state==="burnt",instanceKey:decoration.x+":"+decoration.y,lights:firTreeLocalLights(decoration)
   });
 }
@@ -3628,16 +3657,18 @@ const pixelEditorAssets=[
 ];
 
 function getPixelEditorAsset(id){
-  return pixelEditorAssets.find(item=>item.id===id) || null;
+  return pixelEditorAssets.find(item=>item.id===id) || temporaryCombatSpriteAsset(id);
 }
 
 /* A small registration bridge lets new character folders remain separate from game code. */
-function registerStudioSpriteSet({manifest,images,runtimeImages=null,sourceUrls,layout=null}){
+function registerStudioSpriteSet({manifest,images,runtimeImages=null,sourceUrls,layout=null,temporary=false}){
   if(!manifest || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(manifest.id || "") ||
     !manifest.frame || !manifest.label){
     throw new Error("Invalid studio sprite set metadata.");
   }
   const id=`sprite-set:${manifest.id}`;
+  // An authored registration cannot be demoted by a combat cache hit.
+  if(registeredStudioSpriteSets.has(id)&&!registeredStudioSpriteSets.get(id).temporary)temporary=false;
   const mobType=manifest.mobType || "kobold";
   if(!["kobold","kobold-bodyguard","kobold-slinger","orc","orc-archer","orc-leader","orc-shaman","juvenile-red-dragon","library-mob"].includes(mobType) &&
     !isStudioPlayerSpriteTarget(mobType)){
@@ -3702,13 +3733,13 @@ function registerStudioSpriteSet({manifest,images,runtimeImages=null,sourceUrls,
     partialPoses:manifest.partialPoses===true,actionProfileId:manifest.actionProfileId||null
   };
   STUDIO_FOOTPRINTS.set(footprint.id,footprint);
-  for(const addition of additions){
+  for(const addition of temporary?[]:additions){
     const index=pixelEditorAssets.findIndex(asset=>asset.id===addition.id);
     if(index>=0) pixelEditorAssets[index]=addition;
     else pixelEditorAssets.push(addition);
   }
   registeredStudioSpriteSets.set(id,{
-    id,label:manifest.label,manifestId:manifest.id,mobType,layoutId:footprint.id,footprintCells:footprint.offsets.length,
+    id,temporary,label:manifest.label,manifestId:manifest.id,mobType,layoutId:footprint.id,footprintCells:footprint.offsets.length,
     targetKind:isStudioPlayerSpriteTarget(mobType) ? "player" : "monster",
     modelScalePercent:manifest.modelScalePercent ?? 100,
     unit:manifest.unit ? { ...manifest.unit, calibration: { ...manifest.unit.calibration } } : null,
@@ -3717,6 +3748,8 @@ function registerStudioSpriteSet({manifest,images,runtimeImages=null,sourceUrls,
     battlefieldSourceHeight:manifest.battlefield?.height||null,
     renderWidth:frame.renderWidth,renderHeight:frame.renderHeight
   });
+  trackTemporaryCombatAppearance(id,additions);
+  pruneTemporaryCombatAppearances([id]);
   if(game && currentScreen==="combat") draw();
   document.dispatchEvent(new Event("adventure-party:sprite-state"));
   return id;
@@ -4003,14 +4036,39 @@ function tacticalFacingLabel(entity){
   return HEX_DIRS[facingDirectionIndex(entity)]?.name || "E";
 }
 
+const combatFacingTurns=new Map();
+let combatFacingFrame=null;
+function combatFacingAngle(value){return Math.atan2(Math.sin(value),Math.cos(value));}
+function combatFacingTurnTick(now=performance.now()){
+  combatFacingFrame=null;
+  for(const [entity,turn] of combatFacingTurns){
+    if(game!==turn.session||currentScreen!=='combat'||!entity.alive||entity.walkPresentation){combatFacingTurns.delete(entity);continue;}
+    const t=Math.max(0,Math.min(1,(now-turn.started)/turn.duration));
+    const eased=t*t*(3-2*t),correction=turn.delta*(1-eased);
+    // Add only this turn's change, preserving separate aim adjustments (e.g. a giant miss).
+    entity.aimYawOffset=(entity.aimYawOffset||0)+correction-turn.correction;
+    turn.correction=correction;
+    if(t===1)combatFacingTurns.delete(entity);
+  }
+  if(currentScreen==='combat'&&game)draw();
+  if(combatFacingTurns.size)combatFacingFrame=requestCombatAnimationTick(combatFacingTurnTick);
+}
 function faceEntityToward(entity,target){
-  if(!entity || !target) return;
-
-  updateFacingForStep(
-    entity,
-    target.x-entity.x,
-    target.y-entity.y
-  );
+  if(!entity||!target)return;
+  const dx=target.x-entity.x,dy=target.y-entity.y;
+  if(!dx&&!dy)return;
+  const desired=Math.atan2(-dy*Math.sqrt(3)/2,dx+dy*.5);
+  const previous=combatFacingTurns.get(entity);
+  if(previous?.session===game&&Math.abs(combatFacingAngle(previous.target-desired))<1e-6)return;
+  const from=facingDirectionIndex(entity)*Math.PI/3+(entity.aimYawOffset||0);
+  if(updateFacingForStep(entity,dx,dy)===false)return;
+  if(!game||currentScreen!=='combat'||!entity.alive)return;
+  const to=facingDirectionIndex(entity)*Math.PI/3+(entity.aimYawOffset||0);
+  const delta=combatFacingAngle(from-to);
+  if(Math.abs(delta)<.001)return;
+  entity.aimYawOffset=(entity.aimYawOffset||0)+delta;
+  combatFacingTurns.set(entity,{session:game,target:desired,started:performance.now(),duration:Math.max(120,Math.min(500,Math.abs(delta)/(Math.PI*2)*1000)),delta,correction:delta});
+  if(combatFacingFrame===null)combatFacingFrame=requestCombatAnimationTick(combatFacingTurnTick);
 }
 
 
@@ -4428,6 +4486,7 @@ function canMeleeReach(a,b){
 }
 
 function canMeleeAttackTarget(attacker,target){
+  if(attacker?.treeHauler&&attacker.treeHauler.stage!=='armed')return false;
   if(!attacker || !target) return false;
   const reach=Math.max(1,Number(attacker.meleeRange)||1);
 
@@ -4939,24 +4998,25 @@ let battlefieldRotationTween=null;
 let battlefieldRotationFrame=null;
 function rotateBattlefield(direction){
   if(!direction){
-    if(battlefieldRotationFrame!==null)cancelAnimationFrame(battlefieldRotationFrame);
+    if(battlefieldRotationFrame!==null)cancelCombatAnimationTick(battlefieldRotationFrame);
     battlefieldRotationFrame=null;battlefieldRotationTween=null;
     updateBattlefieldCompass();draw();return;
   }
   const target=(battlefieldRotationTween?.target??battlefieldRotation)+direction;
-  battlefieldRotationTween={from:battlefieldRotation,target,start:performance.now()};
+  battlefieldRotationTween={from:battlefieldRotation,target,start:performance.now(),game};
   hoverHex=null;
-  if(battlefieldRotationFrame===null)battlefieldRotationFrame=requestAnimationFrame(animateBattlefieldRotation);
+  if(battlefieldRotationFrame===null)battlefieldRotationFrame=requestCombatAnimationTick(animateBattlefieldRotation);
 }
 function animateBattlefieldRotation(now){
   battlefieldRotationFrame=null;
   const tween=battlefieldRotationTween;if(!tween)return;
-  const t=Math.max(0,Math.min(1,(now-tween.start)/400));
+  if(tween.game!==game){battlefieldRotationTween=null;return;}
+  const t=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.max(0,Math.min(1,(now-tween.start)/400));
   const eased=t*t*(3-2*t);
   battlefieldRotation=tween.from+(tween.target-tween.from)*eased;
   if(t===1){battlefieldRotation=((tween.target%6)+6)%6;battlefieldRotationTween=null;}
   updateBattlefieldCompass();draw();
-  if(battlefieldRotationTween)battlefieldRotationFrame=requestAnimationFrame(animateBattlefieldRotation);
+  if(battlefieldRotationTween)battlefieldRotationFrame=requestCombatAnimationTick(animateBattlefieldRotation);
 }
 function updateBattlefieldCompass(){
  const rose=document.getElementById('combatCompassRose'),bearing=(( -battlefieldRotation*60)%360+360)%360;
@@ -4964,15 +5024,19 @@ function updateBattlefieldCompass(){
  const status=document.getElementById('combatCompassStatus');if(status)status.textContent='MAP FACING '+String(Math.round(bearing)%360).padStart(3,'0')+'°';
 }
 
+let battlefieldZoomTween=null,battlefieldZoomFrame=null;
 function changeBattlefieldZoom(direction){
-  const next=Math.max(BATTLEFIELD_ZOOM_MIN,Math.min(
-    BATTLEFIELD_ZOOM_MAX,
-    Math.round((battlefieldZoom+direction*BATTLEFIELD_ZOOM_STEP)*10)/10
-  ));
-  if(next===battlefieldZoom) return;
-  battlefieldZoom=next;
-  hoverHex=null;
-  draw();
+ const next=Math.max(BATTLEFIELD_ZOOM_MIN,Math.min(BATTLEFIELD_ZOOM_MAX,Math.round(((battlefieldZoomTween?.target??battlefieldZoom)+direction*BATTLEFIELD_ZOOM_STEP)*1000)/1000));
+ if(next===(battlefieldZoomTween?.target??battlefieldZoom))return;
+ battlefieldZoomTween={from:battlefieldZoom,target:next,start:performance.now(),game};hoverHex=null;
+ if(battlefieldZoomFrame===null)battlefieldZoomFrame=requestCombatAnimationTick(animateBattlefieldZoom);
+}
+function animateBattlefieldZoom(now){
+ battlefieldZoomFrame=null;const tween=battlefieldZoomTween;if(!tween)return;
+ if(tween.game!==game){battlefieldZoomTween=null;return;}
+ const t=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.max(0,Math.min(1,(now-tween.start)/180));
+ battlefieldZoom=tween.from+(tween.target-tween.from)*t*t*(3-2*t);draw();
+ if(t===1)battlefieldZoomTween=null;else battlefieldZoomFrame=requestCombatAnimationTick(animateBattlefieldZoom);
 }
 
 // Battlefield text size is separate from map zoom and combat rules.
@@ -5116,7 +5180,7 @@ async function refreshCombatMobAppearance(unit,requestedRevision,{reason="equipm
       const moduleUrl=path=>new URL(path,document.baseURI).href;
       combatMobAppearanceRuntimePromise=Promise.all([
         import(moduleUrl("js/mob-appearance-runtime.mjs?v=R238C432")),
-        import(moduleUrl("js/combat-prepared-assets.mjs?v=tree-snow-grains1"))
+        import(moduleUrl("js/combat-prepared-assets.mjs?v=R238C469"))
       ]).then(([runtimeModule,rendererModule])=>new runtimeModule.MobAppearanceRuntime({
         generateSpriteSet:rendererModule.loadPreparedCombatUnit,
         cacheLimit:24
@@ -5143,7 +5207,7 @@ async function refreshCombatMobAppearance(unit,requestedRevision,{reason="equipm
     });
     if(!result.applied||(unit.appearanceRevision||0)!==requestedRevision)return null;
     const spriteSetId=runtime.registerAppearance(result.spriteSet,{
-      register:set=>window.adventurePartySpriteSets?.register(set),
+      register:set=>window.adventurePartySpriteSets?.register({...set,temporary:true}),
       current:id=>registeredStudioSpriteSets.get(id)
     });
     if(!spriteSetId)return null;
@@ -5151,6 +5215,7 @@ async function refreshCombatMobAppearance(unit,requestedRevision,{reason="equipm
     unit.appliedEquipmentVisualSignature=visualSignature;
     unit.dynamicAppearanceSpriteSetId=spriteSetId;
     unit.spriteSetId=spriteSetId;
+    pruneTemporaryCombatAppearances([spriteSetId]);
     unit.footprintId=result.spriteSet.manifest?.layout?.id||unit.footprintId||"single";
     unit.studioPlayerSpriteTarget=unit.type;
     unit.appearancePoseSource=captured.source;
@@ -5325,7 +5390,9 @@ function clamp(n,min,max){
    into a hit or turn a natural 20 into a miss.
 
    Future physical attack types must route through this resolver. */
-function resolvePhysicalAttackD20(rawRoll,targetNumber,attackModifier=0){
+function resolvePhysicalAttackD20(rawRoll,targetNumber,attackModifier=0,defender=null){
+  const helpless=defender&&['sleep','held-person','held-undead'].some(id=>getUnitEffect(defender,id));
+  if(helpless)return {hit:true,automatic:'AUTO HIT — sleeping or held',rawRoll,attackModifier:0,modifiedRoll:rawRoll,targetNumber,helpless:true};
   if(rawRoll===1){
     return {
       hit:false,
@@ -5364,19 +5431,21 @@ function resolvePhysicalAttackD20(rawRoll,targetNumber,attackModifier=0){
 
 /* Semantic wrappers for future combat code.
    Both deliberately route to the same universal physical resolver. */
-function resolveMeleeAttackD20(rawRoll,targetNumber,attackModifier=0){
+function resolveMeleeAttackD20(rawRoll,targetNumber,attackModifier=0,defender=null){
   return resolvePhysicalAttackD20(
     rawRoll,
     targetNumber,
-    attackModifier
+    attackModifier,
+    defender
   );
 }
 
-function resolveMissileAttackD20(rawRoll,targetNumber,attackModifier=0){
+function resolveMissileAttackD20(rawRoll,targetNumber,attackModifier=0,defender=null){
   return resolvePhysicalAttackD20(
     rawRoll,
     targetNumber,
-    attackModifier
+    attackModifier,
+    defender
   );
 }
 
@@ -5436,6 +5505,7 @@ function isAdjacent(a,b){
 function updateFacingForStep(entity,dx,dy){
   if(!entity) return;
   entity.walkStartHeading=facingDirectionIndex(entity)*Math.PI/3+(entity.aimYawOffset||0);
+  combatFacingTurns.delete(entity);
 
   const target={
     x:(entity.x||0)+dx,
@@ -5468,19 +5538,24 @@ function updateFacingForStep(entity,dx,dy){
   return true;
 }
 
-let computerCameraTick=null,computerCameraTime=0,computerCameraFraming=false;
+let computerCameraTick=null,computerCameraTime=0,computerCameraFraming=false,computerCameraSample=null;
 function computerCameraEligible(unit){
  return !!unit&&!!unit.walkPresentation&&globalThis.adventurePartyWalkBusy===true&&(!isPlayerControlledUnit(unit)||isQuickCommandUnit(unit))&&unit.alive&&!unit.fled&&
   (unit.controller!=='mob'||mobPositionVisibleToFriendlyParty(unit));
 }
 function updateComputerCameraFollow(){
  const unit=activeUnit();
- if(computerCameraFraming||!computerCameraEligible(unit)||game?.over||currentScreen!=='combat'){computerCameraTime=0;return;}
+ if(computerCameraFraming||!computerCameraEligible(unit)||game?.over||currentScreen!=='combat'){computerCameraTime=0;computerCameraSample=null;return;}
  const now=performance.now(),dt=computerCameraTime?Math.min(.1,(now-computerCameraTime)/1000):1/60;computerCameraTime=now;
  const walk=unit.walkPresentation,t=walk?.t||0;
  const x=walk?walk.from.x+(walk.to.x-walk.from.x)*t:unit.x,y=walk?walk.from.y+(walk.to.y-walk.from.y)*t:unit.y;
  const blend=matchMedia('(prefers-reduced-motion: reduce)').matches?1:1-Math.exp(-12*dt);
- camera.x+=(x-camera.x)*blend;camera.y+=(y-camera.y)*blend;
+ // Integrate a moving target rather than treating each sample as a stationary jump.
+ const prior=computerCameraSample?.unit===unit?computerCameraSample:{x,y};
+ const decay=1-blend;
+ for(const axis of ['x','y']){const target=axis==='x'?x:y,velocity=(target-prior[axis])/dt;
+  camera[axis]=blend===1?target:target-velocity/12+(camera[axis]-prior[axis]+velocity/12)*decay;}
+ computerCameraSample={unit,x,y};
  if(Math.hypot(x-camera.x,y-camera.y)<.001){camera.x=x;camera.y=y;return;}
  if(computerCameraTick===null)computerCameraTick=requestCombatAnimationTick(()=>{computerCameraTick=null;if(currentScreen==='combat'&&game&&!game.over)draw();});
 }
@@ -5544,11 +5619,13 @@ function isEntityOnBattlefieldScreen(entity,padding=0){
 
 // Shared camera framing for missile and spell presentation; combat coordinates stay unchanged.
 let rangedCameraGeneration=0;
+let rangedCameraReturn=null;
 let rangedFramingEnabled=true;
 async function frameRangedAction(attacker,target,duration=700){
  if(!attacker||!target)return;
  if(!rangedFramingEnabled)return;
  const combat=game,generation=++rangedCameraGeneration;
+ if(!rangedCameraReturn||rangedCameraReturn.game!==game)rangedCameraReturn={game,actor:attacker.id??attacker,zoom:battlefieldZoom};
  const a=worldPointForHex(attacker.x,attacker.y),b=worldPointForHex(target.x,target.y);
  const span=battlefieldProjectVector({x:b.x-a.x,y:b.y-a.y});
  const width=BATTLEFIELD_LOGICAL_WIDTH,height=BATTLEFIELD_LOGICAL_HEIGHT;
@@ -5575,6 +5652,21 @@ async function frameRangedAction(attacker,target,duration=700){
   await new Promise(resolve=>window.requestCombatAnimationTick(resolve));
  }
  }finally{computerCameraFraming=false;}
+}
+async function restoreRangedCameraForTurn(actor,canFocus=true){
+ const saved=rangedCameraReturn;if(!saved)return false;
+ if(saved.game!==game){rangedCameraReturn=null;return false;}
+ if(saved.actor===(actor.id??actor))return true;
+ rangedCameraReturn=null;
+ if(typeof battlefieldZoomFrame!=='undefined'&&battlefieldZoomFrame!==null){cancelCombatAnimationTick(battlefieldZoomFrame);battlefieldZoomFrame=null;battlefieldZoomTween=null;}
+ const combat=game,generation=++rangedCameraGeneration,from={x:camera.x,y:camera.y,zoom:battlefieldZoom};
+ const to=canFocus?actor:camera,tx=to.x,ty=to.y,started=performance.now();hoverHex=null;computerCameraFraming=true;
+ try{while(game===combat&&!game.over&&generation===rangedCameraGeneration){
+  const t=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,Math.max(0,(performance.now()-started)/450)),ease=t*t*t*(t*(t*6-15)+10);
+  camera.x=from.x+(tx-from.x)*ease;camera.y=from.y+(ty-from.y)*ease;battlefieldZoom=from.zoom+(saved.zoom-from.zoom)*ease;draw();if(t===1)break;
+  await new Promise(resolve=>window.requestCombatAnimationTick(resolve));
+ }}finally{computerCameraFraming=false;}
+ return true;
 }
 async function focusRangedAttacker(attacker,settleMs=180,target=null){
  if(attacker&&target)faceEntityToward(attacker,target);
@@ -8774,6 +8866,9 @@ function commitSpellCast(caster,spell,action,durationMs=1800,targetHex=null){
   }
 
   if(targetHex&&(targetHex.x!==caster.x||targetHex.y!==caster.y))faceEntityToward(caster,targetHex);
+  const release=caster.workshopDefinition?.animations?.['aim-fire-spell']?.[0]||caster.workshopDefinition?.animations?.cast?.[0];
+  const releaseMs=release?(release.end-release.start)/release.speed*1000:durationMs;
+  setTemporaryUnitPose(caster,'cast',Math.max(durationMs,releaseMs));
   speakSpellIncantation(caster,spell,durationMs);
   return true;
 }
@@ -11499,6 +11594,8 @@ function awardFighterXp(baseXp){
 }
 
 function strengthMods(score,exceptional=0){
+  // PHB Table 1: giant-strength scores must not fall through to ordinary 18.
+  if(score>=19){const [hit,damage]=[[3,7],[3,8],[4,9],[4,10],[5,11],[6,12],[7,14]][Math.min(25,Math.floor(score))-19];return {hit,damage};}
   if(score<=3) return {hit:-3,damage:-1};
   if(score<=5) return {hit:-2,damage:-1};
   if(score<=7) return {hit:-1,damage:0};
@@ -11564,6 +11661,7 @@ function formatSignedAdjustment(value){
 
 function calculateArmorClass(unit){
   if(!unit) return 10;
+  if(Number.isFinite(unit.naturalArmorClass)&&unit.workshopDefinition?.combat?.acMode==='manual')return unit.authoredBaseAc;
 
   const inventory=Array.isArray(unit.inventory)
     ? unit.inventory
@@ -11594,8 +11692,8 @@ function calculateArmorClass(unit){
   */
   const armorBaseAc=
     Number.isFinite(armor?.baseArmorClass)
-      ? armor.baseArmorClass
-      : 10;
+      ? Math.min(armor.baseArmorClass,Number.isFinite(unit?.naturalArmorClass)?Math.min(unit.authoredBaseAc??10,unit.naturalArmorClass):armor.baseArmorClass)
+      : Number.isFinite(unit?.naturalArmorClass)?Math.min(unit.authoredBaseAc??10,unit.naturalArmorClass):10;
 
   const dexAdjustments=
     dexterityAdjustments(unit.stats?.dex ?? 10);
@@ -11614,6 +11712,7 @@ function calculateArmorClass(unit){
   const result=
     armorBaseAc
     + dexDefensiveAdjustment
+    + (Number.isFinite(unit.naturalArmorClass)?unit.workshopDefinition?.combat?.acModifier||0:0)
     - shieldBonus
     - otherBonus;
 
@@ -11643,8 +11742,8 @@ function armorClassBreakdown(unit){
 
   const armorBaseAc=
     Number.isFinite(armor?.baseArmorClass)
-      ? armor.baseArmorClass
-      : 10;
+      ? Math.min(armor.baseArmorClass,Number.isFinite(unit?.naturalArmorClass)?Math.min(unit.authoredBaseAc??10,unit.naturalArmorClass):armor.baseArmorClass)
+      : Number.isFinite(unit?.naturalArmorClass)?Math.min(unit.authoredBaseAc??10,unit.naturalArmorClass):10;
 
   const dexAdjustments=
     dexterityAdjustments(unit?.stats?.dex ?? 10);
@@ -11659,7 +11758,7 @@ function armorClassBreakdown(unit){
 
   return {
     armorName:armor?.name || "Unarmored",
-    armorBaseAc,
+    armorBaseAc,naturalArmorClass:unit?.naturalArmorClass??null,
 
     dexReactionAdjustment:dexAdjustments.reaction,
     dexMissileAdjustment:dexAdjustments.missile,
@@ -11696,7 +11795,7 @@ function makeFighter(){
     f.x=0;
     f.y=0;
     f.alive=true;
-    delete f.fireDeath;delete f.deathPresentationStartedAt;delete f.deathFacingHex;delete f.deathWorldOffset;delete f.deathRotationDelta;delete f.deathAnimationDurationMs;
+    delete f.fireDeath;delete f.deathPresentationStartedAt;delete f.deathFacingHex;delete f.deathWorldOffset;delete f.deathRotationDelta;delete f.deathAnimationDurationMs;delete f.corpsePlacementDurationMs;delete f.corpseGroundPlane;delete f.corpseDropInPlace;delete f.deathImpactOccluder;
     f.fled=false;
     f.turnMoves=0;
     f.fullMove=false;
@@ -12536,7 +12635,12 @@ function makeLibraryMob(id,index,position){
  const unit=makeLegacyOrc(index,position);
  window.adventurePartyRepositoryMobs.apply(unit,Math.random,id);
  unit.type='library-mob';unit.id=`library-mob-${index+1}`;
- syncFighterEquipment(unit);if(!unit.monsterBaselineId&&!unit.inventory.some(i=>i.slot==='armor'&&i.equipped))unit.ac=unit.authoredBaseAc-(unit.inventory.some(i=>i.slot==='shield'&&i.equipped)?1:0);
+ if(id==='hill-giant'){
+  const strength=strengthMods(Number(unit.stats.str),Number(unit.stats.strExceptional)||0);
+  unit.attackBonus=strength.hit;unit.damageBonus=strength.damage;
+  configureTreeHauler(unit);
+ }
+ syncFighterEquipment(unit);if(!unit.monsterBaselineId&&!Number.isFinite(unit.naturalArmorClass)&&!unit.inventory.some(i=>i.slot==='armor'&&i.equipped))unit.ac=unit.authoredBaseAc-(window.adventurePartyArmorRules.resolveArmorItem(unit.inventory.find(i=>i.slot==='shield'&&i.equipped),getArmorCatalogEntry)?.acBonus||0);
  unit.halfMove=Math.floor(unit.move/2);return unit;
 }
 function libraryTestPlayer(){
@@ -12552,7 +12656,7 @@ function makeOrc(index,position,templateId){
   authored.apply(unit,Math.random,templateId);
   if(templateId==="orc-archer"){unit.type="orc-archer";unit.id=`orc-archer-${String(index+1).padStart(2,"0")}`;}
   syncFighterEquipment(unit);
-  if(!unit.monsterBaselineId&&!unit.inventory.some(i=>i.slot==='armor'&&i.equipped))unit.ac=unit.authoredBaseAc-(unit.inventory.some(i=>i.slot==="shield"&&i.equipped)?1:0);
+  if(!unit.monsterBaselineId&&!Number.isFinite(unit.naturalArmorClass)&&!unit.inventory.some(i=>i.slot==='armor'&&i.equipped))unit.ac=unit.authoredBaseAc-(window.adventurePartyArmorRules.resolveArmorItem(unit.inventory.find(i=>i.slot==='shield'&&i.equipped),getArmorCatalogEntry)?.acBonus||0);
   unit.halfMove=Math.floor(unit.move/2);
   return unit;
 }
@@ -13205,10 +13309,10 @@ function makeWallTestKoboldArmy(count=10,bodyguardCount=3,slingerCount=3){
   ];
 }
 
-function makeStudioTestMob(mobType,index,position){
+function makeStudioTestMob(mobType,index,position,validatedMobTypes=null){
   if(mobType.startsWith('mob:')){
     const id=mobType.slice(4);
-    if(!window.adventurePartyRepositoryMobs.choices().some(([key])=>key===mobType))throw Error('This MOB is disabled or was deleted. Return to encounter setup.');
+    if(!(validatedMobTypes?validatedMobTypes.has(mobType):window.adventurePartyRepositoryMobs.choices().some(([key])=>key===mobType)))throw Error('This MOB is disabled or was deleted. Return to encounter setup.');
     return makeLibraryMob(id,index,position);
   }
   switch(mobType){
@@ -13490,7 +13594,7 @@ function livingUnitAt(x,y){
 
 function getUnitById(id){
   if(!game || !id) return null;
-  if(id==="player") return game.player;
+  if(id==="player" || id===game.player?.id) return game.player;
 
   const ally=(game.allies || []).find(unit=>unit.id===id);
   if(ally) return ally;
@@ -13533,9 +13637,9 @@ function enemyAtHex(x,y,excludeId=null){
 function occupiedByAnyUnit(x,y,excludeId=null){
   return allUnits().some(unit=>
     unit?.id!==excludeId &&
-    unit?.alive &&
-    !unit.fled &&
-    unitOccupiesHex(unit,x,y)
+    !unit?.fled &&
+    (unit?.alive ? unitOccupiesHex(unit,x,y) :
+      !!unit&&(unit.repositoryMobId==='hill-giant'||unit.type==='mob:hill-giant')&&unit.x===x&&unit.y===y)
   );
 }
 
@@ -13707,9 +13811,18 @@ async function slingAttack(attacker,defender){
 }
 async function castPreparedCombatSpell(action,targetHex,targetUnit){
   if(typeof rejectWindowTarget==='function'&&rejectWindowTarget(spellCasterForAction(action),targetHex||targetUnit))return false;
+  const caster=spellCasterForAction(action),windup=caster?.workshopDefinition?.animations?.cast?.[0];
+  if(windup&&!action.workshopWindupPresented){
+    action.workshopWindupPresented=true;const session=game,duration=(windup.end-windup.start)/windup.speed*1000;
+    if(targetHex)faceEntityToward(caster,targetHex);
+    centerCameraOn(caster);setTemporaryUnitPose(caster,'casting-windup',duration);
+    await presentCombatFrame();await sleep(duration);
+    if(game!==session||game.over||!caster.alive||caster.fled)return false;
+  }
   return resolvePreparedSpellAction(action,targetHex,targetUnit);
 }
 async function activateAimTarget(){
+  if(game?.over)return centerCameraOnAimHex();
   const actor=pendingAimAction?spellCasterForAction(pendingAimAction):activePlayerControlledUnit();
   if(typeof rejectWindowTarget==='function'&&rejectWindowTarget(actor,aimCursor))return false;
   if(!pendingAimAction&&aimMode&&actor?.rangedWeapon&&unitHasRangedWeaponInHand(actor)&&typeof fireAtEnvironmentHex==='function')return fireAtEnvironmentHex(actor,{...aimCursor});
@@ -13982,14 +14095,12 @@ async function friendlyMageTurn(mage){
 
     if(plan?.path?.length>1){
       const stepsToLosHex=plan.path.length-1;
-      const movementLimit=Math.min(
-        Math.max(0,mage.move||0),
-        stepsToLosHex
-      );
-      const reachesLosThisTurn=movementLimit>=stepsToLosHex;
+      const routeCost=combatPathMovementCost(mage,plan.path);
+      const movementLimit=Math.min(Math.max(0,(mage.move||0)-(mage.turnMoves||0)),routeCost);
+      const reachesLosThisTurn=movementLimit>=routeCost;
       const canCastAfterMove=
         reachesLosThisTurn &&
-        stepsToLosHex<=Math.max(0,mage.halfMove||0);
+        ((mage.turnMoves||0)+routeCost)<=Math.max(0,mage.halfMove||0);
 
       log(
         reachesLosThisTurn
@@ -14199,7 +14310,8 @@ async function friendlyNpcTurn(npc){
   await selectCombatAiWeapon(npc);
   if(await repositionElvenArcher(npc))return;
   if(!unitHasRangedWeaponInHand(npc)&&Array.isArray(npc.inventory)){
-    const choice=selectMobPartyTarget(npc),target=choice.target;
+    const choice=typeof chooseCombatNavigationTarget==='function'?await chooseCombatNavigationTarget(npc):selectMobPartyTarget(npc);
+    if(!choice)return;const target=choice.target;
     if(target){
       if(!canMeleeReach(npc,target))await animateAiAlongPath(npc,choice.path||[],npc.move);
       if(npc.alive&&!game.over&&canMeleeReach(npc,target)&&npc.turnMoves<=npc.halfMove)await attack(npc,target);
@@ -14248,14 +14360,14 @@ async function friendlyNpcTurn(npc){
   let target=bestRangedAiTargetFrom(npc,npc);
 
   if(!target&&!isElvenBowTactician(npc)){
-    const plan=pathToNearestRangedFiringHex(npc,{avoidThreatened:true});
+    const plan=typeof pathToNearestRangedFiringHexAsync==='function'?await pathToNearestRangedFiringHexAsync(npc,{avoidThreatened:true}):pathToNearestRangedFiringHex(npc,{avoidThreatened:true});
+    if(plan?.cancelled)return;
 
     if(plan?.path?.length>1){
       const stepsToFiringHex=plan.path.length-1;
-      const canMoveAndFire=stepsToFiringHex<=Math.max(0,npc.halfMove||0);
-      const movementLimit=canMoveAndFire
-        ? stepsToFiringHex
-        : Math.min(Math.max(0,npc.move||0),stepsToFiringHex);
+      const routeCost=combatPathMovementCost(npc,plan.path);
+      const canMoveAndFire=((npc.turnMoves||0)+routeCost)<=Math.max(0,npc.halfMove||0);
+      const movementLimit=Math.min(Math.max(0,(npc.move||0)-(npc.turnMoves||0)),routeCost);
 
       log(
         canMoveAndFire
@@ -14816,6 +14928,9 @@ function cancelAllQuickCommands(reason=""){
 
 
 function chooseQuickCommandTarget(player){
+  const checkpoint=(stage,detail={})=>globalThis.adventurePartyDiagnostics?.checkpoint?.(stage,{unit:player?.id,x:player?.x,y:player?.y,...detail});
+  checkpoint('quick-filter');
+  return withCombatWaterQueryCache(()=>{
   const enemies=activeEnemies()
     .filter(target=>unitVisibleToObserver(player,target))
     .slice()
@@ -14825,20 +14940,25 @@ function chooseQuickCommandTarget(player){
       a.id.localeCompare(b.id)
     );
 
+  checkpoint('quick-candidates',{targets:enemies.map(t=>({id:t.id,x:t.x,y:t.y}))});
   if(!enemies.length) return {target:null,path:null};
 
   for(const target of enemies){
+    checkpoint('quick-target-reach',{target:target.id});
     if(canMeleeReach(player,target)){
       return {target,path:[{x:player.x,y:player.y}]};
     }
 
+    checkpoint('quick-target-path',{target:target.id});
     const path=pathToAdjacent(player,target,player);
+    checkpoint('quick-target-path-end',{target:target.id,points:path?.length||0});
     if(path && path.length>1){
       return {target,path};
     }
   }
 
   return {target:enemies[0],path:null};
+  });
 }
 
 async function runQuickCommandPlayerTurn(token=quickCommandGeneration){
@@ -14937,7 +15057,8 @@ async function runQuickCommandPlayerTurn(token=quickCommandGeneration){
         continue;
       }
 
-      const choice=chooseQuickCommandTarget(p);
+      const choice=typeof chooseCombatNavigationTarget==='function'?await chooseCombatNavigationTarget(p,{quick:true}):chooseQuickCommandTarget(p);
+      if(!choice||token!==quickCommandGeneration||!game||game.over||game.active!==p.id||!p.alive||p.fled)break;
 
       if(!choice.target){
         playerDone();
@@ -14953,7 +15074,7 @@ async function runQuickCommandPlayerTurn(token=quickCommandGeneration){
         break;
       }
 
-      const next=choice.path[1];
+      const next=choice.path[1],fromX=p.x,fromY=p.y;
       await tryPlayerMove(next.x-p.x,next.y-p.y,{continuous:true});
 
       if(
@@ -14963,6 +15084,13 @@ async function runQuickCommandPlayerTurn(token=quickCommandGeneration){
         game.active!==p.id
       ) break;
 
+      // Rejected moves resolve immediately. Retrying them in this async loop
+      // starves browser tasks indefinitely instead of advancing the movement clock.
+      if(p.x===fromX && p.y===fromY){
+        globalThis.adventurePartyDiagnostics?.checkpoint?.('quick-no-progress',{unit:p.id,x:p.x,y:p.y,turnMoves:p.turnMoves,move:p.move,fullMove:p.fullMove});
+        if(p.alive)playerDone();
+        break;
+      }
       // The shared movement clock provides pacing; do not hold at hex centers.
     }
   }finally{
@@ -15108,7 +15236,8 @@ function isSpellTargetingMode(){
 
 
 function enterAimMode(){
-  if(!game || game.over) return;
+  if(!game) return;
+  if(game.over)clearPendingAimAction(false);
 
   const actor=activeUnit() || game.player;
 
@@ -15123,7 +15252,7 @@ function enterAimMode(){
 }
 
 function centerCameraOnAimHex(){
-  if(!aimMode || !game || game.over) return false;
+  if(!aimMode || !game) return false;
   centerCameraOn(aimCursor);
   updateUi();
   draw();
@@ -16381,16 +16510,12 @@ async function juvenileRedDragonTurn(dragon,target){
     return;
   }
 
-  const path=pathToClosestReachable(
-    dragon,
-    target,
-    dragon,
-    dragon.move
-  );
+  const path=typeof pathToClosestReachableAsync==='function'?await pathToClosestReachableAsync(dragon,target,dragon,dragon.move):pathToClosestReachable(dragon,target,dragon,dragon.move);
+  if(!path)return;
   const steps=Math.max(0,path.length-1);
 
   if(steps>0){
-    await animateMobAlongPath(dragon,path,steps);
+    await animateMobAlongPath(dragon,path,Math.max(0,dragon.move-(dragon.turnMoves||0)));
 
     if(game.over) return;
     if(!dragon.alive){
@@ -16403,7 +16528,7 @@ async function juvenileRedDragonTurn(dragon,target){
     }
   }
 
-  if(steps<=dragon.halfMove){
+  if((dragon.turnMoves||0)<=dragon.halfMove){
     breathPlan=bestDragonBreathPlan(dragon);
 
     if(breathPlan){
@@ -16461,16 +16586,54 @@ async function repositoryMobAttack(unit,target){
   result=await attack(unit,target);if(result?.criticalMiss)break;
  }return result;
 }
-async function repositoryMobCast(unit){
+function repositoryMobSpellChoice(unit,source=unit,context=casterDecisionContext(unit)){
  if(!unit.repositoryMobId||!['mage','cleric'].includes(unit.classId))return false;
- const ids=unit.classId==='cleric'?unit.memorizedPriestSpellIds:unit.memorizedSpellIds;
- for(const id of ids||[]){const spell=getSpellEntry(id);if(!spell?.combatImplemented)continue;
-  let target=null;
-  if(spell.kind==='heal')target=allUnits().filter(u=>u.alive&&!u.fled&&u.faction===unit.faction&&u.hp<u.maxHp&&hexDistance(unit,u)<=1).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
-  else if(spell.targetMode==='self'&&!getUnitEffect(unit,id))target=unit;
-  else if(['hostile-creature','adjacent-hostile'].includes(spell.targetMode))target=allUnits().filter(u=>u.alive&&!u.fled&&u.faction!==unit.faction&&hexDistance(unit,u)<=(spell.targetMode==='adjacent-hostile'?1:spellRangeHexes(spell,unit.level))&&!lineOfSightBlocked(unit,u)).sort((a,b)=>hexDistance(unit,a)-hexDistance(unit,b))[0];
-  if(target&&await castPreparedCombatSpell({type:unit.classId==='cleric'?'priest-spell':'memorized-spell',spellId:id,casterLevel:unit.level,sourceUnitId:unit.id,spellCommitted:false},{x:target.x,y:target.y},target))return true;
- }return false;
+ return casterSpellChoices(unit,source,context)[0]||false;
+}
+async function repositoryMobCast(unit){
+ const context=casterDecisionContext(unit),choice=repositoryMobSpellChoice(unit,unit,context);
+ if(!choice||choice.score<=casterWeaponScore(unit,context))return false;
+ explainCasterDecision(unit,choice.action.spellId+': '+choice.reason,context);
+ return castPreparedCombatSpell(choice.action,{x:choice.target.x,y:choice.target.y},choice.target);
+}
+async function repositoryCasterTurn(unit){
+ const ids=unit.classId==='cleric'?unit.memorizedPriestSpellIds:unit.classId==='mage'?unit.memorizedSpellIds:null;
+ if(!unit.repositoryMobId||!ids?.length||unit.fleeing)return false;
+ const context=casterDecisionContext(unit),weaponScore=casterWeaponScore(unit,context),current=repositoryMobSpellChoice(unit,unit,context);
+ const session=game,prior=unit.turnMoves||0,budget=Math.max(0,(unit.move||0)-prior),half=unit.halfMove??Math.floor((unit.move||0)/2);
+ let best=current&&current.score>weaponScore?{choice:current,score:current.score,path:[{x:unit.x,y:unit.y}]}:null;
+ const policy=unit.workshopBehavior||{},queue=[{x:unit.x,y:unit.y,path:[{x:unit.x,y:unit.y}]}],seen=new Set([key(unit.x,unit.y)]);
+ const activeEnemies=context.enemies.filter(e=>!casterHelpless(e)),distance=p=>Math.min(20,...activeEnemies.map(e=>hexDistance(p,e)));
+ const retreat=unit.hp/unit.maxHp<.35&&policy.retreat!==false&&policy.spellRisk!=='reckless'&&distance(unit)<=2;
+ // Bounded local search; only pursue a concrete spell opportunity or a safer retreat.
+ for(let i=0;i<queue.length&&i<192;i++){
+  const node=queue[i],steps=combatPathMovementCost(unit,node.path),proxy={...unit,x:node.x,y:node.y};
+  if(steps>budget)continue;
+  if(steps){
+   const choice=repositoryMobSpellChoice(unit,proxy,context),risk=typeof r220MobHazardCostAt==='function'?r220MobHazardCostAt(unit,node.x,node.y):0;
+   const score=choice?choice.score-steps*3-(prior+steps>half?18:0)-risk:0;
+   if(choice&&score>weaponScore&&(!best||score>best.score))best={choice,score,path:node.path};
+   if(retreat&&distance(node)>distance(unit)){const value=30+(distance(node)-distance(unit))*8-steps*2-risk;if(value>weaponScore&&(!best||value>best.score))best={score:value,path:node.path,retreat:true};}
+  }
+  if(steps>=budget)continue;
+  for(const dir of HEX_DIRS){const next={x:node.x+dir.x,y:node.y+dir.y},id=key(next.x,next.y);if(seen.has(id)||!inside(next.x,next.y)||unitTransitionBlocked(unit,node,next))continue;
+   const from={...unit,x:node.x,y:node.y},to={...unit,...next};
+   if(leavingHexFreeAttackers(from,next).length||activeEnemies.some(e=>unitCanMakeLeavingHexFreeAttack(e,to)))continue;
+   if(policy.spellRisk!=='reckless'&&typeof r220MobHazardCostAt==='function'&&r220MobHazardCostAt(unit,next.x,next.y)>0)continue;
+   seen.add(id);queue.push({...next,path:[...node.path,next]});
+  }
+ }
+ if(!best){explainCasterDecision(unit,'weapon / guard fallback; no better spell opportunity',context);return false;}
+ explainCasterDecision(unit,best.retreat?'retreat to safer ground':best.choice.action.spellId+': '+best.choice.reason+(best.path.length>1?' after repositioning':''),context);
+ if(best.path.length>1){setUnitActionBanner(unit,best.retreat?'Retreating':'Moving to cast '+getSpellEntry(best.choice.action.spellId).name);await animateMobAlongPath(unit,best.path,budget);
+  if(game!==session||game.over||!unit.alive||unit.fled)return true;
+  // The shared movement executor already recorded the actual points spent.
+ }
+ if(!best.retreat&&!areaEffectActionLostThisTurn(unit)&&(unit.turnMoves||0)<=half){
+  // Re-evaluate after movement: deaths, occupancy and effects may have changed.
+  if(await repositoryMobCast(unit))return true;
+ }
+ if(game===session&&!game.over&&game.active===unit.id)endTurn();return true;
 }
 
 async function mobTurn(mob){
@@ -16485,25 +16648,21 @@ async function mobTurn(mob){
     return;
   }
 
+  if(typeof treeHaulerTurn==='function'&&await treeHaulerTurn(mob))return;
   await selectCombatAiWeapon(mob);
   if(await repositionElvenArcher(mob))return;
   if(typeof tryMobBreakCombatWindow==='function'&&await tryMobBreakCombatWindow(mob))return;
-  if(await repositoryMobCast(mob))return;
+  if(await repositoryCasterTurn(mob))return;
 
   const taunt=getUnitEffect(mob,"taunt");
   const tauntSource=taunt
     ? getUnitById(taunt.data?.sourceUnitId)
     : null;
 
-  const targetChoice=
-    tauntSource?.alive
-      ? {
-          target:tauntSource,
-          path:mobPathToPartyTarget(mob,tauntSource),
-          reachable:true,
-          nearest:tauntSource
-        }
-      : selectMobPartyTarget(mob);
+  const targetChoice=typeof chooseCombatNavigationTarget==='function'
+    ? await chooseCombatNavigationTarget(mob,{forced:tauntSource?.alive?tauntSource:null})
+    : tauntSource?.alive?{target:tauntSource,path:mobPathToPartyTarget(mob,tauntSource),reachable:true,nearest:tauntSource}:selectMobPartyTarget(mob);
+  if(!targetChoice)return;
 
   const target=targetChoice.target;
 
@@ -16594,14 +16753,14 @@ async function mobTurn(mob){
           : null;
 
       if(!firingTarget&&!isElvenBowTactician(mob)){
-        const plan=pathToNearestRangedFiringHex(mob,{avoidThreatened:true});
+        const plan=typeof pathToNearestRangedFiringHexAsync==='function'?await pathToNearestRangedFiringHexAsync(mob,{avoidThreatened:true}):pathToNearestRangedFiringHex(mob,{avoidThreatened:true});
+    if(plan?.cancelled)return;
 
         if(plan?.path?.length>1){
           const stepsToFiringHex=plan.path.length-1;
-          const canMoveAndFire=stepsToFiringHex<=Math.max(0,mob.halfMove||0);
-          const movementLimit=canMoveAndFire
-            ? stepsToFiringHex
-            : Math.min(Math.max(0,mob.move||0),stepsToFiringHex);
+          const routeCost=combatPathMovementCost(mob,plan.path);
+          const canMoveAndFire=((mob.turnMoves||0)+routeCost)<=Math.max(0,mob.halfMove||0);
+          const movementLimit=Math.min(Math.max(0,(mob.move||0)-(mob.turnMoves||0)),routeCost);
 
           log(
             canMoveAndFire
@@ -16702,17 +16861,13 @@ async function mobTurn(mob){
     the best melee hexes. Search every legal hex this mob can reach this turn
     and fill the one with the smallest remaining distance to the target.
   */
-  const path=pathToClosestReachable(
-    mob,
-    target,
-    mob,
-    mob.move
-  );
+  const path=typeof pathToClosestReachableAsync==='function'?await pathToClosestReachableAsync(mob,target,mob,mob.move):pathToClosestReachable(mob,target,mob,mob.move);
+  if(!path)return;
 
   const steps=Math.max(0,path.length-1);
 
   if(steps>0){
-    await animateMobAlongPath(mob,path,steps);
+    await animateMobAlongPath(mob,path,Math.max(0,mob.move-(mob.turnMoves||0)));
 
     if(game.over) return;
 
@@ -16734,7 +16889,7 @@ async function mobTurn(mob){
   */
   if(
     canMeleeAttackTarget(mob,target) &&
-    steps<=mob.halfMove
+    (mob.turnMoves||0)<=mob.halfMove
   ){
     if(await maybeTriggerPlayerGuard(mob)){
       await sleep(Math.max(240,combatActionPauseRemaining()));
@@ -16762,7 +16917,7 @@ async function mobTurn(mob){
   */
   if(
     startingDistance>MOB_MISSILE_DEFAULT_DISTANCE &&
-    steps<=mob.halfMove &&
+    (mob.turnMoves||0)<=mob.halfMove &&
     mobCanMissileAttack(mob,target)
   ){
     log(
@@ -17264,12 +17419,18 @@ function bestCombatWeapon(unit,preferRanged=false){
  return choices[0]?.item||null;
 }
 async function selectCombatAiWeapon(unit){
+ if(unit?.treeHauler)return;
  if(!Array.isArray(unit?.inventory)||!unit.inventory.some(i=>i.slot==='weapon'||i.slot==='backup-weapon'))return;
  const threatened=hostileCombatantsFor(unit).some(e=>canMeleeReach(unit,e));
  const preferRanged=(unit.id==='player'&&unit.name==='Dungeon Crawler Carl')||unit.workshopBehavior?.style==='melee'?false:!threatened;
  const selected=bestCombatWeapon(unit,preferRanged);
  const current=unit.inventory.find(i=>i.slot==='weapon'&&i.equipped)||null;
- if(current===selected)return;
+ if(current===selected){
+  const equipped=unit.inventory.map(item=>!!item.equipped);
+  syncFighterEquipment(unit);
+  if(unit.inventory.some((item,i)=>!!item.equipped!==equipped[i]))await markMobAppearanceDirty(unit);
+  return;
+ }
  for(const item of unit.inventory){if(item.slot==='weapon'||item.slot==='backup-weapon'){item.equipped=item===selected;if(item===selected)item.slot='weapon';}}
  syncFighterEquipment(unit);
  await markMobAppearanceDirty(unit);
@@ -17309,6 +17470,7 @@ function consumeMissileAmmo(unit){
 
 function syncFighterEquipment(fighter){
   if(!fighter) return;
+  window.adventurePartyAutoShield?.(fighter,{armorLookup:getArmorCatalogEntry});
 
   const inventory=Array.isArray(fighter.inventory) ? fighter.inventory : [];
   const weaponItem=inventory.find(item=>item.slot==="weapon" && item.equipped);
@@ -17324,6 +17486,8 @@ function syncFighterEquipment(fighter){
     ];
     fighter.weaponDamageSM=baseWeapon?.damageSM || weaponItem.damageSM || "1d2";
     fighter.weaponDamageL=baseWeapon?.damageL || weaponItem.damageL || fighter.weaponDamageSM;
+    const spear=window.adventurePartySpear?.wielding(fighter,weaponItem);
+    if(spear){fighter.weaponDamageSM=spear.damageSM;fighter.weaponDamageL=spear.damageL;}
     fighter.weaponEncumbrance=baseWeapon?.encumbrance ?? weaponItem.encumbrance ?? 0;
     fighter.weaponHitBonus=weaponItem.magicHitBonus ?? weaponItem.hitBonus ?? 0;
     fighter.weaponDamageBonus=weaponItem.magicDamageBonus ?? weaponItem.damageBonus ?? 0;
@@ -17343,6 +17507,9 @@ function syncFighterEquipment(fighter){
     fighter.bonusDamageType=null;
   }
 
+  if((fighter.repositoryMobId==='hill-giant'||fighter.type==='mob:hill-giant')&&hillGiantWieldsTreeClub(fighter)){
+    fighter.weaponDamageSM='2d6';fighter.weaponDamageL='2d6';
+  }
   syncRepositoryMissileEquipment(fighter);
   const movement=window.adventurePartyArmorRules.inventoryMovement(fighter,item=>
     getArmorCatalogEntry(item.catalogArmorId)||getWeaponCatalogEntry(item.catalogWeaponId)||getMissileCatalogEntry(item.catalogWeaponId));
@@ -17565,7 +17732,7 @@ function renderCharacterSheet(){
       `<span>Spell</span><span>${saves.spell}</span>`;
 
     document.getElementById("sheetTraining").innerHTML=
-      `<div class="sheet-item"><b>Weapon Proficiency Slots</b><span>${mage.weaponProficiencySlots}</span><div class="detail">Allowed: ${mage.allowedWeapons.join(", ")}</div></div>`+
+      `<div class="sheet-item"><b>Weapon Proficiency Slots</b><span>${mage.weaponProficiencySlots}</span><div class="detail">Allowed: ${(mage.allowedWeapons||[]).join(", ")}</div></div>`+
       `<div class="sheet-item"><b>Nonweapon Proficiency Slots</b><span>${mage.nonweaponProficiencySlots}</span></div>`+
       `<div class="sheet-item"><b>Nonproficiency Penalty</b><span>${mage.weaponNonproficiencyPenalty}</span></div>`+
       `<div class="sheet-item"><b>Maximum Spell Level</b><span>${mage.maxSpellLevel}</span><div class="detail">Base slots ${slots || "—"}</div></div>`;
@@ -17784,12 +17951,12 @@ function updateUi(){
   if(aimButton){
     aimButton.hidden=spellTargeting || aimOnly;
     aimButton.classList.toggle("active",aimMode);
-    aimButton.disabled=!playerCanAct || spellCastInProgress;
+    aimButton.disabled=(!game.over&&!playerCanAct) || spellCastInProgress;
   }
 
   if(aimCenterButton){
     aimCenterButton.hidden=!aimMode;
-    aimCenterButton.disabled=!aimMode || game.over;
+    aimCenterButton.disabled=!aimMode;
     aimCenterButton.innerHTML='<span class="shortcut-key">C</span>ENTER';
     aimCenterButton.setAttribute(
       "aria-label",
@@ -18134,42 +18301,21 @@ function visibleHexes(padding=0){
 
 
 
-function drawHpBar(entity,color){
-  if(globalThis.adventurePartySun?.drawingGround)return;
-  if(
-    !entity ||
-    !entity.maxHp ||
-    entity.hp<=0 ||
-    entity.hp>=entity.maxHp
-  ){
-    return;
-  }
-
-  const c=unitFootprintScreenCenter(entity);
-  // Match the model's walking position while retaining the footprint-center offset.
-  const motion=entity.walkPresentation;
-  if(motion){
-    const t=Math.max(0,Math.min(1,motion.t)),from=hexCenter(motion.from.x,motion.from.y),to=hexCenter(motion.to.x,motion.to.y),anchor=hexCenter(entity.x,entity.y);
-    c.x+=from.x+(to.x-from.x)*t-anchor.x;
-    c.y+=from.y+(to.y-from.y)*t-anchor.y;
-  }
-  const large=unitFootprintCellCount(entity)>1;
-  const width=Math.max(34,Number(entity.hpBarWidth)||(large ? 64 : 34));
+function drawHpBar(entity,color,overlay=false){
+  // Indicators render after units, scenery and weather, never in the shadow pass.
+  if(!overlay||!entity||!entity.maxHp||entity.hp<=0||entity.hp>=entity.maxHp)return;
+  const c=combatUnitTextAnchor(entity);
+  const width=Math.max(34,Number(entity.hpBarWidth)||(unitFootprintCellCount(entity)>1?64:34));
   const ratio=Math.max(0,Math.min(1,entity.hp/entity.maxHp));
   const px=c.x-width/2;
-  const baseOffset=Number(entity.hpBarOffsetY)||(large ? 78 : 39);
-  const visualScale=enlargeVisualScale(entity);
-  const py=c.y-(baseOffset*Math.max(1,visualScale));
-
-  ctx.fillStyle="#17151a";
-  ctx.fillRect(px,py,width,4);
-
-  ctx.fillStyle=color;
-  ctx.fillRect(px,py,Math.round(width*ratio),4);
-
-  ctx.strokeStyle="#050508";
-  ctx.lineWidth=1;
-  ctx.strokeRect(px,py,width,4);
+  // Keep the bar above the text line rather than overprinting damage numbers.
+  const py=c.y-22;
+  // Indicators follow their units; off-screen bars are not edge markers.
+  if(px+width<0||px>BATTLEFIELD_LOGICAL_WIDTH||py+4<0||py>BATTLEFIELD_LOGICAL_HEIGHT)return;
+  ctx.save();ctx.setTransform(BATTLEFIELD_RENDER_DENSITY,0,0,BATTLEFIELD_RENDER_DENSITY,0,0);
+  ctx.fillStyle='#17151a';ctx.fillRect(px,py,width,4);
+  ctx.fillStyle=color;ctx.fillRect(px,py,Math.round(width*ratio),4);
+  ctx.strokeStyle='#050508';ctx.lineWidth=1;ctx.strokeRect(px,py,width,4);ctx.restore();
 }
 
 function drawCastingGlowSilhouette(
@@ -18306,7 +18452,7 @@ let hiddenOutlineUnits=[],hiddenOutlineCapture=null;
 const hiddenOutlineCache=new WeakMap();
 function hiddenUnitOutlineFrame(image,width,height,flip,color){
   let cache=hiddenOutlineCache.get(image);if(!cache){cache=new Map();hiddenOutlineCache.set(image,cache);}
-  const zoom=typeof battlefieldZoom==='number'?battlefieldZoom:1,radius=1.5/zoom,pad=Math.ceil(2.6/zoom)+2;
+  const zoom=typeof battlefieldZoom==='number'?battlefieldZoom:1,radius=.5/zoom,pad=Math.ceil(2.6/zoom)+2;
   const id=[width,height,flip,color,pad,radius.toFixed(2)].join(':');if(cache.has(id))return cache.get(id);
   const shape=document.createElement('canvas');shape.width=Math.ceil(width)+pad*2;shape.height=Math.ceil(height)+pad*2;
   const c=shape.getContext('2d');c.save();if(flip){c.translate(shape.width,0);c.scale(-1,1);}c.drawImage(image,pad,pad,width,height);c.restore();
@@ -18315,7 +18461,7 @@ function hiddenUnitOutlineFrame(image,width,height,flip,color){
   for(let i=0;i<12;i++){const angle=i*Math.PI/6;t.drawImage(shape,Math.cos(angle)*radius,Math.sin(angle)*radius);}
   t.globalCompositeOperation='destination-out';t.drawImage(shape,0,0);t.globalCompositeOperation='source-over';
   const backing=document.createElement('canvas');backing.width=shape.width;backing.height=shape.height;const b=backing.getContext('2d');
-  for(let i=0;i<12;i++){const angle=i*Math.PI/6;b.drawImage(shape,Math.cos(angle)*2.6/zoom,Math.sin(angle)*2.6/zoom);}
+  // No broad backing halo: the obscured silhouette has one screen-pixel ring.
   b.globalCompositeOperation='destination-out';b.drawImage(shape,0,0);b.globalCompositeOperation='source-in';b.fillStyle=color;b.fillRect(0,0,backing.width,backing.height);b.globalCompositeOperation='source-atop';b.fillStyle='rgba(0,0,0,0.55)';b.fillRect(0,0,backing.width,backing.height);
   const result={ring,backing,pad};if(cache.size>=16)cache.delete(cache.keys().next().value);if(!image._liveUnitMask)cache.set(id,result);return result;
 }
@@ -18794,7 +18940,7 @@ function drawProjectileFx(){
 
   const x=start.x + (end.x-start.x)*t;
   const yLinear=start.y + (end.y-start.y)*t;
-  const y=yLinear - Math.sin(Math.PI*t)*effectiveArcHeight;
+  const y=yLinear - missileArcAt(projectileFx,t);
 
   ctx.save();
   if(projectileFx.kind==="magic-missile")ctx.globalAlpha*=.5;
@@ -19090,8 +19236,23 @@ function drawProjectileFx(){
     }
 
     ctx.restore();
+  }else if(projectileFx.kind==="arrow"||projectileFx.kind==="rock"){
+    // Build only the section of trail the missile has actually traversed.
+    const points=missileTrailPoints(projectileFx,t,projectileFx.kind==="arrow"?16:4.5);
+    if(points.length>1){
+      const near=points[0],far=points[points.length-1];
+      const fade=ctx.createLinearGradient(near.x,near.y,far.x,far.y);
+      fade.addColorStop(0,"rgba(214,198,156,0.5)");
+      fade.addColorStop(1,"rgba(214,198,156,0)");
+      // Fractional canvas strokes use coverage antialiasing; round joins avoid
+      // sharp seams between sampled arc segments. Raster compositing is linear.
+      ctx.strokeStyle=fade;ctx.lineWidth=1;ctx.lineCap="round";ctx.lineJoin="round";
+      ctx.beginPath();ctx.moveTo(near.x,near.y);
+      for(let i=1;i<points.length;i++)ctx.lineTo(points[i].x,points[i].y);
+      ctx.stroke();
+    }
   }else{
-    /* Smooth trail retained for ordinary non-Fireball projectiles. */
+    /* Other effects retain their existing trail. */
     ctx.strokeStyle="rgba(214,198,156,0.55)";
     ctx.lineWidth=2;
     ctx.beginPath();
@@ -19125,10 +19286,7 @@ function drawProjectileFx(){
     projectileFx.kind==="flame-arrow" ||
     projectileFx.kind==="acid-arrow"
   ){
-    const angle=Math.atan2(
-      end.y-start.y,
-      end.x-start.x
-    );
+    const angle=missileAngleAt(projectileFx,t);
 
     const isFlame=
       projectileFx.kind==="flame-arrow";
@@ -19187,9 +19345,9 @@ function drawProjectileFx(){
     }
 
     drawCombatArrowSilhouette(
-      {x:x-Math.cos(angle)*9,y:y-Math.sin(angle)*9},
-      {x:x+Math.cos(angle)*9,y:y+Math.sin(angle)*9},
-      {tailHeight:16+Math.sin(Math.PI*t)*effectiveArcHeight,tipHeight:16+Math.sin(Math.PI*t)*effectiveArcHeight}
+      {x:x-Math.cos(angle)*16,y:y-Math.sin(angle)*16},
+      {x,y},
+      {tailHeight:(projectileFx.startHeight??16)*(1-t)+(projectileFx.endHeight??16)*t+missileArcAt(projectileFx,t),tipHeight:(projectileFx.startHeight??16)*(1-t)+(projectileFx.endHeight??16)*t+missileArcAt(projectileFx,t)}
     );
   }else if(projectileFx.kind==="fireball"){
     /* Fireball head/trail were already drawn above. */
@@ -21164,12 +21322,12 @@ function handleCombatKey(event){
     return;
   }
 
-  if(game && game.round===0){
+  if(game && !game.over && game.round===0){
     event.preventDefault();
 
     if(
       (event.code==="Space" || event.key===" ") &&
-      combatOpeningSpeechDone &&
+      !event.repeat && combatOpeningSpeechDone &&
       combatAwaitingStart
     ){
       void beginCombatFromPrompt();
@@ -21177,6 +21335,8 @@ function handleCombatKey(event){
 
     return;
   }
+
+  if(game?.round>0&&!game.over&&!combatManualTurnActive()&&!["q","c","i","r"].includes(keyLower)){event.preventDefault();return;}
 
   if(isSpellTargetingMode()){
     if(keyLower==="s" || event.key==="Enter" || event.key===" "){
@@ -21419,10 +21579,11 @@ canvas.addEventListener("wheel",(event)=>{
 },{passive:false});
 
 canvas.addEventListener("click",(event)=>{
-  if(currentScreen!=="combat" || game?.over) return;
+  if(currentScreen!=="combat" || !game) return;
+  if(game.over){if(aimMode){const p=canvasEventPoint(event),h=hexAtCanvasPoint(p.x,p.y);if(h&&inside(h.x,h.y)){aimCursor.x=h.x;aimCursor.y=h.y;centerCameraOnAimHex();}}return;}
 
   if(game.godTreeTool){const p=canvasEventPoint(event),h=hexAtCanvasPoint(p.x,p.y);if(h){const tree=game.testTrees?.find(t=>t.x===h.x&&t.y===h.y);if(tree)fellGodTree(tree);else setGodTreeStatus('Click a tree’s base hex.');}return;}
-  if(game?.round===0){
+  if(!combatManualTurnActive()){
     return;
   }
 
@@ -21465,9 +21626,16 @@ canvas.addEventListener("click",(event)=>{
 
 ui.restartButton.addEventListener("click",()=>newGame(selectedCombatCondition));
 
+// Manual commands cannot interrupt AI/Quick turns. Camera and Quick cancellation remain usable.
+combatScreen.addEventListener("click",event=>{
+ if(!event.target.closest?.("#aimButton,#doneButton,#waitButton,#guardButton,#castButton,#spellCastList"))return;
+ if(game?.over&&event.target.closest?.('#aimButton'))return;
+ if(game?.round>0&&!combatManualTurnActive()){event.preventDefault();event.stopImmediatePropagation();}
+},true);
+
 document.getElementById("aimButton").addEventListener("click",()=>{
   if(
-    game?.round===0 &&
+    game?.round===0 && !game.over &&
     (!combatOpeningSpeechDone || combatAwaitingStart)
   ){
     return;

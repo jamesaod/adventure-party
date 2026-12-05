@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+const root='C:/Users/james/Tools/GodotJS-evaluation/battlefield/';
+let s=fs.readFileSync(root+'snow_kernel.gd','utf8');
+s=s.replace('func configure(config:Dictionary)->void:', 'func configure(config:Dictionary)->void:\n var stage:=Time.get_ticks_usec()');
+s=s.replace(' for y in size:\n',' print("COLD_STAGE allocations_ramp_ms=",(Time.get_ticks_usec()-stage)/1000.0);stage=Time.get_ticks_usec()\n for y in size:\n');
+s=s.replace(' exposure.resize(n);exposure.fill(255)',' print("COLD_STAGE terrain_limits_ms=",(Time.get_ticks_usec()-stage)/1000.0);stage=Time.get_ticks_usec()\n exposure.resize(n);exposure.fill(255)');
+s=s.replace(' update_water(0)',' print("COLD_STAGE shelter_ms=",(Time.get_ticks_usec()-stage)/1000.0);stage=Time.get_ticks_usec()\n update_water(0)\n print("COLD_STAGE water_recount_ms=",(Time.get_ticks_usec()-stage)/1000.0)');
+s=s.replace('func recount()->void:', 'func recount()->void:\n var recount_started:=Time.get_ticks_usec()');
+s=s.replace('func sample_eligible()->int:', ' print("COLD_STAGE recount_ms=",(Time.get_ticks_usec()-recount_started)/1000.0)\nfunc sample_eligible()->int:');
+s=s.replace('func constraint_data()->PackedByteArray:', 'func constraint_data()->PackedByteArray:\n var mask_started:=Time.get_ticks_usec()');
+s=s.replace(' return constraints.duplicate()', ' print("COLD_STAGE constraints_ms=",(Time.get_ticks_usec()-mask_started)/1000.0)\n return constraints.duplicate()');
+fs.writeFileSync(root+'snow_kernel.gd',s);
+s=fs.readFileSync(root+'snow_system.gd','utf8');s=s.replace('  var cache_path:=""','  var stage:=Time.get_ticks_usec()\n  var cache_path:=""');s=s.replace('  if cancel_token.is_cancelled():break\n  var answer', '  print("COLD_STAGE read_inputs_ms=",(Time.get_ticks_usec()-stage)/1000.0);stage=Time.get_ticks_usec()\n  if cancel_token.is_cancelled():break\n  var answer');s=s.replace('  if not cache_path.is_empty():','  print("COLD_STAGE kernel_execute_ms=",(Time.get_ticks_usec()-stage)/1000.0);stage=Time.get_ticks_usec()\n  if not cache_path.is_empty():');s=s.replace('  if kernel.v8_bridge!=null:\n', '  print("COLD_STAGE cache_write_ms=",(Time.get_ticks_usec()-stage)/1000.0);stage=Time.get_ticks_usec()\n  if kernel.v8_bridge!=null:\n');s=s.replace('  mutex.lock();result=answer;', '  print("COLD_STAGE bridge_init_ms=",(Time.get_ticks_usec()-stage)/1000.0)\n  mutex.lock();result=answer;');fs.writeFileSync(root+'snow_system.gd',s);

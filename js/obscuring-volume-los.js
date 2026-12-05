@@ -130,7 +130,7 @@ function fogBlocksVisibilityToHex(observer,x,y){
 function lineOfSightBlockedBetweenHexes(source,target){
   if(!source || !target) return true;
 
-  if(architecturalWallBlocksLOS(source,target)){
+  if(!(typeof outdoorLosPair==='function'&&outdoorLosPair(source,target))&&architecturalWallBlocksLOS(source,target)){
     return true;
   }
 

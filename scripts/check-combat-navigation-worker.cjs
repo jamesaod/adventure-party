@@ -1,0 +1,19 @@
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+(async()=>{const browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE,headless:true});try{
+ const p=await browser.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto('http://127.0.0.1:8276/');await p.waitForFunction(()=>window.adventurePartyGameStartup&&!document.querySelector('#gameStartup'),{},{timeout:120000});
+ await p.evaluate(async()=>{currentScreen='combat';combatScreen.classList.add('active');await startCombatSession({source:'combat-test',condition:'grass'});draw();});
+ await p.waitForFunction(()=>['ready','fallback','unavailable'].includes(combatGpu.navigationStats().state),{},{timeout:30000});const status=await p.evaluate(()=>combatGpu.navigationStats());if(status.state!=='ready')throw Error(JSON.stringify(status));
+ const result=await p.evaluate(()=>{
+  const units=[game.player,game.allies?.[0],game.enemies?.[0]].filter(Boolean),queries=[];
+  for(const unit of units)for(let x=-4;x<=4;x+=2)for(let y=-4;y<=4;y+=2)for(let facing=0;facing<HEX_DIRS.length;facing++){const d=HEX_DIRS[facing];queries.push({unit,from:{x,y},to:{x:x+d.x,y:y+d.y},facing});}
+  const values=[],times=[];try{
+   for(const enabled of [false,true,false,true]){globalThis.adventurePartyNavigationWorker=enabled;const start=performance.now(),out=queries.map(q=>computeCombatWaterStepCost(q.unit,q.from,q.to,q.facing));times.push({enabled,ms:performance.now()-start,queries:out.length});if(!values.length)values.push(...out);else for(let i=0;i<out.length;i++)if(!Object.is(out[i],values[i]))throw Error('Water-cost mismatch at '+i);}
+   let paths=0;for(const mover of units){const target=allUnits().find(u=>u.alive&&u.faction!==mover.faction);if(!target)continue;globalThis.adventurePartyNavigationWorker=false;const before=JSON.stringify(pathToAdjacent(mover,target,mover));globalThis.adventurePartyNavigationWorker=true;const after=JSON.stringify(pathToAdjacent(mover,target,mover));if(before!==after)throw Error('Path mismatch for '+mover.name);paths++;}
+   return {times,pathComparisons:paths,stats:combatGpu.navigationStats()};
+  }finally{delete globalThis.adventurePartyNavigationWorker;}
+ });
+ result.invalidation=await p.evaluate(()=>{const state=combatGpu.streamState();combatGpu.configureStream({...state,level:state.level===-.16?-.3:-.16});const unit=game.player,from={x:0,y:0},to={x:1,y:0};globalThis.adventurePartyNavigationWorker=false;const expected=computeCombatWaterStepCost(unit,from,to,0);globalThis.adventurePartyNavigationWorker=true;const actual=computeCombatWaterStepCost(unit,from,to,0);delete globalThis.adventurePartyNavigationWorker;if(!Object.is(expected,actual))throw Error('Terrain invalidation changed cost');const stats=combatGpu.navigationStats();if(stats.state!=='running')throw Error('Old field was not invalidated');return {fallbackMatched:true,state:stats.state};});
+ await p.waitForFunction(()=>combatGpu.navigationStats().state==='ready',{},{timeout:30000});
+ result.invalidation.rebuilt=await p.evaluate(()=>{const unit=game.player;for(let x=-3;x<=3;x++)for(let y=-3;y<=3;y++)for(let f=0;f<HEX_DIRS.length;f++){const from={x,y},to={x:x+HEX_DIRS[f].x,y:y+HEX_DIRS[f].y};globalThis.adventurePartyNavigationWorker=false;const before=computeCombatWaterStepCost(unit,from,to,f);globalThis.adventurePartyNavigationWorker=true;const after=computeCombatWaterStepCost(unit,from,to,f);if(!Object.is(before,after))throw Error('Rebuilt field mismatch');}delete globalThis.adventurePartyNavigationWorker;return combatGpu.navigationStats().jobs;});
+ if(errors.length)throw Error(errors.join(' | '));require('node:fs').writeFileSync('docs/navigation-worker-r493.json',JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));
+ }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

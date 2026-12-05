@@ -1,5 +1,5 @@
 // A spatial index of cached final-pose ground triangles. Built only when a
-// corpse footprint changes; grass roots query one bucket during layout rebuild.
+// corpse footprint changes; grass, stone and stick roots query one bucket during layout rebuild.
 export function createCorpseCoverIndex(bodies){
  const buckets=new Map(),size=16;
  for(const {entity,positions:p} of bodies)for(let i=0;i<p.length;i+=9){

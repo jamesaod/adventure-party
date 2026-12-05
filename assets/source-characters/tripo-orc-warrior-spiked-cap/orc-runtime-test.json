@@ -1,0 +1,247 @@
+[
+  {
+    "name": "AxeStance",
+    "duration": 6.099999904632568,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 1.2093849183254841
+  },
+  {
+    "name": "Bayonet_Stab",
+    "duration": 3.2666666507720947,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 1.0096994663505008
+  },
+  {
+    "name": "Boxing",
+    "duration": 2.133333444595337,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 0.9920165319636673
+  },
+  {
+    "name": "Goalie_Throw",
+    "duration": 3.8333332538604736,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 1.4486623212274672
+  },
+  {
+    "name": "Great_Sword_Casting",
+    "duration": 4.800000190734863,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 1.1589171212910854
+  },
+  {
+    "name": "Great_Sword_Idle",
+    "duration": 2,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 0.9401686165127876
+  },
+  {
+    "name": "Great_Sword_Slash_01",
+    "duration": 1.2666666507720947,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 1.0517931700842438
+  },
+  {
+    "name": "Great_Sword_Slash_02",
+    "duration": 1.7999999523162842,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 1.2194820910684405
+  },
+  {
+    "name": "GreatSwordWalk",
+    "duration": 1.3666666746139526,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 1.2837656868135972
+  },
+  {
+    "name": "Magic_Heal",
+    "duration": 2.6666667461395264,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 1.0883661848200663
+  },
+  {
+    "name": "PickUpKneeling",
+    "duration": 1.9333332777023315,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 0.9507910298696366
+  },
+  {
+    "name": "PushEnter",
+    "duration": 0.6666666865348816,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 0.9426444660744803
+  },
+  {
+    "name": "PushExit",
+    "duration": 1.2000000476837158,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 0.9426440020966114
+  },
+  {
+    "name": "Rifle_Aim_To_Down",
+    "duration": 1.5,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 0.9715799518714859
+  },
+  {
+    "name": "Stabbing",
+    "duration": 2.133333444595337,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 0.9761844379686772
+  },
+  {
+    "name": "Standing_2h_Cast_Spell_01",
+    "duration": 2.1666667461395264,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 1.1992261072323633
+  },
+  {
+    "name": "Standing_2h_Magic_Attack_04",
+    "duration": 3.3333332538604736,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 0.9592359299722925
+  },
+  {
+    "name": "Standing_Aim_Recoil",
+    "duration": 0.699999988079071,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 0.9456318541655933
+  },
+  {
+    "name": "Standing_Death_Forward_01",
+    "duration": 3.1666667461395264,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 1.0877670822549037
+  },
+  {
+    "name": "Standing_Idle",
+    "duration": 6,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 0.978490832950697
+  },
+  {
+    "name": "Standing_React_Death_Forward",
+    "duration": 3.6666667461395264,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 1.1965371804804152
+  },
+  {
+    "name": "Standing_Torch_Idle_01",
+    "duration": 8.100000381469727,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 0.9742832745527311
+  },
+  {
+    "name": "Swagger",
+    "duration": 3.6666667461395264,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 0.967332152334087
+  },
+  {
+    "name": "Sword_And_Shield_Death",
+    "duration": 3.9000000953674316,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 0.9872554786447987
+  },
+  {
+    "name": "Sword_And_Shield_Idle",
+    "duration": 3.6666667461395264,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 0.9068214617932284
+  },
+  {
+    "name": "Sword_And_Shield_Run",
+    "duration": 0.699999988079071,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 1.9878444623485214
+  },
+  {
+    "name": "Sword_And_Shield_Slash",
+    "duration": 1.5,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 0.9787723052170932
+  },
+  {
+    "name": "Two_Handed_Sword_Death",
+    "duration": 2.4000000953674316,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 0.940687998869396
+  },
+  {
+    "name": "UAL1Idle",
+    "duration": 2.5,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 0.943792541451643
+  },
+  {
+    "name": "UAL1Jog",
+    "duration": 0.9333333373069763,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 0.9486553604770243
+  },
+  {
+    "name": "UAL2BowNotch",
+    "duration": 2.5,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 1.05842228557141
+  },
+  {
+    "name": "UAL2BowShoot",
+    "duration": 0.6666666865348816,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 0.943203203053969
+  },
+  {
+    "name": "Unarmed_Idle_01",
+    "duration": 11.600000381469727,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 0.9704615208620069
+  },
+  {
+    "name": "walking_test",
+    "duration": 1.1666666269302368,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 0.9697740924952182
+  },
+  {
+    "name": "WalkLoop",
+    "duration": 1.3333333730697632,
+    "tracks": 303,
+    "sampledPoses": 61,
+    "maxRadius": 0.9730292987060982
+  }
+]

@@ -1,0 +1,6 @@
+Ground Fire 02 runtime atlas
+Source: purchased Fire Pack, Fire_On_The_Planes/Ground_Fire_02.mp4
+https://superhivemarket.com/products/fire-pack---realtime-fire-burn-elements-fireballs-and-more
+96 frames, 24 fps; 1536x3072, 8 columns x 12 rows.
+See ground-fire-02.json and docs/BROADLEAF_FIRE.md.
+Original purchased sources remain in the user's asset archive.

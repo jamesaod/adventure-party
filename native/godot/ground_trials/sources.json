@@ -1,0 +1,50 @@
+[
+  {
+    "sha256": "3B655DE96161164BF2324E136B3409AD8417C9F94750BC008E9C93EE507C2FAC",
+    "asset": "sparse_grass",
+    "map": "Diffuse",
+    "resolution": 2048,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/sparse_grass/sparse_grass_diff_2k.jpg",
+    "license": "CC0"
+  },
+  {
+    "sha256": "5539A5913653A106A4E8A699A1D288F0B41907775B5FB36156EF5BE2E937718B",
+    "asset": "sparse_grass",
+    "map": "nor_gl",
+    "resolution": 2048,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/sparse_grass/sparse_grass_nor_gl_2k.jpg",
+    "license": "CC0"
+  },
+  {
+    "sha256": "B023F187999956449B5F25DF19F4EAAE1C891F474E0A599B23D986118FE706D7",
+    "asset": "sparse_grass",
+    "map": "rough",
+    "resolution": 2048,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/sparse_grass/sparse_grass_rough_2k.jpg",
+    "license": "CC0"
+  },
+  {
+    "sha256": "A4F964EB32909EF9B41DBF4000BDE142995711B7B755850F6523EB4D99C4A5D4",
+    "asset": "forest_leaves_04",
+    "map": "Diffuse",
+    "resolution": 2048,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_leaves_04/forest_leaves_04_diff_2k.jpg",
+    "license": "CC0"
+  },
+  {
+    "sha256": "4870DE640C043377B2F992337477CAB9FF26F915B6CD5302CF2CB41D94B0C339",
+    "asset": "forest_leaves_04",
+    "map": "nor_gl",
+    "resolution": 2048,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_leaves_04/forest_leaves_04_nor_gl_2k.jpg",
+    "license": "CC0"
+  },
+  {
+    "sha256": "80DB3AF88B964A24FBE3F9E2C1284C5D8426E51A0B776D8F1FCA5A4E0FDD8B2F",
+    "asset": "forest_leaves_04",
+    "map": "rough",
+    "resolution": 2048,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_leaves_04/forest_leaves_04_rough_2k.jpg",
+    "license": "CC0"
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "depth": 0.015,
+    "file": "cap-15.bin",
+    "triangles": 48664
+  },
+  {
+    "depth": 0.04,
+    "file": "cap-40.bin",
+    "triangles": 54260
+  },
+  {
+    "depth": 0.08,
+    "file": "cap-80.bin",
+    "triangles": 63552
+  },
+  {
+    "depth": 0.14,
+    "file": "cap-140.bin",
+    "triangles": 72500
+  }
+]

@@ -3,7 +3,7 @@
  * Extracted without changing rule or presentation bodies. */
 
 let groundCoverAnimation=null;
-function hasEnvironmentAnimation(){return combatGpu?.puddleEffectsActive?.()||(!!game?.testTrees?.length&&globalThis.adventurePartyTreeMotion?.active())||treeFallEntries().some(({state})=>!oakDebrisSettled(state))||combatGpu?.groundCover?.active||(globalThis.adventurePartySeasons?.getSeason()==='fall'&&game?.testTrees?.length&&combatFirTrees?.fallingLeafCount>0);}
+function hasEnvironmentAnimation(){return (game?.boulders||[]).some(r=>r.impactAt&&performance.now()-r.impactAt<3000)||combatGpu?.puddleEffectsActive?.()||(!!game?.testTrees?.length&&globalThis.adventurePartyTreeMotion?.active())||treeFallEntries().some(({state})=>!oakDebrisSettled(state))||combatGpu?.groundCover?.active||(globalThis.adventurePartySeasons?.getSeason()==='fall'&&game?.testTrees?.length&&combatFirTrees?.fallingLeafCount>0);}
 function ensureGroundCoverAnimation(){
  if(groundCoverAnimation!==null||!hasEnvironmentAnimation()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  groundCoverAnimation=requestCombatAnimationTick(()=>{groundCoverAnimation=null;if(currentScreen==='combat'&&game&&!game.over&&hasEnvironmentAnimation()){draw();ensureGroundCoverAnimation();}});
@@ -14,8 +14,14 @@ function draw(){
   const explorationTerrain=typeof combatSceneTerrain==='undefined'?globalThis.explorationTerrain:combatSceneTerrain||globalThis.explorationTerrain;
   if(typeof combatFrames!=="undefined"&&combatFrames&&!combatFrames.rendering){combatFrames.request();return;}
   combatLightingFrame++;
-  if(!game) return;game.treeMotionTime=performance.now()/1000;
+  if(!game) return;
+  if(globalThis.adventurePartyNavigationWorker!==false&&typeof combatNavigationContext==='function')combatGpu?.prepareNavigationWater?.(combatNavigationContext());
+  const profile=globalThis.adventurePartyCombatPerformance;
+  const timed=(name,fn)=>profile?profile.measure(name,fn):fn();
+  profile?.begin();let finishSection=profile?.start('frameSetup')||(()=>{});
+  game.treeMotionTime=performance.now()/1000;
   updateTreeEnvironment(performance.now());
+  if(typeof updateCombatBoulderCarriers==='function')updateCombatBoulderCarriers();
   updateComputerCameraFollow();
 
   ensureFogAnimationLoop();
@@ -24,11 +30,12 @@ function draw(){
 
   const tiles=visibleHexes();
 
+  finishSection();
   if(combatGpu){
     if(!combatGpu.available)return;
     const p=screenPointForWorld({x:0,y:0}),u=battlefieldProjectVector({x:1,y:0}),v=battlefieldProjectVector({x:0,y:1});
-    if(!combatGpu.begin({width:BATTLEFIELD_LOGICAL_WIDTH,height:BATTLEFIELD_LOGICAL_HEIGHT,zoom:battlefieldZoom,anchor:battlefieldZoomAnchor(),matrix:[u.x,u.y,v.x,v.y,p.x,p.y]}))return;
-    if(typeof prepareExplorationGpuLighting==="function")prepareExplorationGpuLighting();
+    if(!combatGpu.begin({profileStarted:!!profile,width:BATTLEFIELD_LOGICAL_WIDTH,height:BATTLEFIELD_LOGICAL_HEIGHT,zoom:battlefieldZoom,anchor:battlefieldZoomAnchor(),matrix:[u.x,u.y,v.x,v.y,p.x,p.y]}))return;
+    if(typeof prepareExplorationGpuLighting==="function")timed('lightingSetup',()=>prepareExplorationGpuLighting());
   }
   // Clear in physical canvas coordinates before installing the view transform.
   ctx.save();
@@ -44,29 +51,30 @@ function draw(){
     density*anchor.y*(1-battlefieldZoom)
   );
   canvas.dataset.treeRenderer=directFirRendering()?'direct-mesh':'cached-images';
-  const profile=globalThis.adventurePartyCombatPerformance;
-  const timed=(name,fn)=>profile?profile.measure(name,fn):fn();
   timed('shadowSetup',()=>prepareCombatProjectedShadows(tiles));
   timed('terrain',()=>{drawFloor();drawWallTestFloorPlan();});
   if(explorationTerrain){ctx.save();clipExplorationFloor();}
   timed('shadowDraw',()=>drawArchitecturalWallShadows());
-  if(explorationTerrain){ctx.restore();ctx.save();clipExplorationFloor();drawWallTestLineOfSightMask();ctx.restore();}
+  if(explorationTerrain)ctx.restore();
 
   /*
     R197: outline the union silhouette once before wall bodies enter the shared
     depth queue. Units/fog can still correctly cover the outline afterward.
   */
+  finishSection=profile?.start('sceneQueue')||(()=>{});
   const sceneWalls=architecturalWalls;
   if(!explorationTerrain){drawArchitecturalWallShapeOutline(sceneWalls);drawArchitecturalWallTopOutline(sceneWalls);}
 
   drawSpellAreaEffects();
 
   const actors=[];
+ if(typeof queueCombatBoulders==='function')queueCombatBoulders(actors);
+
   // Keep lethal targets visible while their queued death beat is pending;
   // only that beat changes their standing body to falling/prone scenery.
   for(const corpse of [game.player,...(game.allies||[]),...(game.enemies||[])])if(corpse&&deathPresentationActive(corpse)&&!corpse.fled&&shouldRenderUnitUnderPartyVisibility(corpse)){
     const p=unitDepthSortPoint(corpse);
-    actors.push({sortY:p.y-.5,sortX:p.x,unit:true,groundCorpse:globalThis.adventurePartyCorpseProgress?.(corpse)>=1,groundRadius:{x:HEX_W*.6,y:HEX_H*.6},entity:corpse,fn:()=>drawStudioSpriteMob(corpse)});
+    actors.push({sortY:p.y-.5,sortX:p.x,unit:true,groundCorpse:globalThis.adventurePartyCorpseProgress?.(corpse)>=1,groundRadius:{x:HEX_W*.6*(corpse.corpseDropInPlace?Math.max(1,(corpse.heightInches||144)/72):1),y:HEX_H*.6*(corpse.corpseDropInPlace?Math.max(1,(corpse.heightInches||144)/72):1)},entity:corpse,fn:()=>drawStudioSpriteMob(corpse)});
   }
   const treeDecorations=visibleTreeDecorations(tiles);
   const firContacts=[];
@@ -195,6 +203,7 @@ function draw(){
 
   if(explorationTerrain?.isRenderableHex)for(let i=actors.length-1;i>=0;i--)if(actors[i].unit&&actors[i].entity&&!explorationTerrain.isRenderableHex(actors[i].entity.x,actors[i].entity.y))actors.splice(i,1);
 
+  finishSection();finishSection=profile?.start('unitShadows')||(()=>{});
   // Project all visible unit shadows onto terrain before walls, trees, units
   // and fog. Long evening shadows must never paint over another character.
   if(globalThis.adventurePartySun){
@@ -207,6 +216,7 @@ function draw(){
   queueFlyingArrowGpuShadow();
   if(combatGpu?.flushProjectedShadows)combatGpu.flushProjectedShadows();else combatGpu?.projectedShadows?.flush();
 
+  finishSection();finishSection=profile?.start('actorOrdering')||(()=>{});
   actors.sort(
     (a,b)=>{
       // Same-row foliage must not exchange painter order due to tiny
@@ -220,33 +230,42 @@ function draw(){
   if(!hasWeb&&typeof clearRaisedWeb==="function")clearRaisedWeb();
   const orderActors=explorationTerrain?explorationEncounterApi.orderSurfaceActors:combatGpu?.orderSurfaceActors;
   const outlineActors=orderActors?orderActors(actors,screenPointForWorld,u=>worldPointForHex(u.x,u.y),unitDepthSortPoint):actors;
+  finishSection();
   const cover=combatGpu?.groundCover,puddleMovers=[];
+  combatGpu?.beginCoverActors?.(outlineActors);
   if(cover){
+    finishSection=profile?.start('coverInputs')||(()=>{});
     const origin=screenPointForWorld({x:0,y:0});
-    const movers=outlineActors.filter(a=>a.unit&&a.entity).map(a=>{const p=unitDepthSortPoint(a.entity),w=battlefieldProjectVector({x:p.x-origin.x,y:p.y-origin.y},true);if(!a.groundCorpse){const direction=HEX_DIRS[facingDirectionIndex(a.entity)],forward=worldPointForHex(direction.x,direction.y);puddleMovers.push({entity:a.entity,x:w.x,y:w.y,heading:Math.atan2(forward.y/.568329,forward.x)});}return [w.x,w.y,a.groundCorpse?.85:.40,a.groundCorpse?.94:.62];});
-    const spreadingCrowns=outlineActors.filter(a=>adventurePartyTreeEnvironment.isBroadleaf(a.tree)).map(a=>{
-      const center=hexCenter(a.tree.x,a.tree.y),radius=combatTreeCollision(a.tree.tileIndex,globalThis.adventurePartySeasons?.getSeason()||'summer').canopyRadius*(tileSet.treeDrawHeight||240)*treeSizeScale(a.tree)/210;
-      return {x:center.x,y:center.y,sortY:a.sortY,rx:radius,ry:radius*.568329};
+    const movers=outlineActors.filter(a=>a.unit&&a.entity).map(a=>{const p=unitDepthSortPoint(a.entity),w=battlefieldProjectVector({x:p.x-origin.x,y:p.y-origin.y},true);{const direction=HEX_DIRS[facingDirectionIndex(a.entity)],forward=worldPointForHex(direction.x,direction.y);puddleMovers.push({entity:a.entity,corpse:!!a.groundCorpse,scale:enlargeVisualScale(a.entity),x:w.x,y:w.y,heading:Math.atan2(forward.y/.568329,forward.x)});}return [w.x,w.y,a.groundCorpse?.85:.40,a.groundCorpse?.94:.62];});
+    // Ground-cover constraints must not change merely because a tree leaves view.
+    const spreadingCrowns=[...(game.firDecorations?.values()||[])].filter(tree=>adventurePartyTreeEnvironment.isBroadleaf(tree)).map(tree=>{
+      const center=hexCenter(tree.x,tree.y),sortOffset=tree.occupied?(tileSet.treeOccupiedSortOffset??-.25):(tileSet.treeBaseSortOffset??3);
+      const a={tree,sortY:center.y+sortOffset};
+      const radius=combatTreeCollision(a.tree.tileIndex,globalThis.adventurePartySeasons?.getSeason()||'summer').canopyRadius*(tileSet.treeDrawHeight||240)*treeSizeScale(a.tree)/210;
+      return {id:tree.x+','+tree.y,x:center.x,y:center.y,sortY:a.sortY,rx:radius,ry:radius*.568329};
     });
     const treeExclusions=[];
     for(const tree of game.firDecorations?.values()||[]){const profile=adventurePartyTreeEnvironment.treeExclusionProfile(tree);if(profile.radius>0)treeExclusions.push({...worldPointForHex(tree.x,tree.y),width:HEX_W,row:HEX_ROW,species:tree.species,...profile});}
     const fallenLeaves=oakGroundLeafDeposits(tileSet);
+    finishSection();
     timed('groundCover',()=>cover.prepare(movers,outlineActors.filter(a=>a.groundCorpse&&a.entity),spreadingCrowns,treeExclusions,fallenLeaves,treeWoodPressure().capsules,treeWoodPressure().strength));ensureGroundCoverAnimation();
   }
-  combatGpu?.drawPuddles?.(puddleMovers);ensureGroundCoverAnimation();
+  timed('waterEffects',()=>combatGpu?.drawPuddles?.(puddleMovers));ensureGroundCoverAnimation();
   let leafSortCursor=-1e9;
   hiddenOutlineUnits=[];
   for(let actorIndex=0;actorIndex<outlineActors.length;actorIndex++){
     const actor=outlineActors[actorIndex];drawOakAirborneLeaves(tileSet,leafSortCursor,actor.sortY);leafSortCursor=actor.sortY;if(cover)timed('groundCover',()=>cover.drawUntil(actor.sortY));hiddenOutlineCapture=actor.unit?{index:actorIndex}:null;
+    combatGpu?.coverActor?.(actor.sortY);
     if(combatGpu&&!actor.gpuScenery)combatGpu.prepareOverlay();
-    if(actor.wrapWeb&&hasWeb)drawMobWithWeb(actor.entity,actor.fn);
-    else actor.fn();
+    timed('actorDispatch',()=>{if(actor.wrapWeb&&hasWeb)drawMobWithWeb(actor.entity,actor.fn);else actor.fn();});
+    combatGpu?.coverActor?.(null);
   }
 
   drawOakAirborneLeaves(tileSet,leafSortCursor,1e9);
   if(cover)timed('groundCover',()=>cover.drawUntil(Infinity));
   hiddenOutlineCapture=null;
   if(combatGpu)combatGpu.prepareOverlay();
+  finishSection=profile?.start('foregroundFx')||(()=>{});
   drawPersistentLightSpellFx();
   drawPersistentShieldSpellFx();
   drawPersistentSleepStatusFx();
@@ -262,13 +281,14 @@ function draw(){
   drawFireDamageFx();
 
   drawProjectileFx();
+  finishSection();finishSection=profile?.start('visibilityOverlays')||(()=>{});
 
   /*
     R215: blackout is binary by tactical hex. The center point determines LOS;
     a visible center reveals the complete hex, while an unseen center leaves the
     complete hex darkened. UI/message/text passes remain above the LOS mask.
   */
-  if(!explorationTerrain)drawWallTestLineOfSightMask();
+  // LOS shading is applied once to the completed scene below.
 
   /*
     R133: visible masonry is repainted after the LOS overlay. The darkness
@@ -277,10 +297,14 @@ function draw(){
   */
   if(explorationTerrain)drawExplorationDarknessVolumes();
   else drawVisibleArchitecturalWallsOverLOS();
-  timed('hiddenOutlines',()=>drawHiddenUnitOutlines(outlineActors));
+  finishSection();
+
 
   /* R170 weather is battlefield-only; UI text remains above it. */
-  drawWeatherVfx(performance.now());
+  timed('weatherVfx',()=>drawWeatherVfx(performance.now()));
+  timed('visibilityOverlays',()=>drawExplorationVisibilityMask());
+  timed('hiddenOutlines',()=>drawHiddenUnitOutlines(outlineActors));
+  finishSection=profile?.start('hudLabels')||(()=>{});
 
   /*
     R185: the one-second death marker is tactical foreground feedback rather
@@ -296,12 +320,14 @@ function draw(){
     Speech/incantations and friendly-fire warnings are therefore never
     painted beneath other battlefield labels or effects.
   */
+  for(const unit of allUnits())if(unit?.alive&&!unit.fled&&shouldRenderUnitUnderPartyVisibility(unit))drawHpBar(unit,unit.faction==="player"?"#94e084":"#df6b6b",true);
   drawUnitBarks();
   drawActivityDetectedFx();
   drawAimFriendlyFireWarning();
   if(currentScreen==="spell-preview"&&typeof spellPreviewDrawDevelopmentLabels==="function")spellPreviewDrawDevelopmentLabels();
   ctx.restore();
-  if(globalThis.adventurePartyShowPerformance!==false){
+  finishSection();finishSection=profile?.start('diagnostics')||(()=>{});
+  if(globalThis.adventurePartyShowPerformance===true){
   // Screen-space diagnostics: actual battlefield frames, not pose sample rate.
   ctx.save();ctx.setTransform(BATTLEFIELD_RENDER_DENSITY,0,0,BATTLEFIELD_RENDER_DENSITY,0,0);
   const measured=typeof combatFrames!=='undefined'?combatFrames?.diagnostics().recentFps:0;
@@ -311,6 +337,7 @@ function draw(){
   if(globalThis.adventurePartyPerformanceMode!=='fps')globalThis.drawCombatPerformanceChart?.(ctx,BATTLEFIELD_LOGICAL_WIDTH);
   ctx.restore();
   }
+  finishSection();
   if(typeof prepareCombatTerrainAhead==='function')timed('terrainAhead',()=>prepareCombatTerrainAhead());
   if(combatGpu)combatGpu.end();
 }
@@ -342,4 +369,3 @@ function drawTreeAirborneLeaves(tileSet,low,high,state,oak){
 
 function oakGroundLeafDeposits(tileSet){const sources=treeFallEntries().map(({tree,state})=>treeGroundLeafDeposits(tileSet,state,tree)).filter(Boolean);if(!game.allLeafSources||sources.length!==game.allLeafSources.length||sources.some((s,i)=>s!==game.allLeafSources[i])){game.allLeafSources=sources;game.allTreeLeafDeposits=sources.flat();}return game.allTreeLeafDeposits;}
 function drawOakAirborneLeaves(tileSet,low,high){for(const {tree,state} of treeFallEntries())drawTreeAirborneLeaves(tileSet,low,high,state,tree);}
-

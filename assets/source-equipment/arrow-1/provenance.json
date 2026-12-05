@@ -1,0 +1,28 @@
+{
+  "arrow-1": {
+    "bytes": 2571820,
+    "sha256": "687e5201c054b56c4eea5bd9532ee7452efacf7699e8ce2c786f862579d181a9",
+    "triangles": 230,
+    "textureResolution": [
+      2048,
+      2048
+    ],
+    "bounds": {
+      "min": [
+        -0.029502132907509804,
+        0.0,
+        -0.03001544624567032
+      ],
+      "max": [
+        0.029502132907509804,
+        1.0,
+        0.03001544624567032
+      ]
+    },
+    "originalFilename": "Meshy_AI_medieval_arrow_lowpoly_20261123_texture_fbx.zip",
+    "originalBytes": 5139720,
+    "originalSha256": "aa50fb3b9aeff22bfcc86c44fdb97179812de9ec3bcf0265ba44cc122d80bd49",
+    "runtimeTextureCap": 128,
+    "notes": "230 triangles unchanged. One supplied base color map only. Inventory and texture lab registered; procedural bow/quiver/projectile visuals not replaced."
+  }
+}

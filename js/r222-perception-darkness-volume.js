@@ -436,6 +436,7 @@ function r222PlanningTransitionBlocked(
     return true;
   }
 
+  if(typeof combatWaterStepCost==='function'&&!Number.isFinite(combatWaterStepCost(mob,from,to,facingHex)))return true;
   const sourceCells=
     occupiedHexesAt(
       mob,
@@ -583,8 +584,9 @@ AdventurePartyCombatServices.register('r220WeightedPathSearch','r222-perception-
       }
 
       const nextSteps=
-        cur.steps+1;
+        cur.steps+(typeof combatWaterStepCost==='function'?combatWaterStepCost(mob,cur,next):1);
 
+      if(nextSteps>maxSteps)continue;
       const nextCost=
         cur.cost+
         r220MobStepCost(mob,next,cur);
@@ -676,7 +678,15 @@ AdventurePartyCombatServices.register('r220WeightedClosestReachable','r222-perce
   // Commit to a complete risk-weighted route before spending this turn's
   // movement. A valid detour may initially increase distance to the target.
   const route=r220WeightedPathToAdjacent(mob,target,point);
-  if(route?.length>1)return route.slice(0,Math.max(0,Math.floor(maxSteps??mob.move??0))+1);
+  if(route?.length>1){
+    const budget=Math.max(0,maxSteps??mob.move??0),prefix=[route[0]];let spent=0;
+    for(let i=1;i<route.length;i++){
+      const cost=typeof combatWaterStepCost==='function'?combatWaterStepCost(mob,route[i-1],route[i]):1;
+      if(!Number.isFinite(cost)||spent+cost>budget)break;
+      spent+=cost;prefix.push(route[i]);
+    }
+    return prefix;
+  }
 
   const start={
     x:mob.x,
@@ -801,8 +811,9 @@ AdventurePartyCombatServices.register('r220WeightedClosestReachable','r222-perce
       }
 
       const nextSteps=
-        cur.steps+1;
+        cur.steps+(typeof combatWaterStepCost==='function'?combatWaterStepCost(mob,cur,next):1);
 
+      if(nextSteps>maxSteps)continue;
       const nextCost=
         cur.cost+
         r220MobStepCost(mob,next,cur);

@@ -1,0 +1,402 @@
+{
+  "frames": 20,
+  "drawsPerFrame": {
+    "Orc Warrior / 1.0 Flail / body": 25,
+    "Orc Warrior / 1.0 Axe / body": 12,
+    "Wood Elf Archer / Unarmed / body": 54
+  },
+  "appearances": [
+    {
+      "unit": "Wood Elf Archer",
+      "weapon": "Unarmed",
+      "meshes": [
+        {
+          "name": "tripo_node_30ca7bb2",
+          "visible": true,
+          "skinned": true,
+          "parent": "Armature",
+          "vertices": 12399,
+          "groups": [],
+          "materials": [
+            {
+              "name": "tripo_mat_30ca7bb2",
+              "type": "MeshPhysicalMaterial",
+              "uuid": "ca0362b5-5c56-44e2-a692-d396df07c162",
+              "transparent": false,
+              "alphaTest": 0,
+              "side": 2
+            }
+          ],
+          "renderOrder": 0
+        },
+        {
+          "name": "ProceduralBow",
+          "visible": true,
+          "skinned": false,
+          "parent": "Scene",
+          "vertices": 224,
+          "groups": [],
+          "materials": [
+            {
+              "name": "Terracotta wood and matte steel.001",
+              "type": "MeshStandardMaterial",
+              "uuid": "20748322-6481-494d-b643-9dfae2451b01",
+              "transparent": false,
+              "alphaTest": 0,
+              "side": 2
+            }
+          ],
+          "renderOrder": 0
+        },
+        {
+          "name": "ProceduralBowString",
+          "visible": true,
+          "skinned": false,
+          "parent": "ProceduralBow",
+          "vertices": 40,
+          "groups": [
+            {
+              "start": 0,
+              "count": 36,
+              "materialIndex": 0
+            },
+            {
+              "start": 36,
+              "count": 18,
+              "materialIndex": 1
+            },
+            {
+              "start": 54,
+              "count": 18,
+              "materialIndex": 2
+            }
+          ],
+          "materials": [
+            {
+              "name": "",
+              "type": "MeshStandardMaterial",
+              "uuid": "1089e762-274a-45e7-8e62-9f0d0128bf39",
+              "transparent": false,
+              "alphaTest": 0,
+              "side": 0
+            }
+          ],
+          "renderOrder": 0
+        },
+        {
+          "name": "ProceduralBowString",
+          "visible": true,
+          "skinned": false,
+          "parent": "ProceduralBow",
+          "vertices": 40,
+          "groups": [
+            {
+              "start": 0,
+              "count": 36,
+              "materialIndex": 0
+            },
+            {
+              "start": 36,
+              "count": 18,
+              "materialIndex": 1
+            },
+            {
+              "start": 54,
+              "count": 18,
+              "materialIndex": 2
+            }
+          ],
+          "materials": [
+            {
+              "name": "",
+              "type": "MeshStandardMaterial",
+              "uuid": "1089e762-274a-45e7-8e62-9f0d0128bf39",
+              "transparent": false,
+              "alphaTest": 0,
+              "side": 0
+            }
+          ],
+          "renderOrder": 0
+        },
+        {
+          "name": "",
+          "visible": true,
+          "skinned": false,
+          "parent": "Arrow1Model",
+          "vertices": 436,
+          "groups": [],
+          "materials": [
+            {
+              "name": "",
+              "type": "MeshStandardMaterial",
+              "uuid": "37a77dfd-b877-4c65-9a38-fc12447e92b9",
+              "transparent": false,
+              "alphaTest": 0,
+              "side": 0
+            }
+          ],
+          "renderOrder": 0
+        },
+        {
+          "name": "output_unwrapped",
+          "visible": true,
+          "skinned": false,
+          "parent": "Scene",
+          "vertices": 2716,
+          "groups": [],
+          "materials": [
+            {
+              "name": "Quiver leather",
+              "type": "MeshStandardMaterial",
+              "uuid": "bfd7de32-18bf-4b5d-9378-ed89d3c55db0",
+              "transparent": false,
+              "alphaTest": 0,
+              "side": 2
+            }
+          ],
+          "renderOrder": 0
+        },
+        {
+          "name": "",
+          "visible": true,
+          "skinned": false,
+          "parent": "Arrow1Model",
+          "vertices": 436,
+          "groups": [],
+          "materials": [
+            {
+              "name": "",
+              "type": "MeshStandardMaterial",
+              "uuid": "37a77dfd-b877-4c65-9a38-fc12447e92b9",
+              "transparent": false,
+              "alphaTest": 0,
+              "side": 0
+            }
+          ],
+          "renderOrder": 0
+        },
+        {
+          "name": "",
+          "visible": true,
+          "skinned": false,
+          "parent": "Arrow1Model",
+          "vertices": 436,
+          "groups": [],
+          "materials": [
+            {
+              "name": "",
+              "type": "MeshStandardMaterial",
+              "uuid": "37a77dfd-b877-4c65-9a38-fc12447e92b9",
+              "transparent": false,
+              "alphaTest": 0,
+              "side": 0
+            }
+          ],
+          "renderOrder": 0
+        },
+        {
+          "name": "",
+          "visible": true,
+          "skinned": false,
+          "parent": "Arrow1Model",
+          "vertices": 436,
+          "groups": [],
+          "materials": [
+            {
+              "name": "",
+              "type": "MeshStandardMaterial",
+              "uuid": "37a77dfd-b877-4c65-9a38-fc12447e92b9",
+              "transparent": false,
+              "alphaTest": 0,
+              "side": 0
+            }
+          ],
+          "renderOrder": 0
+        },
+        {
+          "name": "",
+          "visible": true,
+          "skinned": false,
+          "parent": "Arrow1Model",
+          "vertices": 436,
+          "groups": [],
+          "materials": [
+            {
+              "name": "",
+              "type": "MeshStandardMaterial",
+              "uuid": "37a77dfd-b877-4c65-9a38-fc12447e92b9",
+              "transparent": false,
+              "alphaTest": 0,
+              "side": 0
+            }
+          ],
+          "renderOrder": 0
+        }
+      ]
+    },
+    {
+      "unit": "Orc Warrior",
+      "weapon": "1.0 Flail",
+      "meshes": [
+        {
+          "name": "tripo_node_061fc9be",
+          "visible": true,
+          "skinned": true,
+          "parent": "Armature",
+          "vertices": 26225,
+          "groups": [],
+          "materials": [
+            {
+              "name": "tripo_mat_061fc9be",
+              "type": "MeshPhysicalMaterial",
+              "uuid": "a453bdf8-eddc-48cd-8d84-cb87fdb35d53",
+              "transparent": false,
+              "alphaTest": 0,
+              "side": 2
+            }
+          ],
+          "renderOrder": 0
+        },
+        {
+          "name": "output_unwrapped",
+          "visible": true,
+          "skinned": false,
+          "parent": "Scene",
+          "vertices": 5175,
+          "groups": [],
+          "materials": [
+            {
+              "name": "orc-shield",
+              "type": "MeshStandardMaterial",
+              "uuid": "701e1bf6-d778-4acf-9965-88a2d6c7921f",
+              "transparent": false,
+              "alphaTest": 0,
+              "side": 2
+            }
+          ],
+          "renderOrder": 0
+        },
+        {
+          "name": "geometry_0",
+          "visible": true,
+          "skinned": false,
+          "parent": "Scene",
+          "vertices": 758,
+          "groups": [],
+          "materials": [
+            {
+              "name": "handle",
+              "type": "MeshStandardMaterial",
+              "uuid": "34d3dedb-5306-49a2-a043-0e666427fd6c",
+              "transparent": false,
+              "alphaTest": 0,
+              "side": 2
+            }
+          ],
+          "renderOrder": 0
+        },
+        {
+          "name": "geometry_0001",
+          "visible": true,
+          "skinned": false,
+          "parent": "FlailHead",
+          "vertices": 796,
+          "groups": [],
+          "materials": [
+            {
+              "name": "head",
+              "type": "MeshStandardMaterial",
+              "uuid": "8d49a186-bd06-4662-9822-e110c3c20d0e",
+              "transparent": false,
+              "alphaTest": 0,
+              "side": 2
+            }
+          ],
+          "renderOrder": 0
+        },
+        {
+          "name": "FlailChain",
+          "visible": true,
+          "skinned": false,
+          "parent": "Scene",
+          "vertices": 480,
+          "groups": [],
+          "materials": [
+            {
+              "name": "",
+              "type": "MeshStandardMaterial",
+              "uuid": "fd19a435-3061-49a9-a0af-b769a4463d57",
+              "transparent": false,
+              "alphaTest": 0,
+              "side": 0
+            }
+          ],
+          "renderOrder": 0
+        }
+      ]
+    },
+    {
+      "unit": "Orc Warrior",
+      "weapon": "1.0 Axe",
+      "meshes": [
+        {
+          "name": "tripo_node_061fc9be",
+          "visible": true,
+          "skinned": true,
+          "parent": "Armature",
+          "vertices": 26225,
+          "groups": [],
+          "materials": [
+            {
+              "name": "tripo_mat_061fc9be",
+              "type": "MeshPhysicalMaterial",
+              "uuid": "ca2c4a19-1bf8-4402-abff-d86d74fde975",
+              "transparent": false,
+              "alphaTest": 0,
+              "side": 2
+            }
+          ],
+          "renderOrder": 0
+        },
+        {
+          "name": "output_unwrapped",
+          "visible": true,
+          "skinned": false,
+          "parent": "Scene",
+          "vertices": 5175,
+          "groups": [],
+          "materials": [
+            {
+              "name": "orc-shield",
+              "type": "MeshStandardMaterial",
+              "uuid": "2e4234c0-977e-4dd2-b4f3-e339435bbeee",
+              "transparent": false,
+              "alphaTest": 0,
+              "side": 2
+            }
+          ],
+          "renderOrder": 0
+        },
+        {
+          "name": "Mesh0",
+          "visible": true,
+          "skinned": false,
+          "parent": "Scene",
+          "vertices": 1677,
+          "groups": [],
+          "materials": [
+            {
+              "name": "axe-1",
+              "type": "MeshStandardMaterial",
+              "uuid": "3c8b61eb-61bc-4bb6-a954-e5aa1b4a0f25",
+              "transparent": false,
+              "alphaTest": 0,
+              "side": 2
+            }
+          ],
+          "renderOrder": 0
+        }
+      ]
+    }
+  ]
+}

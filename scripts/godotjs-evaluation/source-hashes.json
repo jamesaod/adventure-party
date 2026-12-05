@@ -1,0 +1,7 @@
+{
+  "js/combat-snow-coats.mjs": "d26652f5fd2cbe53f824da339dd78c5909e85a4135f354ee175747675feaeaaa",
+  "js/combat-snow-water.mjs": "e2574be0a9db94abf1a36c677491cb09c6eee18ffd4ec07c6d94074fdf1adb7b",
+  "js/combat-snow-depth.mjs": "16beefb0fd952e772ab0fa6fe392b32ce44898ad807e0c65af278a4ed24b65f1",
+  "js/snow-grain-brushes.mjs": "8e85ccdd2634fefd1af695caadbca6c5e110679b5f5ec6db983203193e9bc4ed",
+  "native/godot/snow_gpu_field.gd": "1fc8b992b32b229d16cc5aef45a34d725d7c71f03b0841820d4b5c3a651cd8de"
+}

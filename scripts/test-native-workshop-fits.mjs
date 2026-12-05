@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';import path from 'node:path';import fs from 'node:fs/promises';import {randomUUID} from 'node:crypto';
+import {request} from './native-workshop-rpc.mjs';import {baselineFit,applyHandCalibration,THREE} from './native-workshop-fits.mjs';import {openNativeProject} from './native-workshop-project.mjs';import {fitKey} from '../js/mob-workshop-fit-store.mjs';
+const library=path.resolve('.local/workshop-fits-'+randomUUID()),id='orc-warrior',call=r=>request({library,id,...r});
+let p=await call({op:'open'});p.fits.main.position[0]+=.015;p.fits.main.rotation[1]+=7;
+p=await call({op:'save',revision:p.revision,draft:p.pack.draft,fits:p.fits});
+p=await call({op:'calibration',revision:p.revision,slot:'main',action:'capture'});
+assert(p.pack.draft.equipment.handCalibrations.main);
+const d=p.pack.draft;delete d.equipment.fitsByItem[fitKey(d,'main','dagger')];
+p=await call({op:'equipment',revision:p.revision,draft:d,fits:p.fits,slot:'main',item:'dagger'});
+const stored=await openNativeProject(library,id),base=await baselineFit(stored.pack.draft,stored.bytes,'main'),expected=applyHandCalibration(THREE,base,stored.pack.draft.equipment.handCalibrations.main);
+for(let i=0;i<3;i++)assert(Math.abs(p.fits.main.position[i]-expected.position[i])<1e-9);
+p=await call({op:'equipment',revision:p.revision,draft:p.pack.draft,fits:p.fits,slot:'off',item:'dagger'});
+const built=await call({op:'preview'});const off=built.build.definition.equipment.find(e=>e.slot==='off');assert(off.bone.includes('L_Hand'));
+await assert.rejects(call({op:'activate'}),/off-hand/);
+const file=path.join(library,'fits.zip');await call({op:'export',file});
+const reopened=await request({op:'import',library:library+'-import',file});assert.deepEqual(reopened.pack.draft.equipment.handCalibrations,p.pack.draft.equipment.handCalibrations);assert.deepEqual(reopened.fits.off,p.fits.off);
+p=await call({op:'calibration',revision:p.revision,slot:'main',action:'reset'});assert(!p.pack.draft.equipment.handCalibrations.main);assert.deepEqual(p.fits.off,reopened.fits.off);
+console.log('NATIVE_WORKSHOP_FITS_PASS original calibration inheritance, independent off-hand, ZIP preservation, reset isolation, combat gate');

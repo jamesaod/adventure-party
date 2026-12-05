@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readCombatFixture as readFileSync} from './combat-test-source.mjs';
 import {createHash} from 'node:crypto';
-import {combatProjection,triangulateSurfaces,createCombatRenderer} from '../js/combat-webgl.mjs?v=tree-snow-grains1';
+import {combatProjection,triangulateSurfaces,createCombatRenderer} from '../js/combat-webgl.mjs?v=cover-profile1';
 import {solidPrism} from '../js/exploration-combat-geometry.mjs';
 import {faceLightFragments} from '../js/combat-surface-lighting.mjs';
 import * as sceneApi from '../js/exploration-encounters.mjs';
-const engine=readFileSync(new URL('../js/adventure-party.js?v=tree-snow-grains1',import.meta.url),'utf8');
+const engine=readFileSync(new URL('../js/adventure-party.js?v=natural-ac1',import.meta.url),'utf8');
 // A single non-CORS external bitmap permanently taints the shared raster
 // canvas, preventing all later WebGL uploads, even on a different test map.
 const stoneUrl=engine.match(/const STONE_FLOOR_TEXTURE_SRC=\s*'([^']+)'/)[1];
@@ -66,7 +66,8 @@ assert.equal(samples,firstSamples,'Distance/flicker must not rebake physical wal
 assert(Math.abs(draws[0].surfaces[0].multiply[0]-200/255*.2)<1e-8);
 assert.deepEqual(Array.from(draws[0].surfaces[0].add),[.3,.1,0],'Spell radiance may exceed ambient darkness');
 draws.length=0;gpuState.drawExplorationGpuSolids([prism],owner,false);
-assert(Math.abs(draws[0].surfaces[0].multiply[0]-200/255*.1)<1e-8);assert.deepEqual(Array.from(draws[0].surfaces[0].add),[0,0,0]);
+// LOS darkening belongs to the continuous final-scene mask.
+assert(Math.abs(draws[0].surfaces[0].multiply[0]-200/255)<1e-8,'Hidden wall retains base exposure before the shared LOS mask');assert.deepEqual(Array.from(draws[0].surfaces[0].add),[0,0,0]);
 gpuState.explorationEncounter.openDoors=['changed'];gpuState.drawExplorationGpuSolids([prism],owner,true);assert(samples>firstSamples,'Door changes invalidate physical wall light');
 console.log('PASS production GPU wall adapter preserves batched solid geometry, cached transport, dynamic fade/radiance, hidden-wall opacity and door invalidation');
 

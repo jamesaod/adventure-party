@@ -1,0 +1,130 @@
+{
+  "bodyGeometrySharing": [
+    {
+      "label": "Wood Elf Archer / mob-appearance-v1-c165c784",
+      "bytes": 708966,
+      "duplicateBytes": 0,
+      "arrays": 6,
+      "shared": false
+    },
+    {
+      "label": "Orc Warrior / mob-appearance-v1-36e5d5da",
+      "bytes": 1507610,
+      "duplicateBytes": 0,
+      "arrays": 6,
+      "shared": false
+    },
+    {
+      "label": "Orc Warrior / mob-appearance-v1-3014b643",
+      "bytes": 1507610,
+      "duplicateBytes": 1507610,
+      "arrays": 6,
+      "shared": false
+    }
+  ],
+  "appearances": [
+    {
+      "id": "8730e63e-f404-428c-ba01-1bf1c0075dee",
+      "label": "Dungeon Crawler Carl — Bow (generated) / prepared 8730e63e-f404-428c-ba01-1bf1c0075dee",
+      "geometryBytes": 1065854,
+      "animationBytes": 0,
+      "skeletonBytes": 0,
+      "decodedImageBytes": 105906176,
+      "textureStorageEstimate": 163577856.00000003,
+      "geometries": 6,
+      "materials": 6,
+      "textures": 9,
+      "skeletons": 0
+    },
+    {
+      "id": "81d89658-9ae8-42eb-b482-a45033da5b23",
+      "label": "Dungeon Crawler Carl — Bow (generated) / prepared 81d89658-9ae8-42eb-b482-a45033da5b23",
+      "geometryBytes": 1065854,
+      "animationBytes": 0,
+      "skeletonBytes": 0,
+      "decodedImageBytes": 105906176,
+      "textureStorageEstimate": 163577856.00000003,
+      "geometries": 6,
+      "materials": 6,
+      "textures": 9,
+      "skeletons": 0
+    },
+    {
+      "id": "12833646-9f68-4aee-a8ca-6f416a5f6e82",
+      "label": "Wood Elf Archer / mob-appearance-v1-c165c784",
+      "geometryBytes": 833716,
+      "animationBytes": 3743172,
+      "skeletonBytes": 9216,
+      "decodedImageBytes": 7421988,
+      "textureStorageEstimate": 9895984,
+      "geometries": 5,
+      "materials": 5,
+      "textures": 7,
+      "skeletons": 1
+    },
+    {
+      "id": "6a1306de-d6bc-4946-b2ff-04becbc9c3a0",
+      "label": "Dungeon Crawler Carl — Bow (generated) / prepared 6a1306de-d6bc-4946-b2ff-04becbc9c3a0",
+      "geometryBytes": 1065854,
+      "animationBytes": 0,
+      "skeletonBytes": 0,
+      "decodedImageBytes": 105906176,
+      "textureStorageEstimate": 163577856.00000003,
+      "geometries": 6,
+      "materials": 6,
+      "textures": 9,
+      "skeletons": 0
+    },
+    {
+      "id": "34de5114-894d-4d3b-b2b7-e9053d560fee",
+      "label": "Orc Warrior / mob-appearance-v1-36e5d5da",
+      "geometryBytes": 1758668,
+      "animationBytes": 7206032,
+      "skeletonBytes": 9216,
+      "decodedImageBytes": 1458176,
+      "textureStorageEstimate": 1944234.666666666,
+      "geometries": 3,
+      "materials": 3,
+      "textures": 8,
+      "skeletons": 1
+    },
+    {
+      "id": "5c377539-95ae-4e87-ba52-0491544d3f9c",
+      "label": "Dungeon Crawler Carl — Bow (generated) / prepared 5c377539-95ae-4e87-ba52-0491544d3f9c",
+      "geometryBytes": 1065854,
+      "animationBytes": 0,
+      "skeletonBytes": 0,
+      "decodedImageBytes": 105906176,
+      "textureStorageEstimate": 163577856.00000003,
+      "geometries": 6,
+      "materials": 6,
+      "textures": 9,
+      "skeletons": 0
+    },
+    {
+      "id": "1953e5b8-5de6-4291-af43-1784aca6379b",
+      "label": "Orc Warrior / mob-appearance-v1-3014b643",
+      "geometryBytes": 1763840,
+      "animationBytes": 7206032,
+      "skeletonBytes": 9216,
+      "decodedImageBytes": 1392640,
+      "textureStorageEstimate": 1856853.3333333328,
+      "geometries": 5,
+      "materials": 5,
+      "textures": 7,
+      "skeletons": 1
+    }
+  ],
+  "unique": {
+    "geometryBytes": 8619640,
+    "animationBytes": 18153904,
+    "skeletonBytes": 27648,
+    "decodedImageBytes": 114917412,
+    "textureStorageEstimate": 668008496,
+    "geometries": 37,
+    "materials": 37,
+    "textures": 58,
+    "skeletons": 3
+  },
+  "note": "Payload estimates, not heap/VRAM measurements. Texture estimate counts texture objects, RGBA image bytes and generated mipmaps; driver sharing/compression is unknown. Excludes render targets, source cache, JS object overhead and unregistered assets. Rows overlap where resources are shared; unique totals deduplicate identities."
+}

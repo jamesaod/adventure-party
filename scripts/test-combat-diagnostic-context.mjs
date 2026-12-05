@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+let snapshot;
+const noop=()=>{};
+const c={adventurePartyDiagnostics:{setContext:fn=>snapshot=fn,begin:()=>noop},currentScreen:'combat',game:{round:1,active:'player'},battlefieldRotation:1,battlefieldZoom:2,quickCommandRunning:true,quickCommandUnitId:'player',allUnits:()=>Array.from({length:150},(_,i)=>({id:String(i),x:i,y:0,alive:true})),adventurePartyWorkerPerformance:new Set([{name:'grass',state:'idle'}]),searchRotatingFootprintPath:noop,chooseQuickCommandTarget:noop,presentWalkTestStep:noop,startCombatSession:noop,animateArrowProjectile:noop};
+vm.createContext(c);vm.runInContext(fs.readFileSync('js/combat-diagnostic-hooks.js','utf8'),c);
+const s=snapshot();assert.equal(s.workers.length,1);assert.equal(s.workers[0].name,'grass');assert.equal(s.units.length,128);assert.equal(s.quickCommand.running,true);assert.equal(s.active,'player');
+c.adventurePartyWorkerPerformance=undefined;assert.equal(snapshot().workers.length,0);
+console.log('PASS diagnostic context survives production worker Set and bounds actor records');

@@ -1,0 +1,491 @@
+{
+  "build": "R238C500 attachment combination experiment",
+  "rows": [
+    {
+      "unitId": "roster-mob:wood-elf-archer-13",
+      "walkSeconds": 0,
+      "unit": "wood-elf-archer",
+      "bodyDifferences": 0,
+      "silhouetteHash": 2342013845,
+      "attachmentMeshes": 7,
+      "vertexCount": 4540,
+      "indexCount": 6825,
+      "setupMs": 0.800000011920929,
+      "matrixBytesPerUpdate": 448,
+      "positionBytesWhenDirty": 54480,
+      "steadyPositionBytesPerUpdate": 0,
+      "worstCaseDynamicCpuMs": 0.07600000023841857,
+      "preparationMeanMs": 0.0007999999821186065,
+      "renderAndUploadSubmissionMeanMs": 0.03540000006556511,
+      "inventory": [
+        {
+          "name": "tripo_node_30ca7bb2",
+          "materials": 1,
+          "groups": 0,
+          "skinned": true
+        },
+        {
+          "name": "ProceduralBow",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        },
+        {
+          "name": "ProceduralBowString",
+          "materials": 1,
+          "groups": 3,
+          "skinned": false
+        },
+        {
+          "name": "ProceduralBowString",
+          "materials": 1,
+          "groups": 3,
+          "skinned": false
+        },
+        {
+          "name": "",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        },
+        {
+          "name": "output_unwrapped",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        },
+        {
+          "name": "",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        },
+        {
+          "name": "",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        },
+        {
+          "name": "",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        },
+        {
+          "name": "",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        }
+      ],
+      "width": 128,
+      "height": 128,
+      "samples": 2,
+      "productionSamples": 2,
+      "shapeDifferences": 0,
+      "shapeMaxAlphaDifference": 0,
+      "referenceEdgePixels": 349,
+      "edgeDifferences": 0,
+      "edgeMaxAlphaDifference": 0,
+      "draws": {
+        "reference": 9,
+        "reuseCopy": 3
+      },
+      "cpuMsPerPass": {
+        "reference": 0.046000000238418576,
+        "reuseCopy": 0.03400000035762787
+      },
+      "pixelParity": true
+    },
+    {
+      "unitId": "roster-mob:wood-elf-archer-13",
+      "walkSeconds": 0.14,
+      "unit": "wood-elf-archer",
+      "bodyDifferences": 0,
+      "silhouetteHash": 2942009365,
+      "attachmentMeshes": 7,
+      "vertexCount": 4540,
+      "indexCount": 6825,
+      "setupMs": 0.20000001788139343,
+      "matrixBytesPerUpdate": 448,
+      "positionBytesWhenDirty": 54480,
+      "steadyPositionBytesPerUpdate": 0,
+      "worstCaseDynamicCpuMs": 0.07,
+      "preparationMeanMs": 0.0019000000059604645,
+      "renderAndUploadSubmissionMeanMs": 0.03390000003576279,
+      "inventory": [
+        {
+          "name": "tripo_node_30ca7bb2",
+          "materials": 1,
+          "groups": 0,
+          "skinned": true
+        },
+        {
+          "name": "ProceduralBow",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        },
+        {
+          "name": "ProceduralBowString",
+          "materials": 1,
+          "groups": 3,
+          "skinned": false
+        },
+        {
+          "name": "ProceduralBowString",
+          "materials": 1,
+          "groups": 3,
+          "skinned": false
+        },
+        {
+          "name": "",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        },
+        {
+          "name": "output_unwrapped",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        },
+        {
+          "name": "",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        },
+        {
+          "name": "",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        },
+        {
+          "name": "",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        },
+        {
+          "name": "",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        }
+      ],
+      "width": 128,
+      "height": 128,
+      "samples": 2,
+      "productionSamples": 2,
+      "shapeDifferences": 0,
+      "shapeMaxAlphaDifference": 0,
+      "referenceEdgePixels": 321,
+      "edgeDifferences": 0,
+      "edgeMaxAlphaDifference": 0,
+      "draws": {
+        "reference": 9,
+        "reuseCopy": 3
+      },
+      "cpuMsPerPass": {
+        "reference": 0.04,
+        "reuseCopy": 0.03400000035762787
+      },
+      "pixelParity": true
+    },
+    {
+      "unitId": "roster-mob:wood-elf-archer-13",
+      "walkSeconds": 0.43,
+      "unit": "wood-elf-archer",
+      "bodyDifferences": 0,
+      "silhouetteHash": 2383713141,
+      "attachmentMeshes": 7,
+      "vertexCount": 4540,
+      "indexCount": 6825,
+      "setupMs": 0.4000000059604645,
+      "matrixBytesPerUpdate": 448,
+      "positionBytesWhenDirty": 54480,
+      "steadyPositionBytesPerUpdate": 0,
+      "worstCaseDynamicCpuMs": 0.06800000011920929,
+      "preparationMeanMs": 0.0005,
+      "renderAndUploadSubmissionMeanMs": 0.03900000002980232,
+      "inventory": [
+        {
+          "name": "tripo_node_30ca7bb2",
+          "materials": 1,
+          "groups": 0,
+          "skinned": true
+        },
+        {
+          "name": "ProceduralBow",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        },
+        {
+          "name": "ProceduralBowString",
+          "materials": 1,
+          "groups": 3,
+          "skinned": false
+        },
+        {
+          "name": "ProceduralBowString",
+          "materials": 1,
+          "groups": 3,
+          "skinned": false
+        },
+        {
+          "name": "",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        },
+        {
+          "name": "output_unwrapped",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        },
+        {
+          "name": "",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        },
+        {
+          "name": "",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        },
+        {
+          "name": "",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        },
+        {
+          "name": "",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        }
+      ],
+      "width": 128,
+      "height": 128,
+      "samples": 2,
+      "productionSamples": 2,
+      "shapeDifferences": 0,
+      "shapeMaxAlphaDifference": 0,
+      "referenceEdgePixels": 275,
+      "edgeDifferences": 0,
+      "edgeMaxAlphaDifference": 0,
+      "draws": {
+        "reference": 9,
+        "reuseCopy": 3
+      },
+      "cpuMsPerPass": {
+        "reference": 0.04800000011920929,
+        "reuseCopy": 0.03800000011920929
+      },
+      "pixelParity": true
+    },
+    {
+      "unitId": "roster-mob:wood-elf-archer-13",
+      "walkSeconds": 0.87,
+      "unit": "wood-elf-archer",
+      "bodyDifferences": 0,
+      "silhouetteHash": 717780081,
+      "attachmentMeshes": 7,
+      "vertexCount": 4540,
+      "indexCount": 6825,
+      "setupMs": 0.20000001788139343,
+      "matrixBytesPerUpdate": 448,
+      "positionBytesWhenDirty": 54480,
+      "steadyPositionBytesPerUpdate": 0,
+      "worstCaseDynamicCpuMs": 0.09,
+      "preparationMeanMs": 0.0006999999582767486,
+      "renderAndUploadSubmissionMeanMs": 0.03810000005364418,
+      "inventory": [
+        {
+          "name": "tripo_node_30ca7bb2",
+          "materials": 1,
+          "groups": 0,
+          "skinned": true
+        },
+        {
+          "name": "ProceduralBow",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        },
+        {
+          "name": "ProceduralBowString",
+          "materials": 1,
+          "groups": 3,
+          "skinned": false
+        },
+        {
+          "name": "ProceduralBowString",
+          "materials": 1,
+          "groups": 3,
+          "skinned": false
+        },
+        {
+          "name": "",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        },
+        {
+          "name": "output_unwrapped",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        },
+        {
+          "name": "",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        },
+        {
+          "name": "",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        },
+        {
+          "name": "",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        },
+        {
+          "name": "",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        }
+      ],
+      "width": 128,
+      "height": 128,
+      "samples": 2,
+      "productionSamples": 2,
+      "shapeDifferences": 0,
+      "shapeMaxAlphaDifference": 0,
+      "referenceEdgePixels": 349,
+      "edgeDifferences": 0,
+      "edgeMaxAlphaDifference": 0,
+      "draws": {
+        "reference": 9,
+        "reuseCopy": 3
+      },
+      "cpuMsPerPass": {
+        "reference": 0.05,
+        "reuseCopy": 0.04
+      },
+      "pixelParity": true
+    },
+    {
+      "unitId": "roster-mob:wood-elf-archer-14",
+      "walkSeconds": 0.63,
+      "unit": "wood-elf-archer",
+      "bodyDifferences": 0,
+      "silhouetteHash": 3165042229,
+      "attachmentMeshes": 7,
+      "vertexCount": 4540,
+      "indexCount": 6825,
+      "setupMs": 0.19999998807907104,
+      "matrixBytesPerUpdate": 448,
+      "positionBytesWhenDirty": 54480,
+      "steadyPositionBytesPerUpdate": 0,
+      "worstCaseDynamicCpuMs": 0.07600000023841857,
+      "preparationMeanMs": 0.0005999999940395355,
+      "renderAndUploadSubmissionMeanMs": 0.045000000029802326,
+      "inventory": [
+        {
+          "name": "tripo_node_30ca7bb2",
+          "materials": 1,
+          "groups": 0,
+          "skinned": true
+        },
+        {
+          "name": "ProceduralBow",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        },
+        {
+          "name": "ProceduralBowString",
+          "materials": 1,
+          "groups": 3,
+          "skinned": false
+        },
+        {
+          "name": "ProceduralBowString",
+          "materials": 1,
+          "groups": 3,
+          "skinned": false
+        },
+        {
+          "name": "",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        },
+        {
+          "name": "output_unwrapped",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        },
+        {
+          "name": "",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        },
+        {
+          "name": "",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        },
+        {
+          "name": "",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        },
+        {
+          "name": "",
+          "materials": 1,
+          "groups": 0,
+          "skinned": false
+        }
+      ],
+      "width": 128,
+      "height": 128,
+      "samples": 2,
+      "productionSamples": 2,
+      "shapeDifferences": 0,
+      "shapeMaxAlphaDifference": 0,
+      "referenceEdgePixels": 310,
+      "edgeDifferences": 0,
+      "edgeMaxAlphaDifference": 0,
+      "draws": {
+        "reference": 9,
+        "reuseCopy": 3
+      },
+      "cpuMsPerPass": {
+        "reference": 0.05,
+        "reuseCopy": 0.045999999642372134
+      },
+      "pixelParity": true
+    }
+  ],
+  "scope": "Private non-MSAA silhouette targets, original skinned body plus GPU-transformed rigid attachments. CPU total includes matrix preparation and uniform upload submission each iteration; worst-case dynamic test refreshes all position data every iteration; GPU execution is not timed. One-time topology construction reported separately. No production changes."
+}

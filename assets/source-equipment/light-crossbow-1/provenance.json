@@ -1,0 +1,26 @@
+{
+  "bytes": 3410920,
+  "sha256": "662681e795039bc1390e3662fb825285ec876a9a853b62de31a1d4720d089d35",
+  "triangles": 1007,
+  "textureResolution": [
+    2048,
+    2048
+  ],
+  "bounds": {
+    "min": [
+      -0.566763699054718,
+      0.0,
+      -0.04104052484035492
+    ],
+    "max": [
+      0.566763699054718,
+      1.0,
+      0.04104052484035492
+    ]
+  },
+  "originalFilename": "Meshy_AI_medieval_light_crossbow_20261123_texture_fbx.zip",
+  "originalBytes": 6779052,
+  "originalSha256": "f44add0f6143b56733fcae6411df97347b8501c25f9c1e25d5e2f8bd499bf91b",
+  "runtimeTextureCap": 128,
+  "notes": "Geometry unchanged. Crossbow uses existing direct-fire profile; no animated string yet."
+}

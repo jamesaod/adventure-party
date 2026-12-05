@@ -1,0 +1,80 @@
+{
+  "methods": [
+    {
+      "method": "Fearing",
+      "level": 0,
+      "depth": 0.03,
+      "triangles": 4308,
+      "buildMs": 42.153699999999844,
+      "inputVolume": 0.04893203125074644,
+      "retainedVolume": 0.030364890225152808,
+      "shedVolume": 0.018567141025592638
+    },
+    {
+      "method": "Fearing",
+      "level": 1,
+      "depth": 0.08,
+      "triangles": 4322,
+      "buildMs": 50.651400000000194,
+      "inputVolume": 0.1304854166686646,
+      "retainedVolume": 0.06037570242012078,
+      "shedVolume": 0.07010971424853281
+    },
+    {
+      "method": "Fearing",
+      "level": 2,
+      "depth": 0.16,
+      "triangles": 4372,
+      "buildMs": 61.55819999999994,
+      "inputVolume": 0.2609708333373026,
+      "retainedVolume": 0.0836977213640704,
+      "shedVolume": 0.17727311197323423
+    },
+    {
+      "method": "Hinks-Museth",
+      "level": 0,
+      "depth": 0.03,
+      "triangles": 7152,
+      "buildMs": 235.14570000000003,
+      "packages": 540,
+      "accepted": 78
+    },
+    {
+      "method": "Hinks-Museth",
+      "level": 1,
+      "depth": 0.08,
+      "triangles": 13886,
+      "buildMs": 289.7181999999998,
+      "packages": 1440,
+      "accepted": 208
+    },
+    {
+      "method": "Hinks-Museth",
+      "level": 2,
+      "depth": 0.16,
+      "triangles": 17838,
+      "buildMs": 328.38239999999996,
+      "packages": 2880,
+      "accepted": 412
+    }
+  ],
+  "woodTriangles": 72036,
+  "surfaceTriangles": 4737,
+  "chartSize": 221,
+  "levels": [
+    0.03,
+    0.08,
+    0.16
+  ],
+  "bounds": {
+    "lo": [
+      -2.15,
+      0.65,
+      -1.15
+    ],
+    "step": 0.025,
+    "nx": 164,
+    "ny": 62,
+    "nz": 104
+  }
+}

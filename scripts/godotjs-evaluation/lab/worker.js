@@ -1,0 +1,1 @@
+const {JSWorkerParent:P}=require('godot.worker');let k;P.onmessage=m=>{try{if(m.init){k=require('res://sustained.js').create(m.size);P.postMessage({ready:true});}else {const r=k.step(m.count);r.id=m.id;P.postMessage(r);}}catch(e){P.postMessage({error:e.stack});}};

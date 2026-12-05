@@ -1,0 +1,70 @@
+{
+  "seed": 23,
+  "scale": 0.4921259842519685,
+  "step": 0.0125,
+  "sites": 10120,
+  "projectedArea": 1.2651562500000706,
+  "levels": [
+    {
+      "inches": 1,
+      "inputVolume": 0.01581445312500186,
+      "retainedVolume": 0.0028263665893966906,
+      "shedVolume": 0.012988086535602957,
+      "roundedVolume": 0.000663533664386297,
+      "packages": 5136,
+      "settledTriangles": 8126,
+      "roundedTriangles": 20723,
+      "roundedUnretainedVolume": 0.015150919460615562
+    },
+    {
+      "inches": 3,
+      "inputVolume": 0.04744335937499804,
+      "retainedVolume": 0.003443017401202136,
+      "shedVolume": 0.044000341973798755,
+      "roundedVolume": 0.0006651244309720794,
+      "packages": 147,
+      "settledTriangles": 8705,
+      "roundedTriangles": 20740,
+      "roundedUnretainedVolume": 0.046778234944025956
+    },
+    {
+      "inches": 6,
+      "inputVolume": 0.09488671874999983,
+      "retainedVolume": 0.003816347204396322,
+      "shedVolume": 0.09107037154560592,
+      "roundedVolume": 0.0006651999422332907,
+      "packages": 18,
+      "settledTriangles": 8803,
+      "roundedTriangles": 20740,
+      "roundedUnretainedVolume": 0.09422151880776654
+    },
+    {
+      "inches": 12,
+      "inputVolume": 0.18977343750000342,
+      "retainedVolume": 0.004423363383010604,
+      "shedVolume": 0.18535007411699267,
+      "roundedVolume": 0.0006651999422332907,
+      "packages": 0,
+      "settledTriangles": 9101,
+      "roundedTriangles": 20740,
+      "roundedUnretainedVolume": 0.18910823755777012
+    },
+    {
+      "inches": 18,
+      "inputVolume": 0.284660156250007,
+      "retainedVolume": 0.004538976923476666,
+      "shedVolume": 0.28012117932652014,
+      "roundedVolume": 0.0006651999422332907,
+      "packages": 0,
+      "settledTriangles": 9158,
+      "roundedTriangles": 20740,
+      "roundedUnretainedVolume": 0.2839949563077737
+    }
+  ],
+  "buildMs": 19272.661899999992,
+  "equivalence": "Same incident snowfall depth; retained volumes differ by method",
+  "sourceHashes": {
+    "native/godot/treegen_test/winter/maple-23.gltf": "eff007a42717564e13973071c2dfcfe09ba3cf1ce5010a3bb6428a4b71de3a64",
+    "native/godot/treegen_test/maple-23.bin": "c0e274d78c8d0588fb52eda050d95a7ec6889ce1a888df963b79c71bf37d8579"
+  }
+}

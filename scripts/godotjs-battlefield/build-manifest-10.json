@@ -1,0 +1,20 @@
+{
+  "revision": "JS-EVAL-10",
+  "productionSwitched": false,
+  "canopySize": 1024,
+  "accumulationSize": 4096,
+  "nativeExposureMirrorRetained": true,
+  "files": {
+    "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\scripts\\godotjs-battlefield\\snow_js_prepare.mjs": "fc9cfb0537d123a674f9d58b8a9e9b03764a31abb98d82b113cef292b8054ee6",
+    "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\scripts\\godotjs-battlefield\\snow_js_shelter.mjs": "4ae0b981706f843e22700c57a71467ed301601f33ff25d048d00f3aa110cf78e",
+    "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\scripts\\godotjs-battlefield\\snow_shelter_source.generated.mjs": "92ec10f8ceefaf3ef18655a1e94562cfd0f8d9735943516d2c5e6da9db0a1a90",
+    "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\scripts\\godotjs-battlefield\\build-shelter-source.mjs": "cda44a581e23ad6836f50454ba8c82be58512ea98c4008b9c014d697edfe3951",
+    "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\scripts\\godotjs-battlefield\\snow_js_bridge.gd": "db7221d90cb28c81220fd2ebdec1e082a15cd2aac1b0d208a99a2d6d6a74b2f7",
+    "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\scripts\\godotjs-battlefield\\snow_js_worker.mjs": "b4c9f9173b8b6e28464d554e29f062bcc8dcf17f635b2423faa6978c71d9e8ab",
+    "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\scripts\\godotjs-battlefield\\prepare.mjs": "9a30daa85880fd5842bd8b972e64e6d839b1de92d816526b23b922737bdfd538",
+    "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\scripts\\godotjs-battlefield\\optimize-cold.mjs": "f2fa6c5d6fff58432c1b5acc90662a1464318d474b2abc10e289479d4c7a3431",
+    "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\js\\combat-snow-shelter.mjs": "3114ad6429c20e621a431661123f9f671dfbcfb247f60eccb986151c371dcc3d",
+    "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\js\\combat-snow-coats.mjs": "d26652f5fd2cbe53f824da339dd78c5909e85a4135f354ee175747675feaeaaa",
+    "C:\\Users\\james\\Tools\\GodotJS-evaluation\\dist\\GodotJS-Evaluation.pck": "f8db34cd9030e6eec5fbbf3ae5f9ad3cf2f5c2d68709315f8f33c873d4d74d6e"
+  }
+}

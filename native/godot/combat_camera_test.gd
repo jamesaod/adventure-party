@@ -1,0 +1,49 @@
+extends SceneTree
+func _initialize():call_deferred("run")
+func check(ok:bool,message:String)->bool:
+ if not ok:push_error(message);quit(1)
+ return ok
+func run():
+ var app=load("res://app.tscn").instantiate();root.add_child(app);await process_frame
+ app.launch_encounter();app.preview.ai_enabled=false
+ while not app.preview.ready_for_test:await process_frame
+ var v=app.preview;v.ai.enabled=false;var c=v.combat_camera
+ var unit:Dictionary=v.controller.selected();var id:String=unit.id
+ var other:String=""
+ for candidate in v.controller.state.units:
+  if candidate.id!=id:other=candidate.id;break
+ var a:Node3D=v.views[id];var b:Node3D=v.views[other]
+ a.position=Vector3(-6,0,0);b.position=Vector3(6,0,0);a.visible=true;b.visible=true
+ var button=app.find_child("RangedFraming",true,false)
+ if not check(button!=null and not button.disabled and c.enabled,"Toggle not live/default ON"):return
+ for angle in [0.0,PI/3,PI*2/3]:
+  c.manual();v.camera.position=Vector3(0,30,32).rotated(Vector3.UP,angle);v.camera.look_at(Vector3.ZERO);v.camera.size=2
+  await c.frame_attack(id,other)
+  var rect:Rect2=v.get_viewport().get_visible_rect()
+  for point in [a.position,b.position,a.position+Vector3.UP*2,b.position+Vector3.UP*2]:
+   if not check(rect.has_point(v.camera.unproject_position(point)),"Ranged frame clips actor at rotated view"):return
+  var before:=Time.get_ticks_msec();await c.frame_attack(id,other)
+  if not check(Time.get_ticks_msec()-before<100,"Repeated shot unnecessarily reframes"):return
+ a.position=Vector3(-30,0,0);b.position=Vector3(30,0,0)
+ c.manual();v.camera.size=2;await c.frame_attack(id,other)
+ if not check(absf(v.camera.size-c.maximum_zoom_size(v.camera))<0.001,"Long shot bypassed 18-hex zoom cap"):return
+ c.active_id=id;v.controller.selected_id=other;c.turn_changed()
+ var deadline:=Time.get_ticks_msec()+3000
+ while c.framing and Time.get_ticks_msec()<deadline:await process_frame
+ if not check(absf(v.camera.size-2)<0.001,"Prior zoom not restored on actor change"):return
+ button.button_pressed=false
+ var zoom:float=v.camera.size;await c.frame_attack(id,other)
+ if not check(not c.enabled and v.camera.size==zoom,"Disabled ranged toggle changed zoom"):return
+ button.button_pressed=true
+ c.frame_attack(id,other);await process_frame;c.manual();var position:Vector3=v.camera.position
+ await create_timer(0.1).timeout
+ if not check(v.camera.position.is_equal_approx(position) and not c.framing,"Manual camera did not cancel tween"):return
+ c.set_process(false);c.manual();v.controller.selected_id=id;v.ai.quick_units[id]=true
+ a.set_action("move");a.position=Vector3(10,0,0);c.focus(Vector3.ZERO);c.sample_id=""
+ c._process(1.0/60)
+ if not check(absf(c.center().x-10*(1-exp(-12.0/60)))<0.0001,"Source follow integration differs"):return
+ var held:Vector3=v.camera.position;a.visible=false;c._process(1.0/60)
+ if not check(v.camera.position==held,"Hidden actor moved camera"):return
+ a.visible=true;a.set_action("idle");v.ai.quick_units.clear();c.set_process(true)
+ print("COMBAT_CAMERA_PASS rotated fit, no repeat delay, next-actor zoom restore, HUD toggle, manual cancellation, source follow, hidden actor")
+ root.get_node("EvaluationShutdown").shutdown()

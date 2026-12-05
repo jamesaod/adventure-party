@@ -1,0 +1,20 @@
+{
+  "godot": "4.6.1-stable",
+  "godotCommit": "14d19694e0c88a3f9e82d899a0400f27a24c176e",
+  "godotJS": "1.1.0.beta1-4.6.1",
+  "v8": "12.4.254.21",
+  "node": "24.23.0",
+  "files": {
+    "build/godot/bin/godot.windows.editor.x86_64.exe": "c5b4fb3d05fa4587331ea43041e4911fe90fd5029a042e3863fb42af07269b22",
+    "build/godot/bin/godot.windows.editor.x86_64.console.exe": "14984d7a1387889091b25396c5bac6bf38320b38c9563d277e1d82bfe1962593",
+    "build/godot/bin/godot.windows.template_release.x86_64.exe": "b3dc065b8c5b3efae4d3dadc6627583d96dbb93a3fd8d2101d8110c1c72127af",
+    "build/godot/bin/godot.windows.template_release.x86_64.console.exe": "18af4ad16577656f7a5039cc46375c5d9f162de35c8083d0386511c5674f8b89",
+    "templates/node/node-v24.23.0-win-x64/node.exe": "1a86b01b32f129527aaf4226c334a8f75a0d318fd021c9f05112f3b8bac08c25",
+    "package/esbuild.exe": "c7bee37877d0aa6a046e52783fa0a2cf1a9ce5579d68bb3083bda99d4bff18ef"
+  },
+  "workerPatchSHA256": "3d9e88140106e498d2175bdf6b9d9b5ca28b20344803c96aac0e66adc59a7929",
+  "sourceArchives": {
+    "GodotJS source.zip": "2e82783a46ca797a07327b7fddbb2c9f61a23e3dd12b673f7c7af42437587344"
+  },
+  "editorResourceScopePatchSHA256": "aa175a7c9e85fcc6135fa547587e5c242ebfa0bc9350fd03dff19426b8ec4357"
+}

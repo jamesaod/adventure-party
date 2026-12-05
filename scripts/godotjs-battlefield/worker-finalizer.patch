@@ -1,0 +1,36 @@
+diff --git a/bridge/jsb_worker.cpp b/bridge/jsb_worker.cpp
+index baf1d25..772babb 100644
+--- a/bridge/jsb_worker.cpp
++++ b/bridge/jsb_worker.cpp
+@@ -507,6 +507,12 @@ namespace jsb
+             JSB_WORKER_LOG(VeryVerbose, "finished %d", id_);
+         }
+ 
++        // Registry membership outlives the thread; it is not a running-state test.
++        bool is_finish_requested() const
++        {
++            return interrupt_requested_.is_set();
++        }
++
+         void finish()
+         {
+             if (interrupt_requested_.is_set())
+@@ -1135,9 +1141,16 @@ namespace jsb
+     void Worker::finalizer(Environment*, void* pointer, FinalizationType /* p_finalize */)
+     {
+         Worker* self = (Worker*) pointer;
+-        if (Worker::is_valid(self->id_))
++        WorkerImplPtr impl;
++        if (Worker::try_get_worker(self->id_, impl))
+         {
+-            JSB_WORKER_LOG(Debug, "worker is not explicitly terminated before garbage collected");
++            // terminate()/parent.close() already request finish but leave the
++            // registry entry until Worker::finish() joins it at engine shutdown.
++            // Preserve the diagnostic for genuinely abandoned running workers.
++            if (!impl->is_finish_requested())
++            {
++                JSB_WORKER_LOG(Debug, "worker is not explicitly terminated before garbage collected");
++            }
+             Worker::terminate(self->id_);
+         }
+         JSB_WORKER_LOG(VeryVerbose, "deleting Worker %d", self->id_);

@@ -1,3 +1,4 @@
+import {createRenderCanvas} from './combat-render-host.mjs';
 // Stable per-tree litter outline, round in physical ground coordinates.
 export function litterProfile(tree){
  let seed=(Math.imul(Math.round(tree.x*1024),73856093)^Math.imul(Math.round(tree.y*1024),19349663)^129731)>>>0;
@@ -5,8 +6,8 @@ export function litterProfile(tree){
  return {phase:[random(),random(),random()].map(v=>v*Math.PI*2),amplitude:[.07+random()*.05,.035+random()*.035,.015+random()*.02],random};
 }
 export function litterEdge(angle,profile){return 1+profile.amplitude.reduce((sum,a,i)=>sum+a*Math.sin(angle*[3,5,8][i]+profile.phase[i]),0);}
-export function createFirLitter(trees,bounds,radius,squash=1){
- const image=document.createElement('canvas');image.width=image.height=1024;
+export function createFirLitter(trees,bounds,radius,squash=1,createCanvas=createRenderCanvas){
+ const image=createCanvas(1024,1024);image.width=image.height=1024;
  const ctx=image.getContext('2d'),[left,top,width,height]=bounds,sx=1024/width,sy=1024/height;
  const pixels=ctx.createImageData(1024,1024),data=pixels.data,patches=[];
  for(const tree of trees){

@@ -1,0 +1,1 @@
+Rapier JavaScript compatibility build 0.17.3, downloaded from https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.17.3/rapier.es.js . WASM is embedded; no runtime CDN request. Apache-2.0; see LICENSE. Used only by the opt-in giant rock studio.

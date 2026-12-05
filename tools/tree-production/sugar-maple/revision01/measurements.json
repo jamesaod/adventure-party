@@ -1,0 +1,25 @@
+{
+  "revision": "Maple R01",
+  "checks": [
+    {
+      "file": "maple.obj",
+      "basalComponents": 11,
+      "branchComponents": 1365,
+      "sourceMinimum": 7.57221,
+      "clearanceFeet": 10.560636139608865
+    },
+    {
+      "file": "maple_LOD1.obj",
+      "basalComponents": 6,
+      "branchComponents": 352,
+      "sourceMinimum": 7.57221,
+      "clearanceFeet": 10.560636139608865
+    }
+  ],
+  "sourceScale": 43.38933076913966,
+  "worldScale": 0.00482142857142857,
+  "woodTriangles": 12008,
+  "leafTriangles": 17652,
+  "previousTriangles": 24180,
+  "sourceHash": "ec4e90366c1e3840291a8c30a9c16fbd8a31a408e5d61184b3a8653dd3e8007b"
+}

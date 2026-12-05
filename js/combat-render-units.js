@@ -1,3 +1,17 @@
+// Bounded raster fallback: reuse the edge until artwork or displayed size changes.
+const mapUnitOutlineCache=new Map();
+function outlinedMapUnitSprite(source,width,height){
+ const zoom=typeof battlefieldZoom==='number'?battlefieldZoom:1,w=Math.max(1,Math.ceil(width*zoom)),h=Math.max(1,Math.ceil(height*zoom));
+ let entry=mapUnitOutlineCache.get(source);if(!entry||entry.w!==w||entry.h!==h){
+  const body=document.createElement('canvas');body.width=w+2;body.height=h+2;const b=body.getContext('2d');b.drawImage(source,1,1,w,h);
+  const edge=document.createElement('canvas');edge.width=w+2;edge.height=h+2;const e=edge.getContext('2d');
+  for(const [x,y]of [[-.5,0],[.5,0],[0,-.5],[0,.5]])e.drawImage(body,x,y);
+  e.globalCompositeOperation='source-in';e.fillStyle='rgba(3,4,5,.85)';e.fillRect(0,0,w+2,h+2);e.globalCompositeOperation='source-over';e.drawImage(body,0,0);
+  entry={w,h,image:edge};if(mapUnitOutlineCache.size>=32)mapUnitOutlineCache.delete(mapUnitOutlineCache.keys().next().value);mapUnitOutlineCache.set(source,entry);
+ }
+ return {image:entry.image,pad:1/zoom,width:width+2/zoom,height:height+2/zoom};
+}
+function drawOutlinedMapUnitSprite(source,x,y,width,height){const o=outlinedMapUnitSprite(source,width,height);ctx.drawImage(o.image,x-o.pad,y-o.pad,o.width,o.height);}
 /* Combat owner: combat-render-units.js. Classic-script boundary; shared engine state and
  * service dependencies are documented in docs/COMBAT_ARCHITECTURE.md.
  * Extracted without changing rule or presentation bodies. */
@@ -29,8 +43,15 @@ function hiddenUnitOutlineColor(unit){
   return hiddenUnitOutlineColors[unit.faction]||hiddenUnitOutlineColors.enemy;
 }
 const hiddenOutlineMaskCache=new WeakMap();
+function hiddenOutlineOutsideViewport(unit,pad,bounds){
+  if(!bounds)return false;
+  const box=[unit.x-pad,unit.y-pad,unit.x+Math.ceil(unit.width)+pad,unit.y+Math.ceil(unit.height)+pad,bounds.left,bounds.top,bounds.right,bounds.bottom];
+  if(!box.every(Number.isFinite))return false;
+  return box[2]<bounds.left||box[0]>bounds.right||box[3]<bounds.top||box[1]>bounds.bottom;
+}
 function drawHiddenUnitOutlines(ordered){
   if(!hiddenOutlineUnits.length)return;
+  const viewport=typeof battlefieldViewportBounds==='function'?battlefieldViewportBounds():null;
   const buckets=new Map(),cellSize=256;
   for(let index=0;index<ordered.length;index++){
     const actor=ordered[index];let polygons=null,bounds;
@@ -44,40 +65,49 @@ function drawHiddenUnitOutlines(ordered){
     const friendly=isPlayerControlledUnit(unit.entity)||unit.entity.faction==='player';if(!friendly&&!isUnitVisibleToFriendlyParty(unit.entity))continue;const color=hiddenUnitOutlineColor(unit.entity);
     // Reject unobstructed units before allocating masks or sampling their rigs.
     const margin=Math.ceil(2.6/battlefieldZoom)+2;
+    if(globalThis.adventurePartySkipEmptyOutlines!==false&&viewport&&hiddenOutlineOutsideViewport(unit,margin,viewport)){globalThis.adventurePartyCombatPerformance?.count('outlineViewportSkips');continue;}
     const candidates=new Set();
     for(let x=Math.floor((unit.x-margin)/cellSize);x<=Math.floor((unit.x+unit.width+margin)/cellSize);x++)for(let y=Math.floor((unit.y-margin)/cellSize);y<=Math.floor((unit.y+unit.height+margin)/cellSize);y++)for(const entry of buckets.get(x+','+y)||[]){
       const b=entry.bounds;if(entry.index>unit.index&&b.right>=unit.x-margin&&b.left<=unit.x+unit.width+margin&&b.bottom>=unit.y-margin&&b.top<=unit.y+unit.height+margin)candidates.add(entry);
     }
-    if(!candidates.size)continue;
+    if(!candidates.size){globalThis.adventurePartyCombatPerformance?.count('outlineNoOccluderSkips');continue;}
     const gpuOutline=typeof combatGpu!=='undefined'&&combatGpu?.unitOutline&&globalThis.adventurePartyDirectUnits?.gpuOutline;
       const liveMask=!gpuOutline&&globalThis.adventurePartyDirectUnits?.liveOutline(unit.image,unit.entity,unit.width,unit.height);
     const pad=Math.ceil(2.6/battlefieldZoom)+2;let frame=gpuOutline?{pad,ring:{width:Math.ceil(unit.width)+pad*2,height:Math.ceil(unit.height)+pad*2}}:hiddenUnitOutlineFrame(liveMask||unit.image,unit.width,unit.height,liveMask?false:unit.flip,color);const left=unit.x-frame.pad,top=unit.y-frame.pad;
-    const signature=[frame.ring.width,frame.ring.height,unit.waterClip==null?null:unit.waterClip-top];
+    const signature=[globalThis.adventurePartySkipEmptyOutlines!==false,frame.ring.width,frame.ring.height,unit.waterClip==null?null:unit.waterClip-top];
     for(const {actor,polygons} of candidates){if(actor.tree){const f=actor.tree.outlineFrame;signature.push(actor.tree.x,actor.tree.y,actor.tree.tileIndex,f?null:combatLightingFrame,f?.image,f?.sx,f?.sy,f?.sourceTileWidth,f?.sourceTileHeight,f?.drawX-left,f?.drawY-top,f?.drawW,f?.drawH);}else {signature.push(polygons.length);for(const polygon of polygons){signature.push(polygon.length);for(const p of polygon)signature.push(p.x-left,p.y-top);}}}
     let cached=hiddenOutlineMaskCache.get(unit.entity);
-    const reusable=cached&&signature.length===cached.signature.length&&signature.every((v,i)=>Object.is(v,cached.signature[i]));
+    const reusable=cached&&signature.length===cached.signature.length&&signature.every((v,i)=>Object.is(v,cached.signature[i])||(typeof v==='number'&&typeof cached.signature[i]==='number'&&Math.abs(v-cached.signature[i])<1e-8));
     if(!reusable){
     const mask=cached?.mask||document.createElement('canvas');if(mask.width!==frame.ring.width||mask.height!==frame.ring.height){mask.width=frame.ring.width;mask.height=frame.ring.height;}const m=mask.getContext('2d',{willReadFrequently:true});
 m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,mask.width,mask.height);m.translate(-left,-top);
+    let maskDrawn=false;
     for(const {actor,polygons,bounds} of candidates){
       if(bounds.right<left||bounds.left>left+mask.width||bounds.bottom<top||bounds.top>top+mask.height)continue;if(actor.tree){const center=hexCenter(actor.tree.x,actor.tree.y),h=(activeCombatTerrainTileSet().treeDrawHeight||240)*treeSizeScale(actor.tree);
         if(center.x+h/2<left||center.x-h/2>left+mask.width||center.y<top||center.y-h>top+mask.height)continue;
-        const frame=actor.tree.outlineFrame;if(frame)m.drawImage(frame.image,frame.sx,frame.sy,frame.sourceTileWidth,frame.sourceTileHeight,frame.drawX,frame.drawY,frame.drawW,frame.drawH);
-        else if(!directFirRendering()){const old=ctx;try{ctx=m;drawTreeDecoration(actor.tree);}finally{ctx=old;}}
+        const frame=actor.tree.outlineFrame;if(frame){m.drawImage(frame.image,frame.sx,frame.sy,frame.sourceTileWidth,frame.sourceTileHeight,frame.drawX,frame.drawY,frame.drawW,frame.drawH);maskDrawn=true;}
+        else if(!directFirRendering()){const old=ctx;try{ctx=m;drawTreeDecoration(actor.tree);maskDrawn=true;}finally{ctx=old;}}
       }else if(actor.wall||actor.outlineSolids){
-        m.fillStyle='#fff';for(const polygon of polygons)if(tracePolygonOnContext(m,polygon))m.fill();
+        m.fillStyle='#fff';for(const polygon of polygons)if(tracePolygonOnContext(m,polygon)){m.fill();maskDrawn=true;}
       }
     }
     // Tree atlas rectangles include transparent margins. Reject empty coverage
     // before a second rig render and the outline's texture sampling pass.
     if(unit.waterClip!=null)m.clearRect(left,unit.waterClip,mask.width,mask.height);
-    const alpha=m.getImageData(0,0,mask.width,mask.height).data;
-    let covered=false;for(let i=3;i<alpha.length;i+=4)if(alpha[i]){covered=true;break;}
+    // The native outline shader rejects zero mask coverage itself. Reading a
+    // freshly GPU-drawn mask here synchronously stalls battlefield preparation.
+    // Keep the CPU rejection for the legacy path; native shape caches still
+    // avoid repeated rig draws and retain the identical per-pixel mask.
+    const knownEmpty=globalThis.adventurePartySkipEmptyOutlines!==false&&!maskDrawn;
+    let covered=!knownEmpty&&!!(gpuOutline&&combatGpu.gpuOutlineCoverage);
+    if(!covered&&!knownEmpty){const alpha=m.getImageData(0,0,mask.width,mask.height).data;
+      for(let i=3;i<alpha.length;i+=4)if(alpha[i]){covered=true;break;}}
+
     mask._combatOutlineRevision=(mask._combatOutlineRevision||0)+1;cached={mask,signature,covered};hiddenOutlineMaskCache.set(unit.entity,cached);
     globalThis.adventurePartyCombatPerformance?.count('outlineMaskBuilds');
     }else globalThis.adventurePartyCombatPerformance?.count('outlineMaskHits');
     const {mask,covered}=cached;
-    if(!covered)continue;
+    if(!covered){globalThis.adventurePartyCombatPerformance?.count('outlineEmptyMaskSkips');continue;}
     const daylight=Math.max(0,Math.min(1,globalThis.adventurePartySolar?.state?.().daylight??1)),active=(game.active?.id||game.active)===unit.entity.id;
     if(gpuOutline){
       if(globalThis.adventurePartyDirectUnits.gpuOutline(combatGpu,unit.image,unit.entity,{mask,left,top,color,active,daylight,width:unit.width,height:unit.height,pad}))continue;
@@ -172,7 +202,7 @@ function drawSpriteFacing(image,c,drawW,drawH,facing,nativeFacing="right",entity
     if(spriteFilter)ctx.filter=spriteFilter;
     for(const offset of visualMirrorOffsets(Math.min(4,imageCount))){
       try{
-        if(!(typeof drawDirectCombatUnit==='function'&&drawDirectCombatUnit(renderSource,entity,{x:c.x+offset.x,y:c.y+offset.y},visualDrawW,visualDrawH,spriteAnchor,ctx.globalAlpha))&&(!gpuSprite||!drawExplorationGpuSprite(renderSource,entity,baseX+offset.x,baseY+offset.y,visualDrawW,visualDrawH)))ctx.drawImage(renderSource,baseX+offset.x,baseY+offset.y,visualDrawW,visualDrawH);
+        if(!(typeof drawDirectCombatUnit==='function'&&drawDirectCombatUnit(renderSource,entity,{x:c.x+offset.x,y:c.y+offset.y},visualDrawW,visualDrawH,spriteAnchor,ctx.globalAlpha))&&(!gpuSprite||!drawExplorationGpuSprite(renderSource,entity,baseX+offset.x,baseY+offset.y,visualDrawW,visualDrawH)))drawOutlinedMapUnitSprite(renderSource,baseX+offset.x,baseY+offset.y,visualDrawW,visualDrawH);
       }catch(error){
         console.error("Mirror Image sprite draw skipped.",error);
       }
@@ -196,7 +226,7 @@ function drawSpriteFacing(image,c,drawW,drawH,facing,nativeFacing="right",entity
   ctx.save();
   if(spriteFilter)ctx.filter=spriteFilter;
   try{
-    if(!(typeof drawDirectCombatUnit==='function'&&drawDirectCombatUnit(renderSource,entity,c,visualDrawW,visualDrawH,spriteAnchor,ctx.globalAlpha))&&(!gpuSprite||!drawExplorationGpuSprite(renderSource,entity,-Math.round(visualDrawW*spriteAnchor.x),-Math.round(visualDrawH*spriteAnchor.y),visualDrawW,visualDrawH)))ctx.drawImage(renderSource,-Math.round(visualDrawW*spriteAnchor.x),-Math.round(visualDrawH*spriteAnchor.y),visualDrawW,visualDrawH);
+    if(!(typeof drawDirectCombatUnit==='function'&&drawDirectCombatUnit(renderSource,entity,c,visualDrawW,visualDrawH,spriteAnchor,ctx.globalAlpha))&&(!gpuSprite||!drawExplorationGpuSprite(renderSource,entity,-Math.round(visualDrawW*spriteAnchor.x),-Math.round(visualDrawH*spriteAnchor.y),visualDrawW,visualDrawH)))drawOutlinedMapUnitSprite(renderSource,-Math.round(visualDrawW*spriteAnchor.x),-Math.round(visualDrawH*spriteAnchor.y),visualDrawW,visualDrawH);
   }catch(error){
     console.error("Sprite draw skipped because the image source is invalid.",error);
   }finally{ctx.restore();}
@@ -205,6 +235,13 @@ function drawSpriteFacing(image,c,drawW,drawH,facing,nativeFacing="right",entity
 }
 
 function drawFighter(p){
+  // Autonomous tests use an actual friendly MOB as the primary party actor.
+  if(game?.session?.autonomous&&p.type!=="fighter"){
+    if(unitPoseDefinition(p)?.spriteLayout||p.repositoryMobId)return drawStudioSpriteMob(p);
+    if(p.species==="orc"||p.type?.startsWith("orc"))return drawOrc(p);
+    if(p.type==="juvenile-red-dragon")return drawLargeTestMob(p);
+    return drawKobold(p);
+  }
   if(unitPoseDefinition(p)?.spriteLayout) return drawStudioSpriteMob(p);
   const c=hexCenter(p.x,p.y);
 
@@ -323,11 +360,12 @@ function drawKobold(k){
 // Death feedback is the animated model and corpse, without a skull overlay.
 function drawDeathFx(){}
 
-// Screen-space font, world-space clearance: three feet above authored height.
+// Same physical-height calibration as repository-mob-frame, with three feet of clearance.
 function combatUnitTextAnchor(unit){
  const move=unit.walkPresentation,t=move?Math.max(0,Math.min(1,move.t)):0;
- const c=move?hexCenter(move.from.x+(move.to.x-move.from.x)*t,move.from.y+(move.to.y-move.from.y)*t):unitFootprintScreenCenter(unit);
- const scale=typeof combatShadowScale==='function'?combatShadowScale()[1]:10;
+ const c=unitFootprintScreenCenter(unit);
+ if(move){const from=hexCenter(move.from.x,move.from.y),to=hexCenter(move.to.x,move.to.y),base=hexCenter(unit.x,unit.y);c.x+=from.x+(to.x-from.x)*t-base.x;c.y+=from.y+(to.y-from.y)*t-base.y;}
+ const scale=(64/3.048)*Math.sqrt(1-(42*Math.sqrt(3)/128)**2);
  const height=(Number(unit.heightInches)||72)*.0254*(typeof enlargeVisualScale==='function'?enlargeVisualScale(unit):1);
  const drop=typeof combatUnitStreamPresentation==='function'?combatUnitStreamPresentation(unit).drop:0;
  const zoom=battlefieldZoom,anchor=battlefieldZoomAnchor();
@@ -357,7 +395,7 @@ function drawUnitBarks(){
   }
   if(y<12){y=14;while(placed.some(p=>Math.abs(x-p.x)<(width+p.width)/2&&Math.abs(y-p.y)<22))y+=24;}
   placed.push({x,y,width});
-  ctx.fillStyle=isPlayerControlledUnit(unit)||unit.faction==='player'?'#59aaff':'#ff5757';
+  ctx.fillStyle='#ffffff';
   ctx.strokeText(unit.barkText,x,y,BATTLEFIELD_LOGICAL_WIDTH-20);ctx.fillText(unit.barkText,x,y,BATTLEFIELD_LOGICAL_WIDTH-20);
  }
  ctx.restore();

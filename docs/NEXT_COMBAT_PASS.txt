@@ -5,3 +5,11 @@ Queued by James for the pass AFTER Rev 255 (the corrected persistent-results pas
 2. Rename archer guarding to Ranged Ambush. Fire only one arrow at an enemy entering range, and only if the archer previously had no other targets. Preserve this eligibility condition and single-arrow limit.
 
 Next after repository push (2026-11-05): narrow arrow fletching along shaft and project arrow shadows from sun position.
+
+Queued by James on 2026-11-23 for the next MOB Workshop pass:
+- Add Male Animation Template and Female Animation Template.
+- Allow saving an animation template from an existing MOB: reusable clips and assignment slots, without copying identity, model, stats or equipment.
+- Include base Idle/Move, weapon-specific Idle/Move/Attack, casting, reactions, death variations, and the single Throw Long Objects assignment (no Idle/Move for that assignment).
+- Workflow: load template, add model and adapt animations to its rig, configure equipment/stats, save as a new MOB.
+- Preserve source rig/retargeting metadata needed to adapt templates safely to a different model; do not assume existing bone-bound tracks transfer unchanged.
+- This is queued work only; implementation has not started.

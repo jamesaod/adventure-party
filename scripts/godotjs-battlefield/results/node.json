@@ -1,0 +1,14 @@
+{
+  "cached": true,
+  "direct_control_max_ms": 0.112,
+  "drain_seconds": 0.099628,
+  "frames": 9767,
+  "gpu_cpu_exact": true,
+  "max_ms": 18.602,
+  "max_pending": 1706254.32987928,
+  "median_ms": 12.351,
+  "mouse_two_frames_max_ms": 26.493,
+  "p95_ms": 13.494,
+  "p99_ms": 14.145,
+  "setup_ms": 1563.136
+}

@@ -1,0 +1,14 @@
+{
+  "revision": "JS-EVAL-11",
+  "productionSwitched": false,
+  "files": {
+    "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\native\\godot\\combat_camera.gd": "826bd6afd5c7240b1e4c66aba97def6d4b9246994febef5113a12c063f4ebfc8",
+    "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\native\\godot\\combat_camera_test.gd": "96746c915cc2277418929476581c534a0fcb3a6e79e5cdd207ef09fdcb4ee4cd",
+    "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\native\\godot\\hex_battlefield.gd": "c86ed5ff8c41509588fa7490e1adf2c3057c176aeefec924a1a49f47dd8758d1",
+    "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\native\\godot\\combat_hud.gd": "f6b9f94273bb3cf8d24d5912d73e4b79b675266a0ddbd932c50d156246922646",
+    "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\native\\godot\\COMBAT_CAMERA.md": "d90799ef1b4182077cf0dfab62ff0cdc361ab165d900e79bc62b5164b63499a6",
+    "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\js\\adventure-party.js": "fe5e5870eddfdf5f7fbac008132edb5bf675a7a925658fb1908a1ab4a2511015",
+    "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\js\\combat-movement.js": "11c8d96058b45b7a83df422203ef76565e32cf9337a08c10b66ed74f00361d67"
+  },
+  "packageSHA256": "123997a59eaac61a040f4c7e556de6e1320bb7fff4c01435f2106f97d117a6e4"
+}

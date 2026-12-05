@@ -1,0 +1,91 @@
+#version 450
+// Isolated authority trial. Source: snow_kernel.gd/combat-snow-coats.mjs.
+layout(local_size_x=256) in;
+layout(set=0,binding=0,rgba8) uniform image2D snow;
+layout(set=0,binding=1,std430) buffer Cuts {float cut[];} cuts;
+layout(set=0,binding=2,std430) buffer Masks {uvec2 pixel[];} masks;
+layout(set=0,binding=3,std430) readonly buffer Tables {uint value[];} tables;
+layout(set=0,binding=4,std430) buffer Index {uint value[];} idx;
+layout(set=0,binding=5,std430) buffer Events {vec4 value[];} events;
+layout(set=0,binding=6,std430) buffer Doses {uint value[];} doses;
+layout(set=0,binding=7,rgba8) uniform image2D constraints;
+layout(set=0,binding=8,r8) uniform image2D canopy;
+layout(push_constant,std430) uniform Params {uvec4 task;vec4 edit;vec4 shape;vec4 bounds;} p;
+// task: mode, width, count, optional; edit/shape: operation-specific.
+uint n(){return p.task.y;}
+uint rowAt(uint layer,uint row){return 3+layer*(n()+1)+row;}
+uint wordAt(uint layer,uint word){return 3+2*(n()+1)+layer*n()*((n()+31)/32)+word;}
+ivec2 xy(uint i){return ivec2(i%n(),i/n());}
+uvec4 loadSnow(uint i){return uvec4(round(imageLoad(snow,xy(i))*255.));}
+void saveSnow(uint i,uvec4 s){imageStore(snow,xy(i),vec4(s)/255.);}
+uint cap(uint i,uint layer){return (masks.pixel[i].x>>(layer*8))&255;}
+float exposure(uint i){return float(masks.pixel[i].y&255)/255.;}
+bool eligible(uint i){return (masks.pixel[i].y&256)!=0;}
+float blend(uint v){return uintBitsToFloat(tables.value[v]);}
+uint ramp(float h){return tables.value[256+uint(round(clamp(h,0.,1.)*1024.))];}
+float natural(uvec4 s){return blend(s.r)+blend(s.g)+float(s.b)/255.;}
+void removeMissing(uint layer,uint i){uint word=wordAt(layer,i/32),bit=1u<<(i%32);if((atomicAnd(idx.value[word],~bit)&bit)==0)return;atomicAdd(idx.value[layer],0xffffffffu);for(uint r=i/n()+1;r<=n();r+=r&(~r+1))atomicAdd(idx.value[rowAt(layer,r)],0xffffffffu);}
+uint pickRank(uint layer,uint rank){uint y=0,bit=1;while((bit<<1)<=n())bit<<=1;for(;bit>0;bit>>=1){uint next=y+bit;if(next<=n()&&idx.value[rowAt(layer,next)]<=rank){rank-=idx.value[rowAt(layer,next)];y=next;}}for(uint w=0;w<(n()+31)/32;w++){uint bits=idx.value[wordAt(layer,y*((n()+31)/32)+w)];uint count=bitCount(bits);if(rank>=count){rank-=count;continue;}while(rank>0){bits&=bits-1;rank--;}return y*n()+w*32+uint(findLSB(bits));}return 0;}
+uint randomBits(inout uint state){state=state*747796405u+2891336453u;uint word=((state>>((state>>28u)+4u))^state)*277803737u;return (word>>22u)^word;}
+float randomUnit(inout uint state){return float(randomBits(state)>>8)*(1./16777216.);}
+void storeConstraints(uint i){float maximum=blend(cap(i,0))+blend(cap(i,1))+float(cap(i,2))/255.;float margin=float((masks.pixel[i].y>>16)&255)/255.;imageStore(constraints,xy(i),vec4(round(maximum/3.*255.)/255.,exposure(i),eligible(i)?margin:0.,margin));}
+void progress(uint layer,uint before,uint after,uint maximum){float d=layer<2?(blend(after)-blend(before))/max(.000001,blend(maximum)):float(after-before)/float(max(1,maximum));atomicAdd(doses.value[n()*n()+2],uint(round(d*4096.)));}
+shared uint selectedAt;shared uint selectedLayer;shared uint selectedOffset;shared uint selectedCount;
+shared uint row0;shared uint row1;shared uint rowEligible;
+void main(){uint i=gl_GlobalInvocationID.x+gl_WorkGroupID.y*32768u*256u,mode=p.task.x;
+ if(mode==11){if(i>=p.task.z||idx.value[2]==0)return;uint state=(p.task.w+i)*1664525u+1013904223u,at=randomBits(state)%(n()*n());while(!eligible(at))at=randomBits(state)%(n()*n());events.value[i]=vec4(float(at),randomUnit(state),randomUnit(state),randomUnit(state));return;}
+ if(mode==10){if(i!=0)return;uint layer=idx.value[0]>0?0:(idx.value[1]>0?1:2),maximum=0;for(uint b=0;b<16;b++)maximum=max(maximum,tables.value[1282+b*2]);doses.value[n()*n()]=uint(layer==2||idx.value[layer]>uint(floor(float(idx.value[2])*.1))+p.task.z*maximum);doses.value[n()*n()+1]=layer;doses.value[n()*n()+2]=0;return;}
+ if(mode==8){if(i>=p.task.z||doses.value[n()*n()]==0)return;vec4 ev=events.value[i];uint at=uint(ev.x),b=min(15,uint(floor(ev.y*16.)));if(ev.w>=exposure(at))return;uint offset=tables.value[1281+b*2],count=tables.value[1282+b*2];for(uint j=0;j<count;j++){ivec2 q=xy(at)+ivec2(int(tables.value[offset+j*3]),int(tables.value[offset+j*3+1]));if(any(lessThan(q,ivec2(0)))||any(greaterThanEqual(q,ivec2(n()))))continue;uint k=uint(q.y)*n()+uint(q.x);if(eligible(k)&&exposure(k)>0.)atomicAdd(doses.value[k],tables.value[offset+j*3+2]);}return;}
+ if(mode==9){if(i>=n()*n()||doses.value[n()*n()]==0)return;uint dose=doses.value[i];if(dose==0)return;doses.value[i]=0;uint layer=doses.value[n()*n()+1];uvec4 s=loadSnow(i);uint old=s[layer];s[layer]=min(cap(i,layer),old+dose);saveSnow(i,s);progress(layer,old,s[layer],cap(i,layer));if(layer<2&&old<min(87,cap(i,layer))&&s[layer]>=min(87,cap(i,layer)))removeMissing(layer,i);return;}
+ if(mode==1){if(doses.value[n()*n()]!=0)return; // Preserve event order, cooperate across texels within each brush.
+  uint lane=gl_LocalInvocationID.x;
+  for(uint e=0;e<p.task.z;e++){
+   if(lane==0){
+    vec4 ev=events.value[e];uint at=uint(ev.x),layer=idx.value[0]>0?0:(idx.value[1]>0?1:2);
+    uint b=min(15,uint(floor(ev.y*16.)));
+    if(layer<2&&idx.value[layer]<=uint(floor(float(idx.value[2])*.1)))at=pickRank(layer,min(idx.value[layer]-1,uint(floor(ev.z*float(idx.value[layer])))));
+    selectedAt=at;selectedLayer=layer;selectedOffset=tables.value[1281+b*2];selectedCount=ev.w>=exposure(at)?0:tables.value[1282+b*2];
+   }barrier();
+   for(uint j=lane;j<selectedCount;j+=256){
+    ivec2 q=xy(selectedAt)+ivec2(int(tables.value[selectedOffset+j*3]),int(tables.value[selectedOffset+j*3+1]));
+    if(any(lessThan(q,ivec2(0)))||any(greaterThanEqual(q,ivec2(n()))))continue;
+    uint k=uint(q.y)*n()+uint(q.x);if(!eligible(k)||exposure(k)==0.)continue;
+    uvec4 s=loadSnow(k);uint old=s[selectedLayer];s[selectedLayer]=min(cap(k,selectedLayer),old+tables.value[selectedOffset+j*3+2]);saveSnow(k,s);progress(selectedLayer,old,s[selectedLayer],cap(k,selectedLayer));
+    if(selectedLayer<2&&old<min(87,cap(k,selectedLayer))&&s[selectedLayer]>=min(87,cap(k,selectedLayer)))removeMissing(selectedLayer,k);
+   }memoryBarrierImage();memoryBarrierBuffer();barrier();
+  }return;
+ }
+ if(mode==4){ // Rebuild GPU coverage index after full-field operations.
+  uint row=gl_WorkGroupID.x,lane=gl_LocalInvocationID.x;
+  if(lane==0){row0=0;row1=0;rowEligible=0;}barrier();
+  for(uint x=lane;x<n();x+=256){uint k=row*n()+x;if(!eligible(k))continue;atomicAdd(rowEligible,1);if(exposure(k)==0.)continue;uvec4 s=loadSnow(k);
+   if(s.r<min(87,cap(k,0))){atomicAdd(row0,1);atomicOr(idx.value[wordAt(0,k/32)],1u<<(k%32));}
+   if(s.g<min(87,cap(k,1))){atomicAdd(row1,1);atomicOr(idx.value[wordAt(1,k/32)],1u<<(k%32));}
+  }barrier();if(lane==0){idx.value[rowAt(0,row+1)]=row0;idx.value[rowAt(1,row+1)]=row1;atomicAdd(idx.value[0],row0);atomicAdd(idx.value[1],row1);atomicAdd(idx.value[2],rowEligible);}return;
+ }
+ if(mode==5){if(i!=0)return;for(uint l=0;l<2;l++)for(uint r=1;r<=n();r++){uint parent=r+(r&(~r+1));if(parent<=n())idx.value[rowAt(l,parent)]+=idx.value[rowAt(l,r)];}return;}
+ if(mode==12||mode==15){uint width=mode==12?1024u:n();uint w=p.task.w;if(i>=p.task.z)return;ivec2 q=ivec2(p.edit.xy)+ivec2(i%w,i/w);if(any(lessThan(q,ivec2(0)))||any(greaterThanEqual(q,ivec2(width))))return;i=uint(q.y)*n()+uint(q.x);vec2 pos=p.bounds.xy+(vec2(q)+.5)*p.bounds.zw/float(width)-p.shape.xy;
+ if(mode==12){float angle=atan(pos.y,pos.x),phase=p.shape.x*.017+p.shape.y*.031;float edge=1.+.12*sin(angle*3.+phase)+.065*sin(angle*7.-phase)+.025*sin(angle*13.+phase*2.);uint e=uint(round(255.*smoothstep(p.shape.w,1.,length(pos)/(p.shape.z*edge))));imageStore(canopy,q,vec4(min(float(e)/255.,imageLoad(canopy,q).r)));}
+ else{float d=length(pos)/p.shape.z;if(d<1.){uvec4 s=loadSnow(i);float amount=1.-p.shape.w*(1.-smoothstep(0.,1.,d));s=uvec4(round(vec4(s)*amount));cuts.cut[i]*=amount;saveSnow(i,s);}}return;}
+ if(mode==2){ // Pixel-owned oriented brush; no readback or write races.
+  uint w=p.task.w;if(i>=p.task.z)return;ivec2 q=ivec2(p.edit.xy)+ivec2(i%w,i/w);if(any(lessThan(q,ivec2(0)))||any(greaterThanEqual(q,ivec2(n()))))return;i=uint(q.y)*n()+uint(q.x);
+  vec2 pos=p.bounds.xy+(vec2(q)+.5)*p.bounds.zw/float(n())-p.shape.xy;
+  float c=cos(p.shape.z),sine=sin(p.shape.z),width=p.shape.w;
+  float u=dot(pos,vec2(c,sine))/width,v=dot(pos,vec2(-sine,c))/width;
+  float d=length(vec2(max(abs(u)-(p.edit.z/width-1.),0.),v));if(d>=1.||!eligible(i))return;
+  uvec4 s=loadSnow(i);ivec2 center=clamp(ivec2(floor((p.shape.xy-p.bounds.xy)/p.bounds.zw*float(n()))),ivec2(0),ivec2(n()-1));uint ci=uint(center.y)*n()+uint(center.x);float depth=natural(loadSnow(ci))*.1524*float((masks.pixel[ci].y>>16)&255)/255.;
+  float amount=clamp((depth-p.edit.w)/.4572,0.,1.)*(1.-smoothstep(.65,1.,d));
+  cuts.cut[i]=max(cuts.cut[i],amount);s.a=max(s.a,uint(round(cuts.cut[i]*255.)));saveSnow(i,s);return;
+ }
+ if(mode==13){if(i<1048576u)imageStore(canopy,ivec2(i%1024u,i/1024u),vec4(1.));return;}
+ if(i>=n()*n())return;uvec4 s=loadSnow(i);
+
+ if(mode==19){vec2 at=(vec2(xy(i))+.5)/float(n())*1024.-.5;ivec2 lo=ivec2(floor(at));vec2 f=fract(at);float a=imageLoad(canopy,clamp(lo,ivec2(0),ivec2(1023))).r,b=imageLoad(canopy,clamp(lo+ivec2(1,0),ivec2(0),ivec2(1023))).r,c=imageLoad(canopy,clamp(lo+ivec2(0,1),ivec2(0),ivec2(1023))).r,d=imageLoad(canopy,clamp(lo+ivec2(1,1),ivec2(0),ivec2(1023))).r;uint e=uint(round(255.*mix(mix(a,b,f.x),mix(c,d,f.x),f.y)));masks.pixel[i].y=(masks.pixel[i].y&~255u)|e;storeConstraints(i);return;}
+ if(mode==14){float depth=float(masks.pixel[i].x>>24)/255.*.1524;bool allowed=(masks.pixel[i].y&512u)!=0&&max(0.,p.edit.x-.1524+depth)<=.002;uint margin=p.edit.x<=.002?255:uint(round(255.*smoothstep(0.,.02,.1524-p.edit.x-depth)));masks.pixel[i].y=(masks.pixel[i].y&~(256u|16711680u))|(allowed?256u:0u)|(margin<<16);if(!allowed){s=uvec4(0);cuts.cut[i]=0.;}storeConstraints(i);}
+ if(mode==16){float added=float(doses.value[n()*n()+2])/4096./float(max(1,idx.value[2]));if(added==0.&&idx.value[0]==0&&idx.value[1]==0)added=p.edit.x;cuts.cut[i]=max(0.,cuts.cut[i]-added/3.*exposure(i));s.a=uint(round(cuts.cut[i]*255.));}
+ if(mode==0){if(!eligible(i))return;float h=natural(s),maximum=blend(cap(i,0))+blend(cap(i,1))+float(cap(i,2))/255.;h=clamp(h+p.edit.x*(p.edit.x>0.?exposure(i):1.),0.,maximum);s.r=min(cap(i,0),ramp(h));s.g=min(cap(i,1),ramp(h-1.));s.b=min(cap(i,2),uint(round(clamp(h-2.,0.,1.)*255.)));cuts.cut[i]=max(0.,cuts.cut[i]-max(0.,p.edit.x)/3.*exposure(i));s.a=uint(round(cuts.cut[i]*255.));}
+ if(mode==3){s=uvec4(0);cuts.cut[i]=0.;doses.value[i]=0;}
+ if(mode==6){cuts.cut[i]=max(0.,cuts.cut[i]-p.edit.x/3.*exposure(i));s.a=uint(round(cuts.cut[i]*255.));}
+ if(mode==7&&!eligible(i)){s=uvec4(0);cuts.cut[i]=0.;}
+ saveSnow(i,s);
+}

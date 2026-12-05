@@ -4,17 +4,17 @@ const fs=require('node:fs');
  const browser=await chromium.launch({...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{}),headless:true,args:['--no-sandbox']});
  try {
   const page=await browser.newPage({viewport:{width:1600,height:1000}}),errors=[],optionalAssetMisses=[];
-  page.on('pageerror',e=>errors.push(e.message)); page.on('console',m=>{if(m.type()!=='error')return;const url=m.location().url||'';if(m.text().includes('404')&&/\/assets\/(prepared-combat|combat-units)\/direct-v1-mob-appearance-v1-[a-f0-9]{8}\.json\.gz$/.test(url)){optionalAssetMisses.push(url);return;}errors.push(m.text());});
+  page.on('pageerror',e=>{console.log('PAGE ERROR',e.message);errors.push(e.message)}); page.on('console',m=>{if(m.type()!=='error')return;const url=m.location().url||'';if(m.text().includes('404')&&/\/assets\/(prepared-combat|combat-units)\/direct-v1-mob-appearance-v1-[a-f0-9]{8}\.json\.gz$/.test(url)){optionalAssetMisses.push(url);return;}errors.push(m.text());});
   await page.goto(new URL('index.html',process.env.GAME_BASE_URL||'http://127.0.0.1:8276/').href);
   await page.waitForFunction(()=>typeof showCombat==='function',{},{timeout:60000});
-  await page.evaluate(()=>showCombat('grass'));
-  await page.waitForFunction(()=>typeof game!=='undefined'&&game?.player&&combatSceneTerrain,{},{timeout:60000});
+  console.log('Starting combat');await page.evaluate(()=>{void showCombat('grass');});
+  await page.waitForFunction(()=>typeof game!=='undefined'&&game?.player&&combatSceneTerrain,{},{timeout:60000}).catch(async e=>{console.log(await page.locator('body').innerText());throw e});
   await page.waitForFunction(()=>{const f=directionalUnitPoseFrame(game.player);return f?.image?.complete&&f.image.naturalWidth&&globalThis.adventurePartyDirectUnits;},{},{timeout:60000});
   console.log('Loaded',await page.evaluate(()=>({player:game.player.type,enemies:game.enemies.map(e=>e.type),screen:currentScreen})));
   const report=await page.evaluate(async()=>{
-   const {directUnitFrame,sampleDirectPose}=await import('./js/combat-direct-units.mjs');
+   const {directUnitFrame,sampleDirectPose}=await import('./js/combat-direct-units.mjs?v=outline-reuse2');
    const {snapshotGpuCaster}=await import('./js/combat-gpu-casters.mjs');
-   const source=game.player,frame=directUnitFrame(directionalUnitPoseFrame(source).image);
+   await waitForCombatUnitRenders([game.player,...game.enemies,...game.allies]);const source=[game.player,...game.enemies,...game.allies].find(e=>directUnitFrame(directionalUnitPoseFrame(e)?.image));if(!source)throw Error('No direct models in encounter');const frame=directUnitFrame(directionalUnitPoseFrame(source).image);
    if(!frame)throw Error('Player does not have a direct model');
    const triangles=s=>s.parts.reduce((n,p)=>n+p.groups.reduce((sum,g)=>sum+g.count/3,0),0);
    const live=sampleDirectPose(frame,source,undefined,performance.now(),100);
@@ -37,7 +37,7 @@ const fs=require('node:fs');
    }
    const alive=await sample(false),dead=await sample(true);
    const checks=[];
-   const snow=await import('./js/combat-corpse-snow.mjs');
+   const snow=await import('./js/combat-corpse-snow.mjs?v=natural-ac1');
    async function changed(label,change){
     change();await presentCombatFrame();const refreshed=adventurePartyCombatPerformance.snapshot().counters;
     await presentCombatFrame();const reused=adventurePartyCombatPerformance.snapshot().counters;
@@ -62,3 +62,6 @@ const fs=require('node:fs');
   if(errors.length||report.checks.some(c=>!c.misses||!c.hits)||Math.round(report.dead.counters.corpseImageCacheHits||0)<12||report.cache.bytes>report.cache.maxBytes)throw Error('Corpse integration validation failed');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
+
+

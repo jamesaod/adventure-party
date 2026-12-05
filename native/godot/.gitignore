@@ -1,0 +1,15 @@
+.godot/
+generated/*.glb
+generated/manifest.json
+generated/*.png
+*.log
+builds/
+
+generated/movement-field.json
+generated/movement-fixtures.json
+generated/initiative-fixtures.json
+generated/physical-attack-fixtures.json
+
+generated/old-tollhouse.json
+generated/map-fixtures.json
+generated/outdoor/

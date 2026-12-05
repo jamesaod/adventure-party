@@ -1,0 +1,52 @@
+{
+  "comparisons": [
+    {
+      "unit": "Dungeon Crawler Carl",
+      "syncMs": 6.4000000059604645,
+      "workerMs": 137.3999999910593,
+      "points": 10
+    },
+    {
+      "unit": "Wood Elf Archer",
+      "controller": "player",
+      "syncMs": 5.100000008940697,
+      "workerMs": 80.3999999910593,
+      "points": 12
+    },
+    {
+      "unit": "Orc Warrior",
+      "controller": "mob",
+      "syncMs": 27.200000002980232,
+      "workerMs": 122.5,
+      "points": 10
+    },
+    {
+      "unit": "Orc Warrior",
+      "controller": "mob",
+      "syncMs": 16,
+      "workerMs": 97.40000000596046,
+      "points": 10
+    },
+    {
+      "rangedCompared": true
+    },
+    {
+      "npcCompared": true
+    }
+  ],
+  "cancelled": true,
+  "stats": {
+    "name": "Navigation planning",
+    "state": "idle",
+    "jobs": 8,
+    "queries": 44,
+    "cancelled": 0,
+    "fallbacks": 0,
+    "roundTripMs": 8.199999988079071,
+    "ruleMs": 155.99999998509884,
+    "lastRuleMs": 0,
+    "maxRuleBatchMs": 0,
+    "computeMs": 0.09999999403953552,
+    "error": null
+  }
+}

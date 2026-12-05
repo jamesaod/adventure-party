@@ -1,3 +1,4 @@
+import {createArrowModel} from './arrow-model.mjs';
 import * as T from '../assets/vendor/three/three.module.min.js';
 import {ARROW_VISUAL as profile} from './arrow-visual-profile.mjs';
 import {sampleDeflection,canDeflect} from './shield-deflection-test-motion.mjs';
@@ -10,9 +11,7 @@ const dummy=new T.Group();dummy.position.x=.45;scene.add(dummy);mesh(new T.Capsu
 for(const z of [-.16,.16])mesh(new T.CapsuleGeometry(.095,.65,4,8),'#394455',dummy).position.set(0,.47,z);
 const shield=mesh(new T.CylinderGeometry(.52,.52,.1,32),'#557a8b');shield.rotation.z=Math.PI/2;shield.position.set(-.1,1.25,0);
 const boss=mesh(new T.SphereGeometry(.14,16,12),'#b8c3c7');boss.scale.x=.45;boss.position.set(-.19,1.25,0);
-const arrow=new T.Group();scene.add(arrow);const shaft=mesh(new T.CylinderGeometry(profile.shaftWidth/40,profile.shaftWidth/40,.8,8),profile.wood,arrow);shaft.rotation.z=-Math.PI/2;
-const head=mesh(new T.ConeGeometry(profile.headWidth/20,profile.headLength/20,4),profile.head,arrow);head.rotation.z=-Math.PI/2;head.position.x=.4+profile.headLength/40;
-for(const angle of [0,Math.PI/2]){const feather=mesh(new T.BoxGeometry(profile.featherLength/20,.006,profile.featherWidth/10),profile.feather,arrow);feather.position.x=-.3;feather.rotation.x=angle;}
+const arrow=new T.Group();scene.add(arrow);const model=createArrowModel(T);model.scale.set(1,.8,1);model.rotation.z=-Math.PI/2;model.position.x=-.4;arrow.add(model);
 const flash=mesh(new T.SphereGeometry(.045,12,8),'#fff2b6');flash.material=new T.MeshBasicMaterial({color:0xffefb0,transparent:true});flash.position.set(-.25,1.25,0);
 let time=0,playing=false,last=performance.now(),raf;const options=()=>Object.fromEntries(['shield','front'].map(k=>[k,$(k).checked]).concat(['missBy','loft','spins','side'].map(k=>[k,+$(k).value])));
 function render(){const o=options(),p=sampleDeflection(time,o);$('timeline').max=p.end;$('timeline').value=time;$('timeOut').value=time.toFixed(2)+' s';$('phase').textContent=p.stage;arrow.position.set(p.x,p.y,p.z);arrow.rotation.set(0,0,p.angle);shield.visible=boss.visible=o.shield;const elapsed=time-.65;flash.visible=canDeflect(o)&&elapsed>=0&&elapsed<.12;flash.material.opacity=Math.max(0,1-elapsed/.12);const a=+$('camera').value*Math.PI/180;camera.position.set(-2+Math.sin(a)*7,3.7,Math.cos(a)*8);camera.lookAt(-1.8,1,0);renderer.render(scene,camera);if(time>=p.end){playing=false;$('pause').textContent='Resume';}}

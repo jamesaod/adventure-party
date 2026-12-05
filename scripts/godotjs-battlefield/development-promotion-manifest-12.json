@@ -1,0 +1,38 @@
+{
+  "revision": "DEV-JS-12",
+  "developmentDefault": true,
+  "publishedReleaseChanged": false,
+  "files": {
+    "AGENTS.md": "5df02afdace771596879b4b8246ab8a947f75422210f78934d3065864a565067",
+    "docs\\GODOTJS_DEVELOPMENT.md": "04d87a61eef50d47fa2bb21e944d0838064f6688813da475547ab900d18985ab",
+    "docs\\GODOTJS_BATTLEFIELD_EVALUATION.md": "5a8e5c470762148f661adb005dbda581b3cb03e122351e2933561c84a3b6023f",
+    "scripts\\run-godot.mjs": "3ff2a904b3c6f10bec8176a551d085236ed3e1b36a0d60cb7e9438ab34207829",
+    "scripts\\run-godot-legacy.mjs": "295ff8f18229e0cb633bc12a68c10b35be52b666616cd69320d0f5db819af74c",
+    "scripts\\run-snow-v8.mjs": "f26bd168dd173012a6964988c4e637ffa82a73bd3462c6095d56d566c4ac22f8",
+    "scripts\\run-development.ps1": "7cb1e399f80ba560f778a5d22ab01e8f25d32c7a6608157ef7c67d64a8fa20e7",
+    "scripts\\configure-godotjs.mjs": "8c012af436dd06b1becdd994b751c257501d098cf184ee80a6f935a3ce62f4e0",
+    "scripts\\build-godot-assets.mjs": "3ef2f91e5a1344acc1660d9b9dd96dccce67d066d41797a499d0ba6b7a430462",
+    "Launch Adventure Party.cmd": "3fbfd5cdeb8082725d3c9dee77bf2d20d35ce1f2020fe16b010c8887ea887fc9",
+    "Launch Adventure Party External Helper.cmd": "a87be4c603158138b0018f800eeb45b4083729f18915ad6ca50476a363c21cf9",
+    ".local\\godot.json": "05352caa1ab7618ac9b2ddfb27939df5c5a0516284005545a0fa9b83ffd7396a",
+    ".local\\godot-legacy.json": "6a51683dd1c90eff5e44403aa333c558691b524e6606da34ecf819bddee2e37d",
+    "native\\godot\\combat_camera.gd": "dc66692c8a5fe7cf96374e48792b102fb3a71aa3cc14fdc95246cbdbdae551c8",
+    "native\\godot\\combat_camera_test.gd": "afc99e472cfd875ccbbb1f23f141b0601c00423b057b649bb760482f50c46c02"
+  },
+  "standalone": {
+    "AdventureParty.console.exe": "18af4ad16577656f7a5039cc46375c5d9f162de35c8083d0386511c5674f8b89",
+    "AdventureParty.exe": "b3dc065b8c5b3efae4d3dadc6627583d96dbb93a3fd8d2101d8110c1c72127af",
+    "AdventureParty.pck": "40a37c5364b5d514a055fc302a424d2720f1e8f9200deb5ed8637ac5352fd2f4",
+    "GODOT-LICENSE.txt": "b0435e3b3e4e55238f05f4b306f30524a1b2e20147810d436eaa554fa6855c80",
+    "GODOTJS-LICENSE.txt": "514585a4edcbdc60c697e920ae9fadcf4d293647857f0fac96aef4298a319590",
+    "Launch External Helper.cmd": "2acf8a848aa40083104dfe63862131986b3f2ab853c6538b357d72df2b2fbaee"
+  },
+  "rollbackManifest": {
+    "file": "native-and-build-source.zip",
+    "files": 1220,
+    "sha256": "1f5033aeef1f8df58e10affca7c1a26101adbbeae085f512bdecf1a8040905dc",
+    "browserSource": "Unmodified in existing repository and Proton full backup",
+    "evaluation11": "Preserved at C:/Users/james/Tools/GodotJS-evaluation/dist",
+    "legacyEngine": "Preserved at C:/Users/james/Tools/Godot/4.7.2"
+  }
+}

@@ -1,0 +1,4 @@
+import fs from 'node:fs';import vm from 'node:vm';import {extractCombatFunction} from './combat-test-source.mjs';
+const source=fs.readFileSync('js/combat-effect-animation.js','utf8');const ctx=vm.createContext({Math});for(const name of ['missileArcAt','missileTrailPoints'])vm.runInContext(extractCombatFunction(source,name),ctx);
+const cases=[];for(const length of [8,40,300])for(const arcHeight of [0,50])for(const t of [0,.2,.8,1]){const fx={start:{x:10,y:20},end:{x:10+length,y:80},arcHeight};const samples=Array.from({length:25},(_,i)=>{let u=t*(1-i/24);return [fx.start.x+length*u,20+60*u-ctx.missileArcAt(fx,u)];});cases.push({samples,expected:ctx.missileTrailPoints(fx,t,16).map(p=>[p.x,p.y])});}
+fs.writeFileSync('native/godot/generated/arrow-trail-fixtures.json',JSON.stringify(cases));console.log('ARROW_TRAIL_FIXTURES_PASS: 24 original backward-clipped paths');

@@ -1,0 +1,15 @@
+{
+  "quaternion": [
+    0.1170264460804549,
+    -0.34409872618200404,
+    0.03155696586991581,
+    -0.9310773520297795
+  ],
+  "leftQuaternion": [
+    -0.14267890934102254,
+    -0.7375938031173574,
+    0.14392387059942952,
+    0.6441149197960004
+  ],
+  "method": "Map old to new anatomical palm basis from index, middle and pinky knuckles; preserve item size and shaft roll"
+}

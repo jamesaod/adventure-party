@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';import vm from 'node:vm';import fs from 'node:fs';
+const read=p=>fs.readFileSync(p,'utf8');const movement=read('js/combat-movement.js'),hazards=read('js/r220-mob-hazard-awareness.js'),perception=read('js/r222-perception-darkness-volume.js');
+const c={game:{},worldPointForHex:(x,y)=>({x,y}),isIndoorWorldPoint:()=>false,getUnitEffect:()=>null,facingDirectionIndex:()=>0,key:(x,y)=>x+','+y,HEX_DIRS:[{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1},{x:1,y:-1},{x:-1,y:1}],combatGpu:{streamSample:()=>({water:0})},inside:(x,y)=>x>=0&&x<=6&&y>=-2&&y<=2,architecturalWallBlocksStep:()=>false,r220MobHazardCostAt:()=>0,allUnits:()=>[],AdventurePartyCombatServices:{register(n,o,fn){c[n]=fn;}}};vm.createContext(c);vm.runInContext(movement,c);c.unitFootprintDefinition=()=>({rotates:false,offsets:[{x:0,y:0}]});c.r222PlanningCanStandAt=(u,x,y)=>c.inside(x,y);
+function fn(source,name){const start=source.indexOf('function '+name+'('),end=source.indexOf('\nfunction ',start+1);vm.runInContext(source.slice(start,end),c);}
+fn(hazards,'r220MobStepCost');fn(hazards,'r220ReconstructPath');
+const start=perception.indexOf('function r222PlanningTransitionBlocked('),end=perception.indexOf('\n/*',start);vm.runInContext(perception.slice(start,end),c);
+for(const name of ['r220WeightedPathSearch','r220WeightedClosestReachable']){const start=perception.indexOf(`AdventurePartyCombatServices.register('${name}'`),end=perception.indexOf('\n});',start)+4;vm.runInContext(perception.slice(start,end),c);}
+const human={x:0,y:0,heightInches:72,move:12},goal=p=>p.x===6&&p.y===0;
+const search=u=>c.r220WeightedPathSearch(u,u,{goalTest:goal});
+c.combatGpu.streamSample=(x,y)=>({water:x>.4&&x<5.6&&Math.abs(y)<.2?1.6:0});let route=search(human);assert(route);assert(route.path.some(p=>p.y!==0),'Human chooses a cheaper bank detour');assert(route.cost<18);
+const giant={...human,heightInches:360};route=search(giant);assert(route);assert.equal(route.cost,6,'Large creature can take the direct shallow-for-it route');
+c.combatGpu.streamSample=(x,y)=>({water:x>2.4&&x<3.6&&Math.abs(y)<.2?3:0});route=search(human);assert(route);for(let i=1;i<route.path.length;i++)assert(Number.isFinite(c.combatWaterStepCost(human,route.path[i-1],route.path[i])),'Never crosses over-head water');
+c.combatGpu.streamSample=x=>({water:x>2.4&&x<3.6?3:0});assert.equal(search(human),null,'Continuous over-head channel is impassable');
+c.combatGpu.streamSample=()=>({water:.49});c.r220PursuitPointForTarget=()=>({x:6,y:0});c.r220WeightedPathToAdjacent=()=>[0,1,2,3,4].map(x=>({x,y:0}));let prefix=c.r220WeightedClosestReachable(human,{},3);assert.equal(prefix.length,3,'Three points permit two knee-deep steps');prefix=c.r220WeightedClosestReachable(human,{},1.5);assert.equal(prefix.length,2,'Fractional turn budget retained');prefix=c.r220WeightedClosestReachable({...human,heightInches:12},{},12);assert.equal(prefix.length,1,'Deep-water cached route cannot be committed');
+console.log('PASS active AI water detours, height-dependent routes, impassable channels and cost-limited pursuit prefixes');

@@ -140,3 +140,28 @@ Runtime: assets/audio/sfx/snow/step-1.wav through step-4.wav. Original FLACs and
 ## UAL1 Death02 — local animated knockback lab
 
 `assets/animations/ual1/ual1-death02-source.glb` derives unchanged from Quaternius’s Universal Animation Library Source archive supplied by the project owner. It is CC0 1.0; original license is already preserved at `assets/animations/ual1/LICENSE.txt`. The selected source take is `Death02`; `ual1-death02-source.json` records archive/source checksum, disabled-root-motion source variant and local-only scope.
+
+
+## Modular Character Creator
+Quaternius Modular Character Outfits — Fantasy (free Standard), Universal Base Characters (free Standard), and Universal Animation Library: CC0. Sources, archive hashes, derivative heads and texture resizing are documented in docs/CHARACTER_CREATOR.md and assets/characters/quaternius/catalog.json. Three.js GLTFExporter and SkeletonUtils 0.180.0: MIT, existing vendor license.
+
+
+## Synty Starter Workshop
+Local-only experiment using user-supplied Synty SIDEKICK Starter v1.0.4. Proprietary Synty license; not CC0. Do not publicly redistribute source assets. See docs/SYNTY_WORKSHOP.md. Preview animations: Quaternius Universal Animation Library, CC0.
+
+### Giant tree pickup — Wood Drag 1
+“Wood Drag 1.wav” by **Sophia O. Caldwell (Sophia_C)**, [Freesound](https://freesound.org/people/Sophia_C/sounds/525178/), [author website](https://industrialgradenerd.com). Licensed under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). Uses the unedited public high-quality MP3 preview, with playback volume adjusted. Runtime file: assets/audio/sfx/hill-giant/wood-drag-1.mp3.
+
+
+## Tree Generator | Blender 3.2
+
+- Source supplied by the project owner on 2 December 2026: https://coan.gumroad.com/l/treegen
+- Creator/storefront identifier: coan on Gumroad; exact credited author name pending package documentation.
+- Intended use: tree authoring for Adventure Party. Five Norway maple seed variants are integrated in the local Godot G059 summer import test. Runtime geometry and baked material atlases derive from the supplied generator; original generator is archived privately.
+- License and redistribution terms: not yet verified; retain the supplied package license when available. This source record does not establish permission to redistribute the generator or its source assets.
+
+## Ground comparison textures — G063
+- Poly Haven [Sparse Grass](https://polyhaven.com/a/sparse_grass) and [Forest Leaves 04](https://polyhaven.com/a/forest_leaves_04).
+- License: [CC0](https://polyhaven.com/license), verified 2026-12-02.
+- Six unchanged 2048x2048 JPEGs: diffuse, OpenGL normal and roughness for each material. URLs and SHA-256 hashes: native/godot/ground_trials/sources.json.
+- Godot uses mipmaps, GPU compression, normal-map import and anisotropic sampling. Field trials blend the sparse-grass scan with the existing game grass; woodland blends leaf litter near tree sites. No displacement or extra ground pass.

@@ -45,3 +45,31 @@ contactSample(3,.1);assert.equal(sounds.length,0);contactSample(3.03,.3);contact
 depth=SNOW_LAYER_METRES;contactSample(3.12,.3);contactSample(3.15,.1);assert(Math.abs(sounds[1]-1/3)<1e-8);
 depth=0;contactSample(3.18,.3);contactSample(3.21,.1);assert.equal(sounds.length,2);delete globalThis.adventurePartySnowStep;clearSnowFootprints();console.log('PASS snow-only sole-plant audio, idle suppression and contact-depth scaling');
 
+
+// Snowfall updates only active footprint vertices, not spare buffer capacity.
+clearSnowFootprints();snowFootprints.push({x:0,y:0,fromX:0,fromY:0,scaleX:10,scaleY:10,angle:0,key:'upload',depth:.8});
+let uploadedGeometry;
+const uploadRenderer={...renderer,render(scene){for(const mesh of scene.children)if(mesh.geometry?.attributes.strength)uploadedGeometry=mesh.geometry;}};
+const uploadLayer=createFootprintLayer(uploadRenderer,new THREE.Vector4(-100,-100,200,200));uploadLayer.update(0,true);
+let activeBytes=0,capacityBytes=0;
+for(const attribute of Object.values(uploadedGeometry.attributes)){assert.deepEqual(attribute.updateRanges,[{start:0,count:6*attribute.itemSize}]);activeBytes+=6*attribute.itemSize*4;capacityBytes+=attribute.array.byteLength;}
+assert.equal(activeBytes,168);assert(capacityBytes>activeBytes);
+uploadLayer.update(.1);assert.equal(uploadedGeometry.drawRange.count,6);assert(snowFootprints[0].depth<.8);
+uploadLayer.dispose();clearSnowFootprints();console.log('PASS snow footprint active upload prefix: '+capacityBytes+' -> '+activeBytes+' bytes for one track, refill retained');
+
+// CC-style feet must use animated bones, never baked fixed sole substitutes.
+const cc=new THREE.Group(),ccFoot=new THREE.Bone(),ccToe=new THREE.Bone();ccFoot.name='CC_Base_L_Foot';ccToe.name='CC_Base_L_ToeBase';ccToe.position.z=.16;ccFoot.add(ccToe);cc.add(ccFoot);cc.updateMatrixWorld(true);depth=SNOW_LAYER_METRES;clearSnowFootprints();
+const ccUnit={alive:true};sampleSnowFootfalls(cc,ccUnit,{...options,poseSeconds:10},view,camera);
+const smallLength=snowFootprints.at(-1).footLength;assert.equal(smallLength,.27);assert.equal(ccFoot.userData.groundFootfallFallback,undefined);
+ccFoot.position.y=.5;cc.updateMatrixWorld(true);const plantedCount=snowFootprints.length;sampleSnowFootfalls(cc,ccUnit,{...options,poseSeconds:10.03},view,camera);assert.equal(snowFootprints.length,plantedCount,'Raised CC foot must stop cutting');
+ccFoot.position.y=0;cc.scale.setScalar(3);cc.updateMatrixWorld(true);clearSnowFootprints();sampleSnowFootfalls(cc,{alive:true},{...options,poseSeconds:11},view,camera);assert.equal(snowFootprints.at(-1).footLength,.27,'Bone-only fixtures use conservative defaults, never joint-span estimates');
+assert.equal(snowFootprints.at(-1).footWidth,.11);clearSnowFootprints();console.log('PASS CC rig animated contact/lift and bone-only sizing fallback');
+
+// Depth-only updates must preserve footprint shape buffers; mutations invalidate.
+snowFootprints.push({x:0,y:0,fromX:0,fromY:0,scaleX:10,scaleY:7,angle:0,key:'shape',depth:.8,footLength:.8,footWidth:.3});
+const retainedLayer=createFootprintLayer(uploadRenderer,new THREE.Vector4(-100,-100,200,200));retainedLayer.update(0,true);
+const versions=Object.fromEntries(Object.entries(uploadedGeometry.attributes).map(([k,a])=>[k,a.version]));
+retainedLayer.update(.01);for(const k of ['position','uv','aspect'])assert.equal(uploadedGeometry.attributes[k].version,versions[k]);assert(uploadedGeometry.attributes.strength.version>versions.strength);
+snowFootprints[0].footLength=1.2;retainedLayer.update(0,true);assert(uploadedGeometry.attributes.position.version>versions.position,'Changed giant foot dimensions rebuild geometry');
+clearSnowFootprints();retainedLayer.update(0);assert.equal(uploadedGeometry.drawRange.count,0);retainedLayer.dispose();
+console.log('PASS depth-only geometry reuse, changed dimensions rebuild and empty draw range');

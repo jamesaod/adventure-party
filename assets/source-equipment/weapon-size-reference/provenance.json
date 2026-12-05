@@ -1,0 +1,11 @@
+{
+  "source": "User supplied silhouette chart, 2026-11-23",
+  "file": "one-foot-weapon-chart.png",
+  "sha256": "ee8984061d15b9422b94787e79fd60ddfb9b86c770fb97e7046a6b983d6af72d",
+  "measurementsInches": {
+    "axe-1": 28,
+    "spear-1": 78,
+    "longbow-1": 72
+  },
+  "notes": "Approximate readings rounded to whole inches. Winged spear (second silhouette), not longer plain spear. Voulge absent, retains provisional 84 inches. Flail excluded."
+}

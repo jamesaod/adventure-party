@@ -1,0 +1,44 @@
+{
+  "times": [
+    {
+      "enabled": false,
+      "ms": 4.799999997019768,
+      "queries": 450
+    },
+    {
+      "enabled": true,
+      "ms": 0.6000000014901161,
+      "queries": 450
+    },
+    {
+      "enabled": false,
+      "ms": 1,
+      "queries": 450
+    },
+    {
+      "enabled": true,
+      "ms": 0.20000000298023224,
+      "queries": 450
+    }
+  ],
+  "pathComparisons": 3,
+  "stats": {
+    "name": "Navigation water field",
+    "state": "ready",
+    "jobs": 1,
+    "computeMs": 120,
+    "roundTripMs": 131.70000000298023,
+    "applyMs": 0,
+    "hits": 8543,
+    "fallbacks": 0,
+    "discarded": 0,
+    "bytes": 508896,
+    "error": null,
+    "evaluatedEdges": 3808
+  },
+  "invalidation": {
+    "fallbackMatched": true,
+    "state": "running",
+    "rebuilt": 2
+  }
+}

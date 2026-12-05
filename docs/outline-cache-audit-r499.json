@@ -1,0 +1,115 @@
+{
+  "build": "R238C499",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "rows": [
+    {
+      "name": "stationary",
+      "frames": 30,
+      "requests": 210,
+      "builds": 0,
+      "reasons": {},
+      "units": {},
+      "outlineCpuMs": 0.44333333273728687,
+      "shadowCpuMs": 1.3533333326379458,
+      "poseCpuMs": 0.6100000023841858,
+      "shadowDrawCpuMs": 0.10333333263794581,
+      "shadowCounters": {
+        "shadowMaskReuses": 30,
+        "gpuModelShadowDraws": 0,
+        "shadowPaletteSnapshots": 0,
+        "shadowPaletteUploads": 0,
+        "shadowSceneSubmissions": 0
+      },
+      "hits": 210
+    },
+    {
+      "name": "outline-lighting",
+      "frames": 30,
+      "requests": 210,
+      "builds": 0,
+      "reasons": {},
+      "units": {},
+      "outlineCpuMs": 0.46666666815678276,
+      "shadowCpuMs": 1.3600000008940696,
+      "poseCpuMs": 0.4833333338300387,
+      "shadowDrawCpuMs": 0.14000000009934108,
+      "shadowCounters": {
+        "shadowMaskReuses": 30,
+        "gpuModelShadowDraws": 0,
+        "shadowPaletteSnapshots": 0,
+        "shadowPaletteUploads": 0,
+        "shadowSceneSubmissions": 0
+      },
+      "hits": 210
+    },
+    {
+      "name": "pan",
+      "frames": 30,
+      "requests": 210,
+      "builds": 0,
+      "reasons": {},
+      "units": {},
+      "outlineCpuMs": 0.7733333339293798,
+      "shadowCpuMs": 1.9566666662693024,
+      "poseCpuMs": 0.7099999989072482,
+      "shadowDrawCpuMs": 0.6466666668653488,
+      "shadowCounters": {
+        "shadowMaskReuses": 1,
+        "gpuModelShadowDraws": 3132,
+        "shadowPaletteSnapshots": 0,
+        "shadowPaletteUploads": 0,
+        "shadowSceneSubmissions": 29
+      },
+      "hits": 210
+    },
+    {
+      "name": "one-walking-archer",
+      "frames": 30,
+      "requests": 210,
+      "builds": 30,
+      "reasons": {
+        "animated-or-uncacheable": 30
+      },
+      "units": {
+        "wood-elf-archer": 30
+      },
+      "outlineCpuMs": 0.6799999997019768,
+      "shadowCpuMs": 2.086666668454806,
+      "poseCpuMs": 1.016666667163372,
+      "shadowDrawCpuMs": 0.5799999997019768,
+      "shadowCounters": {
+        "shadowMaskReuses": 0,
+        "gpuModelShadowDraws": 3240,
+        "shadowPaletteSnapshots": 30,
+        "shadowPaletteUploads": 30,
+        "shadowSceneSubmissions": 30
+      },
+      "hits": 180
+    },
+    {
+      "name": "stationary-again",
+      "frames": 30,
+      "requests": 210,
+      "builds": 1,
+      "reasons": {
+        "owner-change": 1
+      },
+      "units": {
+        "wood-elf-archer": 1
+      },
+      "outlineCpuMs": 0.4499999980131785,
+      "shadowCpuMs": 1.376666667064031,
+      "poseCpuMs": 0.7399999976158143,
+      "shadowDrawCpuMs": 0.10333333611488342,
+      "shadowCounters": {
+        "shadowMaskReuses": 29,
+        "gpuModelShadowDraws": 108,
+        "shadowPaletteSnapshots": 0,
+        "shadowPaletteUploads": 0,
+        "shadowSceneSubmissions": 1
+      },
+      "hits": 209
+    }
+  ],
+  "scope": "One isolated production battlefield; CPU elapsed timings are instrumented, nested and not GPU timing. Lighting scenario varies outline tint/opacity only."
+}
