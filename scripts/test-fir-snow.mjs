@@ -7,6 +7,6 @@ for(let i=1;i<=5;i++){
  let solid=0,gap=0;for(const t of source.triangles.filter(t=>t.foliage))for(const [u,v] of [[.1,.1],[.8,.1],[.1,.8],[.33,.33]]){if(t.covered(u,v))solid++;else gap++;}
  assert(solid>0&&gap>0,'Needle transparency must reject unsupported card pixels');
  const report=JSON.parse(fs.readFileSync('native/godot/generated/object-snow/fir-'+i+'.json'));let previous=[0,0];
- for(const l of report.levels){assert(l.retainedVolume>=previous[0]&&l.roundedVolume>=previous[1]);assert(Math.abs(l.retainedVolume+l.shedVolume-l.inputVolume)<1e-7);assert(l.roundedVolume<=l.inputVolume);assert(l.settledTriangles>0&&l.roundedTriangles>0);previous=[l.retainedVolume,l.roundedVolume];}
+ for(const l of report.levels){assert(l.retainedVolume>=previous[0]&&l.roundedVolume>=previous[1]);assert(Math.abs(l.retainedVolume+l.shedVolume-l.inputVolume)<1e-7);assert(l.roundedVolume<=l.inputVolume+1e-7);assert(l.settledTriangles>0&&l.roundedTriangles>0);previous=[l.retainedVolume,l.roundedVolume];}
  console.log('FIR_ASSET_PASS',i,expected[i-1],'triangles, alpha samples',solid,gap);
 }

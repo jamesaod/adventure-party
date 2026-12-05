@@ -180,7 +180,7 @@ func _ready():
  add_button(header,"Return to title",leave)
  toolbar=HFlowContainer.new();box.add_child(toolbar)
  for i in STAGES.size():
-  var b:=add_button(toolbar,"%02d  %s"%[i+1,STAGES[i]],func():show_stage(i));b.toggle_mode=true;b.size_flags_horizontal=Control.SIZE_EXPAND_FILL;b.clip_text=true;b.tooltip_text=STAGES[i];stage_buttons.append(b)
+  var b:=add_button(toolbar,"%02d  %s"%[i+1,STAGES[i]],func():show_stage(i));b.toggle_mode=true;b.size_flags_horizontal=Control.SIZE_EXPAND_FILL;b.clip_text=true;b.tooltip_text="";stage_buttons.append(b)
  status=Label.new();status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;box.add_child(status)
  gallery=VBoxContainer.new();box.add_child(gallery)
  var gallery_header:=HBoxContainer.new();gallery.add_child(gallery_header);heading(gallery_header,"Model library")
@@ -191,7 +191,7 @@ func _ready():
  model_gallery=preload("res://workshop_gallery.gd").new();gallery.add_child(model_gallery);gallery_strip=model_gallery.strip
  var gallery_footer:=HBoxContainer.new();gallery.add_child(gallery_footer);gallery_selection=Label.new();gallery_selection.text="Select a model, then load it.";gallery_selection.size_flags_horizontal=Control.SIZE_EXPAND_FILL;gallery_selection.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;gallery_footer.add_child(gallery_selection)
  add_button(gallery_footer,"Load selected model",load_library_model)
- model_gallery.selected.connect(func(id):selected_model=id;gallery_selection.text=model_gallery.cards[id].button.tooltip_text+" selected. Use Load selected model to open it.")
+ model_gallery.selected.connect(func(id):selected_model=id;gallery_selection.text=model_gallery.cards[id].label+" selected. Use Load selected model to open it.")
  column_stack=VBoxContainer.new();box.add_child(column_stack)
  columns=BoxContainer.new();columns.size_flags_vertical=Control.SIZE_EXPAND_FILL;column_stack.add_child(columns)
  left_panel=sidebar(columns,"left");center_panel=VBoxContainer.new();center_panel.name="center";center_panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL;center_panel.size_flags_stretch_ratio=2.8;columns.add_child(center_panel)

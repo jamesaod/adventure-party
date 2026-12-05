@@ -40,7 +40,7 @@ func action(parent: Node,title: String,callback: Callable=Callable()) -> Button:
 	var b := Button.new(); b.text=title; b.custom_minimum_size.y=24
 	b.focus_mode=Control.FOCUS_NONE
 	if callback.is_valid(): b.pressed.connect(callback)
-	else: b.disabled=true; b.tooltip_text="Not yet migrated to native combat."
+	else: b.disabled=true; b.tooltip_text=""
 	parent.add_child(b); return b
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -105,20 +105,20 @@ func _ready() -> void:
 	action(env,"RESET TREES")
 	var season_row := HBoxContainer.new(); env.add_child(season_row)
 	label(season_row,"SEASON",Color("f4d779"),10).size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	var season := OptionButton.new(); season.name="TreeSeason"; season.add_item("Summer"); season.add_item("Fall"); season.add_item("Winter"); season.tooltip_text="Seasonal trees and solar elevation."; season.item_selected.connect(func(index:int):
+	var season := OptionButton.new(); season.name="TreeSeason"; season.add_item("Summer"); season.add_item("Fall"); season.add_item("Winter"); season.tooltip_text=""; season.item_selected.connect(func(index:int):
 		if is_instance_valid(view) and is_instance_valid(view.outdoor_view):
 			view.outdoor_view.set_season(season.get_item_text(index))
 			view.lighting.set_conditions(view.lighting.hour,view.lighting.cloud_cover,season.get_item_text(index))
 	); season_row.add_child(season)
 	var lighting_compare:=CheckButton.new();lighting_compare.name="MeadowLighting";lighting_compare.text="FIXED REFERENCE LIGHTING";lighting_compare.button_pressed=true;env.add_child(lighting_compare)
-	lighting_compare.tooltip_text="Fixed comparison sun and ambient light. Adjusting time switches to time-of-day lighting; re-enable this to restore the reference."
+	lighting_compare.tooltip_text=""
 	lighting_compare.toggled.connect(func(enabled):
 		if is_instance_valid(view):view.lighting.set_meadow_reference(enabled))
 	var time_row := HBoxContainer.new(); env.add_child(time_row)
 	var time_label := label(time_row,"TIME 12:00",Color("f4d779"),9)
 	time_label.name="TimeLabel"; time_label.autowrap_mode=TextServer.AUTOWRAP_OFF; time_label.custom_minimum_size.x=100
 	var time_slider := HSlider.new(); time_slider.max_value=24; time_slider.value=12; time_slider.step=0.25; time_slider.editable=true; time_slider.name="DaylightTime"; time_slider.size_flags_horizontal=Control.SIZE_EXPAND_FILL; time_row.add_child(time_slider)
-	time_slider.tooltip_text="24-hour clock in 15-minute steps. Adjusting this disables fixed reference lighting."
+	time_slider.tooltip_text=""
 	time_slider.value_changed.connect(set_daylight_time)
 	var time_presets:=HBoxContainer.new();env.add_child(time_presets)
 	for preset in [["06:00",6.0],["NOON",12.0],["18:00",18.0],["MIDNIGHT",0.0]]:
@@ -131,16 +131,16 @@ func _ready() -> void:
 		var weather_row := HBoxContainer.new(); env.add_child(weather_row)
 		var weather_label := label(weather_row,weather,Color("72e6ed"),9)
 		weather_label.autowrap_mode=TextServer.AUTOWRAP_OFF; weather_label.custom_minimum_size.x=94
-		var slider := HSlider.new(); slider.max_value=100; slider.editable=false; slider.tooltip_text="Environmental simulation has not been migrated."; slider.size_flags_horizontal=Control.SIZE_EXPAND_FILL; weather_row.add_child(slider)
+		var slider := HSlider.new(); slider.max_value=100; slider.editable=false; slider.tooltip_text=""; slider.size_flags_horizontal=Control.SIZE_EXPAND_FILL; weather_row.add_child(slider)
 		var amount := label(weather_row,"0%",Color("72e6ed"),9); amount.autowrap_mode=TextServer.AUTOWRAP_OFF; amount.custom_minimum_size.x=40; amount.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 		if weather=="SNOW":
-			slider.name="WeatherSNOW";slider.max_value=300;slider.editable=false;slider.tooltip_text="Persistent snowfall and worker-thread ground accumulation."
+			slider.name="WeatherSNOW";slider.max_value=300;slider.editable=false;slider.tooltip_text=""
 			slider.value_changed.connect(func(value:float):
 				amount.text="%d%%"%int(value)
 				if is_instance_valid(view) and is_instance_valid(view.outdoor_view):view.outdoor_view.snow_system.intensity=value/100.0
 			)
 		if weather in ["RAIN","WIND"]:
-			slider.name="Weather"+weather;slider.editable=true;slider.tooltip_text="Rainfall and wind: independent of cloud cover. Wet soil dries gradually after rain stops."
+			slider.name="Weather"+weather;slider.editable=true;slider.tooltip_text=""
 			slider.value_changed.connect(func(value:float):
 				amount.text="%d%%"%int(value)
 				if weather=="RAIN":
@@ -151,7 +151,7 @@ func _ready() -> void:
 					if is_instance_valid(view) and is_instance_valid(view.outdoor_view):view.outdoor_view.set_wind(value/100.0)
 			)
 		if weather=="CLOUDINESS":
-			slider.name="DaylightClouds";slider.editable=true;slider.tooltip_text="Cloud cover changes direct sunlight and diffuse sky illumination."
+			slider.name="DaylightClouds";slider.editable=true;slider.tooltip_text=""
 			slider.value_changed.connect(func(value:float):
 				amount.text="%d%%"%int(value)
 				if is_instance_valid(view) and is_instance_valid(view.lighting):view.lighting.set_conditions(view.lighting.hour,value/100.0)
@@ -171,13 +171,13 @@ func _ready() -> void:
 			if is_instance_valid(view) and is_instance_valid(view.outdoor_view):view.outdoor_view.snow_system.command("depth",amount))
 	var object_choice:=OptionButton.new();object_choice.name="ObjectSnowMethod"
 	object_choice.add_item("Object snow: 2: Fearing");object_choice.add_item("Object snow: 3: Hinks/Museth")
-	object_choice.tooltip_text="Switch object accumulation method while retaining the snowfall history. Current test: bare maples."
+	object_choice.tooltip_text=""
 	env.add_child(object_choice)
 	object_choice.item_selected.connect(func(index:int):
 		if is_instance_valid(view) and is_instance_valid(view.outdoor_view) and is_instance_valid(view.outdoor_view.object_snow):view.outdoor_view.object_snow.select(index))
 	var snowfall_style:=OptionButton.new();snowfall_style.name="SnowfallAppearance"
 	for label in ["Snow: Original", "Snow: Gentle", "Snow: Steady", "Snow: Wind-driven"]:snowfall_style.add_item(label)
-	snowfall_style.select(2);snowfall_style.tooltip_text="Particle appearance only; accumulation rate remains controlled by the snow slider."
+	snowfall_style.select(2);snowfall_style.tooltip_text=""
 	env.add_child(snowfall_style)
 	snowfall_style.item_selected.connect(func(index:int):
 		if is_instance_valid(view) and is_instance_valid(view.outdoor_view):view.outdoor_view.snow_system.set_snowfall_style(index))
@@ -186,7 +186,7 @@ func _ready() -> void:
 		if is_instance_valid(view) and is_instance_valid(view.outdoor_view):view.outdoor_view.snow_system.show_flakes=value)
 	var stats_button := action(env,"STATS: ON")
 	stats_button.disabled=false
-	stats_button.tooltip_text="Native FPS, draw calls and object count. Hold F2 for CPU/GPU diagnostics."
+	stats_button.tooltip_text=""
 	stats_button.pressed.connect(func(): stats.modulate.a=0.0 if stats.modulate.a>0 else 1.0; stats_button.text="STATS: ON" if stats.modulate.a>0 else "STATS: OFF")
 	var sound_button:=action(env,"SOUND: ON")
 	sound_button.pressed.connect(func():
@@ -194,7 +194,7 @@ func _ready() -> void:
 			view.audio.set_enabled(not view.audio.enabled)
 			sound_button.text="SOUND: ON" if view.audio.enabled else "SOUND: OFF")
 	var ranged_button:=action(env,"Ranged framing: ON" if preload("res://combat_camera.gd").ranged_preference else "Ranged framing: OFF")
-	ranged_button.tooltip_text="Frame attacker and target together; restore zoom on the next actor.";ranged_button.name="RangedFraming";ranged_button.disabled=false;ranged_button.toggle_mode=true;ranged_button.button_pressed=preload("res://combat_camera.gd").ranged_preference
+	ranged_button.tooltip_text="";ranged_button.name="RangedFraming";ranged_button.disabled=false;ranged_button.toggle_mode=true;ranged_button.button_pressed=preload("res://combat_camera.gd").ranged_preference
 	ranged_button.toggled.connect(func(value:bool):
 		ranged_button.text="Ranged framing: ON" if value else "Ranged framing: OFF"
 		if is_instance_valid(view) and is_instance_valid(view.combat_camera):view.combat_camera.set_enabled(value))
@@ -203,16 +203,16 @@ func _ready() -> void:
 	action(rotate,"ROTATE RIGHT",func(): if is_instance_valid(view): view.rotate_view(1))
 	var debug := VBoxContainer.new(); debug.visible=false; env.add_child(debug)
 	var debug_button := action(env,"NATIVE DIAGNOSTICS",func(): debug.visible=not debug.visible)
-	debug_button.tooltip_text="Native renderer layer switches and build information"
+	debug_button.tooltip_text=""
 	for layer in ["Water","Grass","Trees"]:
 		var toggle:=CheckButton.new(); toggle.text=layer; toggle.button_pressed=true; toggle.disabled=true; debug.add_child(toggle); layer_buttons.append(toggle)
 		toggle.toggled.connect(func(enabled):
 			if is_instance_valid(view) and is_instance_valid(view.outdoor_view): view.outdoor_view.get_node(layer).visible=enabled)
-	var grass_choice:=OptionButton.new();grass_choice.name="GrassConstruction";grass_choice.tooltip_text="Whole-map construction comparison. Same ground and shadow policy. Shell layers may take about 5 seconds to prepare. Hold F2 for timings.";debug.add_child(grass_choice)
+	var grass_choice:=OptionButton.new();grass_choice.name="GrassConstruction";grass_choice.tooltip_text="";debug.add_child(grass_choice)
 	for method_name in preload("res://grass_constructions.gd").NAMES:grass_choice.add_item("Grass: "+method_name)
 	grass_choice.item_selected.connect(func(index):
 		if is_instance_valid(view) and is_instance_valid(view.outdoor_view):view.outdoor_view.set_grass_construction(index))
-	var restored_button:=action(debug,"RESTORED FOUR-HABITAT COVER");restored_button.name="RestoredCoverExample";restored_button.tooltip_text="Original four-habitat plant meshes and blended ground in a bounded 40-world-unit review area. Full-detail plants, simplified shadows. Allow a few seconds to populate."
+	var restored_button:=action(debug,"RESTORED FOUR-HABITAT COVER");restored_button.name="RestoredCoverExample";restored_button.tooltip_text=""
 	restored_button.pressed.connect(func():
 		view.outdoor_view.set_grass_construction(7);grass_choice.select(7);view.outdoor_view.set_grass_height(1.0)
 		view.outdoor_view.get_node("Grass").set_representation(0);view.outdoor_view.get_node("Grass").set_detail(0);view.outdoor_view.get_node("Grass").set_shadows(1)
@@ -222,7 +222,7 @@ func _ready() -> void:
 		view.combat_camera.manual();view.stop_rotation();view.camera.position=Vector3(-15,30,39.7942286);view.camera.look_at(Vector3(-15,0,7.7942286));view.camera.size=view.combat_camera.maximum_zoom_size(view.camera))
 	var cover_representation:=OptionButton.new();cover_representation.name="RestoredCoverRepresentation";debug.add_child(cover_representation)
 	for label in ["Grass: plant clumps (11 blades + seed heads)","Grass: individual blades (5 per clump)","Grass: individual blades (11 per clump)","Grass: clumps (7 blades + seed heads)","Grass: clumps (5 blades + seed heads)"]:cover_representation.add_item(label)
-	cover_representation.tooltip_text="Clump options switch immediately and retain every seed head. Individual options rebuild grass. Companion plants stay fixed."
+	cover_representation.tooltip_text=""
 	cover_representation.item_selected.connect(func(index):
 		if view.outdoor_view.grass_construction==7:view.outdoor_view.get_node("Grass").set_representation(index))
 	var cover_status:=Label.new();cover_status.name="RestoredCoverStatus";cover_status.text="Select RESTORED FOUR-HABITAT COVER to compare";debug.add_child(cover_status)
@@ -252,11 +252,11 @@ func _ready() -> void:
 	freeze_grass.toggled.connect(func(value):
 		if is_instance_valid(view) and view.outdoor_view.grass_construction==6:view.outdoor_view.get_node("Grass").frozen=value)
 	label(debug,"Fresh grass: green to dry gold",Color("aaa7b9"),9)
-	var fresh_season:=HSlider.new();fresh_season.name="FreshGrassDryness";fresh_season.min_value=0;fresh_season.max_value=1;fresh_season.step=0.01;fresh_season.tooltip_text="Fresh field palette: green to dry gold";debug.add_child(fresh_season)
+	var fresh_season:=HSlider.new();fresh_season.name="FreshGrassDryness";fresh_season.min_value=0;fresh_season.max_value=1;fresh_season.step=0.01;fresh_season.tooltip_text="";debug.add_child(fresh_season)
 	fresh_season.value_changed.connect(func(value):
 		if is_instance_valid(view) and view.outdoor_view.grass_construction==6:view.outdoor_view.get_node("Grass").season_mix=value)
 	var hex_toggle:=CheckButton.new();hex_toggle.name="HexSurfaceTrial";hex_toggle.text="HEX TRANSITIONS TEST";debug.add_child(hex_toggle)
-	hex_toggle.tooltip_text="Existing bare-patch soil on hex regions, with grass-free interiors and dense edges. On/off both use curved ribbons."
+	hex_toggle.tooltip_text=""
 	hex_toggle.toggled.connect(func(enabled):
 		if is_instance_valid(view) and is_instance_valid(view.outdoor_view):
 			view.outdoor_view.set_hex_trial(enabled);grass_choice.select(2))
@@ -284,10 +284,10 @@ func _ready() -> void:
 	action(commands,"WAIT")
 	guard_button=action(commands,"GUARD",func():
 		if manual_allowed() and view.controller.choose_guard():view.aim_only=false;view.refresh())
-	guard_button.tooltip_text="Hold position and strike a newly entering enemy. Requires an equipped melee weapon in this native build."
+	guard_button.tooltip_text=""
 	quick_button=action(commands,"QUICK COMMAND",func():
 		if is_instance_valid(view):view.ai.enable_quick(Input.is_key_pressed(KEY_SHIFT)))
-	quick_button.tooltip_text="Automate this friendly unit. Shift-click: all friendlies. Escape cancels all Quick units."
+	quick_button.tooltip_text=""
 	action(commands,"CAST")
 	action(commands,"INVENTORY",func(): show_info(true))
 	action(commands,"CHARACTER",func(): show_info(false))

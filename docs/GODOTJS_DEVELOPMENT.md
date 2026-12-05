@@ -1027,3 +1027,8 @@ Final DEV-JS-24.33 validation:
 ## DEV-JS-24.34 — mixed fir/maple forest
 
 Restores all five authored fir variants at ten existing forest sites, with both selectable alpha-aware snow methods and winter evergreen shelter. Ground snow, tracks, movement and accepted maple snow resources preserved. Separate review package; see [fir integration and checks](FIR_SNOW_DEV_JS_24_34.md).
+
+
+## DEV-JS-24.35 — tree snow growth and hover help
+
+Corrects restricted snow support/reconstruction and continued accumulation for both selectable methods on firs and bare maples. Removes native hover helper text while preserving control labels and Workshop workflow. Separate review build; ground/movement/shelter code preserved. See [implementation adaptations and validation](TREE_SNOW_GROWTH_DEV_JS_24_35.md).

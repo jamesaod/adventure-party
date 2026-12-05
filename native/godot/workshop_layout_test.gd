@@ -132,6 +132,13 @@ func run():
   if editor.columns.vertical!=(width<=650):fail("Small-window column flow failed");return
   var right_parent=editor.right_panel.get_parent().get_parent().get_parent()
   if (right_parent==editor.column_stack)!=(width>650 and width<=1100):fail("Medium-window right panel flow failed: "+str(width)+" / "+str(editor.responsive_mode)+" / "+str(root.get_visible_rect().size));return
+ var selected_id:String=editor.model_gallery.cards.keys()[0]
+ editor.model_gallery.select(selected_id)
+ if not editor.gallery_selection.text.begins_with(editor.model_gallery.cards[selected_id].label):fail("Model selection lost its label after tooltip removal");return
+ for card in editor.model_gallery.cards.values():
+  if not card.button.tooltip_text.is_empty():fail("Gallery hover help remains");return
+ for button in editor.stage_buttons:
+  if not button.tooltip_text.is_empty():fail("Stage hover help remains");return
  editor.free();await process_frame
  print("PASS original Workshop stage layout, placement, preview lifetime, field bindings, save preservation")
  quit()

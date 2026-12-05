@@ -17,11 +17,11 @@ func _ready():
 func populate(entries:Array):
  if not cards.is_empty():return
  for entry in entries:
-  var card:=Button.new();card.toggle_mode=true;card.custom_minimum_size=Vector2(164,224);card.tooltip_text=entry.label;strip.add_child(card)
+  var card:=Button.new();card.toggle_mode=true;card.custom_minimum_size=Vector2(164,224);card.tooltip_text="";strip.add_child(card)
   var body:=VBoxContainer.new();body.mouse_filter=Control.MOUSE_FILTER_IGNORE;body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);body.offset_left=8;body.offset_right=-8;body.offset_top=8;body.offset_bottom=-8;card.add_child(body)
   var picture:=TextureRect.new();picture.custom_minimum_size=Vector2(148,172);picture.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;picture.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;picture.mouse_filter=Control.MOUSE_FILTER_IGNORE;body.add_child(picture)
   var title:=Label.new();title.text=entry.label;title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;title.mouse_filter=Control.MOUSE_FILTER_IGNORE;body.add_child(title)
-  cards[entry.id]={"button":card,"picture":picture}
+  cards[entry.id]={"button":card,"picture":picture,"label":entry.label}
   card.pressed.connect(func():if not dragged:select(entry.id))
   card.gui_input.connect(func(event):navigate(entry.id,event))
   waiting.append(entry)
@@ -72,7 +72,7 @@ func pump():
  while not pending.is_empty():
   var entry:Dictionary=pending.pop_front();var doc:=GLTFDocument.new();var state:=GLTFState.new()
   if doc.append_from_file(entry.get("sourcePath",""),state)!=OK:
-   cards[entry.id].button.tooltip_text=entry.label+" — Preview unavailable";continue
+   cards[entry.id].button.tooltip_text="";continue
   var model=doc.generate_scene(state)
   if model==null:continue
   world.add_child(model)

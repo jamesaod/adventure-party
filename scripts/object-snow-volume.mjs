@@ -34,15 +34,15 @@ export function volumeSnow({sites,columns,triangles,lo,nx,nz,step,target,scale,s
   const col=columns[z*nx+x];let hit=0,winding=0;
   for(let y=0;y<ny;y++){const py=lo[1]+y*step;while(hit<col.length&&col[hit].y<py){winding+=col[hit].n[1]<0?1:-1;hit++;}const i=idx(x,y,z);wood[i]=Math.abs(wood[i])*(winding>0?-1:1);}
  }
- let field=state?.field??wood.slice(),changed=state?.changed??new Set();
+ let field=state?.field??wood.slice(),changed=state?.changed??new Set(),anchors=state?.anchors??new Map();
  function sample(f,p){let q=p.map((v,i)=>(v-lo[i])/step),a=q.map(Math.floor),t=q.map((v,i)=>v-a[i]);if(a.some((v,i)=>v<0||v>=[nx,ny,nz][i]-1))return .3;let v=0;for(let z=0;z<2;z++)for(let y=0;y<2;y++)for(let x=0;x<2;x++)v+=f[idx(a[0]+x,a[1]+y,a[2]+z)]*(x?t[0]:1-t[0])*(y?t[1]:1-t[1])*(z?t[2]:1-t[2]);return v;}
  const grad=(p)=>norm([0,1,2].map(i=>{let a=[...p],b=[...p];a[i]+=step*.5;b[i]-=step*.5;return sample(field,a)-sample(field,b)}));
  let rng=state?.rng??seed,rand=()=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296;},volume=state?.volume??0,accepted=0,attempts=0;
  const rejects={miss:0,unstable:0,thin:0,retreat:0,noGain:0};
  let candidates=sites.filter(s=>s.exposure>0&&s.n[1]>.35),occ=v=>clamp(.5-v/step,0,1),cell=step**3,AOR=26.1418/8.5*5*Math.PI/180;
  for(let s of candidates)s.volumeRejects=0;
- while(volume<target-1e-9&&attempts++<60000){
-  let choice=Math.floor(rand()*candidates.length),s=candidates[choice];if(!s)break;let reject=()=>{s.volumeRejects=(s.volumeRejects||0)+1;if(s.volumeRejects>=4){candidates[choice]=candidates.at(-1);candidates.pop();}};
+ while(volume<target-1e-9&&attempts++<90000){
+  let choice=Math.floor(rand()*candidates.length),s=candidates[choice];if(!s)break;let reject=()=>{s.volumeRejects=(s.volumeRejects||0)+1;if(s.volumeRejects>=24){candidates[choice]=candidates.at(-1);candidates.pop();}};
   let p=[lo[0]+(s.x+rand()-.5)*step,s.y+.3,lo[2]+(s.z+rand()-.5)*step],hit=false;
   let previousY=p[1];
   for(let k=0;k<200&&p[1]>s.y-.05;k++){
@@ -53,13 +53,16 @@ export function volumeSnow({sites,columns,triangles,lo,nx,nz,step,target,scale,s
   if(!hit){rejects.miss++;reject();continue;}
   let n=grad(p);for(let k=0;k<24&&n[1]<Math.sin(AOR);k++){let t=sub([0,-1,0],mul(n,-n[1]));p=add(p,mul(norm(t),.01));p=sub(p,mul(n,sample(field,p)));n=grad(p);}if(n[1]<Math.sin(AOR)){rejects.unstable++;reject();continue;}
   // Adapt the support circle to narrow branches instead of discarding every
-  // package whose first radius crosses a branch edge. Test actual field values;
+  // package whose first radius crosses a branch edge. A buried center and
+  // at least four rim contacts permit bounded cohesive overhangs. This is a
+  // game-scale contact adaptation, not the paper's full physical solver.
+  // Test actual field values;
   // the union of package fields is not a reinitialized distance field.
-  let r=clamp(s.thickness*.3,step, .09),alpha=.8,h=0,center=null;
+  let r=clamp((s.thickness+Math.max(0,p[1]-s.y))*.5,step*2, .09),alpha=.8,h=0,center=null;
   const u=norm(cross(n,Math.abs(n[0])<.8?[1,0,0]:[0,0,1])),v=cross(n,u);
   for(let trial=0;trial<5;trial++,r*=.72){
    h=Math.min(r,r*Math.tan(Math.asin(clamp(n[1],0,1))-AOR));if(h<step*.08)break;
-   const supported=distance=>{const c=sub(p,mul(n,distance));let d=-Infinity;for(let a=0;a<12;a++)d=Math.max(d,sample(field,add(c,add(mul(u,r*Math.cos(a*Math.PI/6)),mul(v,r*Math.sin(a*Math.PI/6))))));return d<=0;};
+   const supported=distance=>{const c=sub(p,mul(n,distance));if(sample(field,c)>0)return false;let contacts=0;for(let a=0;a<12;a++)if(sample(field,add(c,add(mul(u,r*Math.cos(a*Math.PI/6)),mul(v,r*Math.sin(a*Math.PI/6)))))<=0)contacts++;return contacts>=4;};
    const limit=h*(1-alpha/2)*.9;
    if(!supported(limit))continue;
    let low=0,high=limit;for(let k=0;k<10;k++){const mid=(low+high)/2;if(supported(mid))high=mid;else low=mid;}
@@ -71,15 +74,16 @@ export function volumeSnow({sites,columns,triangles,lo,nx,nz,step,target,scale,s
   const gain=t=>updates.reduce((v,a)=>v+(occ(field[a.i]+(a.phi-field[a.i])*t)-occ(field[a.i]))*cell,0);
   let amount=gain(1);if(amount<1e-9){rejects.noGain++;reject();continue;}let t=1;if(volume+amount>target){let l=0,r=1;for(let k=0;k<30;k++){let m=(l+r)/2;if(gain(m)>target-volume)r=m;else l=m;}t=(l+r)/2;amount=gain(t);}
   for(let a of updates){field[a.i]+=(a.phi-field[a.i])*t;for(let dz=-1;dz<=0;dz++)for(let dy=-1;dy<=0;dy++)for(let dx=-1;dx<=0;dx++){let x=a.x+dx,y=a.y+dy,z=a.z+dz;if(x>=0&&y>=0&&z>=0&&x<nx-1&&y<ny-1&&z<nz-1)changed.add(idx(x,y,z));}}
-  volume+=amount;accepted++;
+  for(const a of updates)anchors.set(a.i,s.y);
+  s.volumeRejects=0;volume+=amount;accepted++;
  }
  const corners=[[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]],tetra=[[0,5,1,6],[0,1,2,6],[0,2,3,6],[0,3,7,6],[0,7,4,6],[0,4,5,6]],edges=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];let tris=[];
  for(let key of changed){let x=key%nx,y=Math.floor(key/nx)%ny,z=Math.floor(key/(nx*ny)),ps=corners.map(a=>point(x+a[0],y+a[1],z+a[2])),vs=corners.map(a=>field[idx(x+a[0],y+a[1],z+a[2])]);if(vs.every(v=>v>=0)||vs.every(v=>v<0))continue;
   for(let t of tetra){let poly=[];for(let [i,j]of edges){let a=t[i],b=t[j];if((vs[a]<0)!=(vs[b]<0)){let f=vs[a]/(vs[a]-vs[b]);poly.push(ps[a].map((v,k)=>v+(ps[b][k]-v)*f));}}if(poly.length<3)continue;let m=poly.reduce((v,p)=>add(v,mul(p,1/poly.length)),[0,0,0]);if(sample(wood,m)<.001)continue;let n=grad(m),u=norm(sub(poly[0],m)),v=cross(n,u);poly.sort((a,b)=>Math.atan2(dot(sub(a,m),v),dot(sub(a,m),u))-Math.atan2(dot(sub(b,m),v),dot(sub(b,m),u)));
-   for(let k=1;k<poly.length-1;k++)tris.push([poly[0],poly[k+1],poly[k]].map(p=>{let x=clamp(Math.round((p[0]-lo[0])/step),0,nx-1),z=clamp(Math.round((p[2]-lo[2])/step),0,nz-1),col=columns[z*nx+x],below=col.filter(a=>a.site&&a.y<=p[1]+step).at(-1),base=below?.y??p[1];return [...p.map(q=>q/scale),...grad(p),base/scale,Math.max(0,p[1]-base)/scale];}));
+   for(let k=1;k<poly.length-1;k++)tris.push([poly[0],poly[k+1],poly[k]].map(p=>{let x=clamp(Math.round((p[0]-lo[0])/step),0,nx-1),z=clamp(Math.round((p[2]-lo[2])/step),0,nz-1),col=columns[z*nx+x],below=col.filter(a=>a.site&&a.y<=p[1]+step).at(-1),base=anchors.get(idx(x,clamp(Math.round((p[1]-lo[1])/step),0,ny-1),z))??below?.y??p[1];return [...p.map(q=>q/scale),...grad(p),base/scale,Math.max(0,p[1]-base)/scale];}));
   }
  }
- states.set(seed,{wood,field,changed,rng,volume});
+ states.set(seed,{wood,field,changed,anchors,rng,volume});
  console.log("PACKAGE_DIAGNOSTICS",JSON.stringify({target,volume,accepted,attempts,remaining:candidates.length,rejects}));
  return {tris,volume,accepted,attempts,rejects};
 }

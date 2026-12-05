@@ -1,65 +1,75 @@
 {
-  "version": 2,
+  "version": 3,
   "seed": 1,
   "scale": 0.4921259842519685,
   "step": 0.0125,
-  "sites": 32546,
+  "sites": 88529,
   "projectedArea": 1.905312500000398,
   "levels": [
     {
       "inches": 1,
       "inputVolume": 0.023816406249997424,
-      "retainedVolume": 0.0009020077499812136,
-      "shedVolume": 0.02291439850001711,
-      "roundedVolume": 0.00016061741326836506,
-      "roundedUnretainedVolume": 0.023655788836729058,
-      "packages": 1024,
-      "settledTriangles": 3423,
-      "roundedTriangles": 1553
+      "retainedVolume": 0.023816406249999984,
+      "shedVolume": 0,
+      "roundedVolume": 0.023816406249997483,
+      "roundedUnretainedVolume": 0,
+      "packages": 5772,
+      "settledTriangles": 68396,
+      "roundedTriangles": 18465,
+      "settledRenderedVolume": 0.04433174299886775,
+      "roundedRenderedVolume": 0.03466728898110102
     },
     {
       "inches": 3,
       "inputVolume": 0.07144921874999352,
-      "retainedVolume": 0.0012596393874585007,
-      "shedVolume": 0.07018957936253341,
-      "roundedVolume": 0.00023381500556275448,
-      "roundedUnretainedVolume": 0.07121540374443076,
-      "packages": 672,
-      "settledTriangles": 4047,
-      "roundedTriangles": 2148
+      "retainedVolume": 0.0714156723491326,
+      "shedVolume": 0.00003354640086618294,
+      "roundedVolume": 0.07144921874999205,
+      "roundedUnretainedVolume": 1.4710455076283324e-15,
+      "packages": 3307,
+      "settledTriangles": 98774,
+      "roundedTriangles": 29533,
+      "settledRenderedVolume": 0.09826709704681028,
+      "roundedRenderedVolume": 0.08980790771255046
     },
     {
       "inches": 6,
       "inputVolume": 0.14289843749999623,
-      "retainedVolume": 0.001514721042411548,
-      "shedVolume": 0.14138371645758097,
-      "roundedVolume": 0.0002831929909479122,
-      "roundedUnretainedVolume": 0.1426152445090483,
-      "packages": 587,
-      "settledTriangles": 4325,
-      "roundedTriangles": 2528
+      "retainedVolume": 0.14201491403265276,
+      "shedVolume": 0.0008835234673472363,
+      "roundedVolume": 0.1428984374998465,
+      "roundedUnretainedVolume": 1.49741330446318e-13,
+      "packages": 1629,
+      "settledTriangles": 108251,
+      "roundedTriangles": 39906,
+      "settledRenderedVolume": 0.1587497112279121,
+      "roundedRenderedVolume": 0.19430386764783833
     },
     {
       "inches": 12,
       "inputVolume": 0.2857968750000016,
-      "retainedVolume": 0.0018469077053692696,
-      "shedVolume": 0.28394996729463046,
-      "roundedVolume": 0.0003200511428564067,
-      "roundedUnretainedVolume": 0.28547682385714523,
-      "packages": 502,
-      "settledTriangles": 4762,
-      "roundedTriangles": 2881
+      "retainedVolume": 0.27744681651401537,
+      "shedVolume": 0.008350058485985653,
+      "roundedVolume": 0.285796875000761,
+      "roundedUnretainedVolume": 0,
+      "packages": 2560,
+      "settledTriangles": 118552,
+      "roundedTriangles": 57335,
+      "settledRenderedVolume": 0.27575770637277025,
+      "roundedRenderedVolume": 0.3827403103931548
     },
     {
       "inches": 18,
       "inputVolume": 0.42869531250000703,
-      "retainedVolume": 0.001938653478174973,
-      "shedVolume": 0.42675665902180465,
-      "roundedVolume": 0.0003490634121531641,
-      "roundedUnretainedVolume": 0.42834624908785385,
-      "packages": 448,
-      "settledTriangles": 4800,
-      "roundedTriangles": 3091
+      "retainedVolume": 0.39691191601014875,
+      "shedVolume": 0.03178339648985076,
+      "roundedVolume": 0.4286953125000072,
+      "roundedUnretainedVolume": 0,
+      "packages": 2554,
+      "settledTriangles": 123967,
+      "roundedTriangles": 72164,
+      "settledRenderedVolume": 0.38050619413068765,
+      "roundedRenderedVolume": 0.5466279387531812
     }
   ],
   "equivalence": "Same incident snowfall depth; retained volumes differ by method",
@@ -68,5 +78,5 @@
     "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\native\\godot\\generated\\firs\\fir-01\\fir-01-metres-0.bin": "c86860e81d0ae1abcf6c28641ec4c92a70a4802d684bb74f2517003abb59c6ac",
     "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\native\\godot\\generated\\firs\\fir-01\\AdventureParty_Fir_01_Color.png": "165ab8c2610caf408407f8184bcbe33cc689682d963e5353d58df28773caa4c6"
   },
-  "buildMs": 19270.4386
+  "buildMs": 48211.023
 }

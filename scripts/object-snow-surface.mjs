@@ -1,5 +1,5 @@
 // Presentation reconstruction only: the solvers retain independent mass accounting.
-// Weld samples, relax the open contour, then anchor every vertex to real wood.
+// Weld samples, relax the open contour, then preserve each vertex's supplied wood or connected-snow support anchor.
 export function reconstructSnow(tris, support, {passes=5, edgeWeight=.42, interiorWeight=.15}={}) {
  const vertices=[], faces=[], lookup=new Map();
  for(const tri of tris){const face=[];for(const p of tri){const key=p.slice(0,3).map(v=>Math.round(v*1e6)).join(',');let i=lookup.get(key);if(i===undefined){i=vertices.length;lookup.set(key,i);vertices.push({p:[...p],neighbors:new Set(),boundary:new Set()});}face.push(i);}faces.push(face);}
@@ -13,4 +13,13 @@ export function reconstructSnow(tris, support, {passes=5, edgeWeight=.42, interi
  for(const f of valid){const [a,b,c]=f.map(i=>vertices[i].p),u=b.map((v,k)=>v-a[k]),v=c.map((v,k)=>v-a[k]);let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const original=f.reduce((sum,i)=>sum+vertices[i].p[3]*n[0]+vertices[i].p[4]*n[1]+vertices[i].p[5]*n[2],0);if(original<0)n=n.map(v=>-v);for(const i of f)for(let k=0;k<3;k++)vertices[i].normal[k]+=n[k];}
  for(const v of vertices){const l=Math.hypot(...v.normal);if(l>1e-12)for(let k=0;k<3;k++)v.p[k+3]=v.normal[k]/l;}
  return {tris:valid.map(f=>f.map(i=>vertices[i].p)),unsupported,vertices:vertices.length};
+}
+
+// Collapse tetrahedron subdivisions to a bounded spatial grid before smoothing.
+// This changes presentation only; deposited volume remains in the solver field.
+export function compactSnow(tris,cell){
+ const map=new Map(),vertices=[],faces=[];
+ for(const tri of tris){const face=[];for(const p of tri){const key=p.slice(0,3).map(v=>Math.floor(v/cell)).join(',');let id=map.get(key);if(id===undefined){id=vertices.length;map.set(key,id);vertices.push({sum:Array(8).fill(0),count:0});}const v=vertices[id];for(let k=0;k<8;k++)v.sum[k]+=p[k];v.count++;face.push(id);}if(new Set(face).size===3)faces.push(face);}
+ const points=vertices.map(v=>{const p=v.sum.map(a=>a/v.count),n=Math.hypot(...p.slice(3,6));for(let k=3;k<6;k++)p[k]/=Math.max(n,1e-12);p[6]=Math.min(p[1],p[6]);p[7]=p[1]-p[6];return p;});
+ const seen=new Set(),out=[];for(const f of faces){const key=[...f].sort((a,b)=>a-b).join(',');if(seen.has(key))continue;seen.add(key);out.push(f.map(i=>points[i]));}return out;
 }

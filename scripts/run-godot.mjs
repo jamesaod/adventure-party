@@ -9,7 +9,7 @@ const lock=verifyToolchain();
 if(config.backend!=='godotjs'||path.resolve(config.project)!==path.resolve(developmentProject))throw Error('Development configuration mismatch');
 if(path.resolve(config.executable)!==path.resolve(toolsRoot+'/build/godot/bin/godot.windows.editor.x86_64.console.exe'))throw Error('Use the pinned engine executable');
 if(!['play','baseline-trial','gpu-trial','editor','fallback','prepare','verify','package','test','test-gpu','script','assets'].includes(mode))throw Error('Use play, editor, fallback, prepare, verify, package, test, test-gpu, script <resource>, assets, or legacy <mode>');
-console.log('DEV-JS-24.34 | Godot '+lock.godot+' / GodotJS '+lock.godotJS+' | '+config.project);
+console.log('DEV-JS-24.35 | Godot '+lock.godot+' / GodotJS '+lock.godotJS+' | '+config.project);
 if(mode==='verify')process.exit(0);
 if(mode==='assets'){run(process.execPath,['scripts/build-godot-assets.mjs']);run(process.execPath,['scripts/godotjs-battlefield/prepare.mjs','--development']);process.exit(0);}
 if(mode==='package'){run(process.execPath,['scripts/godotjs-battlefield/package.mjs','--development']);process.exit(0);}

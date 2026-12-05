@@ -1,71 +1,81 @@
 {
+  "version": 3,
   "seed": 51,
   "scale": 0.4921259842519685,
   "step": 0.0125,
-  "sites": 27553,
+  "sites": 56113,
   "projectedArea": 3.017343749999521,
   "levels": [
     {
       "inches": 1,
       "inputVolume": 0.03771679687500121,
-      "retainedVolume": 0.00753511352834189,
-      "shedVolume": 0.03018168334665724,
-      "roundedVolume": 0.001984991290390456,
-      "roundedUnretainedVolume": 0.035731805584610754,
-      "packages": 10220,
-      "settledTriangles": 19804,
-      "roundedTriangles": 42921
+      "retainedVolume": 0.03771679687500004,
+      "shedVolume": 0,
+      "roundedVolume": 0.03771679687499883,
+      "roundedUnretainedVolume": 2.3800406090401793e-15,
+      "packages": 2737,
+      "settledTriangles": 61507,
+      "roundedTriangles": 21561,
+      "settledRenderedVolume": 0.03804029496378348,
+      "roundedRenderedVolume": 0.02838009232859834
     },
     {
       "inches": 3,
       "inputVolume": 0.11315039062504938,
-      "retainedVolume": 0.009981682280328278,
-      "shedVolume": 0.10316870834466876,
-      "roundedVolume": 0.0028952900329767962,
-      "roundedUnretainedVolume": 0.11025510059207258,
-      "packages": 7962,
-      "settledTriangles": 21526,
-      "roundedTriangles": 57217
+      "retainedVolume": 0.11310137065359634,
+      "shedVolume": 0.00004901997140755188,
+      "roundedVolume": 0.11315039062508596,
+      "roundedUnretainedVolume": 0,
+      "packages": 2329,
+      "settledTriangles": 79231,
+      "roundedTriangles": 36518,
+      "settledRenderedVolume": 0.10806751041812086,
+      "roundedRenderedVolume": 0.1262292587202087
     },
     {
       "inches": 6,
       "inputVolume": 0.22630078125005365,
-      "retainedVolume": 0.011735298311691292,
-      "shedVolume": 0.21456548293829467,
-      "roundedVolume": 0.0035151686783109542,
-      "roundedUnretainedVolume": 0.2227856125717427,
-      "packages": 6493,
-      "settledTriangles": 22500,
-      "roundedTriangles": 65330
+      "retainedVolume": 0.22542892651691465,
+      "shedVolume": 0.000871854733077082,
+      "roundedVolume": 0.22630078125043573,
+      "roundedUnretainedVolume": 0,
+      "packages": 2036,
+      "settledTriangles": 81137,
+      "roundedTriangles": 51851,
+      "settledRenderedVolume": 0.2026898434042151,
+      "roundedRenderedVolume": 0.27315727312782334
     },
     {
       "inches": 12,
       "inputVolume": 0.4526015625000622,
-      "retainedVolume": 0.014660978927630474,
-      "shedVolume": 0.437940583572349,
-      "roundedVolume": 0.00396914373744948,
-      "roundedUnretainedVolume": 0.44863241876261273,
-      "packages": 5565,
-      "settledTriangles": 23625,
-      "roundedTriangles": 70519
+      "retainedVolume": 0.4197448568554527,
+      "shedVolume": 0.0328567056445584,
+      "roundedVolume": 0.4526015625002459,
+      "roundedUnretainedVolume": 0,
+      "packages": 3599,
+      "settledTriangles": 83472,
+      "roundedTriangles": 78201,
+      "settledRenderedVolume": 0.3661981086780684,
+      "roundedRenderedVolume": 0.5494469494179294
     },
     {
       "inches": 18,
       "inputVolume": 0.6789023437492233,
-      "retainedVolume": 0.01554011894527713,
-      "shedVolume": 0.6633622248047747,
-      "roundedVolume": 0.00431253998425725,
-      "roundedUnretainedVolume": 0.674589803764966,
-      "packages": 4763,
-      "settledTriangles": 23852,
-      "roundedTriangles": 74174
+      "retainedVolume": 0.5135389515248651,
+      "shedVolume": 0.16536339222513097,
+      "roundedVolume": 0.6789023437492226,
+      "roundedUnretainedVolume": 6.661338147750939e-16,
+      "packages": 3173,
+      "settledTriangles": 84625,
+      "roundedTriangles": 101349,
+      "settledRenderedVolume": 0.4449061354305132,
+      "roundedRenderedVolume": 0.8315885049491901
     }
   ],
   "equivalence": "Same incident snowfall depth; retained volumes differ by method",
   "sourceHashes": {
     "native/godot/treegen_test/winter/maple-51.gltf": "f9549fe7d3e0c9d3c705d1d2f8605a16a443b68a23b8c13c24237d5db7bec89a",
-    "native/godot/treegen_test/maple-51.bin": "2e989f5b95b056614da8ad3bbd142fbdc50f784da6aad71018f3361642ffd5c7"
+    "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\native\\godot\\treegen_test\\maple-51.bin": "2e989f5b95b056614da8ad3bbd142fbdc50f784da6aad71018f3361642ffd5c7"
   },
-  "buildMs": 42521.878800000006,
-  "version": 2
+  "buildMs": 68947.95869999999
 }

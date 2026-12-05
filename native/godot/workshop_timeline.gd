@@ -29,7 +29,7 @@ func refresh():
   if not markers.has(h.id):
    var button:=Button.new();button.text="IN" if h.kind=="start" else "OUT" if h.kind=="end" else "▼" if h.id=="release" else "▲";button.custom_minimum_size=Vector2(32,24);button.mouse_filter=Control.MOUSE_FILTER_STOP;add_child(button);markers[h.id]=button
    button.gui_input.connect(func(event):marker_input(h.id,event))
-  var button:Button=markers[h.id];button.position=Vector2(clampf(float(h.position)/maxf(0.001,layout.extent)*size.x-16,0,maxf(0,size.x-32)),0 if h.kind!="event" else 25);button.tooltip_text=h.label+" · %.3f source seconds"%h.value;button.disabled=locked
+  var button:Button=markers[h.id];button.position=Vector2(clampf(float(h.position)/maxf(0.001,layout.extent)*size.x-16,0,maxf(0,size.x-32)),0 if h.kind!="event" else 25);button.tooltip_text="";button.disabled=locked
  for id in markers.keys():
   if id not in present:markers[id].queue_free();markers.erase(id)
  queue_redraw()
