@@ -45,6 +45,7 @@ func edit(key:String,value):
 func keep_canvas():
  # Identity changes no graph structure. Keep input instances, focus and caret intact.
  editor.refresh_timer.stop()
+ editor.live_preview.apply()
  var root=editor.graph.get_node_or_null("mob")
  if root:root.title=str(editor.document.name)
 func race_edit(kind:String,value):
@@ -87,7 +88,6 @@ func model_fields():
  for item in [["hue","Hue °",-180,180,1,0],["contrast","Contrast %",0,200,100,1],["brightness","Brightness %",0,200,100,1]]:
   var spin:=SpinBox.new();spin.min_value=item[2];spin.max_value=item[3];spin.step=1;spin.value=float(editor.document.get("modelAppearance",{}).get(item[0],item[5]))*item[4];row(item[1],spin,item[0])
   spin.value_changed.connect(func(v):editor.edit_value(["modelAppearance",item[0]],v/item[4]);keep_canvas())
- var update:=Button.new();update.text="Update preview";row("",update,"update_preview");update.pressed.connect(editor.build_preview)
 func set_height():
  var height:float=(fields.feet.value*12+fields.inches.value)*.0254
  if height<.2 or height>15:editor.status.text="Height must be between 0.2 and 15 metres.";return

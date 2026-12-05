@@ -1077,3 +1077,8 @@ C:/Users/james/Tools/GodotJS-development/dist-24.51/Launch MOB Graph Editor.cmd.
 DEV-JS-24.52 (2026-12-05): Characteristics & classes edits directly in the
 compact node. Packaged orc/elf editing and save/reopen tests passed. Review via
 C:/Users/james/Tools/GodotJS-development/dist-24.52/Launch MOB Graph Editor.cmd.
+
+DEV-JS-24.53 (2026-12-05): live root height/tone preview plus a calibrated
+feet/inches ruler. Full model/up-axis rebuild remains separate. Review via
+C:/Users/james/Tools/GodotJS-development/dist-24.53/Launch MOB Graph Editor.cmd.
+Earlier packages preserved. See NATIVE_MOB_WORKSHOP.md for timing measurements.

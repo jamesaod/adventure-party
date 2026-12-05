@@ -54,6 +54,8 @@ var library:Dictionary={}
 var source_rows:Array=[]
 var editing_tools:Node
 var camera_focus:Variant=null
+var live_preview:Node
+var height_ruler:Control
 var characteristics_tools:Node
 var identity_tools:Node
 var inventory_tools:Node
@@ -96,9 +98,11 @@ func _ready():
  button(bar,"Inspector",func():dock.visible=not dock.visible)
  var preview_box:=VBoxContainer.new();dock.add_child(preview_box)
  var preview_bar:=HBoxContainer.new();preview_box.add_child(preview_bar)
- button(preview_bar,"Update preview",build_preview);button(preview_bar,"Play / pause",func():playing=not playing)
+ button(preview_bar,"Rebuild preview",build_preview);button(preview_bar,"Play / pause",func():playing=not playing)
  button(preview_bar,"Frame",frame_actor)
- var frame:=SubViewportContainer.new();frame.stretch=true;frame.custom_minimum_size=Vector2(300,180);frame.size_flags_vertical=Control.SIZE_EXPAND_FILL;preview_box.add_child(frame)
+ var preview_row:=HBoxContainer.new();preview_row.size_flags_vertical=Control.SIZE_EXPAND_FILL;preview_box.add_child(preview_row)
+ height_ruler=preload("res://mob_graph_height_ruler.gd").new();height_ruler.editor=self;preview_row.add_child(height_ruler)
+ var frame:=SubViewportContainer.new();frame.stretch=true;frame.custom_minimum_size=Vector2(300,180);frame.size_flags_vertical=Control.SIZE_EXPAND_FILL;frame.size_flags_horizontal=Control.SIZE_EXPAND_FILL;preview_row.add_child(frame)
  preview=SubViewport.new();preview.own_world_3d=true;preview.size=Vector2i(400,250);frame.add_child(preview)
  world=Node3D.new();preview.add_child(world);world.add_child(preload("res://workshop_lighting.gd").environment(Color("29343b")))
  camera=Camera3D.new();camera.projection=Camera3D.PROJECTION_ORTHOGONAL;world.add_child(camera);update_camera();frame.gui_input.connect(preview_input)
@@ -109,6 +113,7 @@ func _ready():
  var scroll:=ScrollContainer.new();scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;dock.add_child(scroll)
  inspector=VBoxContainer.new();inspector.size_flags_horizontal=Control.SIZE_EXPAND_FILL;scroll.add_child(inspector)
  status=Label.new();status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;root.add_child(status)
+ live_preview=preload("res://mob_graph_live_preview.gd").new();live_preview.editor=self;add_child(live_preview)
  characteristics_tools=preload("res://mob_graph_characteristics.gd").new();characteristics_tools.editor=self;add_child(characteristics_tools)
  identity_tools=preload("res://mob_graph_identity.gd").new();identity_tools.editor=self;add_child(identity_tools)
  refresh_timer=Timer.new();refresh_timer.one_shot=true;refresh_timer.wait_time=.18;add_child(refresh_timer);refresh_timer.timeout.connect(render_graph)
@@ -172,7 +177,7 @@ func undo_edit(redo:bool):
  else:write_path(change.path,change.after if redo else change.before,true if redo else change.exists)
  if redo:undo_stack.append(change)
  else:redo_stack.append(change)
- dirty=true;epoch+=1;render_graph();show_inspector(selected)
+ dirty=true;epoch+=1;render_graph();show_inspector(selected);live_preview.apply()
 
 func request(operation:Dictionary)->Dictionary:
  if client.busy:status.text="An operation is already running.";return {}
@@ -580,15 +585,18 @@ func replace_archive(id:String,file:String):
  if not result.is_empty():accept(result);await build_preview()
 
 func build_preview():
+ var build_start:=Time.get_ticks_msec()
  if document.is_empty():return
  var result:Dictionary=await request(payload("preview"))
  if not result.has("build"):return
+ var converted_at:=Time.get_ticks_msec()
  var loaded=preload("res://workshop_assets.gd").open_generation(result.build.manifest)
  if loaded.is_empty():status.text="Preview failed asset validation.";return
  if is_instance_valid(actor):actor.free()
  actor=preload("res://actor.gd").new();world.add_child(actor);actor.setup(loaded.scene,loaded.definition,0);actor.paused=true;actor.workshop_preview=true
  hand_pose=document.equipment.get("primaryHandPose",{}).duplicate(true)
- preload("res://workshop_lighting.gd").apply(actor.model);editing_tools.capture_preview();frame_actor()
+ preload("res://workshop_lighting.gd").apply(actor.model);editing_tools.capture_preview();live_preview.capture();frame_actor()
+ print("GRAPH_PREVIEW_TIMING conversion_ms=",converted_at-build_start," setup_ms=",Time.get_ticks_msec()-converted_at)
  if document.assignments.get("idle",[]).size()>0:play_assignment(document.assignments.idle[0])
  status.text="Preview updated."
 func play_clip(index:int):
@@ -611,6 +619,7 @@ func play_assignment(assignment:Dictionary):
  editing_tools.set_clip_timeline(document.clips[index],assignment)
  clock=0;timeline.max_value=maxf(.001,(float(a.end)-float(a.start))/maxf(.001,float(a.get("speed",1))));playing=a.get("mode","")!="pose"
 func _process(delta:float):
+ if is_instance_valid(height_ruler):height_ruler.queue_redraw()
  if not is_instance_valid(actor):return
  if playing:
   var a:Dictionary=actor.definition.assignments.get(action,{})

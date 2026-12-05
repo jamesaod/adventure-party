@@ -606,3 +606,41 @@ Logs: .local/graph-characteristics-source.log, .local/graph-characteristics-pack
 .local/graph-regression-24-52.log, .local/package-24-52.log.
 Review: C:/Users/james/Tools/GodotJS-development/dist-24.52/Launch MOB Graph Editor.cmd.
 Earlier packages and unrelated movement-lab work preserved; no remote publication.
+
+
+## DEV-JS-24.53 — live root preview and height ruler (2026-12-05)
+
+A feet/inches ruler beside the preview projects the authored standing height
+through the actual orthographic camera; zoom changes its spacing. Height edits
+scale the loaded preview actor (body and mounted equipment together) relative to
+the compiled height, retaining camera framing and animation state. Hue, contrast
+and brightness update isolated material uniforms using the original tone shader
+and noon lighting, excluding equipment attachments. No converter, actor recreation
+or shader compilation is needed for these edits. Undo/redo updates the same live
+state. Saved/reopened assets use the normal original conversion, resetting the
+live scale baseline so height is not applied twice.
+
+Up-axis changes are structurally different: they automatically schedule the
+existing converter after a short debounce. Source model replacement retains its
+existing confirmation and rebuild. The root Update preview button is removed;
+Rebuild preview remains beside the viewport for an explicit full refresh.
+
+Measured diagnosis: old/full refresh invokes compileNativeProject/buildNativeUnits,
+writes a new generated asset set, loads it, and recreates the actor. Source tests
+measured ~2.24–2.36 seconds conversion + .84–.91 seconds setup for the orc;
+~.98–1.05 seconds + .37–.40 seconds for the elf. 200 live tone edits took about
+2.2 milliseconds of CPU time total in source tests, retaining actor and shader
+identity. These are CPU update measurements, not GPU frame latency guarantees.
+
+Source and initial packaged --mob-graph-live-preview-test passed for orc and elf:
+live uniform values, shader/actor retention, height scaling with fixed framing,
+undo/redo, save/reopen, and automatic Y/Z/Y axis conversion. Initial packaged
+stderr empty, exit 0. Logs .local/graph-live-preview-source-final.log and
+.local/graph-live-preview-package.log/.err. Final ruler clips to the preview and
+thins numeric labels at distant zoom to avoid overlap. Final package/logs are
+.local/package-24-53-final.log and .local/graph-live-preview-package-final.log/.err.
+
+Final DEV-JS-24.53 packaged verification PASS, exit 0 and empty stderr. Normal
+and zoomed ruler screenshots inspected; zoom retained authored height. Packaged
+elf 200-edit CPU total: 1.827 ms. Saved orc/elf values, undo/redo, actor/shader
+retention and automatic axis rebuild passed. Older builds retained; no push.
