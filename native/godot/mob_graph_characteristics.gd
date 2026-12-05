@@ -27,10 +27,6 @@ func populate(card:GraphNode):
   spin.value_changed.connect(func(v):
    if item[0]=="morale":editor.identity_tools.race_edit("morale",clampi(int(v),2,20));sync_identity()
    else:edit(item[0],v))
- for item in [["abilities","Abilities"],["notes","Notes"]]:
-  var line:=HBoxContainer.new();body.add_child(line);caption(line,item[1])
-  var text:=TextEdit.new();text.text=str(editor.document.stats.get(item[0],""));text.custom_minimum_size=Vector2(280,52);text.size_flags_horizontal=Control.SIZE_EXPAND_FILL;text.wrap_mode=TextEdit.LINE_WRAPPING_BOUNDARY;line.add_child(text);fields[item[0]]=text
-  text.focus_entered.connect(func():editor.epoch+=1);text.text_changed.connect(func():edit(item[0],text.text))
  if character:
   var class_bar:=HBoxContainer.new();body.add_child(class_bar);caption(class_bar,"Classes")
   class_choice=OptionButton.new();class_choice.size_flags_horizontal=Control.SIZE_EXPAND_FILL;class_bar.add_child(class_choice);fields.class_choice=class_choice
