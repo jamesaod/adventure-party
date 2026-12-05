@@ -94,15 +94,21 @@ for(const spec of units){
    requests.set(slot,{clipId:clip.id,start:0,end:clip.duration,speed:1,loop:false});
   }
  }
+ const preparedClips=new Map();
  for(const [slot,requested] of requests){
   const assignment=typeof requested==='object'?requested:resolveAssignment(pack.draft,requested).assignments[0];if(!assignment)throw Error('Missing native action '+requested);
   const source=pack.draft.clips.find(c=>c.id===assignment.clipId);if(!source)throw Error('Missing assigned clip');
+  let prepared=preparedClips.get(source.id);
+  if(!prepared){
   const clip=correctHandClip(THREE,model,THREE.AnimationClip.parse(source.data),pack.draft.equipment.primaryHandPose);const targets=[];
   for(const t of clip.tracks){const dot=t.name.lastIndexOf('.'),name=t.name.slice(0,dot),property=t.name.slice(dot+1),index=names.get(name);if(index==null)throw Error('Unbound or ambiguous '+name);targets.push({index,property});t.name=nodes[index].uuid+'.'+property;}
   removeWorkshopRootTravel(clip,model,{locomotion:isWorkshopLocomotionClip(pack.draft,source)});
   const animation={name:slot,samplers:[],channels:[]};
   clip.tracks.forEach((t,i)=>{const {index,property}=targets[i],dest={position:'translation',quaternion:'rotation',scale:'scale'}[property];if(!dest)throw Error('Unsupported track '+property);const interpolation=t.getInterpolation();if(![THREE.InterpolateLinear,THREE.InterpolateDiscrete].includes(interpolation))throw Error('Unsupported interpolation');const sampler=animation.samplers.push({input:accessor(t.times,1),output:accessor(t.values,property==='quaternion'?4:3),interpolation:interpolation===THREE.InterpolateDiscrete?'STEP':'LINEAR'})-1;animation.channels.push({sampler,target:{node:index,path:dest}});});
-  gltf.animations.push(animation);assignments[slot]={...assignment,sourceName:source.name,duration:clip.duration};
+  prepared={clip,animation};preparedClips.set(source.id,prepared);
+  }
+  const {clip}=prepared;
+  gltf.animations.push({...prepared.animation,name:slot});assignments[slot]={...assignment,sourceName:source.name,duration:clip.duration};
   const mixer=new THREE.AnimationMixer(model);mixer.clipAction(clip).play();
   await equipment.bakeFlail?.(mixer,assignment,slot);
   for(const prepared of liveVariants)await prepared.bakeFlail?.(mixer,assignment,slot);

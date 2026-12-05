@@ -144,3 +144,43 @@ independently. Off-hand combat remains explicitly gated rather than silently ign
 Validation: original calibration test; service inheritance/ZIP preservation/reset
 isolation; native main/off live transforms agree with source rebuild within 0.00001;
 correct left-hand binding. Packaged fitting runner uses explicit release checks.
+
+
+## DEV-JS-24.44 — assignment playback and loading (2026-12-05)
+
+Right-side assigned-animation buttons now synchronize the selected source clip,
+restore its authored range/speed/loop/pose settings, and start playback through the
+existing source-clip preview path. Removed the adjacent Remove buttons only.
+The original Workshop layout and stored assignments remain unchanged.
+
+The zero-duration failure came from load_assignment selecting the hidden picker
+without updating selected_clip_id; timeline refresh consequently replaced its
+duration with an empty layout. The old button also never enabled playing. This
+now follows the original browser choose/playRange flow. Frozen poses stay paused.
+
+Preview selection copies only the selected assignment, rather than recursively
+copying the entire actor definition. Native conversion prepares each distinct
+source clip once and shares its GLB accessors across action aliases. Per-action
+pose/equipment references, trim, speed, bow timing and flail baking remain intact.
+First imports still retarget and build a native preview; this is not identical
+to the browser's in-memory mixer binding and is not claimed to be instantaneous.
+
+Validation:
+- Saved elf and orc old/new compiler comparison: all animation channel sample
+  bytes/interpolation, assignments, pose/equipment references and bind bounds
+  identical. Preview GLBs reduced from 13,948,232 to 11,244,908 bytes (elf) and
+  28,549,248 to 24,955,340 bytes (orc). One local two-unit conversion measurement
+  was 928 ms before / 835 ms after; not a general benchmark guarantee.
+- Original layout/save-preservation test and 87 timeline/browser fixtures pass.
+- Native project save/import/export/checksum/stale-revision roundtrip passes.
+- Release --workshop-playback-test: actual foot-bone motion, advancing timeline,
+  pause/resume, unchanged authored data, no actor/service rebuild on repeat
+  selection, fresh shared/Kevin imports and repeat autoplay pass. Initial
+  preview 1.38 s; assigned selection median .452 ms/max .833 ms; first shared
+  865 ms/Kevin 863 ms; repeat library selections 1 ms on this machine.
+- Test uses an isolated library; waits for gallery/hand/quiver operations before
+  teardown. No user drafts overwritten. Ground snow, movement, tree placement
+  and original browser assets were not modified.
+
+Separate executable: C:/Users/james/Tools/GodotJS-development/dist-24.44/AdventureParty.exe.
+Local only; user appearance/performance review remains separate from these checks.

@@ -470,23 +470,41 @@ func select_clip(index:int):
  range_fields.start=assignment.get("start",0.0);range_fields.end=assignment.get("end",document.clips[index].duration);range_fields.speed=assignment.get("speed",1.0);range_fields.loop=assignment.get("loop",true);range_fields.mode=assignment.get("mode","animation")
  range_fields.bow_markers=assignment.has("bowTiming");range_fields.draw=assignment.get("bowTiming",{}).get("draw",range_fields.start);range_fields.release=assignment.get("bowTiming",{}).get("release",range_fields.end)
  refresh_range_controls()
+func load_assignment():
+ super.load_assignment()
+ if not is_instance_valid(variants) or variants.selected<0:return
+ var key:String=action_picker.get_item_metadata(action_picker.selected)
+ var rows:Array=document.assignments.get(key,[])
+ if variants.selected>=rows.size():return
+ selected_clip_id=rows[variants.selected].clipId
+ refresh_range_controls()
+
+func preview_assignment(key:String,index:int):
+ choose_action(key)
+ variants.select(index)
+ load_assignment()
+ preview_range()
+
 func preview_range():
  clear_flail_preview()
  var selected_index:=selected_clip_index()
  if not is_instance_valid(actor) or selected_index<0:return
  var key:String="clip__"+str(selected_index)
  if not actor.definition.assignments.has(key):message("Update preview to include the imported clip.");return
- actor.definition=actor.definition.duplicate(true)
- var a:Dictionary=actor.definition.assignments[key]
+ actor.definition=actor.definition.duplicate()
+ actor.definition.assignments=actor.definition.assignments.duplicate()
+ var a:Dictionary=actor.definition.assignments[key].duplicate(true)
+ actor.definition.assignments[key]=a
  a.start=range_fields.start;a.end=range_fields.end;a.speed=range_fields.speed;a.loop=range_fields.loop;a.mode=range_fields.mode
  if range_fields.bow_markers:a.bowTiming={"draw":range_fields.draw,"release":range_fields.release}
  else:a.erase("bowTiming")
  play_action(key)
+ playing=range_fields.get("mode","animation")!="pose"
  refresh_quiver(false)
 func assign_selected(key:String):
  if not is_instance_valid(clip_picker) or clip_picker.selected<0:return
  var index:int=clip_picker.selected;var values:Dictionary=range_fields.duplicate(true)
- choose_action(key);clip_picker.select(index);range_fields=values
+ choose_action(key);clip_picker.select(index);selected_clip_id=document.clips[index].id;range_fields=values
  if key=="idle" or key.ends_with("-idle"):
   range_fields.mode="animation" if animated_idle else "pose"
   range_fields.loop=animated_idle;range_fields.bow_markers=false
@@ -609,8 +627,7 @@ func build_assignments(parent:Node,magic:bool):
    var a:Dictionary=assignments[j];var title:=str(a.clipId)
    for clip in document.clips:
     if clip.id==a.clipId:title=clip.name
-   add_button(card,title,func():choose_action(key);variants.select(j);load_assignment();play_action(key+("__variant_"+str(j) if j>0 else "")))
-   add_button(card,"Remove",func():document.assignments[key].remove_at(j);dirty=true;rebuild_tabs())
+   add_button(card,title,func():preview_assignment(key,j))
   add_button(card,"Assign selected" if key!="death" else "Add death variation",func():assign_selected(key))
  if selected_clip_id.is_empty():select_assignment()
  else:
