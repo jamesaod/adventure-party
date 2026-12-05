@@ -22,14 +22,22 @@ func run():
  for site in field.trees:
   var k:String=Rules.key(Vector2i(site.cell[0],site.cell[1]))
   check(not occupied.has(k),"duplicate root");occupied[k]=true
+  check(preload("res://outdoor_field.gd").dry_tree_site(site.x,site.z),"tree in stream or wet bank "+k)
   counts[site.pack_species]=int(counts.get(site.pack_species,0))+1
   if Rules.distance(Vector2i(site.cell[0],site.cell[1]),Vector2i.ZERO)<10:center+=1
   for season in ["Summer","Fall","Winter"]:
    check(ResourceLoader.exists(preload("res://treegen_forest.gd").site_asset(site,season)),"missing seasonal asset")
- for k in inner:check(occupied.has(k),"missing border "+k)
+ var dry_border:=0;var occupied_border:=0
+ for k in inner:
+  var point:Vector3=Rules.world(inner[k])
+  if preload("res://outdoor_field.gd").dry_tree_site(point.x,point.z):
+   dry_border+=1
+   if occupied.has(k):occupied_border+=1
+  else:check(not occupied.has(k),"water border occupied "+k)
+ check(float(occupied_border)/dry_border>.40 and float(occupied_border)/dry_border<.60,"half-density border")
  check(counts.size()==7,"all seven species")
  check(float(center)/center_cells<.05,"sparse center")
- print("FOREST_PLACEMENT ",JSON.stringify({"trees":field.trees.size(),"border":inner.size(),"center":center,"center_cells":center_cells,"species":counts}))
+ print("FOREST_PLACEMENT ",JSON.stringify({"trees":field.trees.size(),"border":inner.size(),"dry_border":dry_border,"occupied_border":occupied_border,"center":center,"center_cells":center_cells,"species":counts}))
  var app=load("res://app.tscn").instantiate();add_child(app)
  var start:=Time.get_ticks_msec();app.launch_encounter(true);app.preview.ai_enabled=false
  while not app.preview.ready_for_test:await get_tree().process_frame
@@ -56,14 +64,14 @@ func run():
    times.sort();var result={"view":view[0],"trees":trees_visible,"median_ms":times[90],"p95_ms":times[171],"draw_calls":Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),"primitives":Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)}
    results.append(result);print("FOREST_PERFORMANCE ",JSON.stringify(result))
   await RenderingServer.frame_post_draw
-  get_viewport().get_texture().get_image().save_png("user://forest-24-42-"+str(view[0])+".png")
+  get_viewport().get_texture().get_image().save_png("user://forest-24-43-"+str(view[0])+".png")
  # Exercise seasonal loads; new species must never receive a maple snow mesh.
  for season in ["Fall","Winter","Summer"]:
   check(outdoor.set_season(season),"season load "+season)
   await get_tree().create_timer(.2).timeout
   for tree in outdoor.get_node("Trees").get_children():
    if tree.get_meta("species")!="maple":check(not tree.has_node("ObjectSnow"),"wrong snow geometry")
- var report=FileAccess.open("user://forest-24-42-performance.json",FileAccess.WRITE);report.store_string(JSON.stringify(results,"  "));report.close()
+ var report=FileAccess.open("user://forest-24-43-performance.json",FileAccess.WRITE);report.store_string(JSON.stringify(results,"  "));report.close()
  app.show_setup();await get_tree().process_frame;await get_tree().process_frame
  print("FOREST_EVALUATION_FAIL" if failed else "FOREST_EVALUATION_PASS")
  get_node("/root/EvaluationShutdown").shutdown()

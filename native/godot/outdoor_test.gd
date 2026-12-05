@@ -3,7 +3,7 @@ func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	var Field=load("res://outdoor_field.gd"); var field: Dictionary=Field.load_field()
 	assert(field.cells.size()==2640)
-	assert(field.source_trees.size()==40 and field.trees.size()==640)
+	assert(field.source_trees.size()==40 and field.trees.size()>300 and field.trees.size()<500)
 	for site in field.trees:assert(site.pack_species in preload("res://treegen_forest.gd").PACK_SPECIES)
 	assert(field.hex_bounds.minX== -41 and field.hex_bounds.maxX==40 and field.hex_bounds.minY== -31 and field.hex_bounds.maxY==29)
 	assert(absf(float(field.tree_scale_per_hex)-0.18*240.0/210.0/64.0)<0.00000001)

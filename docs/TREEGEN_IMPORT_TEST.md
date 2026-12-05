@@ -61,3 +61,15 @@ Validation: forest_evaluation_runner.gd independently reconstructs the two bound
 Final packaged run (RTX 3070): combat median 33.083 ms / p95 34.631 ms, border 26.840 / 28.071 ms, whole map 55.409 / 57.915 ms; trees-off medians 30.822 / 22.212 / 40.382 ms respectively. Draw calls with trees: 683 / 852 / 2065. Warm setup 4157 ms. This is a stress-test evaluation, not a performance target pass. Final export and executable logs contain no warnings/errors. Packaged forest/three-season checks passed; two encounter transitions balanced workers 2 started / 2 stopped / 0 active. Debug source maple snow test retained 297 inch-tree dose (99 maples x 3 inches), switched both methods, and passed active snowfall. GPU baseline test passed shelter history, 4200-track retention, local refill, water history and clear.
 
 Executable: C:/Users/james/Tools/GodotJS-development/dist-24.42/AdventureParty.exe. Logs: .local/forest-packaged-final-24-42.log, .local/snow-packaged-24-42.log, .local/object-snow-source-24-42.log, .local/snow-baseline-24-42.log. User visual evaluation pending. No repository push.
+
+## DEV-JS-24.43 — dry forest tapering to a clearing
+
+Water exclusion now applies to every row. Each tree requires a dry center and a 0.5-world-unit trunk/root clearance ring (16 samples, water-depth threshold 0.001). The two border rows use a 50% placement chance, dropping inward to 32% (depths 2–4), 12% (5–8), and 1.2% (9+). Deployment clearances remain. All random draws happen before exclusion, preserving species/rotation at retained sites.
+
+The deterministic layout has 439 trees across all seven types. Of 396 border cells, 381 are dry and eligible; 199 are occupied (52.2%). Only two trees occupy the central 271 cells. Border coverage no longer overrides stream exclusion. All original source sites/assets and previous packages remain intact.
+
+The packaged forest gate checks water clearance at every root, absence of trees on excluded wet border cells, roughly half occupied dry border cells, all seven species, deployment clearance and all seasonal resources. An independent Node read of stream.bin confirmed the 381 dry / 15 excluded border split. Imported tree caches were rebuilt from stable source metadata to clear stale texture-UID references; original assets were preserved.
+
+The current evaluation ran fullscreen at 2560x1440, unlike the earlier 1280x720 capture; do not interpret the frame-time difference as a controlled performance regression. Diagnostic images are user://forest-24-43-combat.png, forest-24-43-border.png and forest-24-43-whole-map.png. Final executable is dist-24.43/AdventureParty.exe.
+
+Final packaged placement, water exclusion and seasonal checks passed without warnings/errors; worker lifecycle 1 started / 1 stopped / 0 active. Fullscreen medians: combat 72.523 ms, border 63.865 ms, whole-map 163.086 ms. These are whole-frame timings; the full-map stress case remains expensive. Local commit only; no push.

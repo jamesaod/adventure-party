@@ -37,8 +37,16 @@ static func elevation(x: float,z: float) -> float:
 	var d:=wear[(clampi(iz+1,0,1023)*1024+clampi(ix+1,0,1023))*4+1]/255.0
 	return (-0.1524*lerpf(lerpf(a,b,u),lerpf(c,d,u),v)*(1-blend)-s.x*blend)*preload("res://render_scale.gd").AUTHORED_TO_WORLD
 
-# Deterministic seven-preset evaluation forest. Two complete hex boundary rings.
+# Deterministic seven-preset evaluation forest. Half-density border tapering to a central clearing.
 # The original source_trees remain untouched for recovery/comparison.
+# Keep the trunk/root footprint clear of water, including the dense border rows.
+static func dry_tree_site(x:float,z:float)->bool:
+	if sample(x,z).y>0.001:return false
+	for i in 16:
+		var angle:float=TAU*float(i)/16.0
+		if sample(x+cos(angle)*0.5,z+sin(angle)*0.5).y>0.001:return false
+	return true
+
 static func place_trees(field: Dictionary,_units: Array,_seed_value: int) -> void:
 	var Rules=preload("res://movement_rules.gd")
 	var depths:Dictionary={}
@@ -61,10 +69,10 @@ static func place_trees(field: Dictionary,_units: Array,_seed_value: int) -> voi
 	for cell in field.cells:
 		var p:=Vector2i(int(cell[0]),int(cell[1]));var key:String=Rules.key(p)
 		var depth:int=depths[key];var world:Vector3=Rules.world(p)
-		var chance:float=1.0 if depth<2 else (0.32 if depth<5 else (0.12 if depth<9 else 0.012))
+		var chance:float=0.5 if depth<2 else (0.32 if depth<5 else (0.12 if depth<9 else 0.012))
 		var roll:=random.randf();var variant:=random.randi_range(0,4);var species_index:=random.randi_range(0,6);var yaw:=random.randf()*TAU
+		if roll>=chance or not dry_tree_site(world.x,world.z):continue
 		if depth>=2:
-			if roll>=chance or sample(world.x,world.z).y>0.01:continue
 			var protected:=false
 			# Preserve both deployment areas, independent of encounter seed/roster.
 			for anchor in [Vector2i(-8,0),Vector2i(8,0),Vector2i(2,0)]:
