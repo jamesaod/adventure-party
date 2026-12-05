@@ -64,3 +64,24 @@ export async function importLibraryAnimations({repo,bytes,draft,source,keys}){
  }
  return {clips,ids,sources};
 }
+
+// Export only animation data for an already-built Workshop skeleton. The source
+// corrections are the same ones used by build-godot-slice, without model rebuilds.
+export async function prepareNativePreviewClip({bytes,draft,id,handPose}){
+ const {correctHandClip}=await import('./workshop-hand-animation.mjs');
+ const {removeWorkshopRootTravel,isWorkshopLocomotionClip}=await import('../js/workshop-grounding.mjs');
+ const source=draft.clips.find(c=>c.id===id);if(!source)throw Error('Missing preview clip');
+ const loaded=await parse(bytes,'model.glb'),model=loaded.scene;model.updateMatrixWorld(true);
+ const raw=JSON.parse(Buffer.from(bytes).subarray(20,20+Buffer.from(bytes).readUInt32LE(12))),joints=raw.skins[0].joints;
+ const parents=new Map();raw.nodes.forEach((n,i)=>(n.children||[]).forEach(c=>parents.set(c,i)));
+ const bones=joints.map(i=>({name:raw.nodes[i].name,parent:joints.indexOf(parents.get(i))}));
+ const clip=correctHandClip(THREE,model,THREE.AnimationClip.parse(source.data),handPose);
+ const targets=[];
+ for(const track of clip.tracks){const dot=track.name.lastIndexOf('.'),name=track.name.slice(0,dot),property=track.name.slice(dot+1),matches=[];model.traverse(n=>{if(n.name===name)matches.push(n);});if(matches.length!==1)throw Error('Ambiguous preview binding '+name);targets.push({name,property,bone:!!matches[0].isBone,boneIndex:joints.indexOf(loaded.parser.associations.get(matches[0])?.nodes)});track.name=matches[0].uuid+'.'+property;}
+ removeWorkshopRootTravel(clip,model,{locomotion:isWorkshopLocomotionClip(draft,source)});
+ const gltf={asset:{version:'2.0'},scene:raw.scene,scenes:raw.scenes,nodes:raw.nodes.map(n=>{const {mesh,...rest}=n;return rest;}),skins:raw.skins.map(s=>{const {inverseBindMatrices,...rest}=s;return rest;}),buffers:[],bufferViews:[],accessors:[],animations:[{name:'preview',channels:[],samplers:[]}]},chunks=[];let size=0;
+ const accessor=(values,width)=>{const data=Buffer.from(Float32Array.from(values).buffer),view=gltf.bufferViews.push({buffer:0,byteOffset:size,byteLength:data.length})-1;chunks.push(data);size+=data.length;return gltf.accessors.push({bufferView:view,componentType:5126,count:values.length/width,type:width===1?'SCALAR':width===4?'VEC4':'VEC3',...(width===1?{min:[Math.min(...values)],max:[Math.max(...values)]}:{})})-1;};
+ clip.tracks.forEach((t,i)=>{const target=targets[i],node=joints[target.boneIndex];if(node==null)throw Error('Nonbone preview track');const sampler=gltf.animations[0].samplers.push({input:accessor(t.times,1),output:accessor(t.values,target.property==='quaternion'?4:3),interpolation:t.getInterpolation()===THREE.InterpolateDiscrete?'STEP':'LINEAR'})-1;gltf.animations[0].channels.push({sampler,target:{node,path:{position:'translation',quaternion:'rotation',scale:'scale'}[target.property]}});});
+ gltf.buffers=[{byteLength:size}];let json=Buffer.from(JSON.stringify(gltf));json=Buffer.concat([json,Buffer.alloc((4-json.length%4)%4,32)]);const header=Buffer.alloc(20);header.write('glTF');header.writeUInt32LE(2,4);header.writeUInt32LE(28+json.length+size,8);header.writeUInt32LE(json.length,12);header.writeUInt32LE(0x4e4f534a,16);const bh=Buffer.alloc(8);bh.writeUInt32LE(size);bh.writeUInt32LE(0x004e4942,4);
+ return {id,bones,duration:clip.duration,sourceName:source.name,glb:Buffer.concat([header,json,bh,...chunks]).toString('base64')};
+}

@@ -184,3 +184,44 @@ Validation:
 
 Separate executable: C:/Users/james/Tools/GodotJS-development/dist-24.44/AdventureParty.exe.
 Local only; user appearance/performance review remains separate from these checks.
+
+
+## DEV-JS-24.45 — Kevin library switching stalls (2026-12-05)
+
+The 24.44 single-clip elf test did not cover repeated new selections on the
+saved orc. That reproduction took 5.4–5.5 seconds per new Kevin motion. Each
+selection rebuilt the full model, all animation aliases and combat contact data,
+then recreated the entire Workshop UI.
+
+Ordinary single-clip imports now return a small skeleton/animation-only GLB. It
+uses the original retargeter, hand correction and root-travel removal, then the
+same Godot GLTF importer as full builds. This preserves Godot's resampling and
+rest-track handling, which a direct manual Animation construction did not match.
+The temporary skeleton's animation is attached to the existing actor's privately
+owned AnimationLibrary after hierarchy and binding validation. Model meshes,
+materials and combat contact geometry are not rebuilt. Source clips remain saved
+in full; incremental preview is not an alternate saved format.
+
+The left-side buttons are reused when filtering/importing, with current clip IDs
+read at click time. Import updates clip metadata and revision without rebuilding
+the Workshop. Switching resets the previous skeleton pose before playing so
+unkeyed bones cannot retain the preceding clip's pose. Prior playback continues
+during incremental loading; the status changes to Animation ready on completion.
+
+Unsupported bindings and flail-equipped actors retain the full-preview fallback;
+bulk shared-library loading and explicit Update preview retain their existing
+behavior. Unsupported incremental conversion still returns the saved revision
+so fallback does not strand the draft behind a stale revision.
+
+Validation:
+- Isolated saved-orc test imports male melee CombatIdle01, IdleWounded01, Idle01
+  and Run01_Backward. Verifies unchanged actor instance, autoplay, timeline,
+  actual skeleton movement, repeat selection, filter/button reuse, and all-bone
+  pose comparison at 0.35 s against a subsequent full build. Pass.
+- Packaged measurements: about 2.1 s first import, 14–15 ms repeat selection;
+  longest measured wall-clock frame gap 74 ms (including completion layout).
+  First imports are asynchronous but are not claimed instantaneous. These are
+  local observations, not hardware-independent guarantees.
+- Existing elf/shared/Kevin playback and original-layout preservation tests pass.
+- Separate dist-24.45; original browser assets, current ground snow/movement and
+  forest placement are unchanged. User visual QA remains separate.

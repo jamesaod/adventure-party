@@ -85,7 +85,8 @@ func busy(value:bool):
  tabs.mouse_filter=Control.MOUSE_FILTER_IGNORE if value else Control.MOUSE_FILTER_STOP
 func service_request(request:Dictionary)->Dictionary:
  if client.busy:message("Please wait for the current operation.");return {}
- busy(true);message("Working… "+str(request.op));playing=false
+ busy(true);message("Working… "+str(request.op))
+ if not request.get("incrementalPreview",false):playing=false
  var response:Dictionary=await client.request(request)
  busy(false)
  if not response.get("ok",false):message(str(response.get("error","Operation failed")));return {}

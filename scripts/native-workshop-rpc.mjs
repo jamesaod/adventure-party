@@ -98,7 +98,12 @@ export async function request(r){
   const archive=path.join(p.directory,'animation-sources');await fs.mkdir(archive,{recursive:true});
   for(const src of imported.sources)await fs.writeFile(path.join(archive,sha(src.bytes)+path.extname(src.file)),src.bytes);
   await saveNativeProject(r.library,r.id,pack,p.bytes,{expectedRevision:r.revision});
-  return {...lite(await openNativeProject(r.library,r.id)),selectedClipId:imported.ids.at(-1),importedIds:imported.ids};
+  const selectedClipId=imported.ids.at(-1);
+  let previewClip=null,previewFallback=null;
+  if(r.incrementalPreview)try{previewClip=await (await import('./native-workshop-animation-library.mjs')).prepareNativePreviewClip({bytes:p.bytes,draft:pack.draft,id:selectedClipId,handPose:r.previewHandPose});}catch(error){previewFallback=error.message;}
+  // An unsupported incremental binding must not lose the newly saved revision.
+
+  return {...lite(await openNativeProject(r.library,r.id)),selectedClipId,importedIds:imported.ids,previewClip,previewFallback};
  }
  if(r.op==='list'){
   const entries=new Map();

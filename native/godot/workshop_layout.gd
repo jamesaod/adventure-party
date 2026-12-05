@@ -362,7 +362,10 @@ func build_model():
  add_button(navigation,"← Previous",func():cycle_clip(-1));add_button(navigation,"Next →",func():cycle_clip(1))
 func filter_clips():
  if not is_instance_valid(clip_rows):return
- clear(clip_rows)
+ for child in clip_rows.get_children():
+  if not child is Button:clip_rows.remove_child(child);child.queue_free()
+ var old_rows:Array=clip_rows.get_children()
+ var row_index:=0
  var request:Dictionary=animation_filters.duplicate();request.op="browser-state";request.clips=document.clips;request.query=clip_search;request.library=animation_library
  if request.source=="tailored":request.sort="name";animation_filters.sort="name";controls.animation_sort.select(0)
  var state:Dictionary=JSON.parse_string(get_node("/root/WorkshopLogic").call("query",JSON.stringify(request)))
@@ -378,7 +381,13 @@ func filter_clips():
   filtered_picker.add_item(clip.name);filtered_picker.set_item_metadata(filtered_picker.item_count-1,clip.id)
   if clip.id==selected_clip_id:filtered_picker.select(filtered_picker.item_count-1);selected_visible=true
   var duration_text:String="%.2f s"%float(clip.duration) if clip.get("duration")!=null else "preview to load"
-  var clip_button:=preload("res://workshop_clip_button.gd").new();clip_button.text=clip.name+" · "+duration_text;clip_button.clip_id=clip.id;clip_button.loaded=i>=0;clip_button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;clip_button.alignment=HORIZONTAL_ALIGNMENT_LEFT;clip_rows.add_child(clip_button);clip_button.pressed.connect(func():browse_animation(clip.id))
+  var clip_button:Button
+  if row_index<old_rows.size() and old_rows[row_index] is Button:clip_button=old_rows[row_index]
+  else:
+   clip_button=preload("res://workshop_clip_button.gd").new();clip_button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;clip_button.alignment=HORIZONTAL_ALIGNMENT_LEFT;clip_rows.add_child(clip_button);clip_button.pressed.connect(func():browse_animation(clip_button.clip_id))
+  clip_button.text=clip.name+" · "+duration_text;clip_button.clip_id=clip.id;clip_button.loaded=i>=0
+  row_index+=1
+ for j in range(row_index,old_rows.size()):clip_rows.remove_child(old_rows[j]);old_rows[j].queue_free()
  if not selected_visible:filtered_picker.select(-1)
  filtered_picker.disabled=visible_clips.is_empty()
  if visible_clips.is_empty():label(clip_rows,"No matching animations. Try another category or search." if animation_total>0 else "Load a model or import animations to begin.")
@@ -416,10 +425,18 @@ func load_shared_animations():
  await load_library_animations("shared",keys,false)
 func load_library_animations(source:String,keys:Array,select_imported:bool):
  loading_animation=true;message("Adapting animations onto this MOB…")
- var result:Dictionary=await service_request({"op":"library-animation","id":mob_id,"revision":revision,"draft":document,"fits":fits,"source":source,"keys":keys})
+ var result:Dictionary=await service_request({"op":"library-animation","id":mob_id,"revision":revision,"draft":document,"fits":fits,"source":source,"keys":keys,"incrementalPreview":select_imported and is_instance_valid(actor) and actor.flails.is_empty(),"previewHandPose":actor.definition.get("sourceEquipment",{}).get("primaryHandPose",{}) if is_instance_valid(actor) else {}})
  if not result.is_empty():
-  var imported_id:String=result.selectedClipId;accept(result)
-  await perform("preview")
+  var imported_id:String=result.selectedClipId
+  if select_imported and is_instance_valid(actor):
+   document.clips=result.pack.draft.clips;revision=result.revision;dirty=false
+   clip_picker.clear()
+   for clip in document.clips:clip_picker.add_item(clip.name)
+  else:accept(result)
+  var installed:=false
+  if result.get("previewClip") is Dictionary and is_instance_valid(actor):installed=await preload("res://workshop_clip_install.gd").install(actor,result.previewClip,document,get_tree())
+  if not installed:await perform("preview")
+  else:message("Animation ready.")
   if select_imported:
    for i in document.clips.size():
     if document.clips[i].id==imported_id:clip_picker.select(i);select_clip(i);preview_range();filter_clips();break
@@ -498,6 +515,7 @@ func preview_range():
  a.start=range_fields.start;a.end=range_fields.end;a.speed=range_fields.speed;a.loop=range_fields.loop;a.mode=range_fields.mode
  if range_fields.bow_markers:a.bowTiming={"draw":range_fields.draw,"release":range_fields.release}
  else:a.erase("bowTiming")
+ actor.player.stop();actor.skeleton.reset_bone_poses()
  play_action(key)
  playing=range_fields.get("mode","animation")!="pose"
  refresh_quiver(false)
