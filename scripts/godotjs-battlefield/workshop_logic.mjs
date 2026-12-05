@@ -1,4 +1,5 @@
 import './workshop_plain_data.mjs';
+import {ensureRaceIdentity,raceProfile} from '../../js/racial-traits.mjs';
 import {loadoutItems,normalizeWeaponLoadouts,sampleWeaponLoadout} from '../../js/workshop-weapon-loadouts.mjs';
 import {quiverArrowOffset} from '../../js/quiver-arrow-settings.mjs';
 import {bowArrowStateAt} from '../../js/equipment-visual-states.mjs';
@@ -13,6 +14,13 @@ import {filterAnimationClips,animationCategory,animationAttackType,animationSex,
 // The original pure browser functions run inside embedded V8. No UI/DOM recreation.
 export function evaluate(q){
  const model=q.model;
+ if(q.op==='graph-race-edit'){
+  const d=q.draft;
+  if(q.kind==='race'){d.raceId=q.value;d.moraleOverride=null;if(q.value!=='unspecified')d.stats.species=raceProfile(q.value).label;}
+  else d.moraleOverride=q.value;
+  ensureRaceIdentity(d);
+  return {raceId:d.raceId,moraleOverride:d.moraleOverride,morale:d.stats.morale,species:d.stats.species};
+ }
  if(q.op==='loadout-catalog')return loadoutItems().map(({id,name})=>({id,name}));
  if(q.op==='loadout-status'){
   const result={total:(q.draft.weaponLoadouts?.options||[]).reduce((n,r)=>n+Number(r.weight||0),0),errors:[],warnings:[]};

@@ -54,6 +54,7 @@ var library:Dictionary={}
 var source_rows:Array=[]
 var editing_tools:Node
 var camera_focus:Variant=null
+var identity_tools:Node
 var inventory_tools:Node
 
 func _ready():
@@ -107,6 +108,7 @@ func _ready():
  var scroll:=ScrollContainer.new();scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;dock.add_child(scroll)
  inspector=VBoxContainer.new();inspector.size_flags_horizontal=Control.SIZE_EXPAND_FILL;scroll.add_child(inspector)
  status=Label.new();status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;root.add_child(status)
+ identity_tools=preload("res://mob_graph_identity.gd").new();identity_tools.editor=self;add_child(identity_tools)
  refresh_timer=Timer.new();refresh_timer.one_shot=true;refresh_timer.wait_time=.18;add_child(refresh_timer);refresh_timer.timeout.connect(render_graph)
  var stored=JSON.parse_string(FileAccess.get_file_as_string(layout_path)) if FileAccess.file_exists(layout_path) else null
  if stored is Dictionary:positions=stored
@@ -148,11 +150,24 @@ func edit_value(path:Array,value):
  if not undo_stack.is_empty() and undo_stack[-1].path==path and undo_stack[-1].epoch==epoch:undo_stack[-1].after=clone(value)
  else:undo_stack.append({"path":path.duplicate(),"before":old,"after":clone(value),"exists":exists,"epoch":epoch})
  redo_stack.clear();write_path(path,value);dirty=true;status.text="Unsaved changes";refresh_timer.start()
+func edit_transaction(changes:Array):
+ if client.busy:return
+ var entries:Array=[]
+ for item in changes:
+  if has_path(item.path) and value_at(item.path)==item.value:continue
+  entries.append({"path":item.path.duplicate(),"before":clone(value_at(item.path)),"after":clone(item.value),"exists":has_path(item.path)})
+ if entries.is_empty():return
+ epoch+=1;undo_stack.append({"path":[],"epoch":epoch,"changes":entries});redo_stack.clear()
+ for item in entries:write_path(item.path,item.after)
+ dirty=true;status.text="Unsaved changes";refresh_timer.start()
 func undo_edit(redo:bool):
  if client.busy:return
  var stack:Array=redo_stack if redo else undo_stack
  if stack.is_empty():return
- var change:Dictionary=stack.pop_back();write_path(change.path,change.after if redo else change.before,true if redo else change.exists)
+ var change:Dictionary=stack.pop_back()
+ if change.has("changes"):
+  for item in change.changes:write_path(item.path,item.after if redo else item.before,true if redo else item.exists)
+ else:write_path(change.path,change.after if redo else change.before,true if redo else change.exists)
  if redo:undo_stack.append(change)
  else:redo_stack.append(change)
  dirty=true;epoch+=1;render_graph();show_inspector(selected)
@@ -166,6 +181,7 @@ func request(operation:Dictionary)->Dictionary:
  if not response.get("ok",false):status.text=str(response.get("error","Operation failed"));return {}
  return response.result
 func set_fields_editable(enabled:bool):
+ if is_instance_valid(identity_tools):identity_tools.set_editable(enabled)
  if is_instance_valid(timeline):timeline.locked=not enabled;timeline.refresh()
  for control in controls.values():
   if not is_instance_valid(control):continue
@@ -233,7 +249,7 @@ func add_node(id:String,title:String,description:String,spec:Dictionary,position
  graph.add_child(n);nodes[id]=spec
  n.dragged.connect(func(_a,_b):store_positions.call_deferred())
  if spec.get("expandable",false):button(n,"Collapse" if expanded.has(id) else "Expand",func():toggle_node(id))
- button(n,"Properties",func():select_node(id))
+ if not spec.get("identity",false):button(n,"Properties",func():select_node(id))
 func toggle_node(id:String):
  store_positions()
  if expanded.has(id):expanded.erase(id)
@@ -257,10 +273,13 @@ func render_graph():
   for field in GROUPS[i][1]:
    covered.append(field)
    if document.has(field):fields.append([field])
-  var id:="group_"+str(i);var pos:=Vector2(350+(i%3)*300,(i/3)*180)
-  add_node(id,GROUPS[i][0],str(fields.size())+" sections",{"fields":fields,"expandable":true},pos)
+  var id:="group_"+str(i);var pos:=Vector2(350+(i%3)*360,(i/3)*240)
+  if i==0:
+   add_node(id,"Identity","",{"identity":true,"fields":fields},pos)
+   identity_tools.populate(graph.get_node(NodePath(id)))
+  else:add_node(id,GROUPS[i][0],str(fields.size())+" sections",{"fields":fields,"expandable":true},pos)
   graph.connect_node("mob",0,id,0)
-  if expanded.has(id):
+  if i!=0 and expanded.has(id):
    for j in fields.size():branch(fields[j],id,Vector2(700,i*500+j*160),0)
  var extras:Array=[]
  for key in document:
@@ -337,6 +356,7 @@ func show_inspector(spec:Dictionary):
  editing_tools.fit_enabled=false
  if document.is_empty():label(inspector,"Node properties",20);return
  label(inspector,"Node properties",20)
+ if spec.get("identity",false):return
  if inventory_tools.handles(spec):inventory_tools.show(spec);return
  if spec.has("clip"):
   var clip:Dictionary=document.clips[spec.clip];label(inspector,clip.name);label(inspector,"%.3f seconds"%float(clip.duration));button(inspector,"Play clip",func():play_clip(spec.clip));editing_tools.show_animation(spec.clip,[]);return

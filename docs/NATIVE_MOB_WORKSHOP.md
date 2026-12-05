@@ -509,3 +509,36 @@ Screenshots reviewed: user://graph-inventory-orc-warrior.png and
 user://graph-inventory-wood-elf-archer.png. Fit canvas can now zoom out to include
 expanded inventory/loadout branches; unrelated behavior advice is omitted from
 the inventory feedback. User visual acceptance remains pending.
+
+
+## DEV-JS-24.50 — inline Identity only (2026-12-05)
+
+Identity is now a compact editable graph card: Name, Race, Gender, Type and
+Morale (override plus 2–20 value). No Expand/Properties step or right-panel form
+is needed for this node. Other nodes retain their existing workflows. The card
+keeps its ports, title dragging and persisted position; fresh layouts provide
+space for its larger body. Inline typing keeps the same controls and focus
+instead of scheduling a full graph rebuild. Save/reload and undo/redo synchronize
+the card. Controls lock during service operations.
+
+Race changes and morale overrides call the original racial-traits.mjs functions,
+following workshop-race-panel.mjs: changing race resets the override and updates
+species/default morale atomically. Merely viewing the card never changes data.
+
+Validation: source Identity tests and packaged --mob-graph-identity-test PASS
+for isolated orc-warrior and wood-elf-archer copies, including real keyboard
+input across the old debounce interval, caret/focus, dropdowns, inherited/custom
+morale, atomic undo/redo, busy locks, pointer header drag, position retention,
+full-document save/reopen, fitting preservation and preview actor retention.
+Packaged exit 0, empty stderr. Existing source mob_graph_test.gd PASS (animation
+wiring, incremental Kevin import, pan/zoom, persistence/ZIP and transitions).
+Original racial traits regression PASS. Pinned packaging/export passed without
+errors. Screenshots inspected at normal graph zoom. User visual approval pending.
+Logs: .local/graph-identity-source.log, .local/graph-identity-package.log/.err,
+.local/graph-regression-24-50-source.log, .local/package-24-50.log.
+
+Review: C:/Users/james/Tools/GodotJS-development/dist-24.50/Launch MOB Graph Editor.cmd.
+Previous dist-24.49 retained. Paused broader stats work was copied and byte-verified
+under .local/paused-graph-stats-before-inline-identity before isolating this change;
+it is not included in this package. No combat, snow, movement or authored assets
+were changed. No remote push/publication.

@@ -1062,3 +1062,9 @@ sample rolls. Browser loadout functions run in embedded V8. See
 NATIVE_MOB_WORKSHOP.md for scope and isolated orc/elf regression checks.
 Review executable: C:/Users/james/Tools/GodotJS-development/dist-24.49/AdventureParty.exe.
 Original Workshop and accepted battlefield systems remain unchanged.
+
+
+DEV-JS-24.50 (2026-12-05): Identity-only inline graph editing. Review with
+C:/Users/james/Tools/GodotJS-development/dist-24.50/Launch MOB Graph Editor.cmd.
+Source graph regressions and packaged Identity orc/elf round trips passed.
+Previous builds and paused broader stats work preserved; see NATIVE_MOB_WORKSHOP.md.
