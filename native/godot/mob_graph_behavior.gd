@@ -3,15 +3,19 @@ extends Node
 var editor:Control
 var fields:Dictionary={}
 var content:VBoxContainer
+var node_size:=Vector2.ZERO
 var scroll:ScrollContainer
 var definitions:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://workshop_fields.json"))
 func populate(card:GraphNode):
  fields.clear()
  for child in card.get_children():card.remove_child(child);child.queue_free()
  card.custom_minimum_size.x=440
+ card.resizable=true
+ if not card.resize_request.is_connected(resize_card.bind(card)):card.resize_request.connect(resize_card.bind(card))
  var panel:=StyleBoxFlat.new();panel.bg_color=Color("10283f");panel.border_color=Color("796e52");panel.set_border_width_all(1);panel.set_corner_radius_all(4);panel.content_margin_left=10;panel.content_margin_right=10;panel.content_margin_top=6;panel.content_margin_bottom=8
  card.add_theme_stylebox_override("panel",panel);card.add_theme_stylebox_override("panel_selected",panel)
- scroll=ScrollContainer.new();scroll.custom_minimum_size=Vector2(420,440);scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;card.add_child(scroll)
+ scroll=ScrollContainer.new();scroll.custom_minimum_size=Vector2(420,440);scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;card.add_child(scroll)
+ if node_size!=Vector2.ZERO:card.set_deferred("size",node_size)
  content=VBoxContainer.new();content.size_flags_horizontal=Control.SIZE_EXPAND_FILL;scroll.add_child(content)
  var creature:Dictionary=editor.document.get("creature",{})
  for section in ["behavior","identity","body","combat","attacks","traits","spells","encounter"]:
@@ -90,3 +94,7 @@ func set_editable(enabled:bool):
   if not is_instance_valid(c):continue
   if c is BaseButton:c.disabled=not enabled
   elif c is LineEdit or c is SpinBox:c.editable=enabled
+
+func resize_card(requested:Vector2,card:GraphNode):
+ card.size=requested.max(card.get_combined_minimum_size())
+ node_size=card.size

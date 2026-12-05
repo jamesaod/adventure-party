@@ -15,6 +15,11 @@ func run():
   e.reveal(["creature"]);await get_tree().process_frame
   check(e.graph.get_node("group_6").title=="AI Behavior","node renamed")
   check(e.graph.get_node("group_6").get_child(0) is ScrollContainer,"fields live in node")
+  var card:GraphNode=e.graph.get_node("group_6");var before:=card.size
+  check(card.resizable,"corner resizing enabled")
+  card.resize_request.emit(before+Vector2(180,220));await get_tree().process_frame
+  check(card.size.x>=before.x+179 and card.size.y>=before.y+219,"node grows in both dimensions")
+  check(b.scroll.size.y>440,"inline scroll area expands with node")
   check(same(original,e.document),"render preserves all saved settings")
   for section in ["identity","body","combat","behavior","encounter"]:
    for field in original.creature[section]:check(b.fields.has(JSON.stringify(["creature",section,field])),"field present "+section+"."+field)

@@ -671,3 +671,6 @@ Review: C:/Users/james/Tools/GodotJS-development/dist-24.54/Launch MOB Graph Edi
 Older packages, source and unrelated movement-lab work retained. No remote push.
 
 Packaged 24.54 verification: GRAPH_BEHAVIOR_RESULT PASS and MOB_GRAPH_PASS; both processes exited 0 with empty stderr. Inspected the packaged elf node screenshot. User visual acceptance remains pending.
+
+DEV-JS-24.55: AI Behavior supports bottom-right corner resizing. Its inline scroll area expands with the card; the chosen size survives node rebuilds during the editor session. Data organization is unchanged pending user markup. Separate package: C:/Users/james/Tools/GodotJS-development/dist-24.55. Previous builds preserved.
+Packaged resize/edit/save tests passed for orc and elf: GRAPH_BEHAVIOR_RESULT PASS, exit 0, empty stderr. Resize signal grows both dimensions and the inline viewport; user corner-drag visual acceptance pending.
