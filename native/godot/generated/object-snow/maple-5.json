@@ -10,61 +10,62 @@
       "inputVolume": 0.03293164062499536,
       "retainedVolume": 0.007510032104306767,
       "shedVolume": 0.025421608520692713,
-      "roundedVolume": 0.0013111276932334143,
-      "packages": 7246,
+      "roundedVolume": 0.0020737750317665875,
+      "roundedUnretainedVolume": 0.03085786559322877,
+      "packages": 10209,
       "settledTriangles": 18776,
-      "roundedTriangles": 40647,
-      "roundedUnretainedVolume": 0.03162051293176194
+      "roundedTriangles": 42528
     },
     {
       "inches": 3,
       "inputVolume": 0.09879492187502333,
       "retainedVolume": 0.009828852634006457,
       "shedVolume": 0.08896606924098473,
-      "roundedVolume": 0.0013817850042224832,
-      "packages": 2843,
+      "roundedVolume": 0.003004767433253052,
+      "roundedUnretainedVolume": 0.09579015444177028,
+      "packages": 7829,
       "settledTriangles": 20174,
-      "roundedTriangles": 42308,
-      "roundedUnretainedVolume": 0.09741313687080085
+      "roundedTriangles": 54478
     },
     {
       "inches": 6,
       "inputVolume": 0.19758984375002706,
       "retainedVolume": 0.011338406032795687,
       "shedVolume": 0.1862514377171989,
-      "roundedVolume": 0.0013867616913580628,
-      "packages": 553,
+      "roundedVolume": 0.003616494943425222,
+      "roundedUnretainedVolume": 0.19397334880660183,
+      "packages": 6433,
       "settledTriangles": 20730,
-      "roundedTriangles": 42365,
-      "roundedUnretainedVolume": 0.196203082058669
+      "roundedTriangles": 61278
     },
     {
       "inches": 12,
       "inputVolume": 0.3951796875000345,
       "retainedVolume": 0.01364131940774348,
       "shedVolume": 0.38153836809225483,
-      "roundedVolume": 0.0013871645753579039,
-      "packages": 96,
+      "roundedVolume": 0.004067633545046001,
+      "roundedUnretainedVolume": 0.3911120539549885,
+      "packages": 5482,
       "settledTriangles": 21583,
-      "roundedTriangles": 42370,
-      "roundedUnretainedVolume": 0.3937925229246766
+      "roundedTriangles": 65926
     },
     {
       "inches": 18,
       "inputVolume": 0.5927695312496025,
       "retainedVolume": 0.01429538073717537,
       "shedVolume": 0.5784741505127877,
-      "roundedVolume": 0.0013873117087210174,
-      "packages": 32,
+      "roundedVolume": 0.0044069816279925815,
+      "roundedUnretainedVolume": 0.5883625496216099,
+      "packages": 4759,
       "settledTriangles": 21712,
-      "roundedTriangles": 42374,
-      "roundedUnretainedVolume": 0.5913822195408815
+      "roundedTriangles": 68883
     }
   ],
-  "buildMs": 38148.925899999995,
   "equivalence": "Same incident snowfall depth; retained volumes differ by method",
   "sourceHashes": {
     "native/godot/treegen_test/winter/maple-5.gltf": "d951eb7b60ad2901eee21e035b0fdb597d137ff05f3acd1b9d031ee5f46611f6",
     "native/godot/treegen_test/maple-5.bin": "656ec4bf23659e326e3f5f21e658754ac13bdb85f65c85fc5120010085c30010"
-  }
+  },
+  "buildMs": 38300.1495,
+  "version": 2
 }

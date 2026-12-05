@@ -17,24 +17,48 @@ export function volumeSnow({sites,columns,triangles,lo,nx,nz,step,target,scale,s
  for(let tri of triangles){let low=[0,1,2].map(k=>Math.max(0,Math.floor((Math.min(...tri.p.map(p=>p[k]))-.09-lo[k])/step))),high=[0,1,2].map(k=>Math.min([nx,ny,nz][k]-1,Math.ceil((Math.max(...tri.p.map(p=>p[k]))+.09-lo[k])/step)));
   for(let z=low[2];z<=high[2];z++)for(let y=low[1];y<=high[1];y++)for(let x=low[0];x<=high[0];x++){let p=point(x,y,z),q=closest(p,...tri.p),v=sub(p,q),d=Math.hypot(...v),i=idx(x,y,z);if(d<Math.abs(wood[i]))wood[i]=d*(dot(v,tri.n)>=0?1:-1);}
  }
+ // Determine inside/outside from complete vertical intersection intervals.
+ // A nearest triangle normal gives the wrong sign beside sharp edges and forks.
+ if(!state)for(let z=0;z<nz;z++)for(let x=0;x<nx;x++){
+  const col=columns[z*nx+x];let hit=0,winding=0;
+  for(let y=0;y<ny;y++){const py=lo[1]+y*step;while(hit<col.length&&col[hit].y<py){winding+=col[hit].n[1]<0?1:-1;hit++;}const i=idx(x,y,z);wood[i]=Math.abs(wood[i])*(winding>0?-1:1);}
+ }
  let field=state?.field??wood.slice(),changed=state?.changed??new Set();
  function sample(f,p){let q=p.map((v,i)=>(v-lo[i])/step),a=q.map(Math.floor),t=q.map((v,i)=>v-a[i]);if(a.some((v,i)=>v<0||v>=[nx,ny,nz][i]-1))return .3;let v=0;for(let z=0;z<2;z++)for(let y=0;y<2;y++)for(let x=0;x<2;x++)v+=f[idx(a[0]+x,a[1]+y,a[2]+z)]*(x?t[0]:1-t[0])*(y?t[1]:1-t[1])*(z?t[2]:1-t[2]);return v;}
  const grad=(p)=>norm([0,1,2].map(i=>{let a=[...p],b=[...p];a[i]+=step*.5;b[i]-=step*.5;return sample(field,a)-sample(field,b)}));
  let rng=state?.rng??seed,rand=()=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296;},volume=state?.volume??0,accepted=0,attempts=0;
+ const rejects={miss:0,unstable:0,thin:0,retreat:0,noGain:0};
  let candidates=sites.filter(s=>s.exposure>0&&s.n[1]>.35),occ=v=>clamp(.5-v/step,0,1),cell=step**3,AOR=26.1418/8.5*5*Math.PI/180;
  for(let s of candidates)s.volumeRejects=0;
  while(volume<target-1e-9&&attempts++<60000){
   let choice=Math.floor(rand()*candidates.length),s=candidates[choice];if(!s)break;let reject=()=>{s.volumeRejects=(s.volumeRejects||0)+1;if(s.volumeRejects>=4){candidates[choice]=candidates.at(-1);candidates.pop();}};
-  let p=[lo[0]+s.x*step,s.y+.3,lo[2]+s.z*step],hit=false;
-  for(let k=0;k<90&&p[1]>s.y-.03;k++){let d=sample(field,p);if(d<.001){hit=true;break;}p[1]-=Math.max(.002,Math.min(.025,d*.65));}if(!hit){reject();continue;}
-  let n=sample(wood,p)<step?s.n:grad(p);for(let k=0;k<24&&n[1]<Math.sin(AOR);k++){let t=sub([0,-1,0],mul(n,-n[1]));p=add(p,mul(norm(t),.01));p=sub(p,mul(n,sample(field,p)));n=grad(p);}if(n[1]<Math.sin(AOR)){reject();continue;}
-  let r=clamp(s.thickness*.3,.0125,.09),alpha=.8,h=Math.min(r,r*Math.tan(Math.asin(clamp(n[1],0,1))-AOR));if(h<.002){reject();continue;}
-  let u=norm(cross(n,Math.abs(n[0])<.8?[1,0,0]:[0,0,1])),v=cross(n,u),center=[...p];
-  for(let k=0;k<12;k++){let d=0;for(let a=0;a<12;a++)d=Math.max(d,sample(field,add(center,add(mul(u,r*Math.cos(a*Math.PI/6)),mul(v,r*Math.sin(a*Math.PI/6))))));if(d<.001)break;center=sub(center,mul(n,Math.min(d,.015)));}if(Math.hypot(...sub(p,center))>r){reject();continue;}
+  let p=[lo[0]+(s.x+rand()-.5)*step,s.y+.3,lo[2]+(s.z+rand()-.5)*step],hit=false;
+  let previousY=p[1];
+  for(let k=0;k<200&&p[1]>s.y-.05;k++){
+   let d=sample(field,p);
+   if(d<=0){let low=p[1],high=previousY;for(let j=0;j<16;j++){p[1]=(low+high)/2;if(sample(field,p)<=0)low=p[1];else high=p[1];}p[1]=(low+high)/2;hit=true;break;}
+   previousY=p[1];p[1]-=Math.max(step*.04,Math.min(.025,d*.65));
+  }
+  if(!hit){rejects.miss++;reject();continue;}
+  let n=grad(p);for(let k=0;k<24&&n[1]<Math.sin(AOR);k++){let t=sub([0,-1,0],mul(n,-n[1]));p=add(p,mul(norm(t),.01));p=sub(p,mul(n,sample(field,p)));n=grad(p);}if(n[1]<Math.sin(AOR)){rejects.unstable++;reject();continue;}
+  // Adapt the support circle to narrow branches instead of discarding every
+  // package whose first radius crosses a branch edge. Test actual field values;
+  // the union of package fields is not a reinitialized distance field.
+  let r=clamp(s.thickness*.3,step, .09),alpha=.8,h=0,center=null;
+  const u=norm(cross(n,Math.abs(n[0])<.8?[1,0,0]:[0,0,1])),v=cross(n,u);
+  for(let trial=0;trial<5;trial++,r*=.72){
+   h=Math.min(r,r*Math.tan(Math.asin(clamp(n[1],0,1))-AOR));if(h<step*.08)break;
+   const supported=distance=>{const c=sub(p,mul(n,distance));let d=-Infinity;for(let a=0;a<12;a++)d=Math.max(d,sample(field,add(c,add(mul(u,r*Math.cos(a*Math.PI/6)),mul(v,r*Math.sin(a*Math.PI/6))))));return d<=0;};
+   const limit=h*(1-alpha/2)*.9;
+   if(!supported(limit))continue;
+   let low=0,high=limit;for(let k=0;k<10;k++){const mid=(low+high)/2;if(supported(mid))high=mid;else low=mid;}
+   center=sub(p,mul(n,high));break;
+  }
+  if(!center){rejects.retreat++;reject();continue;}
   let low=center.map((v,i)=>Math.max(0,Math.floor((v-r*1.6-lo[i])/step))),high=center.map((v,i)=>Math.min([nx,ny,nz][i]-1,Math.ceil((v+r*1.6-lo[i])/step))),updates=[];
   for(let z=low[2];z<=high[2];z++)for(let y=low[1];y<=high[1];y++)for(let x=low[0];x<=high[0];x++){let q=sub(point(x,y,z),center),along=dot(q,n),rad=Math.sqrt(Math.max(0,dot(q,q)-along*along));if(rad>r)continue;let shape=rad<alpha*r?-h/(2*alpha*r*r)*rad*rad+h*(1-alpha/2):h*(1-rad/r);let i=idx(x,y,z),phi=Math.max(along-shape,-along-r*.25,rad-r);if(phi<field[i])updates.push({i,x,y,z,phi});}
   const gain=t=>updates.reduce((v,a)=>v+(occ(field[a.i]+(a.phi-field[a.i])*t)-occ(field[a.i]))*cell,0);
-  let amount=gain(1);if(amount<1e-9){reject();continue;}let t=1;if(volume+amount>target){let l=0,r=1;for(let k=0;k<30;k++){let m=(l+r)/2;if(gain(m)>target-volume)r=m;else l=m;}t=(l+r)/2;amount=gain(t);}
+  let amount=gain(1);if(amount<1e-9){rejects.noGain++;reject();continue;}let t=1;if(volume+amount>target){let l=0,r=1;for(let k=0;k<30;k++){let m=(l+r)/2;if(gain(m)>target-volume)r=m;else l=m;}t=(l+r)/2;amount=gain(t);}
   for(let a of updates){field[a.i]+=(a.phi-field[a.i])*t;for(let dz=-1;dz<=0;dz++)for(let dy=-1;dy<=0;dy++)for(let dx=-1;dx<=0;dx++){let x=a.x+dx,y=a.y+dy,z=a.z+dz;if(x>=0&&y>=0&&z>=0&&x<nx-1&&y<ny-1&&z<nz-1)changed.add(idx(x,y,z));}}
   volume+=amount;accepted++;
  }
@@ -45,5 +69,6 @@ export function volumeSnow({sites,columns,triangles,lo,nx,nz,step,target,scale,s
   }
  }
  states.set(seed,{wood,field,changed,rng,volume});
- return {tris,volume,accepted,attempts};
+ console.log("PACKAGE_DIAGNOSTICS",JSON.stringify({target,volume,accepted,attempts,remaining:candidates.length,rejects}));
+ return {tris,volume,accepted,attempts,rejects};
 }

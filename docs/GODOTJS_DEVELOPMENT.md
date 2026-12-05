@@ -965,3 +965,60 @@ level; two scene transitions passed, worker count returned to zero. Export clean
 User verification and repo push remain pending.
 
 User accepted DEV-JS-24.32 on December 4 and explicitly designated it the main candidate. Candidate integration includes the exact 653-file pending set verified by SHA256 against the archived checkpoint. No baseline files were deleted. The native candidate is the primary development build; the browser site remains a preserved migration reference.
+
+
+## DEV-JS-24.33 — tree-snow refinement review (December 4)
+
+Separate local review build; DEV-JS-24.32 remains the accepted main candidate.
+No change to original tree geometry, ground snow authority/shaders, shelter
+history, actor movement, or tracks. Both object-snow methods remain selectable.
+
+Fearing: welded contour relaxation removes the regular staircase at open mesh
+edges; interior smoothing and reconstructed normals soften the sampled surface.
+Each relaxed vertex is reprojected onto actual supporting wood. The deposition
+and redistribution calculation remains unchanged and retains its input/retained/
+shed conservation check. Presentation smoothing is not a new physical solver,
+and its rendered volume is not guaranteed identical to the solver integral.
+
+Hinks/Museth: vertical intersection intervals determine static-field sign at
+sharp edges/forks; refined ray intersection finds the actual dynamic snow
+surface. Deterministic sub-cell landing locations avoid repeatedly depositing
+at identical grid sites. Current-field normals and adaptive support-circle
+radius/retreat improve package acceptance on narrow supports. This remains a
+bounded package method, not the complete wind/residual-transport paper solver.
+Same incident inches as before; no artificial retained-mass multiplier.
+
+Both: exact local wood anchors reject unsupported/far-below-branch anchors.
+Growth collapses all the way to that support instead of clamping collapse to
+0.2 model units. Near-zero residual surfaces are discarded. Indexed ArrayMesh
+resources share identical vertices without changing the reconstructed triangles.
+Offline 1/3/6/12/18-inch snapshots remain; discrete topology changes at stage
+boundaries are still a limitation. Fine twigs may retain little visible snow.
+Pine/rock calibration is still future work, not claimed validated by this pass.
+
+Validation: dedicated contour/support and sustained volumetric-deposition tests
+pass. Ground baseline regression passes rate, shelter history, 4,200 old-track
+retention, local refill, water history and clearing. Movement variation passes.
+All 40 trees pass switching without dose reset, season rebind, clear and 300%
+active snowfall (0.3001 inches in ten seconds). Close-view medians 7.19–7.40 ms.
+Final wide-view, package and visual-review results follow below.
+
+Final DEV-JS-24.33 validation:
+- All five variants rebuilt at original .0125 world-unit sampling; 50 indexed
+  resources. A .00625 experiment increased mesh cost sharply and was not shipped.
+- First specimen method3 heavy retained solver volume increased from .001387 to
+  approximately .0044 world-unit cubed; growth continues between later doses.
+  This is solver-retained volume, not a claim about exact reconstructed volume.
+- RTX3070, 1280x720: zoom30 hidden/Fearing/Hinks medians39.13/39.54/40.42ms;
+  zoom80 medians41.09/42.70/42.84ms. Close view7.19–7.40ms. Hardware-local results.
+- First depth load26.13ms; first method switch27.11ms. Internal captures inspected
+  at .01/1/3/12 inches and gameplay/close/extreme-close zoom. Large early stretched
+  clusters are absent in inspected views; small volumetric scallops remain.
+- Separate dist-24.33 export clean. Packaged ordinary-default smoke passes two
+  scene transitions, both methods, +3-inch baseline and WorldSnowGauge;
+  workers started2/stopped2/active0.
+- PCK comparison to accepted24.32: no removed resources; all39 selected ground
+  snow/movement resources byte-identical. Outside object-snow assets, differences
+  are the object shader/bake script and build metadata/HUD revision/UID cache.
+- Logs and package audit: .local/tree-snow-refinement. User visual acceptance
+  pending. No remote publication or change to accepted dist-24.32.
