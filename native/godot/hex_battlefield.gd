@@ -265,9 +265,12 @@ func present_guard_attacks(command:Dictionary,index:int,ids:Array) -> void:
 		guarder.set_action(guarder.attack_slot())
 		combat_event.emit("windup",str(command.token)+":guard:"+str(index)+":"+id,{"ranged":false})
 		var timing:=Timing.attack(guarder.definition.assignments[guarder.attack_slot()],guarder.attack_slot())
+		var contact:=preload("res://melee_contact.gd").plan(guarder,mover,timing.duration,timing.windup)
+		timing.windup=contact.time
 		var windup:=create_tween();windup.tween_interval(timing.windup);await windup.finished
+		guarder.clock=timing.windup;guarder.sample()
 		var outcome:=controller.resolve_guard_attack(command.token,index,id)
-		impact_event(str(command.token)+":guard:"+str(index)+":"+id,outcome,false,id)
+		impact_event(str(command.token)+":guard:"+str(index)+":"+id,outcome,false,id,contact.hit,contact.direction)
 		if outcome.get("killed",false):begin_death(mover)
 		refresh()
 		var hold:=Timing.result_hold(outcome,mover.definition.assignments.death)
@@ -287,6 +290,7 @@ func present_leaving_attacks(command:Dictionary,index:int,ids:Array) -> void:
 	var windup:=0.0
 	var duration:=0.0
 	var target:Node3D=views[command.actor_id]
+	var contacts:Dictionary={}
 	var turns:Array[Tween]=[]
 	for id in ids:
 		var turning:=start_turn(views[id],target.position)
@@ -298,14 +302,21 @@ func present_leaving_attacks(command:Dictionary,index:int,ids:Array) -> void:
 		attacker.set_action(attacker.attack_slot())
 		combat_event.emit("windup",str(command.token)+":leave:"+str(index)+":"+id,{"ranged":false})
 		var timing:=Timing.attack(attacker.definition.assignments[attacker.attack_slot()],attacker.attack_slot())
-		windup=maxf(windup,timing.windup);duration=maxf(duration,timing.duration)
-	var preparation:=create_tween();preparation.tween_interval(windup)
-	await preparation.finished
+		var contact:=preload("res://melee_contact.gd").plan(attacker,target,timing.duration,timing.windup)
+		contacts[id]=contact
+		windup=maxf(windup,contact.time);duration=maxf(duration,timing.duration)
+	var ordered:=ids.duplicate()
+	ordered.sort_custom(func(a,b):return contacts[a].time<contacts[b].time)
+	var elapsed:=0.0
 	var hold:=0.0
-	for id in ids:
+	for id in ordered:
+		var preparation:=create_tween();preparation.tween_interval(maxf(.001,contacts[id].time-elapsed))
+		await preparation.finished
+		elapsed=contacts[id].time
+		views[id].clock=contacts[id].time;views[id].sample()
 		var outcome:=controller.resolve_leaving_attack(command.token,index,id)
 		if outcome.is_empty():continue
-		impact_event(str(command.token)+":leave:"+str(index)+":"+id,outcome,false,id)
+		impact_event(str(command.token)+":leave:"+str(index)+":"+id,outcome,false,id,contacts[id].hit,contacts[id].direction)
 		if outcome.get("killed",false):
 			var unit:=controller.unit_by_id(command.actor_id)
 			target.position=grounded_position(Rules.world(Vector2i(unit.x,unit.y)))
@@ -360,15 +371,20 @@ func attack_selected(target_id: String) -> void:
 	actor.set_action(slot)
 	var assignment: Dictionary=actor.definition.assignments[slot]
 	var timing := Timing.attack(assignment,slot)
+	var melee:Dictionary={}
+	if not ranged:
+		melee=preload("res://melee_contact.gd").plan(actor,target,timing.duration,timing.windup)
+		timing.windup=melee.time
 	combat_event.emit("windup",str(command.token),{"actor":weakref(actor),"ranged":ranged,"windup":timing.windup,"draw_delay":maxf(0.0,(float(assignment.get("bowTiming",{}).get("draw",assignment.start))-float(assignment.start))/float(assignment.get("speed",1)))})
 	# Browser Workshop windup/release timing; preserve the continuous actor clock.
 	# Result holds start at impact and overlap animation recovery.
 	var windup := create_tween()
 	windup.tween_interval(timing.windup)
 	await windup.finished
+	if not ranged:actor.clock=timing.windup;actor.sample()
 	var prepared: Dictionary={}
 	var environment_hit: Dictionary={}
-	var body_hit: Dictionary={}
+	var body_hit: Dictionary=melee.get("hit",{})
 	if ranged:
 		# Sample the authored release instant, not a delayed frame past release.
 		actor.clock=timing.windup;actor.sample()
@@ -420,7 +436,7 @@ func attack_selected(target_id: String) -> void:
 				arrow.position.y=preload("res://outdoor_field.gd").elevation(arrow.position.x,arrow.position.z)+0.01
 	var outcome := controller.resolve_attack(command.token)
 	if ranged:combat_camera.impact(target,outcome.get("hit",false))
-	impact_event(str(command.token),outcome,ranged,command.actor_id,body_hit,Projectile.tangent(planned_flight,1.0) if ranged else Vector3.ZERO)
+	impact_event(str(command.token),outcome,ranged,command.actor_id,body_hit,Projectile.tangent(planned_flight,1.0) if ranged else melee.get("direction",Vector3.ZERO))
 	if outcome.get("killed",false): begin_death(target)
 	var hold_started:=Time.get_ticks_msec()
 	var hold_seconds:=Timing.result_hold(outcome,target.definition.assignments.death)

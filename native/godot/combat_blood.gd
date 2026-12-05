@@ -1,6 +1,6 @@
 extends Node2D
 ## Original startArrowBlood/sampleArrowBloodOffset/drawArrowBloodBurst.
-## Fixed trajectories, 16 bursts maximum, no permanent stains or pools.
+## Lit instanced droplets; wound follows the body until each particle is released.
 var view:Node3D
 var bursts:Array=[]
 var rng:=RandomNumberGenerator.new()
@@ -21,7 +21,9 @@ func anchor_position(burst:Dictionary)->Vector3:
 
 func emit_burst(actor:Node3D,death:bool,hit:Dictionary={},direction:Vector3=Vector3.ZERO)->void:
  if not actor.is_visible_in_tree():return
- if bursts.size()>=16:bursts.clear() # Original recycles all expired trajectories at capacity.
+ if death and not actor.has_meta("blood_wound"):return
+ if not death and (hit.is_empty() or direction.length_squared()<.0001):return
+ if bursts.size()>=16:bursts.pop_front() # Evict only the oldest burst.
  if death and actor.has_meta("blood_wound"):
   var wound:Dictionary=actor.get_meta("blood_wound")
   var pose:Transform3D=actor.global_transform
@@ -33,22 +35,22 @@ func emit_burst(actor:Node3D,death:bool,hit:Dictionary={},direction:Vector3=Vect
    if "spine" in actor.skeleton.get_bone_name(index).to_lower():bone=index;break
  var anchor:Transform3D=actor.global_transform
  if bone>=0:anchor=actor.skeleton.global_transform*actor.skeleton.get_bone_global_pose(bone)
- var origin:Vector3=hit.get("point",anchor.origin)
+ var origin:Vector3=anchor*hit.local_point if hit.has("local_point") else hit.get("point",anchor.origin)
  var cone:bool=not hit.is_empty() and direction.length_squared()>0.0001
  var axis:Vector3=direction.normalized() if direction.length_squared()>0.0001 else actor.global_basis.z.normalized()
  var side:Vector3=axis.cross(Vector3.UP).normalized()
  if side.length_squared()<0.001:side=Vector3.RIGHT
  var second:Vector3=axis.cross(side).normalized()
  if not death and not hit.is_empty():actor.set_meta("blood_wound",{"bone":bone,"local_origin":anchor.affine_inverse()*origin,"local_axis":anchor.basis.inverse()*axis})
- var drops:Array=[];var count:=(8+rng.randi_range(0,4))*(4 if death else 1)
+ var drops:Array=[];var count:=16 if death else 32
  for i in count:
   var angle:=rng.randf()*TAU;var radius:=96*(1-pow(1-rng.randf(),1.0/3.0))
   var offset:=preload("res://corpse_placement.gd").to_world(Vector2(cos(angle)*radius,sin(angle)*radius*31.5/64))
   if cone:
-   # Ten degree half-angle around the incoming arrow at the actual surface hit.
-   var cosine:=lerpf(cos(deg_to_rad(10.0)),1.0,rng.randf())
+   # Arrow cone stays narrow; melee follows the sampled weapon tangent.
+   var cosine:=lerpf(cos(deg_to_rad(float(hit.get("cone_degrees",10.0)))),1.0,rng.randf())
    var radial:=sqrt(1.0-cosine*cosine)
-   offset=(axis*cosine+(side*cos(angle)+second*sin(angle))*radial)*rng.randf_range(0.15,0.65)
+   offset=(axis*cosine+(side*cos(angle)+second*sin(angle))*radial)*rng.randf_range(0.45,1.25)
   var end:=origin+offset;var last:=origin
   # Native map-edge/tree exclusion replaces the legacy architectural ray query.
   for step in range(1,33):
@@ -56,7 +58,7 @@ func emit_burst(actor:Node3D,death:bool,hit:Dictionary={},direction:Vector3=Vect
    if not preload("res://movement_rules.gd").inside(view.controller.field,cell) or preload("res://movement_rules.gd").key(cell) in view.controller.field.blocked:end=last;break
    last=p
   var up:=8+rng.randf()*14;var duration:=(up+sqrt(up*up+2*120*12))/120
-  drops.append({"end":end,"up":up,"duration":duration,"delay":3*duration*i/(count-1) if death else 0.0,"size":0.65+rng.randf()*0.8,"cone":cone})
+  drops.append({"end":end,"up":up,"duration":duration,"delay":.55*i/(count-1) if death else .065*i/(count-1),"size":0.65+rng.randf()*0.8,"cone":cone})
  bursts.append({"origin":origin,"age":0.0,"drops":drops,"actor":weakref(actor),"bone":bone,"local_origin":anchor.affine_inverse()*origin,"local_axis":anchor.basis.inverse()*axis,"death":death})
  set_process(true)
 func _process(delta:float)->void:
@@ -94,19 +96,13 @@ func sync_particles()->void:
   var actor=burst.actor.get_ref()
   if not is_instance_valid(actor) or not actor.is_visible_in_tree():continue
   release_drops(burst)
-  var splash_age:float=fmod(burst.age,0.48) if burst.death else burst.age
-  if splash_age<0.36 and burst.age<(1.8 if burst.death else 0.36):
-   var axis:=emitter_axis(burst);var origin:=anchor_position(burst)
-   var length:=0.45*(0.5+0.5*minf(1.,splash_age/.10))
-   particles.multimesh.set_instance_transform(count,Transform3D(Basis.from_scale(Vector3(length,length*.5,1.)),origin+axis*length*.45))
-   particles.multimesh.set_instance_custom_data(count,Color(1.,splash_age/.36,1.,projected_angle(axis)));count+=1
   for drop in burst.drops:
    var age:float=burst.age-drop.delay
    if age<0 or age>=drop.duration:continue
    var p:Vector3=drop_position(burst,drop)
    if view.camera.is_position_behind(p):continue
    var size:float=drop.size*pixel*2.
-   particles.multimesh.set_instance_transform(count,Transform3D(Basis.from_scale(Vector3(size*2.2,size,size)),p))
+   particles.multimesh.set_instance_transform(count,Transform3D(Basis.from_scale(Vector3(size*1.8,size,size)),p))
    particles.multimesh.set_instance_custom_data(count,Color(0.,age/drop.duration,.95,projected_angle((drop.end-burst.origin)/drop.duration+Vector3.DOWN*1.4*age)))
    count+=1
  particles.multimesh.visible_instance_count=count
