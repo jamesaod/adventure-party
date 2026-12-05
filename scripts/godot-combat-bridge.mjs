@@ -1,3 +1,5 @@
+import {characteristicRules} from "./godotjs-battlefield/characteristic_rules.mjs";
+import {strengthMods} from "./godotjs-battlefield/ability_rules.mjs";
 // Explicit native test loadout: gameplay inventory must match imported held meshes.
 // Weighted loadouts are resolved into matching prepared definitions by the build pipeline.
 import vm from 'node:vm';
@@ -20,7 +22,8 @@ for(const name of ['WEAPON_CATALOG','MISSILE_WEAPON_CATALOG','ARMOR_CATALOG','DE
 }
 for(const name of ['clamp','dexterityAdjustments','calculateArmorClass','getArmorCatalogEntry','getWeaponCatalogEntry','getMissileCatalogEntry'])vm.runInContext(extractCombatFunction(source,name),ctx);
 export function nativeCombatDefinition(draft,equipment){
- const copy=structuredClone(draft);
+ const resolved=draft.characteristicRules?characteristicRules(draft):null;
+ const copy=resolved?resolved.draft:structuredClone(draft);
  copy.weaponLoadouts=undefined;
  copy.inventoryItems=(copy.inventoryItems||[]).map(i=>({...i,location:['main-hand','off-hand'].includes(i.location)?'back':i.location}));
  const main=equipment.find(e=>e.slot==='main');
@@ -32,8 +35,9 @@ export function nativeCombatDefinition(draft,equipment){
  if(equipment.some(e=>e.slot==='shield'))autoEquipBestShield(unit,{armorLookup:ctx.getArmorCatalogEntry});
  const held=unit.inventory.find(i=>i.slot==='weapon'&&i.equipped);
  const weapon=ctx.getWeaponCatalogEntry(held.catalogWeaponId);
+ unit.exceptionalStrength=resolved?.exceptional||0;
  const movement=armor.inventoryMovement(unit,i=>ctx.getArmorCatalogEntry(i.catalogArmorId)||ctx.getWeaponCatalogEntry(i.catalogWeaponId)||ctx.getMissileCatalogEntry(i.catalogMissileWeaponId||i.catalogWeaponId));
- const ac=ctx.calculateArmorClass(unit);
+ const ac=resolved?resolved.effectiveAC:ctx.calculateArmorClass(unit);
  const missile=ctx.getMissileCatalogEntry(held.catalogMissileWeaponId);
  const racial=racialWeaponBonuses({...unit,missileCatalogId:held.catalogMissileWeaponId},'missile');
  const meleeRacial=racialWeaponBonuses({...unit,weaponCatalogId:held.catalogWeaponId},'melee');
@@ -41,10 +45,10 @@ export function nativeCombatDefinition(draft,equipment){
  if(ranged&&(!/^bow-/.test(missile.id)||!Number.isInteger(ranged.rate)))throw Error('Native ranged family not yet supported');
  // Production repository mobs inherit zero base hit/damage bonuses; these two
  // imported definitions have STR 10. Fail rather than silently generalizing.
- if(unit.stats.str!==10)throw Error('Native base attack ability derivation needs integration for '+unit.name);
+ const strength=strengthMods(unit.stats.str,resolved?.exceptional||0);
  let profile=main.item==='flail'?'flail':canonicalWeaponProfile(item.rules?.poseProfileId||item.appearance?.poseProfileId||held.weaponPoseProfileId||'one-handed-swing');
  if(profile==='one-handed-swing'&&equipment.some(e=>e.slot==='shield'))profile='one-handed-shield';
  const selector=createWorkshopAnimationSelector(copy,{weaponProfile:profile});
  const actionSlots={idle:selector(unit,'idle',undefined,0).slot,move:selector(unit,'move',0,0).slot,attack:profile};
- return {attackBudget:{kind:'repository',rate:unit.attacksPerRound||1},actionSlots,ranged,behavior:structuredClone(unit.workshopDefinition.behavior||{}),morale:unit.morale,moraleOverride:unit.moraleOverride,intelligence:unit.stats.int,raceId:unit.raceId,name:unit.name,ac,thaco:unit.thaco,move:movement.move,size:unit.sizeCategory,dexDefense:ctx.dexterityAdjustments(unit.stats.dex).defensive,shieldBonus:unit.inventory.filter(i=>i.slot==='shield'&&i.equipped).reduce((n,i)=>n+armor.resolveArmorItem(i,ctx.getArmorCatalogEntry).acBonus,0),attackBonus:(held.magicHitBonus??held.hitBonus??0)+meleeRacial.hit,damageBonus:(held.magicDamageBonus??held.damageBonus??0)+meleeRacial.damage,weapon:{name:held.name,item:item.id,visual:main.item,melee:!!weapon,damageSM:weapon?.damageSM||'',damageL:weapon?.damageL||''},hp:{...unit.workshopDefinition.combat,fixed:copy.stats.hp},inventory:unit.inventory,loadoutPolicy:'fixed-imported-appearance',movement};
+ return {saves:unit.saves,characteristicAdjustments:resolved?{mentalSave:resolved.mentalSave,racialSave:resolved.racialSave}:null,attackBudget:{kind:'repository',rate:unit.attacksPerRound||1},actionSlots,ranged,behavior:structuredClone(unit.workshopDefinition.behavior||{}),morale:unit.morale,moraleOverride:unit.moraleOverride,intelligence:unit.stats.int,raceId:unit.raceId,name:unit.name,ac,thaco:unit.thaco,move:movement.move,size:unit.sizeCategory,dexDefense:ctx.dexterityAdjustments(unit.stats.dex).defensive,shieldBonus:unit.inventory.filter(i=>i.slot==='shield'&&i.equipped).reduce((n,i)=>n+armor.resolveArmorItem(i,ctx.getArmorCatalogEntry).acBonus,0),attackBonus:(held.magicHitBonus??held.hitBonus??0)+meleeRacial.hit+strength.hit,damageBonus:(held.magicDamageBonus??held.damageBonus??0)+meleeRacial.damage+strength.damage,weapon:{name:held.name,item:item.id,visual:main.item,melee:!!weapon,damageSM:weapon?.damageSM||'',damageL:weapon?.damageL||''},hp:{...unit.workshopDefinition.combat,fixed:copy.stats.hp},inventory:unit.inventory,loadoutPolicy:'fixed-imported-appearance',movement};
 }

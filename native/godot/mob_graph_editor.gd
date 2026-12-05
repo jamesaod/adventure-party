@@ -57,6 +57,7 @@ var camera_focus:Variant=null
 var encounter_tools:Node
 var combat_fields:Node
 var body_fields:Node
+var rules_tools:Node
 var behavior_tools:Node
 var live_preview:Node
 var height_ruler:Control
@@ -120,6 +121,7 @@ func _ready():
  encounter_tools=preload("res://mob_graph_behavior.gd").new();encounter_tools.editor=self;encounter_tools.encounter_only=true;add_child(encounter_tools)
  combat_fields=preload("res://mob_graph_behavior.gd").new();combat_fields.editor=self;add_child(combat_fields)
  body_fields=preload("res://mob_graph_behavior.gd").new();body_fields.editor=self;add_child(body_fields)
+ rules_tools=preload("res://mob_graph_rules.gd").new();rules_tools.editor=self;add_child(rules_tools)
  behavior_tools=preload("res://mob_graph_behavior.gd").new();behavior_tools.editor=self;add_child(behavior_tools)
  live_preview=preload("res://mob_graph_live_preview.gd").new();live_preview.editor=self;add_child(live_preview)
  characteristics_tools=preload("res://mob_graph_characteristics.gd").new();characteristics_tools.editor=self;add_child(characteristics_tools)
@@ -206,8 +208,10 @@ func set_fields_editable(enabled:bool):
   if not is_instance_valid(control):continue
   if control is BaseButton:control.disabled=not enabled
   elif control is LineEdit or control is SpinBox or control is TextEdit:control.editable=enabled
+ if enabled and is_instance_valid(rules_tools):rules_tools.refresh()
 func payload(op:String)->Dictionary:
  var draft:Dictionary=document.duplicate(true)
+ if not draft.has("characteristicRules"):draft.characteristicRules={"modifiers":{},"thacoSource":"auto","savesSource":"auto"}
  draft.creature.combat.hpMode="fixed" if draft.get("templateType","mob")=="character" else "roll"
  return {"op":op,"id":mob_id,"revision":revision,"draft":draft,"fits":fits}
 func accept(result:Dictionary):
@@ -312,7 +316,7 @@ func render_graph():
  encounter_tools.populate(graph.get_node("encounter_data"));graph.connect_node("mob",0,"encounter_data",0)
  var extras:Array=[]
  for key in document:
-  if key not in covered and key not in ["moduleOrderVersion","step"]:extras.append([key])
+  if key not in covered and key not in ["moduleOrderVersion","step","characteristicRules"]:extras.append([key])
  if not extras.is_empty():
   add_node("extensions","Other saved properties",str(extras.size())+" sections",{"fields":extras},Vector2(650,540));graph.connect_node("mob",0,"extensions",0)
  for clip_id in visible_clips:

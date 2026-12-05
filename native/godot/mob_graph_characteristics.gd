@@ -1,6 +1,7 @@
 extends Node
 # Inline statistics and authored class rows. Values stay in the original draft paths.
 var editor:Control
+var node_size:=Vector2.ZERO
 var fields:Dictionary={}
 var classes_box:VBoxContainer
 var class_choice:OptionButton
@@ -11,18 +12,24 @@ func populate(card:GraphNode):
  card.custom_minimum_size.x=440
  var panel:=StyleBoxFlat.new();panel.bg_color=Color("10283f");panel.border_color=Color("796e52");panel.set_border_width_all(1);panel.set_corner_radius_all(4);panel.content_margin_left=10;panel.content_margin_right=10;panel.content_margin_top=6;panel.content_margin_bottom=8
  card.add_theme_stylebox_override("panel",panel);card.add_theme_stylebox_override("panel_selected",panel)
- var body:=VBoxContainer.new();body.add_theme_constant_override("separation",4);card.add_child(body)
+ card.resizable=true
+ if not card.resize_request.is_connected(resize_card.bind(card)):card.resize_request.connect(resize_card.bind(card))
+ var scroll:=ScrollContainer.new();scroll.custom_minimum_size=Vector2(420,440);scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;card.add_child(scroll)
+ var body:=VBoxContainer.new();body.size_flags_horizontal=Control.SIZE_EXPAND_FILL;body.add_theme_constant_override("separation",4);scroll.add_child(body)
+ if node_size!=Vector2.ZERO:card.set_deferred("size",node_size)
  var character:bool=editor.document.get("templateType","mob")=="character"
  card.title="Characteristics & classes" if character else "Characteristics"
  editor.combat_fields.fields.clear();editor.combat_fields.content=body
  if not character:
   editor.combat_fields.field(["creature","combat","hitDice"],editor.document.creature.combat.hitDice)
   var summary:=Label.new();body.add_child(summary);fields.hp_summary=summary;update_hp_summary()
- var numbers:=GridContainer.new();numbers.columns=4;numbers.add_theme_constant_override("h_separation",8);numbers.add_theme_constant_override("v_separation",3);body.add_child(numbers)
+ editor.rules_tools.setup(body)
+ var numbers:=GridContainer.new();numbers.columns=3;numbers.add_theme_constant_override("h_separation",8);numbers.add_theme_constant_override("v_separation",3);body.add_child(numbers)
  for item in NUMBERS:
   if item[0] in ["morale"] or (item[0]=="hp" and not character):continue
   var title:String="Maximum HP" if item[0]=="hp" else ("Earned XP" if character else "XP award") if item[0]=="xp" else item[1]
   caption(numbers,title);var spin:=SpinBox.new();spin.min_value=item[2];spin.max_value=item[3];spin.allow_greater=true;spin.allow_lesser=true;spin.step=1;spin.value=float(editor.document.stats.get(item[0],0));spin.size_flags_horizontal=Control.SIZE_EXPAND_FILL;spin.custom_minimum_size.x=85;numbers.add_child(spin);fields[item[0]]=spin
+  editor.rules_tools.attach(numbers,item[0])
   spin.get_line_edit().focus_entered.connect(func():editor.epoch+=1)
   spin.value_changed.connect(func(v):
    if item[0]=="morale":editor.identity_tools.race_edit("morale",clampi(int(v),2,20));sync_identity()
@@ -37,11 +44,12 @@ func populate(card:GraphNode):
  for key in editor.document.creature.combat:
   if key in ["hpMode","hitDice","hpRangeMin","hpRangeMax","hpRangeModifier","lessThanOneHitDie"]:continue
   editor.combat_fields.field(["creature","combat",key],editor.document.creature.combat[key])
- card.set_slot(0,true,0,Color("d7b66b"),true,0,Color("72c9e8"));set_editable(not editor.client.busy)
+ editor.rules_tools.refresh()
+ card.set_slot(0,true,0,Color("d7b66b"),true,0,Color("72c9e8"));set_editable(not editor.client.busy);editor.rules_tools.refresh()
 func caption(parent:Node,title:String):
  var text:=Label.new();text.text=title+":";parent.add_child(text)
 func edit(key:String,value):
- editor.edit_value(["stats",key],value);editor.refresh_timer.stop()
+ editor.edit_value(["stats",key],value);editor.refresh_timer.stop();editor.rules_tools.refresh()
 func sync_identity():
  set_editable(not editor.client.busy)
 func update_hp_summary():
@@ -61,9 +69,9 @@ func render_classes():
   var name:=Label.new();name.text=str(rows[i].id).capitalize();name.size_flags_horizontal=Control.SIZE_EXPAND_FILL;line.add_child(name)
   caption(line,"Level");var spin:=SpinBox.new();spin.min_value=1;spin.max_value=40;spin.step=1;spin.value=rows[i].level;line.add_child(spin);fields["class_level_"+str(i)]=spin
   spin.get_line_edit().focus_entered.connect(func():editor.epoch+=1)
-  spin.value_changed.connect(func(v):editor.edit_value(["classes",i,"level"],int(v));editor.refresh_timer.stop())
+  spin.value_changed.connect(func(v):editor.edit_value(["classes",i,"level"],int(v));editor.refresh_timer.stop();editor.rules_tools.refresh())
   var remove:=Button.new();remove.text="Remove…";line.add_child(remove);fields["class_remove_"+str(i)]=remove;remove.pressed.connect(func():confirm_remove(i))
- set_editable(not editor.client.busy)
+ set_editable(not editor.client.busy);editor.rules_tools.refresh()
 func add_class(id:String):
  if editor.client.busy:return
  var rows:Array=editor.document.get("classes",[]).duplicate(true)
@@ -83,3 +91,6 @@ func set_editable(enabled:bool):
   if c is BaseButton:c.disabled=not enabled
   elif c is LineEdit or c is SpinBox or c is TextEdit:c.editable=enabled
  if fields.has("species") and is_instance_valid(fields.species):fields.species.editable=enabled and editor.document.get("raceId","unspecified")=="unspecified"
+
+func resize_card(requested:Vector2,card:GraphNode):
+ card.size=requested.max(card.get_combined_minimum_size());node_size=card.size

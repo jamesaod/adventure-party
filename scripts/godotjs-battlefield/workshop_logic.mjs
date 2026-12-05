@@ -1,4 +1,5 @@
 import './workshop_plain_data.mjs';
+import {characteristicRules} from "./characteristic_rules.mjs";
 import {ensureRaceIdentity,raceProfile} from '../../js/racial-traits.mjs';
 import {loadoutItems,normalizeWeaponLoadouts,sampleWeaponLoadout} from '../../js/workshop-weapon-loadouts.mjs';
 import {quiverArrowOffset} from '../../js/quiver-arrow-settings.mjs';
@@ -14,6 +15,7 @@ import {filterAnimationClips,animationCategory,animationAttackType,animationSex,
 // The original pure browser functions run inside embedded V8. No UI/DOM recreation.
 export function evaluate(q){
  const model=q.model;
+ if(q.op==='characteristics')return characteristicRules(q.draft);
  if(q.op==='graph-race-edit'){
   const d=q.draft;
   if(q.kind==='race'){d.raceId=q.value;d.moraleOverride=null;if(q.value!=='unspecified')d.stats.species=raceProfile(q.value).label;}

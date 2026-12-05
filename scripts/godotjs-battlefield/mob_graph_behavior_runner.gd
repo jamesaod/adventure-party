@@ -11,6 +11,8 @@ func run():
  e.client.library=ProjectSettings.globalize_path("user://graph-behavior-test-"+str(Time.get_ticks_usec()));e.layout_path=e.client.library+"-layout.json";e.positions={}
  for mob in ["orc-warrior","wood-elf-archer"]:
   await e.open_project(mob)
+  if not e.graph.has_node("group_6"):
+   push_error("GRAPH_OPEN_FAILED "+e.status.text);get_node("/root/EvaluationShutdown").shutdown();return
   var original:Dictionary=e.document.duplicate(true);var fits:Dictionary=e.fits.duplicate(true);var actor_id:int=e.actor.get_instance_id();var b=e.behavior_tools
   e.reveal(["creature"]);await get_tree().process_frame
   check(e.graph.get_node("group_6").title=="AI Behavior","node renamed")
@@ -32,6 +34,12 @@ func run():
   check(c.fields.has("hp") and c.fields.has("class_choice"),"character HP and classes")
   check(not e.combat_fields.fields.has(JSON.stringify(["creature","combat","hitDice"])),"character hides HD")
   c.fields.hp.value=27
+  c.fields.str.value=18
+  e.rules_tools.percentile.value=100
+  e.rules_tools.modifiers.dex.value=2
+  check(e.document.characteristicRules.exceptionalStrength==100,"percentile saved")
+  check(e.document.characteristicRules.modifiers.dex==2,"adjacent modifier saved")
+  check(e.rules_tools.result.text.contains("damage +6"),"exceptional strength live calculation")
   var cp:Dictionary=e.payload("save").draft
   check(cp.creature.combat.hpMode=="fixed" and cp.stats.hp==27,"character fixed HP payload")
   e.identity_tools.set_type("mob");await get_tree().process_frame
@@ -45,6 +53,10 @@ func run():
   check(same(original,e.document),"undo restores original data")
   for mode in ["character","mob"]:
    e.identity_tools.set_type(mode);await get_tree().process_frame
+   await get_tree().process_frame
+   await get_tree().process_frame
+   e.find_node("Characteristics");await RenderingServer.frame_post_draw
+   get_viewport().get_texture().get_image().save_png("user://graph-rules-"+mob+"-"+mode+".png")
    var expected:Dictionary=e.payload("save").draft
    await e.save_project();await e.open_project(mob)
    check(same(expected,e.document) and same(fits,e.fits),"save/reopen "+mode)

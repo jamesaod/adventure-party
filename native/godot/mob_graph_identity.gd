@@ -50,6 +50,7 @@ func keep_canvas():
  # Identity changes no graph structure. Keep input instances, focus and caret intact.
  editor.refresh_timer.stop()
  editor.live_preview.apply()
+ editor.rules_tools.refresh()
  var root=editor.graph.get_node_or_null("mob")
  if root:root.title=str(editor.document.name)
 func race_edit(kind:String,value):

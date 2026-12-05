@@ -75,9 +75,10 @@ func field(path:Array,value):
     if v.is_empty() or v.is_valid_int():edit(path,null if v.is_empty() else int(v))
    else:edit(path,v))
  c.custom_minimum_size.x=185;c.size_flags_horizontal=Control.SIZE_EXPAND_FILL;line.add_child(c);fields[JSON.stringify(path)]=c
+ if path.size()==3 and path[1]=="combat" and (str(path[2]).begins_with("save") or path[2]=="magicResistance"):editor.rules_tools.attach(line,path[2])
  c.focus_entered.connect(func():editor.epoch+=1)
 func edit(path:Array,value):
- editor.edit_value(path,value);editor.refresh_timer.stop()
+ editor.edit_value(path,value);editor.refresh_timer.stop();editor.rules_tools.refresh()
  if path==["creature","combat","hitDice"]:editor.characteristics_tools.update_hp_summary()
 func add_entry(path:Array):
  if editor.client.busy:return

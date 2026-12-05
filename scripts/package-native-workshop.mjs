@@ -10,6 +10,7 @@ export function packageWorkshop(repo,target){
  for(const folder of ['js','assets/vendor/three'])fs.cpSync(path.join(repo,folder),path.join(target,folder),{recursive:true});
  for(const name of fs.readdirSync(path.join(repo,'scripts')))if(name.endsWith('.mjs'))copy('scripts/'+name);
  for(const name of fs.readdirSync(path.join(repo,'data/mobs')))if(name.endsWith('.workshop-unit.json')){const relative='data/mobs/'+name;copy(relative);const p=JSON.parse(fs.readFileSync(path.join(repo,relative),'utf8'));copy(p.model.file);}
+ for(const file of ['ability_rules.mjs','characteristic_rules.mjs'])copy('scripts/godotjs-battlefield/'+file);
  copy('data/studio-models.json');
  copy('data/animation-library-sources.json');
  const animationCatalog=JSON.parse(fs.readFileSync(path.join(repo,'data/animation-library-sources.json'),'utf8'));
