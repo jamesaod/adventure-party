@@ -10,15 +10,16 @@ func run():
  snow.paused=true;outdoor.set_season("Winter")
  var objects=outdoor.object_snow
  assert(objects.records.size()==outdoor.map_data.trees.size())
- assert(outdoor.get_node("Trees").get_child_count()==30)
- for tree in outdoor.get_node("Trees").get_children():assert(not tree.get_meta("evergreen",false))
+ assert(outdoor.get_node("Trees").get_child_count()==outdoor.map_data.trees.size())
+ var snow_count:int=objects.records.values().filter(func(record):return is_instance_valid(record.mesh)).size()
  var selector=app.find_child("ObjectSnowMethod",true,false);assert(selector!=null and selector.item_count==2)
  snow.command("clear");snow.command("depth",.5);await create_timer(.5).timeout
- var dose:float=objects.total_dose();assert(is_equal_approx(dose,objects.records.size()*3.))
+ var dose:float=objects.total_dose();assert(is_equal_approx(dose,snow_count*3.))
  for method in [0,1,0,1]:
   selector.select(method);selector.item_selected.emit(method);await process_frame
   assert(objects.method==method and is_equal_approx(dose,objects.total_dose()))
-  for record in objects.records.values():assert(is_instance_valid(record.mesh) and record.mesh.visible and record.mesh.mesh.get_surface_count()==1)
+  for record in objects.records.values():
+   if is_instance_valid(record.mesh):assert(record.mesh.visible and record.mesh.mesh.get_surface_count()==1)
  print("OBJECT_SNOW_SWITCH_HISTORY_PASS ",dose)
  # Incident snowfall is shared; each method has its own retained-volume curve.
  for seed in [5,12,23,37,51]:
@@ -41,9 +42,10 @@ func run():
  var before:float=objects.total_dose();outdoor.set_season("Summer");await create_timer(.2).timeout;assert(is_equal_approx(before,objects.total_dose()))
  outdoor.set_season("Winter");assert(is_equal_approx(before,objects.total_dose()))
  snow.command("clear");assert(objects.total_dose()==0.)
- for record in objects.records.values():assert(not record.mesh.visible)
+ for record in objects.records.values():
+  if is_instance_valid(record.mesh):assert(not record.mesh.visible)
  snow.intensity=3.;snow.paused=false;var start:=Time.get_ticks_msec();await create_timer(10.).timeout;snow.paused=true
- var elapsed:float=(Time.get_ticks_msec()-start)/1000.;var inches:float=objects.records[0].inches
+ var elapsed:float=(Time.get_ticks_msec()-start)/1000.;var inches:float=objects.records.values().filter(func(record):return is_instance_valid(record.mesh))[0].inches
  assert(absf(inches-elapsed*.03)<.02);print("OBJECT_SNOW_ACTIVE_PASS inches=",inches," seconds=",elapsed)
  for hour in [6.,12.,0.]:
   v.lighting.set_meadow_reference(false);v.lighting.set_conditions(hour,0.,"Winter");await create_timer(.1).timeout

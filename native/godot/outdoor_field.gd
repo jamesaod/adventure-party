@@ -37,19 +37,43 @@ static func elevation(x: float,z: float) -> float:
 	var d:=wear[(clampi(iz+1,0,1023)*1024+clampi(ix+1,0,1023))*4+1]/255.0
 	return (-0.1524*lerpf(lerpf(a,b,u),lerpf(c,d,u),v)*(1-blend)-s.x*blend)*preload("res://render_scale.gd").AUTHORED_TO_WORLD
 
-# Fixed browser-derived comparison forest; battle seed does not reroll the map.
+# Deterministic seven-preset evaluation forest. Two complete hex boundary rings.
+# The original source_trees remain untouched for recovery/comparison.
 static func place_trees(field: Dictionary,_units: Array,_seed_value: int) -> void:
-	field.trees=[]
-	for index in field.source_trees.size():
-		var site:Dictionary=field.source_trees[index]
-		var fir:bool=preload("res://treegen_forest.gd").is_fir(index) if preload("res://treegen_forest.gd").ENABLED else site.species=="fir"
-		if fir:continue # Fir presentation deferred; preserve source sites/assets for later.
-		var retained:Dictionary=site.duplicate(true)
-		retained.treegen_index=index
-		field.trees.append(retained)
-	field.blocked=[]
-	for tree in field.trees:
-		field.blocked.append("%d,%d" % [int(tree.cell[0]),int(tree.cell[1])])
+	var Rules=preload("res://movement_rules.gd")
+	var depths:Dictionary={}
+	var frontier:Array[Vector2i]=[]
+	for cell in field.cells:
+		var p:=Vector2i(int(cell[0]),int(cell[1]))
+		for direction in Rules.DIRS:
+			if not field.domain.has(Rules.key(p+direction)):
+				depths[Rules.key(p)]=0;frontier.append(p);break
+	var cursor:=0
+	while cursor<frontier.size():
+		var p:Vector2i=frontier[cursor];cursor+=1
+		for direction in Rules.DIRS:
+			var n:Vector2i=p+direction;var key:String=Rules.key(n)
+			if field.domain.has(key) and not depths.has(key):
+				depths[key]=int(depths[Rules.key(p)])+1;frontier.append(n)
+	field.trees=[];field.blocked=[]
+	var random:=RandomNumberGenerator.new();random.seed=724205
+	var species_list:Array=preload("res://treegen_forest.gd").PACK_SPECIES
+	for cell in field.cells:
+		var p:=Vector2i(int(cell[0]),int(cell[1]));var key:String=Rules.key(p)
+		var depth:int=depths[key];var world:Vector3=Rules.world(p)
+		var chance:float=1.0 if depth<2 else (0.32 if depth<5 else (0.12 if depth<9 else 0.012))
+		var roll:=random.randf();var variant:=random.randi_range(0,4);var species_index:=random.randi_range(0,6);var yaw:=random.randf()*TAU
+		if depth>=2:
+			if roll>=chance or sample(world.x,world.z).y>0.01:continue
+			var protected:=false
+			# Preserve both deployment areas, independent of encounter seed/roster.
+			for anchor in [Vector2i(-8,0),Vector2i(8,0),Vector2i(2,0)]:
+				if Rules.distance(p,anchor)<5:protected=true;break
+			if protected:continue
+		var species:String=species_list[species_index]
+		field.trees.append({"cell":[p.x,p.y],"x":world.x,"z":world.z,"species":species,"pack_species":species,"pack_variant":variant,"treegen_index":variant,"yaw":yaw,"border_depth":depth})
+		field.blocked.append(key)
+	field.tree_evaluation={"boundary_rows":2,"trees":field.trees.size(),"seed":724205}
 
 static func wear_at(x:float,z:float) -> float:
 	var fx:float=(x+64)*8-0.5;var fz:float=(z+64)*8-0.5

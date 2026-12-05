@@ -19,7 +19,8 @@ func run():
   for i in [0,1,0,1]:
    objects.select(i);await get_tree().create_timer(.1).timeout
    assert(is_equal_approx(dose,objects.total_dose()))
-   for record in objects.records.values():assert(record.mesh.visible and record.mesh.mesh!=null)
+   for record in objects.records.values():
+    if is_instance_valid(record.mesh):assert(record.mesh.visible and record.mesh.mesh!=null)
   app.show_setup();await get_tree().process_frame;await get_tree().process_frame
  print("OBJECT_SNOW_PACKAGED_TRANSITIONS_PASS")
  get_node("/root/EvaluationShutdown").shutdown()

@@ -107,7 +107,7 @@ func set_season(value: String) -> bool:
 		var source_index:int=site.get("treegen_index",site_index)
 		var species:String=site.species
 		var suffix: String="" if value=="Summer" else "/"+value.to_lower()
-		var asset_path: String=TREEGEN_TEST.asset_path(source_index,value) if treegen_test_enabled else "res://generated/outdoor/"+species+suffix+"/tree.gltf"
+		var asset_path: String=TREEGEN_TEST.site_asset(site,value) if treegen_test_enabled else "res://generated/outdoor/"+species+suffix+"/tree.gltf"
 		var scene=load(asset_path)
 		if not scene is PackedScene:
 			trees.free();return false
@@ -115,7 +115,9 @@ func set_season(value: String) -> bool:
 		tree.scale=Vector3.ONE*(TREEGEN_TEST.WORLD_SCALE if treegen_test_enabled else float(map_data.tree_scale_per_hex)*1.5*TREE_PRESENTATION_SCALE)
 		tree.set_meta("tree_asset",asset_path)
 		tree.set_meta("treegen_index",source_index)
-		tree.set_meta("evergreen",TREEGEN_TEST.is_fir(source_index) if treegen_test_enabled else species=="fir")
+		tree.set_meta("snow_id",TREEGEN_TEST.site_snow(site))
+		tree.set_meta("species",species)
+		tree.set_meta("evergreen",(species in ["pine","spruce"] if site.has("pack_species") else TREEGEN_TEST.is_fir(source_index)) if treegen_test_enabled else species=="fir")
 		tree.position=Vector3(site.x,Field.elevation(site.x,site.z),site.z);tree.rotation.y=site.yaw
 		trees.add_child(tree)
 		for child in tree.find_children("*","MeshInstance3D",true,false):next_materials.prepare(child,species,value=="Winter")

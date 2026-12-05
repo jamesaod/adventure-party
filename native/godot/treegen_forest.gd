@@ -13,3 +13,17 @@ static func asset_path(index: int, season: String="Summer") -> String:
  var folder: String="" if season=="Summer" else season.to_lower()+"/"
  return "res://treegen_test/"+folder+"maple-%d.gltf" % SEEDS[index % SEEDS.size()]
 
+
+# Purchased preset evaluation. Legacy index API remains available for old fixtures.
+const PACK_SPECIES=["maple","oak","elm","aspen","birch","pine","spruce"]
+static func site_asset(site:Dictionary,season:String)->String:
+ if not site.has("pack_species"):return asset_path(int(site.get("treegen_index",0)),season)
+ var species:String=site.pack_species
+ if species=="maple":
+  var folder:String="" if season=="Summer" else season.to_lower()+"/"
+  return "res://treegen_test/"+folder+"maple-%d.gltf"%SEEDS[int(site.pack_variant)%5]
+ var folder:String="summer" if species in ["pine","spruce"] else season.to_lower()
+ return "res://treegen_pack/%s/%s/tree.gltf"%[species,folder]
+static func site_snow(site:Dictionary)->String:
+ if not site.has("pack_species"):return snow_key(int(site.get("treegen_index",0)))
+ return "maple-%d"%SEEDS[int(site.pack_variant)%5] if site.pack_species=="maple" else ""

@@ -1,0 +1,68 @@
+{
+  "source": "https://coan.gumroad.com/l/treegen",
+  "source_sha256": "f817165ec9e86c522c31f4405e32e1fa07c85b94a456edbb5bf1826d9dc1bfd0",
+  "scope": "Original purchased presets, native dimensions; existing accepted maples retained separately",
+  "textures": 1024,
+  "presets": [
+    {
+      "species": "oak",
+      "triangles": 20134,
+      "materials": [
+        null,
+        "Oak bark",
+        "Oak leaf"
+      ],
+      "height": 14.374594268389046
+    },
+    {
+      "species": "elm",
+      "triangles": 24326,
+      "materials": [
+        null,
+        "Elm bark",
+        "Elm leaf"
+      ],
+      "height": 18.750083185732365
+    },
+    {
+      "species": "aspen",
+      "triangles": 12922,
+      "materials": [
+        null,
+        "Aspen bark",
+        "Leaf"
+      ],
+      "height": 11.968460113508627
+    },
+    {
+      "species": "birch",
+      "triangles": 13956,
+      "materials": [
+        null,
+        "Birch bark",
+        "Birch leaf"
+      ],
+      "height": 14.464880450628698
+    },
+    {
+      "species": "pine",
+      "triangles": 15097,
+      "materials": [
+        null,
+        "Pine bark",
+        "Pine needles"
+      ],
+      "height": 13.74938222952187
+    },
+    {
+      "species": "spruce",
+      "triangles": 13543,
+      "materials": [
+        null,
+        "Spruce bark",
+        "Pine needles"
+      ],
+      "height": 15.530499699991196
+    }
+  ]
+}
