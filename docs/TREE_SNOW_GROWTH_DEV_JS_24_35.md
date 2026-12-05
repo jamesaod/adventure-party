@@ -40,3 +40,8 @@ The exported 24.35 executable passed ordinary baseline startup, gauge, both sele
 Review executable: C:/Users/james/Tools/GodotJS-development/dist-24.35/AdventureParty.exe. Previous builds preserved; local checkpoint only, no push. Logs and comparison images: .local/tree-growth-*.
 
 Reproduce with scripts/build-object-snow.mjs into a staging folder for OBJECT_SNOW_KIND=maple and fir; run scripts/test-tree-snow-assets.mjs against that folder; bake with object_snow_bake.gd, then copy only validated object-snow resources. Use scripts/run-godot.mjs for native fixtures and scripts/audit-tree-snow-package.mjs for exported-package comparison.
+
+
+## User review — December 4, 2026
+
+James approved the result and chose Fearing for current use. Retain Hinks/Museth as an alternative; Fearing is already the default. Follow-up QA: correct bright nighttime blood splatter and add environmentally lit particles for running through snow. Recorded in USER_FOLLOW_UPS.md; these effects are not implemented in 24.35.
