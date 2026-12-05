@@ -1095,14 +1095,20 @@ export function rogueThaco(level){
 }
 
 export function conHpAdjustment(score){
+  if(score<=1) return -3;
   if(score<=3) return -2;
   if(score<=6) return -1;
   if(score<=14) return 0;
   if(score===15) return 1;
   if(score===16) return 2;
   if(score===17) return 3;
-  return 4;
+  if(score===18) return 4;
+  if(score<=20) return 5;
+  if(score<=23) return 6;
+  return 7;
 }
+
+export function constitutionMinimumHitDie(score){return score>=23?4:score>=21?3:score>=20?2:1;}
 
 export function nonWarriorConHpAdjustment(score){
   return Math.min(2,conHpAdjustment(score));
@@ -1119,7 +1125,13 @@ export function clericWisdomBonusSlots(wisdom){
   if(wis>=16) bonus[1]++;
   if(wis>=17) bonus[2]++;
   if(wis>=18) bonus[3]++;
-  if(wis>=19){bonus[2]++;bonus[3]++;} // future exceptional Wisdom
+  if(wis>=19){bonus[0]++;bonus[2]++;}
+  if(wis>=20){bonus[1]++;bonus[3]++;}
+  if(wis>=21){bonus[2]++;bonus[4]++;}
+  if(wis>=22){bonus[3]++;bonus[4]++;}
+  if(wis>=23){bonus[0]++;bonus[5]++;}
+  if(wis>=24){bonus[4]++;bonus[5]++;}
+  if(wis>=25){bonus[5]++;bonus[6]++;}
   return bonus;
 }
 
@@ -1140,7 +1152,7 @@ export function classProgression(classId,level,abilities={}){
  let slots=classId==='mage'?[...MAGE_SPELL_SLOT_ROWS[level-1]]:classId==='cleric'?[...CLERIC_SPELL_SLOT_ROWS[level-1]]:[];
  if(classId==='mage'){const max=MAGE_INTELLIGENCE_TABLE[abilities.int??10]?.maxSpellLevel||0;slots=slots.map((n,i)=>i<max?n:0);}
  if(classId==='cleric'){const wis=abilities.wis??10,bonus=clericWisdomBonusSlots(wis);slots=slots.map((n,i)=>i===5&&wis<17||i===6&&wis<18?0:n?n+bonus[i]:0);}
- return {classId,level,dice,die:c.hitDie,flat,con,hitDice:`${dice}d${c.hitDie}${flat?'+'+flat:''}`,thaco,saves:savingThrowsFromBands(level,bands),attacksPerRound:warrior?(level>=13?2:level>=7?1.5:1):1,spellSlots:slots};
+ return {classId,level,dice,die:c.hitDie,flat,con,minimumHitDie:constitutionMinimumHitDie(abilities.con??10),hitDice:`${dice}d${c.hitDie}${flat?'+'+flat:''}`,thaco,saves:savingThrowsFromBands(level,bands),attacksPerRound:warrior?(level>=13?2:level>=7?1.5:1):1,spellSlots:slots};
 }
 export const MOB_SPELLS=Object.values(SPELL_CATALOG).filter(s=>s.combatImplemented&&['Wizard','Priest'].includes(s.spellGroup));
 export function spellEligible(spell,classId){return !!spell&&spell.combatImplemented&&(classId==='mage'?spell.spellGroup==='Wizard':classId==='cleric'&&spell.spellGroup==='Priest'&&spell.spheres?.some(s=>CLERIC_CLASS.majorSpheres.includes(s)||spell.level<=3&&CLERIC_CLASS.minorSpheres.includes(s)));}
@@ -1157,9 +1169,9 @@ export function prepareMobSpells(classId,level,abilities,plans={},rng=Math.rando
 export function generateMobRules(definition,sample,rng=Math.random){
  const authored=definition.character.rules,baseline=!sample.classId||sample.classId==='none'?monsterBaseline(authored,definition.mob.species):null;
  const rules=baseline?{...authored,...baseline,hpMode:'rolled'}:authored,abilities=definition.character.abilities,progression=classProgression(sample.classId,sample.level,abilities),derived=rules.classRules==='class'?progression:null;
- const roll=(count,die,bonus=0)=>Array.from({length:count},()=>Math.max(1,1+Math.floor(rng()*die)+bonus)).reduce((a,b)=>a+b,0);
+ const roll=(count,die,bonus=0,minimum=1)=>Array.from({length:count},()=>Math.max(1,Math.max(minimum,1+Math.floor(rng()*die))+bonus)).reduce((a,b)=>a+b,0);
  const match=/^(\d+)d(\d+)([+-]\d+)?$/.exec(rules.hitDice);
- const rolledHp=derived&&!rules.overrideHp?roll(derived.dice,derived.die,derived.con)+derived.flat:rules.hpMode==='fixed'?rules.maxHp:Math.max(1,roll(+match[1],+match[2])+Number(match[3]||0));
+ const rolledHp=derived&&!rules.overrideHp?roll(derived.dice,derived.die,derived.con,derived.minimumHitDie)+derived.flat:rules.hpMode==='fixed'?rules.maxHp:Math.max(1,roll(+match[1],+match[2])+Number(match[3]||0));
  const hp=Math.max(authored.minimumHp??1,rolledHp);
  const spells=prepareMobSpells(sample.classId,sample.level,abilities,definition.mob.spellPreparation,rng);
  return {...(baseline?{ac:baseline.ac,authoredBaseAc:baseline.ac,unarmoredAc:baseline.ac,move:baseline.move,authoredMove:baseline.move,morale:baseline.morale,moraleLabel:String(baseline.morale),xpValue:baseline.xpValue,monsterBaselineId:baseline.id}:{}),hp,maxHp:hp,hitDiceLabel:derived&&!rules.overrideHp?derived.hitDice:rules.hitDice,hitDiceValue:baseline?.hitDiceValue??(derived?derived.dice:+match[1]),thaco:derived&&!rules.overrideThaco?derived.thaco:rules.thaco,attacksPerRound:derived&&!rules.overrideAttacks?derived.attacksPerRound:rules.attacksPerRound,saves:progression?.saves||(baseline?savingThrowsFromBands(Math.max(1,Math.ceil(baseline.hitDiceValue)),WARRIOR_SAVING_THROW_BANDS):{}),stats:{...abilities},...spells};

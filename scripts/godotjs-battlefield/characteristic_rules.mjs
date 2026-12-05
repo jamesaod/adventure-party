@@ -1,5 +1,5 @@
-import {strengthMods,dexterityAdjustments} from './ability_rules.mjs';
-import {savingThrowsFromBands,WARRIOR_SAVING_THROW_BANDS,MAGE_SAVING_THROW_BANDS,PRIEST_SAVING_THROW_BANDS,ROGUE_SAVING_THROW_BANDS} from '../../js/mob-class-rules.mjs';
+import {strengthMods,dexterityAdjustments,constitutionAdjustments,charismaAdjustments,wisdomAdjustments} from './ability_rules.mjs';
+import {MAGE_INTELLIGENCE_TABLE,clericWisdomBonusSlots,savingThrowsFromBands,WARRIOR_SAVING_THROW_BANDS,MAGE_SAVING_THROW_BANDS,PRIEST_SAVING_THROW_BANDS,ROGUE_SAVING_THROW_BANDS} from '../../js/mob-class-rules.mjs';
 import {diceParts} from '../../js/workshop-hit-points.mjs';
 import {equipmentSummary} from '../../js/mob-workshop-creature.mjs';
 const keys={death:'savePoison',wand:'saveWand',poly:'savePetrification',breath:'saveBreath',spell:'saveSpell'};
@@ -38,5 +38,10 @@ export function characteristicRules(input){
  // Conditional bonuses are reported separately, never baked into every base save.
  const wis=draft.stats.wis,mentalSave=wis<=1?-6:wis===2?-4:wis===3?-3:wis===4?-2:wis<=7?-1:wis<=14?0:Math.min(4,wis-14);
  const racialSave=['dwarf','gnome','halfling'].includes(draft.raceId)?Math.min(5,Math.floor(draft.stats.con/3.5)):0;
- return {draft,exceptional,strength,dex,effectiveAC,warnings,mentalSave,racialSave,thacoCalculated:r.thacoSource!=='manual'&&thaco!=null,savesCalculated:r.savesSource!=='manual'&&saves!=null};
+ const constitution=constitutionAdjustments(draft.stats.con);
+ constitution.effectivePoisonSave=['dwarf','halfling'].includes(draft.raceId)?racialSave:constitution.poisonSave;
+ const wisdom={...wisdomAdjustments(draft.stats.wis),bonusPriestSpells:clericWisdomBonusSlots(draft.stats.wis)};
+ const intelligence={...MAGE_INTELLIGENCE_TABLE[Math.max(1,draft.stats.int)],languages:[0,0,1,1,1,1,1,1,1,2,2,2,3,3,4,4,5,6,7,8,9,10,11,12,15,20][draft.stats.int],illusionImmunityThrough:Math.max(0,draft.stats.int-18)};
+ if(intelligence.maxSpellsPerLevel===Infinity)intelligence.maxSpellsPerLevel='all';
+ return {wisdom,intelligence,constitution,charisma:charismaAdjustments(draft.stats.cha),draft,exceptional,strength,dex,effectiveAC,warnings,mentalSave,racialSave,thacoCalculated:r.thacoSource!=='manual'&&thaco!=null,savesCalculated:r.savesSource!=='manual'&&saves!=null};
 }

@@ -1,0 +1,25 @@
+extends SceneTree
+func _initialize():call_deferred("run")
+func run():
+ var recovery=preload("res://ability_recovery.gd")
+ var unit={"hp":5,"max_hp":10,"alive":true,"combat":{"characteristicAdjustments":{"constitution":{"regenerationMinutes":10}}}}
+ assert(recovery.advance(unit,9)==0)
+ assert(recovery.advance(unit,1)==1 and unit.hp==6)
+ assert(recovery.advance(unit,100)==4 and unit.hp==10)
+ recovery.damage(unit,3,"fire")
+ assert(recovery.advance(unit,100)==0 and unit.hp==7)
+ recovery.damage(unit,2)
+ assert(recovery.advance(unit,20)==2 and unit.hp==7)
+ recovery.damage(unit,7)
+ assert(recovery.advance(unit,100)==0 and not unit.alive)
+ assert(recovery.advance({"alive":true},100)==0)
+ var turns=preload("res://turn_order.gd").new()
+ unit={"id":"test","hp":5,"max_hp":10,"alive":true,"combat":{"characteristicAdjustments":{"constitution":{"regenerationMinutes":10}}}}
+ turns.start_round([unit],func():return 1)
+ assert(unit.hp==5 and not unit.has("regeneration_minutes"))
+ for i in 9:turns.start_round([unit],func():return 1)
+ assert(unit.hp==5)
+ turns.start_round([unit],func():return 1)
+ assert(unit.hp==6)
+ print("ABILITY_RECOVERY_PASS: intervals, round timing, HP cap, fire exclusion, death guard")
+ get_root().get_node("EvaluationShutdown").shutdown()

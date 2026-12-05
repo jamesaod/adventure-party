@@ -39,4 +39,11 @@ func refresh():
  percentile.editable=int(r.draft.stats.str)==18
  result.text="Effective STR %s · DEX %s · CON %s · INT %s · WIS %s · CHA %s\nMelee hit %+d · damage %+d · missile hit %+d\nEffective AC %s · THAC0 %s\nMental-save bonus %+d · racial save bonus %+d (conditional)"%[r.draft.stats.str,r.draft.stats.dex,r.draft.stats.con,r.draft.stats.int,r.draft.stats.wis,r.draft.stats.cha,r.strength.hit,r.strength.damage,r.dex.missile,r.effectiveAC,r.draft.stats.thaco,r.mentalSave,r.racialSave]
  result.text+="\nEffective HP %s · Move %s · XP %s · Magic resistance %s%%"%[r.draft.stats.hp,r.draft.stats.move,r.draft.stats.xp,r.draft.creature.combat.magicResistance]
+ result.text+="\nCON HP/die: warrior %+d · other %+d · poison save %+d\nSystem shock %s%% · resurrection %s%%"%[r.constitution.warriorHp,r.constitution.otherHp,r.constitution.effectivePoisonSave,r.constitution.systemShock,r.constitution.resurrection]
+ result.text+="\nRegeneration: "+("1 HP / %s game minutes"%r.constitution.regenerationMinutes if r.constitution.regenerationMinutes>0 else "none")
+ result.text+="\nCHA reaction %+d · loyalty %+d · henchmen %s"%[r.charisma.reaction,r.charisma.loyalty,r.charisma.henchmen]
+ result.text+="\nINT languages %s · learn spell %s%% · maximum spell level %s"%[r.intelligence.languages,r.intelligence.chanceToLearn,r.intelligence.maxSpellLevel]
+ result.text+="\nWIS priest failure %s%% · bonus slots %s"%[r.wisdom.spellFailure,str(r.wisdom.bonusPriestSpells)]
+ if r.intelligence.illusionImmunityThrough>0:result.text+="\nIllusion immunity through spell level %s"%r.intelligence.illusionImmunityThrough
+ if not r.wisdom.immunities.is_empty():result.text+="\nWIS immunity: "+", ".join(r.wisdom.immunities)
  if not r.warnings.is_empty():result.text+="\n"+"\n".join(r.warnings)

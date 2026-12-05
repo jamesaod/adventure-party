@@ -691,3 +691,22 @@ Characteristics now uses a corner-resizable scrolling body to keep the additiona
 Final packaged UI tests passed for orc and elf, including live percentile/modifier writes, exclusive type policies, undo and save/reopen; exit 0, empty stderr. Inspected final Characteristics screenshot after constraining node size. Conditional save metadata is not a claim of spell-consumer coverage.
 
 DEV-JS-24.60: All six authored ability-score inputs now accept 3–25, with upper/lower overflow disabled. Effective calculation preserves 19–25, including exact Strength hit/damage rows and existing Dexterity table through 25. Exceptional Strength remains applied only at effective STR 18. Reduced effective Strength 1/2 penalties corrected for modifier/effect cases; authored scores below 3 are not selectable. This does not claim new consumers for every high-score PHB special ability. Previous packages preserved.
+
+
+## DEV-JS-24.61: ability benefit audit
+
+Authored ability inputs remain 3-25; effective scores can be reduced by modifiers. Original PHB 2e rules are used, not Dark Sun or Player's Option variants.
+
+- Strength: melee hit/damage through 25 and 18 percentile bands are consumed by native combat. Original encumbrance capacities extend through 25; intermediate high-score encumbrance bands remain the existing interpolated policy. Door/bar checks are not native battlefield actions.
+- Dexterity: missile hit and defensive adjustment are consumed. Reaction adjustment is available in the original table; it is not a universal initiative bonus. Thief skills are outside the current native combat test.
+- Constitution: full HP bonuses, minimum raw class Hit Die rolls (20:2, 21-22:3, 23-25:4), system shock, resurrection survival, poison adjustments, and regeneration data. Original class generator now uses the higher HP bonuses/minimum rolls. Authored Character fixed HP is not rerolled or increased again. MOB authored HD remains its own HP policy.
+- Native regeneration: one game minute per completed round; CON 20-25 restores one HP per 60/50/40/30/20/10 game minutes. No healing at initial round setup, no over-heal or revival. Fire/acid damage recorded through ability_recovery.damage is excluded. Existing physical damage uses this entry. Future elemental damage and healing owners must preserve/reduce unregenerable_damage appropriately. No new out-of-combat clock was invented.
+- Intelligence: original wizard learning/level limits retained; language capacity and cumulative illusion-immunity level exposed.
+- Wisdom: original mental-save adjustment retained; cumulative priest bonus slots corrected at 19 and completed through 25. Failure chances and cumulative named immunities exposed.
+- Charisma: full reaction, loyalty and henchman table exposed. No automatic modification of a unit's own morale: loyalty belongs to a follower relationship.
+
+Conditional poison, mental saves, spell immunities, system shock, resurrection and social values are rules metadata/display; the native spell/social action systems do not yet consume them. This is not a claim that those entire systems are implemented. The user deferred the spellcasting pass earlier. Dwarf/halfling poison adjustment uses their racial resistance, not an additional Constitution bonus.
+
+Sources: PHB Tables 1-6, including https://adnd2e.fandom.com/wiki/Constitution_(PHB), https://adnd2e.fandom.com/wiki/Wisdom_(PHB), https://adnd2e.fandom.com/wiki/Intelligence_(PHB), https://adnd2e.fandom.com/wiki/Charisma_(PHB); high-CON footnotes cross-checked against the Revised PHB transcription https://pdfcoffee.com/playerx27s-handbook-revised-2e-unlocked-pdf-free.html.
+
+Validation: test-high-abilities, test-graph-characteristics, test-cleric-phase-one, native ability_recovery_test, and packaged mob-graph-behavior-test. The historical test-mob-class-rules stops at missing data/mobs/orc-male-uniformed.unit-package.json; its preceding table/class assertions completed, but the complete test is not claimed as passing. Saved orc/elf fixtures remain unchanged. User visual acceptance remains pending.

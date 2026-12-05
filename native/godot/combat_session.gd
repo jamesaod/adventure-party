@@ -260,8 +260,7 @@ func roll_physical_attack(actor:Dictionary,target:Dictionary,ranged:bool,origin:
 
 func apply_physical_result(actor:Dictionary,target:Dictionary,outcome:Dictionary) -> Dictionary:
 	if outcome.hit:
-		target.hp=maxi(0,target.hp-outcome.damage)
-		target.alive=target.hp>0
+		preload("res://ability_recovery.gd").damage(target,int(outcome.damage),str(outcome.get("damage_type","physical")))
 	outcome.killed=not target.alive
 	outcome.target_id=target.id
 	outcome.actor_id=actor.id

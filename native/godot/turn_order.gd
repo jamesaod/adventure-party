@@ -17,6 +17,8 @@ static func roll_units(units: Array, die: Callable) -> Array:
 	return result
 
 func start_round(units: Array,die: Callable) -> String:
+	if round_number>0:
+		for unit in units:preload("res://ability_recovery.gd").advance(unit,1.0)
 	round_number+=1
 	for unit in units:
 		unit.spent=0.0

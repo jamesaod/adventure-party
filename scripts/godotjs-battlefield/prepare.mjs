@@ -34,7 +34,7 @@ fs.rmSync(path.join(target,'snow_manual_field.gd'),{force:true}); // Superseded 
 fs.copyFileSync(path.join(source,'snow_kernel.gd'),path.join(target,'snow_kernel_reference.gd'));
 let s=fs.readFileSync(path.join(target,'project.godot'),'utf8');
 s=s.replace(/config\/name="[^"]+"/,'config/name="Elemental Plane Engine - GodotJS Battlefield JS-EVAL-11"').replace('AdventureParty-Godot-Migration','AdventureParty-GodotJS-Battlefield-Test').replace('PackedStringArray("4.7", "Forward Plus")','PackedStringArray("4.6", "Forward Plus")');
-if(development)s=s.replace('JS-EVAL-11','DEV-JS-24.60').replace('GodotJS Battlefield','GodotJS Development').replace('AdventureParty-GodotJS-Battlefield-Test','AdventureParty-GodotJS-Development');
+if(development)s=s.replace('JS-EVAL-11','DEV-JS-24.61').replace('GodotJS Battlefield','GodotJS Development').replace('AdventureParty-GodotJS-Battlefield-Test','AdventureParty-GodotJS-Development');
 s=s.replace('run/main_scene="res://app.tscn"','run/main_scene="res://package_entry.tscn"');
 s+='\n[autoload]\nSnowJS="*res://snow_js_host.js"\nWorkshopLogic="*res://workshop_logic.js"\nEvaluationShutdown="*res://evaluation_shutdown.gd"\nWindowMode="*res://window_mode.gd"\n';fs.writeFileSync(path.join(target,'project.godot'),s);
 for(const n of fs.readdirSync(here))if(n.endsWith('.tscn')||n==='export_presets.cfg'||n.endsWith('.gd')||n.endsWith('.gdshader')||n==='snow_js_host.js')fs.copyFileSync(path.join(here,n),path.join(target,n));
@@ -63,8 +63,8 @@ s=s.replace(' if job.has("config"):configure(job.config)',' if job.has("config")
 s=optimizeColdKernel(s);
 fs.writeFileSync(path.join(target,'snow_kernel.gd'),s);
 s=fs.readFileSync(path.join(target,'snow_track_bank.gd'),'utf8').replace('params.resize(24)','params.resize(32)').replace('set_push_constant(list,params,24)','set_push_constant(list,params,32)');fs.writeFileSync(path.join(target,'snow_track_bank.gd'),s);
-s=fs.readFileSync(path.join(target,'combat_hud.gd'),'utf8').replace('Source snow - G076','Source snow - JS-EVAL-11').replace('(" / V8 TEST" if OS.get_cmdline_user_args().has("--snow-v8") else " / GDScript")','(" / NODE COMPARISON" if OS.get_cmdline_user_args().has("--snow-node-comparison") else " / GODOTJS")');if(development)s=s.replaceAll('JS-EVAL-11','DEV-JS-24.60');fs.writeFileSync(path.join(target,'combat_hud.gd'),s);
-fs.writeFileSync(path.join(target,'snow_v8_build.json'),JSON.stringify({revision:development?'DEV-JS-24.60':'JS-EVAL-11',date:development?'2026-12-05':'2026-12-02',scope:development?'Ability score inputs 3 through 25 with high-score rule coverage':'Separate battlefield embedded-V8 evaluation',productionDefault:false,developmentDefault:development},null,2));
+s=fs.readFileSync(path.join(target,'combat_hud.gd'),'utf8').replace('Source snow - G076','Source snow - JS-EVAL-11').replace('(" / V8 TEST" if OS.get_cmdline_user_args().has("--snow-v8") else " / GDScript")','(" / NODE COMPARISON" if OS.get_cmdline_user_args().has("--snow-node-comparison") else " / GODOTJS")');if(development)s=s.replaceAll('JS-EVAL-11','DEV-JS-24.61');fs.writeFileSync(path.join(target,'combat_hud.gd'),s);
+fs.writeFileSync(path.join(target,'snow_v8_build.json'),JSON.stringify({revision:development?'DEV-JS-24.61':'JS-EVAL-11',date:development?'2026-12-05':'2026-12-02',scope:development?'Ability score inputs 3 through 25 with high-score rule coverage':'Separate battlefield embedded-V8 evaluation',productionDefault:false,developmentDefault:development},null,2));
 // These native fixtures must let the embedded worker drain before exiting.
 for(const name of ['combat_timing_test.gd','projectile_timing_test.gd','quick_timing_test.gd']){
  const file=path.join(target,name);const code=fs.readFileSync(file,'utf8').replaceAll('quit()', 'root.get_node("EvaluationShutdown").shutdown()');fs.writeFileSync(file,code);
