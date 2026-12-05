@@ -1068,3 +1068,8 @@ DEV-JS-24.50 (2026-12-05): Identity-only inline graph editing. Review with
 C:/Users/james/Tools/GodotJS-development/dist-24.50/Launch MOB Graph Editor.cmd.
 Source graph regressions and packaged Identity orc/elf round trips passed.
 Previous builds and paused broader stats work preserved; see NATIVE_MOB_WORKSHOP.md.
+
+DEV-JS-24.51 (2026-12-05): compact Identity and Model & appearance controls
+consolidated in the root; internal step/module-order fields hidden. Root and model
+replacement tests passed in the packaged executable. Review via
+C:/Users/james/Tools/GodotJS-development/dist-24.51/Launch MOB Graph Editor.cmd.

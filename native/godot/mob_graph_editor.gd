@@ -266,24 +266,23 @@ func render_graph():
   if c is GraphNode:graph.remove_child(c);c.queue_free()
  nodes.clear()
  if document.is_empty():rebuilding=false;return
- add_node("mob",str(document.name),str(document.get("raceId","")),{"fields":[["name"],["raceId"],["gender"]]},Vector2(0,400),-1,0)
+ add_node("mob",str(document.name),"",{"identity":true},Vector2(0,100),-1,0)
+ identity_tools.populate(graph.get_node("mob"))
  var covered:Array=[]
  for i in GROUPS.size():
   var fields:Array=[]
   for field in GROUPS[i][1]:
    covered.append(field)
    if document.has(field):fields.append([field])
+  if i<2:continue
   var id:="group_"+str(i);var pos:=Vector2(350+(i%3)*360,(i/3)*240)
-  if i==0:
-   add_node(id,"Identity","",{"identity":true,"fields":fields},pos)
-   identity_tools.populate(graph.get_node(NodePath(id)))
-  else:add_node(id,GROUPS[i][0],str(fields.size())+" sections",{"fields":fields,"expandable":true},pos)
+  add_node(id,GROUPS[i][0],str(fields.size())+" sections",{"fields":fields,"expandable":true},pos)
   graph.connect_node("mob",0,id,0)
-  if i!=0 and expanded.has(id):
+  if expanded.has(id):
    for j in fields.size():branch(fields[j],id,Vector2(700,i*500+j*160),0)
  var extras:Array=[]
  for key in document:
-  if key not in covered:extras.append([key])
+  if key not in covered and key not in ["moduleOrderVersion","step"]:extras.append([key])
  if not extras.is_empty():
   add_node("extensions","Other saved properties",str(extras.size())+" sections",{"fields":extras},Vector2(650,540));graph.connect_node("mob",0,"extensions",0)
  for clip_id in visible_clips:

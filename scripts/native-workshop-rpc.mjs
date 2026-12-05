@@ -197,7 +197,19 @@ export async function request(r){
   const d=newDraft();d.name=path.basename(r.sourceOriginal||r.file,path.extname(r.sourceOriginal||r.file));d.model={id:hash,file:path.basename(r.file),name:path.basename(r.file)};
   d.clips=prepareStudioAnimations(loaded.animations).map(c=>({id:randomUUID(),name:c.name,duration:c.duration,data:THREE.AnimationClip.toJSON(c)}));
   const draft=validateDraft(d),pack={schema:'adventure-party.workshop-unit',version:1,id,name:draft.name,draft,model:{file:'assets/workshop-units/'+id+'/'+hash+'.glb',sha256:hash},mob:{encounterEnabled:true,revision:1}};
-  await saveNativeProject(r.library,id,pack,bytes,{original:r.sourceOriginal?await fs.readFile(r.sourceOriginal):bytes});return lite(await openNativeProject(r.library,r.id));
+  if(r.replaceCurrent){
+   loaded.scene.updateMatrixWorld(true);
+   const height=new THREE.Box3().setFromObject(loaded.scene,true).getSize(new THREE.Vector3()).y;
+   if(!Number.isFinite(height)||height<=0)throw Error('The model has no visible geometry.');
+   const previous=await save(r),replacement=structuredClone(previous.pack),target=replacement.draft;
+   // Original installModel(..., restore=false) reset contract. Authored identity stays.
+   target.model=d.model;target.modelUpAxis='Y';target.clips=d.clips;target.assignments={};
+   target.checks.ground=false;target.checks.equipment=false;target.equipment.grips={};target.equipment.fitsByItem={};target.equipment.fitStoreVersion=1;
+   delete target.equipment.handCalibrations;delete target.equipment.primaryHandPose;
+   replacement.model=pack.model;
+   await saveNativeProject(r.library,id,replacement,bytes,{expectedRevision:previous.revision,original:bytes});
+  }else await saveNativeProject(r.library,id,pack,bytes,{original:r.sourceOriginal?await fs.readFile(r.sourceOriginal):bytes});
+  return lite(await openNativeProject(r.library,r.id));
  }
  if(r.op==='animation'){
   const p=await current(r),pack=structuredClone(p.pack);const bytes=await fs.readFile(r.file);

@@ -542,3 +542,36 @@ Previous dist-24.49 retained. Paused broader stats work was copied and byte-veri
 under .local/paused-graph-stats-before-inline-identity before isolating this change;
 it is not included in this package. No combat, snow, movement or authored assets
 were changed. No remote push/publication.
+
+
+## DEV-JS-24.51 — consolidated MOB root (2026-12-05)
+
+The root contains compact Name, Race, Gender, Type, Morale, Model selector,
+Change / Import GLB, height in feet/inches, up axis, hue, contrast, brightness
+and Update preview controls. Separate Identity and Model & appearance nodes
+are omitted. Root has an outgoing port only; other configuration nodes retain
+their existing IDs and connections. Internal step/moduleOrderVersion remain in
+saved data but are excluded from Other saved properties. Old layout positions
+remain recoverable; the root continues to use its existing position.
+
+Model replacement follows original js/mob-workshop.mjs installModel's non-restore
+contract: retain authored identity/stats/inventory, reset model-bound animations,
+assignments, fits and hand calibration, and clear ground/equipment review flags.
+The modal explains the reset before applying. The RPC preflights a visible GLB,
+checks the current revision, saves the edited old draft, and writes the replacement
+as a subsequent immutable revision. Old bytes and drafts remain recoverable.
+Repository model selection and GLB import share this operation. This is a rig
+reset, not automatic animation retargeting. Appearance uses the existing preview
+path and original ranges; preview application is explicit.
+
+Source root/input/persistence tests and existing graph regression passed for orc
+and elf fixtures. scripts/test-native-graph-model.mjs verifies replacement data,
+immutable old model/draft recovery and invalid-import rejection for both units.
+Logs: .local/graph-root-source.log, .local/root-model-test.log,
+.local/graph-regression-24-51.log. Package: dist-24.51; older builds retained.
+
+Packaged 24.51 root tests PASS, exit 0 and empty stderr: inline typing/caret,
+undo/redo, height/appearance, hidden metadata, drag/position, save/reopen,
+replacement cancellation and actual cross-model preview rebuild for orc and elf.
+Logs: .local/graph-root-package.log/.err. Screenshot inspected. Visual acceptance
+remains with the user; no remote publication.

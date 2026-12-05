@@ -15,7 +15,7 @@ func run():
   var original:Dictionary=editor.document.duplicate(true)
   var actor_id:int=editor.actor.get_instance_id()
   check(editor.find_children("*","TabContainer",true,false).is_empty(),"standalone graph, no Workshop tabs")
-  check(editor.nodes.size()>=10,"configuration root nodes")
+  check(editor.nodes.size()>=8,"configuration root nodes")
   for i in editor.GROUPS.size():editor.toggle_node("group_"+str(i))
   check(editor.document==original,"expansion does not edit authored data")
   editor.reveal(["stats"])
@@ -49,7 +49,7 @@ func run():
   var up:=InputEventMouseButton.new();up.position=move.position;up.global_position=up.position;up.button_index=MOUSE_BUTTON_LEFT;up.pressed=false;get_viewport().push_input(up,true)
   await get_tree().process_frame
   check(dragged.position_offset.distance_to(Vector2(100,100))>40,"pointer drag moves node")
-  check(editor.selected.has("fields"),"pointer selects node inspector")
+  check(editor.selected.get("identity",false),"pointer selects node inspector")
   var pan_start:Vector2=editor.graph.scroll_offset
   var pan_point:Vector2=editor.graph.global_position+Vector2(50,250)
   var middle:=InputEventMouseButton.new();middle.position=pan_point;middle.global_position=pan_point;middle.button_index=MOUSE_BUTTON_MIDDLE;middle.button_mask=MOUSE_BUTTON_MASK_MIDDLE;middle.pressed=true;get_viewport().push_input(middle,true)
