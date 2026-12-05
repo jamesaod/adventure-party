@@ -1,0 +1,72 @@
+{
+  "version": 2,
+  "seed": 2,
+  "scale": 0.4921259842519685,
+  "step": 0.0125,
+  "sites": 20376,
+  "projectedArea": 1.611718750000248,
+  "levels": [
+    {
+      "inches": 1,
+      "inputVolume": 0.020146484374999458,
+      "retainedVolume": 0.000719582564094845,
+      "shedVolume": 0.019426901810905353,
+      "roundedVolume": 0.00014641132539471138,
+      "roundedUnretainedVolume": 0.020000073049604748,
+      "packages": 892,
+      "settledTriangles": 2743,
+      "roundedTriangles": 1301
+    },
+    {
+      "inches": 3,
+      "inputVolume": 0.06043945312498699,
+      "retainedVolume": 0.0010234041947617596,
+      "shedVolume": 0.05941604893023255,
+      "roundedVolume": 0.00020667560029743494,
+      "roundedUnretainedVolume": 0.06023277752468956,
+      "packages": 602,
+      "settledTriangles": 3095,
+      "roundedTriangles": 1708
+    },
+    {
+      "inches": 6,
+      "inputVolume": 0.12087890624998927,
+      "retainedVolume": 0.0012147964357835787,
+      "shedVolume": 0.11966410981421204,
+      "roundedVolume": 0.0002434070862071182,
+      "roundedUnretainedVolume": 0.12063549916378216,
+      "packages": 449,
+      "settledTriangles": 3299,
+      "roundedTriangles": 1980
+    },
+    {
+      "inches": 12,
+      "inputVolume": 0.24175781249999384,
+      "retainedVolume": 0.001451706330089689,
+      "shedVolume": 0.24030610616991135,
+      "roundedVolume": 0.00027187825143451283,
+      "roundedUnretainedVolume": 0.24148593424855933,
+      "packages": 434,
+      "settledTriangles": 3580,
+      "roundedTriangles": 2110
+    },
+    {
+      "inches": 18,
+      "inputVolume": 0.3626367187499984,
+      "retainedVolume": 0.0015148480481405702,
+      "shedVolume": 0.36112187070183915,
+      "roundedVolume": 0.00029833386975010144,
+      "roundedUnretainedVolume": 0.36233838488024833,
+      "packages": 398,
+      "settledTriangles": 3611,
+      "roundedTriangles": 2295
+    }
+  ],
+  "equivalence": "Same incident snowfall depth; retained volumes differ by method",
+  "sourceHashes": {
+    "native/godot/generated/firs/fir-02/tree.gltf": "c1ab005328f3a879fe9a42ac3609473f9c3aae2afd3371ebbb970cd6821c7a6a",
+    "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\native\\godot\\generated\\firs\\fir-02\\fir-02-metres-0.bin": "9e46e69eefb2ef6cfadb16d10e18cc0cf296b8c7973b9edc568ccc2529c2a95a",
+    "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\native\\godot\\generated\\firs\\fir-02\\AdventureParty_Fir_02_Color.png": "165ab8c2610caf408407f8184bcbe33cc689682d963e5353d58df28773caa4c6"
+  },
+  "buildMs": 14759.3973
+}

@@ -1022,3 +1022,8 @@ Final DEV-JS-24.33 validation:
   are the object shader/bake script and build metadata/HUD revision/UID cache.
 - Logs and package audit: .local/tree-snow-refinement. User visual acceptance
   pending. No remote publication or change to accepted dist-24.32.
+
+
+## DEV-JS-24.34 — mixed fir/maple forest
+
+Restores all five authored fir variants at ten existing forest sites, with both selectable alpha-aware snow methods and winter evergreen shelter. Ground snow, tracks, movement and accepted maple snow resources preserved. Separate review package; see [fir integration and checks](FIR_SNOW_DEV_JS_24_34.md).

@@ -113,6 +113,7 @@ func set_season(value: String) -> bool:
 		var tree:Node3D=scene.instantiate()
 		tree.scale=Vector3.ONE*(TREEGEN_TEST.WORLD_SCALE if treegen_test_enabled else float(map_data.tree_scale_per_hex)*1.5*TREE_PRESENTATION_SCALE)
 		tree.set_meta("tree_asset",asset_path)
+		tree.set_meta("evergreen",TREEGEN_TEST.is_fir(site_index) if treegen_test_enabled else species=="fir")
 		tree.position=Vector3(site.x,Field.elevation(site.x,site.z),site.z);tree.rotation.y=site.yaw
 		trees.add_child(tree)
 		for child in tree.find_children("*","MeshInstance3D",true,false):next_materials.prepare(child,species,value=="Winter")

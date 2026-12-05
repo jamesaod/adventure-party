@@ -11,7 +11,7 @@ func run():
  var args=OS.get_cmdline_user_args();var folder=args[0]
  for file in DirAccess.get_files_at(folder):
   if file.ends_with(".res"):o.object_snow.cache[file.get_basename()]=load(folder+"/"+file)
- o.object_snow.calibration[5]=JSON.parse_string(FileAccess.get_file_as_string(folder+"/maple-5.json")).levels
+ o.object_snow.calibration["maple-5"]=JSON.parse_string(FileAccess.get_file_as_string(folder+"/maple-5.json")).levels
  o.snow_system.command("depth",.5)
  v.lighting.set_meadow_reference(false);v.lighting.set_conditions(12.,0.,"Winter")
  v.combat_camera.manual();v.combat_camera.set_process(false);v.camera.near=.05;v.camera.far=150.

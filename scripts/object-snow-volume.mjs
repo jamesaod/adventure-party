@@ -14,8 +14,19 @@ export function volumeSnow({sites,columns,triangles,lo,nx,nz,step,target,scale,s
  let state=states.get(seed);
  let wood=state?.wood??new Float32Array(nx*ny*nz).fill(.3);
  if(!state)
- for(let tri of triangles){let low=[0,1,2].map(k=>Math.max(0,Math.floor((Math.min(...tri.p.map(p=>p[k]))-.09-lo[k])/step))),high=[0,1,2].map(k=>Math.min([nx,ny,nz][k]-1,Math.ceil((Math.max(...tri.p.map(p=>p[k]))+.09-lo[k])/step)));
+ for(let tri of triangles){if(tri.foliage)continue;let low=[0,1,2].map(k=>Math.max(0,Math.floor((Math.min(...tri.p.map(p=>p[k]))-.09-lo[k])/step))),high=[0,1,2].map(k=>Math.min([nx,ny,nz][k]-1,Math.ceil((Math.max(...tri.p.map(p=>p[k]))+.09-lo[k])/step)));
   for(let z=low[2];z<=high[2];z++)for(let y=low[1];y<=high[1];y++)for(let x=low[0];x<=high[0];x++){let p=point(x,y,z),q=closest(p,...tri.p),v=sub(p,q),d=Math.hypot(...v),i=idx(x,y,z);if(d<Math.abs(wood[i]))wood[i]=d*(dot(v,tri.n)>=0?1:-1);}
+ }
+ // Alpha-covered needle samples have finite support thickness. Transparent
+ // card pixels never contribute support; each covered sample represents a cluster.
+ if(!state)for(let z=0;z<nz;z++)for(let x=0;x<nx;x++)for(const hit of columns[z*nx+x]){
+  if(!hit.triangle?.foliage||hit.underside)continue;
+  const cy=hit.y-step*.75;
+  for(let zz=Math.max(0,z-3);zz<=Math.min(nz-1,z+3);zz++)for(let xx=Math.max(0,x-3);xx<=Math.min(nx-1,x+3);xx++)for(let y=Math.max(0,Math.floor((cy-lo[1])/step)-4);y<=Math.min(ny-1,Math.ceil((cy-lo[1])/step)+4);y++){
+   const q=[Math.abs(xx-x)*step-step*.5,Math.abs(lo[1]+y*step-cy)-step*.75,Math.abs(zz-z)*step-step*.5];
+   const d=Math.hypot(...q.map(v=>Math.max(0,v)))+Math.min(0,Math.max(...q)),i=idx(xx,y,zz);
+   if(Math.abs(d)<Math.abs(wood[i]))wood[i]=d;
+  }
  }
  // Determine inside/outside from complete vertical intersection intervals.
  // A nearest triangle normal gives the wrong sign beside sharp edges and forks.

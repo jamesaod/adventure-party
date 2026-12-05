@@ -203,12 +203,12 @@ func tree_shelters()->Array:
  shelter_cache=[]
  var entries:Array=shelter_cache
  if forest==null or not forest.is_visible_in_tree():return entries
- if get_parent().season=="Winter":return entries
  for tree in forest.get_children():
   if not tree.is_visible_in_tree():continue
+  if get_parent().season=="Winter" and not tree.get_meta("evergreen",false):continue
   var box:=AABB();var found:=false
   for mesh in tree.find_children("*","MeshInstance3D",true,false):
-   if mesh.name.begins_with("Outline") or not mesh.is_visible_in_tree():continue
+   if mesh.name.begins_with("Outline") or mesh.name=="ObjectSnow" or not mesh.is_visible_in_tree():continue
    var b:AABB=mesh.global_transform*mesh.get_aabb()
    box=b if not found else box.merge(b);found=true
   if found:entries.append({"x":tree.position.x,"y":tree.position.z,"radius":maxf(box.size.x,box.size.z)*0.5*1.15,"core":0.26,"irregular":true})
