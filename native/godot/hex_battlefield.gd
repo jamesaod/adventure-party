@@ -502,11 +502,11 @@ func on_foot_plant(id:String,point:Vector3) -> void:
 	if is_instance_valid(snow_kickup) and outdoor_view.snow_system.ready_field:
 		var previous:Vector3=foot_state.get(id,{}).get("position",views[id].position)
 		var direction:Vector3=views[id].position-previous
-		if direction.length_squared()<.0001:direction=-views[id].global_basis.z
+		if direction.length_squared()<.0001:direction=views[id].global_basis.z
 		snow_kickup.emit_step(point,direction)
 	foot_sequence+=1
 	combat_event.emit("footstep",id+":"+str(foot_sequence),{"surface":surface,"position":point})
-	foot_state[id]={"last":Time.get_ticks_msec()/1000.0,"position":views[id].position,"distance":0.0}
+	foot_state[id]={"last":Time.get_ticks_msec()/1000.0,"position":views[id].position,"distance":0.0,"snow_distance":0.0,"snow_last":Time.get_ticks_msec()/1000.0}
 
 func _process(_delta:float) -> void:
 	if not ready_for_test or not is_instance_valid(outdoor_view):return
@@ -517,6 +517,18 @@ func _process(_delta:float) -> void:
 		var record:Dictionary=foot_state.get(id,{"last":-INF,"position":actor.position,"distance":0.0})
 		var moved:float=Vector2(actor.position.x-record.position.x,actor.position.z-record.position.z).length()/preload("res://render_scale.gd").AUTHORED_TO_WORLD
 		record.position=actor.position;foot_state[id]=record
+		# Some authored gaits never cross the foot-plant threshold. Emit from the
+		# lowest current foot brush after real travel, including dragging in snow.
+		if moved<2.0 and actor.is_visible_in_tree() and is_instance_valid(snow_kickup) and outdoor_view.snow_system.ready_field:
+			record.snow_distance=float(record.get("snow_distance",0.0))+moved
+			if record.snow_distance>=0.35 and Time.get_ticks_msec()/1000.0-float(record.get("snow_last",-INF))>=0.18:
+				var contacts:Array=actor.snow_contacts()
+				var foot:Dictionary={}
+				for contact in contacts:
+					if foot.is_empty() or contact.clearance<foot.clearance:foot=contact
+				if not foot.is_empty() and foot.clearance<0.12:
+					snow_kickup.emit_step(Vector3(foot.x,actor.position.y,foot.z),actor.global_basis.z)
+				record.snow_distance=0.0;record.snow_last=Time.get_ticks_msec()/1000.0
 		if moved>2:record.distance=0.0;continue
 		if Time.get_ticks_msec()/1000.0-record.last<0.25:record.distance=0.0;continue
 		if preload("res://outdoor_field.gd").sample(actor.position.x,actor.position.z).y<=0.002:continue

@@ -15,8 +15,8 @@ func emit_step(point:Vector3,direction:Vector3)->void:
  var origin:=Vector3(point.x,preload("res://outdoor_field.gd").elevation(point.x,point.z),point.z)
  for i in 12:
   if drops.size()>=LIMIT:drops.pop_front()
-  var side:=Vector3(rng.randf_range(-.22,.22),0.,rng.randf_range(-.22,.22))
-  drops.append({"origin":origin,"velocity":direction*rng.randf_range(.08,.28)+side+Vector3.UP*rng.randf_range(.35,.7),"age":0.,"life":rng.randf_range(.3,.55),"size":rng.randf_range(.009,.022)})
+  var side:=Vector3(rng.randf_range(-.55,.55),0.,rng.randf_range(-.55,.55))
+  drops.append({"origin":origin,"velocity":direction*rng.randf_range(.45,.85)+side+Vector3.UP*rng.randf_range(.5,.9),"age":0.,"life":rng.randf_range(.5,.8),"size":rng.randf_range(.025,.055)})
  set_process(true)
 func _process(delta:float)->void:
  for drop in drops:drop.age+=delta
