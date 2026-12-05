@@ -20,10 +20,11 @@ func rebind()->void:
  if not is_instance_valid(outdoor) or not outdoor.has_node("Trees"):return
  var index:=0
  for tree in outdoor.get_node("Trees").get_children():
-  if not records.has(index):records[index]={"inches":0.,"mesh":null,"seed":preload("res://treegen_forest.gd").SEEDS[index%5],"key":""}
+  var source_index:int=tree.get_meta("treegen_index",index)
+  if not records.has(index):records[index]={"inches":0.,"mesh":null,"seed":preload("res://treegen_forest.gd").SEEDS[source_index%5],"key":""}
   var record:Dictionary=records[index]
   record.mesh=null;record.key=""
-  record.snow_id=preload("res://treegen_forest.gd").snow_key(index)
+  record.snow_id=preload("res://treegen_forest.gd").snow_key(source_index)
   if (outdoor.season=="Winter" or tree.get_meta("evergreen",false)) and outdoor.treegen_test_enabled:
    var instance:=MeshInstance3D.new();instance.name="ObjectSnow";tree.add_child(instance);instance.material_override=materials[index%5];instance.extra_cull_margin=1.
    instance.set_instance_shader_parameter("wind_origin",tree.position)

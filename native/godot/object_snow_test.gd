@@ -10,6 +10,8 @@ func run():
  snow.paused=true;outdoor.set_season("Winter")
  var objects=outdoor.object_snow
  assert(objects.records.size()==outdoor.map_data.trees.size())
+ assert(outdoor.get_node("Trees").get_child_count()==30)
+ for tree in outdoor.get_node("Trees").get_children():assert(not tree.get_meta("evergreen",false))
  var selector=app.find_child("ObjectSnowMethod",true,false);assert(selector!=null and selector.item_count==2)
  snow.command("clear");snow.command("depth",.5);await create_timer(.5).timeout
  var dose:float=objects.total_dose();assert(is_equal_approx(dose,objects.records.size()*3.))

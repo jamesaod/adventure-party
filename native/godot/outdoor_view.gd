@@ -104,16 +104,18 @@ func set_season(value: String) -> bool:
 	if tree_materials!=null:next_materials.cover_materials=tree_materials.cover_materials
 	for site_index in map_data.trees.size():
 		var site: Dictionary=map_data.trees[site_index]
+		var source_index:int=site.get("treegen_index",site_index)
 		var species:String=site.species
 		var suffix: String="" if value=="Summer" else "/"+value.to_lower()
-		var asset_path: String=TREEGEN_TEST.asset_path(site_index,value) if treegen_test_enabled else "res://generated/outdoor/"+species+suffix+"/tree.gltf"
+		var asset_path: String=TREEGEN_TEST.asset_path(source_index,value) if treegen_test_enabled else "res://generated/outdoor/"+species+suffix+"/tree.gltf"
 		var scene=load(asset_path)
 		if not scene is PackedScene:
 			trees.free();return false
 		var tree:Node3D=scene.instantiate()
 		tree.scale=Vector3.ONE*(TREEGEN_TEST.WORLD_SCALE if treegen_test_enabled else float(map_data.tree_scale_per_hex)*1.5*TREE_PRESENTATION_SCALE)
 		tree.set_meta("tree_asset",asset_path)
-		tree.set_meta("evergreen",TREEGEN_TEST.is_fir(site_index) if treegen_test_enabled else species=="fir")
+		tree.set_meta("treegen_index",source_index)
+		tree.set_meta("evergreen",TREEGEN_TEST.is_fir(source_index) if treegen_test_enabled else species=="fir")
 		tree.position=Vector3(site.x,Field.elevation(site.x,site.z),site.z);tree.rotation.y=site.yaw
 		trees.add_child(tree)
 		for child in tree.find_children("*","MeshInstance3D",true,false):next_materials.prepare(child,species,value=="Winter")

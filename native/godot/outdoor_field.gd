@@ -39,7 +39,14 @@ static func elevation(x: float,z: float) -> float:
 
 # Fixed browser-derived comparison forest; battle seed does not reroll the map.
 static func place_trees(field: Dictionary,_units: Array,_seed_value: int) -> void:
-	field.trees=field.source_trees.duplicate(true)
+	field.trees=[]
+	for index in field.source_trees.size():
+		var site:Dictionary=field.source_trees[index]
+		var fir:bool=preload("res://treegen_forest.gd").is_fir(index) if preload("res://treegen_forest.gd").ENABLED else site.species=="fir"
+		if fir:continue # Fir presentation deferred; preserve source sites/assets for later.
+		var retained:Dictionary=site.duplicate(true)
+		retained.treegen_index=index
+		field.trees.append(retained)
 	field.blocked=[]
 	for tree in field.trees:
 		field.blocked.append("%d,%d" % [int(tree.cell[0]),int(tree.cell[1])])

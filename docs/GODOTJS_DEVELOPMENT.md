@@ -1032,3 +1032,7 @@ Restores all five authored fir variants at ten existing forest sites, with both 
 ## DEV-JS-24.35 — tree snow growth and hover help
 
 Corrects restricted snow support/reconstruction and continued accumulation for both selectable methods on firs and bare maples. Removes native hover helper text while preserving control labels and Workshop workflow. Separate review build; ground/movement/shelter code preserved. See [implementation adaptations and validation](TREE_SNOW_GROWTH_DEV_JS_24_35.md).
+
+## DEV-JS-24.41 — fir placement deferred
+
+Removed the ten fir sites from the active battlefield, leaving 30 existing maples in their original positions and variants. Placement data is filtered before collision and canopy consumers; original source sites and all fir assets remain intact. Retained trees carry their original source indices so seasonal models and object-snow shapes stay matched. The object snow regression passed with 30 non-evergreen trees, method switching, accumulation history and active snowfall. Separate test package: dist-24.41.
