@@ -84,6 +84,7 @@ func show_title() -> void:
 	box.add_child(spacer)
 	play_button = button(box, "Combat Test — Set Up Encounter", show_setup)
 	button(box, "MOB Workshop", show_workshop)
+	button(box, "MOB Graph Editor", show_mob_graph)
 	if has_node("/root/WindowMode"):
 		button(box, "Toggle Fullscreen (F11)", func():get_node("/root/WindowMode").toggle_fullscreen())
 	button(box, "Quit", func(): get_tree().quit())
@@ -404,6 +405,14 @@ func show_workshop()	-> void:
 	screen.add_child(editor)
 	editor.closed.connect(show_title)
 	editor.activated.connect(func(definition:Dictionary):catalog[definition.id]=definition)
+func show_mob_graph() -> void:
+	new_screen("mob_graph", "")
+	for child in screen.get_children():child.free()
+	var editor=load("res://mob_graph_editor.gd").new()
+	screen.add_child(editor)
+	editor.closed.connect(show_title)
+	editor.activated.connect(func(definition:Dictionary):catalog[definition.id]=definition)
+
 func load_workshop_overrides() -> void:
 	var library:=ProjectSettings.globalize_path("user://workshop-library")
 	if not DirAccess.dir_exists_absolute(library):return

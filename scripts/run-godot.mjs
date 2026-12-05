@@ -8,8 +8,8 @@ if(mode==='legacy'){run(process.execPath,['scripts/run-godot-legacy.mjs',...proc
 const lock=verifyToolchain();
 if(config.backend!=='godotjs'||path.resolve(config.project)!==path.resolve(developmentProject))throw Error('Development configuration mismatch');
 if(path.resolve(config.executable)!==path.resolve(toolsRoot+'/build/godot/bin/godot.windows.editor.x86_64.console.exe'))throw Error('Use the pinned engine executable');
-if(!['play','baseline-trial','gpu-trial','editor','fallback','prepare','verify','package','test','test-gpu','script','assets'].includes(mode))throw Error('Use play, editor, fallback, prepare, verify, package, test, test-gpu, script <resource>, assets, or legacy <mode>');
-console.log('DEV-JS-24.45 | Godot '+lock.godot+' / GodotJS '+lock.godotJS+' | '+config.project);
+if(!['play','graph','baseline-trial','gpu-trial','editor','fallback','prepare','verify','package','test','test-gpu','script','assets'].includes(mode))throw Error('Use play, editor, fallback, prepare, verify, package, test, test-gpu, script <resource>, assets, or legacy <mode>');
+console.log('DEV-JS-24.47 | Godot '+lock.godot+' / GodotJS '+lock.godotJS+' | '+config.project);
 if(mode==='verify')process.exit(0);
 if(mode==='assets'){run(process.execPath,['scripts/build-godot-assets.mjs']);run(process.execPath,['scripts/godotjs-battlefield/prepare.mjs','--development']);process.exit(0);}
 if(mode==='package'){run(process.execPath,['scripts/godotjs-battlefield/package.mjs','--development']);process.exit(0);}
@@ -24,6 +24,7 @@ if(mode==='test'||mode==='test-gpu'){
 }else{
  const args=['--path',config.project];if(mode==='editor')args.push('--editor');
  if(mode==='script'){if(!process.argv[3])throw Error('Missing script resource');args.push('--script',process.argv[3]);if(process.argv.length>4)args.push('--',...process.argv.slice(4));}
+ if(mode==='graph')args.push('--','--mob-graph');
  if(mode==='baseline-trial')args.push('--','--snow-baseline-trial');
  if(mode==='gpu-trial')args.push('--','--snow-gpu-authority-trial');
  if(mode==='fallback')args.push('--','--snow-node-comparison');

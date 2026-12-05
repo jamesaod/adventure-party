@@ -1036,3 +1036,11 @@ Corrects restricted snow support/reconstruction and continued accumulation for b
 ## DEV-JS-24.41 — fir placement deferred
 
 Removed the ten fir sites from the active battlefield, leaving 30 existing maples in their original positions and variants. Placement data is filtered before collision and canopy consumers; original source sites and all fir assets remain intact. Retained trees carry their original source indices so seasonal models and object-snow shapes stay matched. The object snow regression passed with 30 non-evergreen trees, method switching, accumulation history and active snowfall. Separate test package: dist-24.41.
+
+## DEV-JS-24.47 — standalone MOB Graph Editor
+
+Separate title-screen link and Launch MOB Graph Editor.cmd, with its own graph
+canvas, node inspector and preview dock. The rejected integrated graph has been
+removed; the original Workshop remains unchanged. See docs/NATIVE_MOB_WORKSHOP.md.
+Local package: C:/Users/james/Tools/GodotJS-development/dist-24.47/AdventureParty.exe.
+Accepted combat, snow and movement code is unchanged; this is not publication.

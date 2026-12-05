@@ -351,3 +351,54 @@ Open decisions for the mockup: preview dock placement/size; overview grouping an
 how deeply to expand; shared-template ownership; desired future executable behavior
 scope. Spells and traits are in the graph design now even where combat execution
 remains deferred. No new executable is required for this planning checkpoint.
+
+## DEV-JS-24.47 — standalone MOB Graph Editor
+
+The user rejected the integrated graph/navigation layer. It has been removed
+from the current Workshop; workshop_layout.gd is unchanged from the accepted
+pre-graph version. The rejected experiment is archived locally under
+.local/rejected-hybrid-graph, not used by this build.
+
+Open **MOB Graph Editor** from the title screen, or use **Launch MOB Graph
+Editor.cmd**. This is an independent full-screen Control with its own canvas,
+node inspector and preview dock; it does not instantiate or inherit the
+Workshop layout/controller. The file service, validators, original animation
+conversion and asset loader remain shared.
+
+The canvas supports draggable nodes, pan, zoom, minimap, find/focus, expand and
+collapse, and fit-to-canvas. Inspector toggles the right dock for more canvas
+space. Node positions persist separately in user://mob-graph-layout-v1.json.
+Expanding keeps related nodes on the same canvas rather than swapping forms or
+pages. Typed animation wires reference actual source clips and assignment
+variants. Other wires represent configuration membership.
+
+A dedicated inspector edits scalar properties and navigates structured records.
+The node palette adds inventory items, loadouts, classes, spells, natural attacks,
+traits and action slots. Saved identity, model appearance, statistics, behavior,
+encounter, equipment, animation and unknown extension fields are retained.
+Source animation samples, model payloads and generated physics frames are treated
+as resources, not editable text fields. Equipment changes and library imports
+use existing revisioned service transactions. Numeric fitting uses the active
+fit data and Update preview; advanced fitting gizmos and bow-sequence authoring
+are not yet a replacement for all specialist tools in the original Workshop.
+
+Property and connection edits support undo/redo; service transactions such as
+imports reset that local edit history. Save/reload, validation, preview, activation
+and ZIP import/export have independent controls. Unsaved edits block opening
+another project; reload/close and replacement import require explicit confirmation.
+No new spell combat execution or programmable behavior graph is claimed.
+
+Tests: native/godot/mob_graph_test.gd; packaged --mob-graph-test. Isolated elf/orc
+fixtures cover real pointer dragging/selection, property edits/undo/redo, added
+spell nodes, typed animation connections, exact data roundtrips, saved layout,
+preview actor reuse/playback, save/reopen, and ZIP/model hash preservation.
+Visual acceptance remains with the user; automated test results are not approval
+to replace the original Workshop.
+
+Validation: DEV-JS-24.47 standalone executable passed both saved MOB fixtures,
+viewport-local pointer drag/selection, middle-drag pan, wheel zoom, property
+undo/redo, animation wiring, save/reopen, ZIP/model-hash roundtrips and repeated
+title/editor transitions. Fullscreen input transform was 2x; the test explicitly
+uses local viewport coordinates. Kevin import took 990 ms in the final package
+and retained the preview actor. No errors were emitted by the final package test.
+Logs: .local/standalone-graph-package2.log and .err; export .local/package-24-47.log.

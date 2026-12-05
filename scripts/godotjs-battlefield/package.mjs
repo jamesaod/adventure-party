@@ -45,3 +45,5 @@ if(development)fs.writeFileSync(dist+'/Launch Bare Tree Snow Trial.cmd','@echo o
 if(development)fs.writeFileSync(dist+'/Launch Branch Fork Snow Test.cmd','@echo off\r\nstart "" "%~dp0AdventureParty.exe" -- --snow-baseline-trial --branch-fork-prototype\r\n');
 
 if(development)fs.writeFileSync(dist+'/Launch Four Snow Methods.cmd','@echo off\r\nstart "" "%~dp0AdventureParty.exe" -- --snow-baseline-trial --snow-methods\r\n');
+
+if(development)fs.writeFileSync(dist+'/Launch MOB Graph Editor.cmd','@echo off\r\nstart "" "%~dp0AdventureParty.exe" -- --mob-graph\r\n');
