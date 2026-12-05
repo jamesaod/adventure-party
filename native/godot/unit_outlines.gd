@@ -55,12 +55,13 @@ func prepare(owner:Node3D)->void:
     if original is StandardMaterial3D and original.albedo_texture!=null:
      mask.set_shader_parameter("artwork",original.albedo_texture);mask.set_shader_parameter("cutout",original.transparency!=BaseMaterial3D.TRANSPARENCY_DISABLED);mask.set_shader_parameter("threshold",original.alpha_scissor_threshold)
     proxy.set_surface_override_material(surface,mask)
-   proxies.append({"source":weakref(source),"proxy":proxy})
+   proxies.append({"source":weakref(source),"actor":weakref(actor),"proxy":proxy})
  sync()
 func sync()->void:
  for record in proxies:
   var source=record.source.get_ref()
-  record.proxy.visible=is_instance_valid(source) and source.is_visible_in_tree()
+  var actor=record.actor.get_ref()
+  record.proxy.visible=is_instance_valid(source) and is_instance_valid(actor) and actor.action!="death" and source.is_visible_in_tree()
   if record.proxy.visible:record.proxy.global_transform=source.global_transform
  var size:=Vector2i(view.get_viewport().get_visible_rect().size)
  if viewport.size!=size:viewport.size=size

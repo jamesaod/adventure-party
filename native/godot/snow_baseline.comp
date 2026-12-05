@@ -1,0 +1,27 @@
+#version 450
+layout(local_size_x=16,local_size_y=16) in;
+layout(set=0,binding=0,rgba32f) uniform image2D history;
+layout(set=0,binding=1,std430) readonly buffer Masks {uvec2 v[];} masks;
+layout(set=0,binding=2,rgba8) uniform image2D coats;
+layout(set=0,binding=3,rgba8) uniform image2D banks;
+layout(set=0,binding=4,std430) buffer Tiles {uint v[];} tiles;
+layout(push_constant,std430) uniform P {uvec4 task;vec4 edit;vec4 shape;vec4 bounds;} p;
+uint n(){return p.task.y;}
+float exposure(uint i){return float(masks.v[i].y&255u)/255.;}
+bool allowed(uint i){return (masks.v[i].y&256u)!=0u;}
+float limit(uint i){uvec3 c=uvec3(masks.v[i].x,masks.v[i].x>>8,masks.v[i].x>>16)&255u;return .1524*(smoothstep(.015,.34,float(c.r)/255.)+smoothstep(.015,.34,float(c.g)/255.)+float(c.b)/255.);}
+vec4 resolved(ivec2 q){q=clamp(q,ivec2(0),ivec2(n()-1));uint i=uint(q.y)*n()+uint(q.x);vec4 s=imageLoad(history,q);float d=p.edit.x-s.b;if(s.a<0.)return vec4(clamp(p.edit.x,0.,limit(i)),0.,p.edit.x,1.);return vec4(clamp(s.r+d*s.a,0.,limit(i)),max(0.,s.g-max(0.,d)*s.a),p.edit.x,s.a);}
+float cutAt(vec2 q){ivec2 lo=ivec2(floor(q));vec2 f=fract(q);return mix(mix(resolved(lo).g,resolved(lo+ivec2(1,0)).g,f.x),mix(resolved(lo+ivec2(0,1)).g,resolved(lo+ivec2(1,1)).g,f.x),f.y)/.4572;}
+void activate(ivec2 q){uint across=(n()+63u)/64u;atomicOr(tiles.v[uint(q.y/64)*across+uint(q.x/64)],1u);}
+void main(){uint mode=p.task.x;ivec2 q=ivec2(gl_GlobalInvocationID.xy);
+ if(mode==3||mode==4){uint across=(n()+63u)/64u;uint tile=gl_WorkGroupID.z;if(tiles.v[tile]==0u||(mode==4&&(tiles.v[tile]&2u)==0u))return;q=ivec2(int(tile%across)*64,int(tile/across)*64)+ivec2(gl_GlobalInvocationID.xy);}
+ if(mode==1||mode==5)q+=ivec2(p.edit.zw);
+ if(any(greaterThanEqual(q,ivec2(n()))))return;uint i=uint(q.y)*n()+uint(q.x);
+ if(mode==2){imageStore(history,q,vec4(0.,0.,0.,-1.));return;}
+ if(mode==7){vec4 old=imageLoad(history,q);if(old.a<0.)return;vec4 s=resolved(q);s.b=p.shape.x;imageStore(history,q,s);return;}
+ if(mode==0){vec4 old=imageLoad(history,q);bool exception=!allowed(i)||exposure(i)<1.||limit(i)<.45719;if(old.a<0.&&!exception)return;vec4 s=resolved(q);if(!allowed(i)){s.r=0.;s.g=0.;}s.a=allowed(i)?exposure(i):0.;imageStore(history,q,s);activate(q);return;}
+ if(mode==1){vec2 pos=p.bounds.xy+(vec2(q)+.5)*p.bounds.zw/float(n())-p.shape.xy;float c=cos(p.shape.z),sn=sin(p.shape.z),width=p.shape.w;float u=dot(pos,vec2(c,sn))/width,v=dot(pos,vec2(-sn,c))/width;float d=length(vec2(max(abs(u)-(p.edit.y/width-1.),0.),v));if(d>=1.||!allowed(i))return;vec4 s=resolved(q);ivec2 center=ivec2((p.shape.xy-p.bounds.xy)/p.bounds.zw*float(n()));float depth=resolved(center).r;uint ci=uint(clamp(center.y,0,int(n())-1))*n()+uint(clamp(center.x,0,int(n())-1));depth*=float((masks.v[ci].y>>16)&255u)/255.;float clearance=uintBitsToFloat(p.task.z);s.g=max(s.g,max(0.,depth-clearance)*(1.-smoothstep(.65,1.,d)));imageStore(history,q,s);activate(q);uint across=(n()+63u)/64u;atomicOr(tiles.v[uint(q.y/64)*across+uint(q.x/64)],2u);return;}
+ if(mode==5){vec2 pos=p.bounds.xy+(vec2(q)+.5)*p.bounds.zw/float(n())-p.shape.xy;float d=length(pos)/p.shape.z;if(d>=1.)return;vec4 s=resolved(q);float f=1.-p.shape.w*(1.-smoothstep(0.,1.,d));s.r*=f;s.g*=f;imageStore(history,q,s);activate(q);return;}
+ if(mode==3){vec4 s=resolved(q);imageStore(coats,q,vec4(s.r/.4572,0.,0.,s.g/.4572));return;}
+ if(mode==4){float center=resolved(q).g/.4572,edge=0.;vec2 reach=vec2(2.5*1.5/64.,1.42*sqrt(3.)*.75/31.5)/p.bounds.zw*float(n());for(int j=0;j<8;j++){float a=float(j)*.785398163;vec2 d=vec2(cos(a),sin(a))*reach;edge=max(edge,max(cutAt(vec2(q)+d)*.55,cutAt(vec2(q)+d*.5)));}imageStore(banks,q,vec4(center,max(0.,edge-center)*(1.-center),0.,0.));}
+}

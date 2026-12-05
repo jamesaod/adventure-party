@@ -4,6 +4,8 @@ uniform sampler2D artwork : source_color, filter_linear_mipmap;
 uniform bool cutout=false;
 uniform float threshold=0.1;
 uniform float faction=0.0;
+#include "res://tree_wind.gdshaderinc"
+void vertex(){VERTEX=(inverse(MODEL_MATRIX)*vec4(tree_wind((MODEL_MATRIX*vec4(VERTEX,1.0)).xyz,TIME),1.0)).xyz;}
 void fragment(){
  if(cutout && texture(artwork,UV).a<threshold)discard;
  // High/low components preserve orthographic depth through an RGBA viewport.

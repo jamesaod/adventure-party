@@ -2,7 +2,7 @@ extends SceneTree
 const S=preload("res://combat_session.gd")
 func session():
  var s=S.new()
- s.state={"phase":"combat-test","units":[{"id":"a","x":0,"y":0,"alive":true,"team":"friendly","move":6.0,"spent":0.0,"height":2.0,"full_move":false,"facing":0}]}
+ s.state={"phase":"combat-test","units":[{"id":"a","x":0,"y":0,"alive":true,"team":"friendly","move":6.0,"spent":0.0,"height":2.0,"full_move":false,"facing":0,"combat":{"intelligence":10}}]}
  s.selected_id="a"
  s.field={"radius":6,"blocked":[],"edges":[],"depths":{"0,0":1.2,"1,0":1.2,"2,0":1.2}}
  return s

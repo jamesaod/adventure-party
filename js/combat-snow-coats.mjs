@@ -174,13 +174,54 @@ export function createSnowCoatCoverage(){
   },
   fill(){mutation++;manualHeights=null;extra.fill(0);for(let i=0;i<eligible.length;i++){first[i]=eligible[i]?limit(0,i):0;second[i]=eligible[i]?limit(1,i):0;depth[i]=eligible[i]?limit(2,i):0;}recount();},
   clear(){mutation++;manualHeights=null;extra.fill(0);first.fill(0);second.fill(0);depth.fill(0);recount();},
-  adjustDepth(layers){mutation++;
-   const data=new Uint8Array(width*height*4),initialize=!manualHeights,ramp=depthRamp;if(initialize)manualHeights=new Float32Array(width*height);
-   for(let i=0;i<eligible.length;i++){if(!eligible[i])continue;if(initialize)manualHeights[i]=blendProgress[first[i]]+blendProgress[second[i]]+depth[i]/255+extra[i]/255*3;let h=Math.max(0,Math.min(SNOW_MAX_METRES/SNOW_LAYER_METRES,Math.min(SNOW_MAX_METRES/SNOW_LAYER_METRES,manualHeights[i])+layers));if(Math.abs(h-Math.round(h))<.00001)h=Math.round(h);manualHeights[i]=h;
-    first[i]=ramp[Math.round(Math.min(1,h)*1024)];second[i]=ramp[Math.round(Math.max(0,Math.min(1,h-1))*1024)];depth[i]=Math.round(Math.max(0,Math.min(1,h-2))*255);extra[i]=Math.round(Math.max(0,h-3)/3*255);
-    first[i]=Math.min(first[i],limit(0,i));second[i]=Math.min(second[i],limit(1,i));depth[i]=Math.min(depth[i],limit(2,i));extra[i]=Math.min(extra[i],limit(3,i));manualHeights[i]=Math.min(h,blendProgress[limit(0,i)]+blendProgress[limit(1,i)]+limit(2,i)/255+limit(3,i)/255*3);
-    data[i*4]=first[i];data[i*4+1]=second[i];data[i*4+2]=depth[i];data[i*4+3]=extra[i];
-   }recount();return {data,width,height};
+  adjustDepth(layers,respectShelter=false){mutation++;
+   const changes=Array.isArray(layers)?layers:[layers],data=new Uint8Array(width*height*4),initialize=!manualHeights,max=SNOW_MAX_METRES/SNOW_LAYER_METRES;
+   if(initialize)manualHeights=new Float32Array(width*height);
+   // Rebuild coverage while encoding, rather than scanning the full field twice.
+   // Adjacent identical inputs reuse the exact ordered calculation (no quantization).
+   let lastH=NaN,lastLimits=-1,lastExposure=NaN,result=0,a=0,b=0,c=0,d=0,v0=0,v1=0,v2=0,complete0=false,complete1=false;
+   // A bounded exact-key cache also catches nonadjacent repeated coat values
+   // after grain deposits. Collisions recompute; stored height/coverage stay exact.
+   const cache=new Float64Array(4096*8);cache.fill(NaN);
+   const heightBits=new Uint32Array(manualHeights.buffer);
+   total=0;counts=[0,0,0];progress=[0,0,0];indexDirty=false;
+   for(const m of missing)m.fill(0);for(const row of rows)row.fill(0);
+   let c0=0,c1=0,c2=0,p0=0,p1=0,p2=0;
+   for(let y=0;y<height;y++){
+    let h0=0,h1=0;const base=y*width,wordBase=y*stride;
+    for(let x=0;x<width;x++){
+     const i=base+x;if(!eligible[i])continue;total++;const j=i*4;
+     const l0=limit(0,i),l1=limit(1,i),l2=limit(2,i),l3=limit(3,i),packed=l0|(l1<<8)|(l2<<16)|(l3<<24),e=exposure?.[i]??1;
+     // Original manual state is Float32, including the initial decoded height.
+     if(initialize)manualHeights[i]=blendProgress[first[i]]+blendProgress[second[i]]+depth[i]/255+extra[i]/255*3;
+     const initial=manualHeights[i];
+     if(initial!==lastH||packed!==lastLimits||e!==lastExposure){
+      lastH=initial;lastLimits=packed;lastExposure=e;
+      const slot=((Math.imul(heightBits[i]^packed^Math.round(e*255),-1640531527)>>>20)*8);
+      if(cache[slot]===initial&&cache[slot+1]===packed&&cache[slot+2]===e){
+       result=cache[slot+3];const rgba=cache[slot+4];a=rgba&255;b=(rgba>>>8)&255;c=(rgba>>>16)&255;d=rgba>>>24;
+       v0=cache[slot+5];v1=cache[slot+6];v2=cache[slot+7];
+      }else{
+      const cap=blendProgress[l0]+blendProgress[l1]+l2/255+l3/255*3;let h=initial;
+      for(const change of changes){h=Math.max(0,Math.min(max,Math.min(max,h)+change*(respectShelter&&change>0?e:1)));if(Math.abs(h-Math.round(h))<.00001)h=Math.round(h);h=Math.min(h,cap);}
+      result=Math.min(h,cap);
+      a=Math.min(depthRamp[Math.round(Math.min(1,h)*1024)],l0);b=Math.min(depthRamp[Math.round(Math.max(0,Math.min(1,h-1))*1024)],l1);
+      c=Math.min(Math.round(Math.max(0,Math.min(1,h-2))*255),l2);d=Math.min(Math.round(Math.max(0,h-3)/3*255),l3);
+      v0=l0===0||e===0?1:Math.min(1,blendProgress[a]/blendProgress[l0]);v1=l1===0||e===0?1:Math.min(1,blendProgress[b]/blendProgress[l1]);v2=l2===0||e===0?1:c/l2;
+      cache[slot]=initial;cache[slot+1]=packed;cache[slot+2]=e;cache[slot+3]=result;cache[slot+4]=a|(b<<8)|(c<<16)|(d<<24);cache[slot+5]=v0;cache[slot+6]=v1;cache[slot+7]=v2;
+      }
+      complete0=a>=(e===0?0:Math.min(thresholds[0],l0));complete1=b>=(e===0?0:Math.min(thresholds[1],l1));
+     }
+     manualHeights[i]=result;first[i]=a;second[i]=b;depth[i]=c;extra[i]=d;
+     data[j]=a;data[j+1]=b;data[j+2]=c;data[j+3]=d;
+     p0+=v0;p1+=v1;p2+=v2;
+     if(complete0)c0++;else{missing[0][wordBase+(x>>>5)]|=1<<(x&31);h0++;}
+     if(complete1)c1++;else{missing[1][wordBase+(x>>>5)]|=1<<(x&31);h1++;}
+     if(c>=thresholds[2])c2++;
+    }rows[0][y+1]=h0;rows[1][y+1]=h1;
+   }
+   for(let i=1;i<=height;i++){const parent=i+(i&-i);if(parent<=height){rows[0][parent]+=rows[0][i];rows[1][parent]+=rows[1][i];}}
+   counts=[c0,c1,c2];progress=[p0,p1,p2];return {data,width,height};
   },
   get coverage(){return {first:total?counts[0]/total:0,second:total?counts[1]/total:0,depth:total?counts[2]/total:0,texels:total};},
   get progress(){return total?progress.reduce((sum,v,i)=>sum+(i<2&&counts[i]===total?1:Math.max(0,Math.min(1,v/total))),0):0;},

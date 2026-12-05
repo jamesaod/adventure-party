@@ -1,0 +1,32 @@
+{
+  "sky": [
+    0.7156935005005721,
+    0.8069522576650873,
+    1
+  ],
+  "ground": [
+    0.13013647668074665,
+    0.10224173307914941,
+    0.05612849004241121
+  ],
+  "skyEnergy": 1.3162500000000001,
+  "sun": [
+    1,
+    0.8796223968851662,
+    0.6795424696265424
+  ],
+  "sunEnergy": 2.2,
+  "profile": {
+    "roughness": 0.92,
+    "metalness": 0.1,
+    "shieldSpecular": 0,
+    "compression": 1,
+    "diffuse": 1,
+    "snowReflectance": 0.8,
+    "sky": 1,
+    "sun": 1,
+    "local": 1,
+    "linearLightColors": true
+  },
+  "exposure": 1.15
+}

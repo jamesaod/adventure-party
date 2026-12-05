@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';import fs from 'node:fs/promises';import path from 'node:path';import {randomUUID} from 'node:crypto';
+import {request} from './native-workshop-rpc.mjs';
+const library=path.resolve('.local/workshop-imports-'+randomUUID()),id='new-model-test';
+const source=JSON.parse(await fs.readFile('data/mobs/wood-elf-archer.workshop-unit.json'));
+let p=await request({op:'model',library,id,file:path.resolve(source.model.file)});
+assert.equal(p.pack.model.sha256,source.model.sha256);
+await request({op:'preview',library,id});
+const file=path.join(library,'animation.json');await fs.writeFile(file,JSON.stringify(source.draft.clips[0].data));
+p=await request({op:'animation',library,id,revision:p.revision,file});assert(p.pack.draft.clips.length>0);
+await request({op:'preview',library,id});
+console.log('PASS native model import, rest preview, animation import and animation preview');

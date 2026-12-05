@@ -1,0 +1,14 @@
+{
+  "js/combat-snow-coats.mjs": "d26652f5fd2cbe53f824da339dd78c5909e85a4135f354ee175747675feaeaaa",
+  "js/combat-snow-water.mjs": "e2574be0a9db94abf1a36c677491cb09c6eee18ffd4ec07c6d94074fdf1adb7b",
+  "js/combat-snow-depth.mjs": "16beefb0fd952e772ab0fa6fe392b32ce44898ad807e0c65af278a4ed24b65f1",
+  "js/snow-grain-brushes.mjs": "8e85ccdd2634fefd1af695caadbca6c5e110679b5f5ec6db983203193e9bc4ed",
+  "js/combat-snow-footprints.mjs": "934ba22a0875b10fa4859b8fad88491f02f670b2c4e4cd7ca7099a1c5e509e2e",
+  "js/combat-webgl.mjs": "b3c297a5f8b408bb1703688b14ca91218a0a3683f6261cdd5005d6ce95f37ca9",
+  "native/godot/snow_kernel.gd": "8240e7cdfb19eb08ca617b2e6ba8275c10814b76107f96d6bd5a197ba7de5336",
+  "native/godot/snow_surface.gdshaderinc": "89f2e2c43ce69a8d6a772d6438ae502a1aaf9f7122a3ae94c9ca352d9ec49c9a",
+  "native/godot/outdoor_ground.gdshader": "87d46cdbbbe64169fb872ebd9c2a6254d281a30ecc8f533704e3773be21e4a7e",
+  "native/godot/snow_gpu_field.gd": "1fc8b992b32b229d16cc5aef45a34d725d7c71f03b0841820d4b5c3a651cd8de",
+  "native/godot/snow_track_bank.gd": "320df231060a665fe7f2e547efead823261fed6def6fb5388b08a14e700a5e9e",
+  "native/godot/generated/outdoor/snow-chunks.json": "f42363b76f243cb55df3165188056818aa5f6a189b81162b43386146c28a7cb4"
+}

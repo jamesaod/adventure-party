@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+import {registerHooks} from 'node:module';
+registerHooks({resolve(s,c,next){return s==='three'?{url:new URL('../assets/vendor/three/three.module.min.js',import.meta.url).href,shortCircuit:true}:next(s,c);}});
+const THREE=await import('../assets/vendor/three/three.module.min.js');
+const {addSunnyCombatLighting}=await import('../js/workshop-sunny-lighting.mjs');
+const {COMBAT_LIGHTING_DEFAULTS}=await import('../js/combat-lighting-profile.mjs');
+const {sky,sun}=addSunnyCombatLighting(new THREE.Scene());
+const data={sky:sky.color.toArray(),ground:sky.groundColor.toArray(),skyEnergy:sky.intensity,sun:sun.color.toArray(),sunEnergy:sun.intensity,profile:COMBAT_LIGHTING_DEFAULTS,exposure:1.15};
+fs.writeFileSync(new URL('../native/godot/workshop-lighting.json',import.meta.url),JSON.stringify(data,null,2));
+console.log('Original Workshop noon lighting extracted');

@@ -1,0 +1,254 @@
+{
+  "Identity": [
+    [
+      "identity.subtype",
+      "Subtype"
+    ],
+    [
+      "identity.alignment",
+      "Alignment"
+    ],
+    [
+      "identity.description",
+      "Description"
+    ],
+    [
+      "identity.languages",
+      "Languages"
+    ]
+  ],
+  "Body & movement": [
+    [
+      "body.size",
+      "Size",
+      [
+        "tiny",
+        "small",
+        "medium",
+        "large",
+        "huge",
+        "gargantuan"
+      ]
+    ],
+    [
+      "body.footprint",
+      "Occupied hexes",
+      "number"
+    ],
+    [
+      "body.fly",
+      "Flight movement",
+      "number"
+    ],
+    [
+      "body.maneuverability",
+      "Flight maneuverability",
+      [
+        "none",
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ]
+    ],
+    [
+      "body.swim",
+      "Swimming",
+      "number"
+    ],
+    [
+      "body.climb",
+      "Climbing",
+      "number"
+    ],
+    [
+      "body.burrow",
+      "Burrowing",
+      "number"
+    ]
+  ],
+  "Protection & saving throws": [
+    [
+      "combat.naturalArmorClass",
+      "Natural Armor Class (optional; lower is better)",
+      "optional-number"
+    ],
+    [
+      "combat.acMode",
+      "AC mode",
+      [
+        "equipment",
+        "manual"
+      ]
+    ],
+    [
+      "combat.acModifier",
+      "Additional AC modifier (negative improves AC)",
+      "number"
+    ],
+    [
+      "combat.savePoison",
+      "Paralyzation / poison / death save",
+      "number"
+    ],
+    [
+      "combat.savePetrification",
+      "Petrification / polymorph save",
+      "number"
+    ],
+    [
+      "combat.saveBreath",
+      "Breath weapon save",
+      "number"
+    ]
+  ],
+  "Magic defenses": [
+    [
+      "combat.magicResistance",
+      "Magic resistance %",
+      "number"
+    ],
+    [
+      "combat.saveWand",
+      "Rod / staff / wand save",
+      "number"
+    ],
+    [
+      "combat.saveSpell",
+      "Spell save",
+      "number"
+    ]
+  ],
+  "Spellcasting AI": [
+    [
+      "behavior.spellRole",
+      "Spellcasting role",
+      [
+        "mixed",
+        "offensive",
+        "support",
+        "controller"
+      ]
+    ],
+    [
+      "behavior.spellSpending",
+      "Spell spending",
+      [
+        "balanced",
+        "conserve",
+        "aggressive"
+      ]
+    ],
+    [
+      "behavior.spellRisk",
+      "Casting risk tolerance",
+      [
+        "cautious",
+        "balanced",
+        "reckless"
+      ]
+    ],
+    [
+      "behavior.spellFriendlyFire",
+      "Friendly fire",
+      [
+        "forbidden",
+        "permitted"
+      ]
+    ],
+    [
+      "behavior.spellExplain",
+      "Explain AI decisions in combat log",
+      "checkbox"
+    ]
+  ],
+  "Behavior preferences": [
+    [
+      "behavior.target",
+      "Target preference",
+      [
+        "nearest-visible",
+        "weakest-visible",
+        "last-attacker"
+      ]
+    ],
+    [
+      "behavior.style",
+      "Combat style",
+      [
+        "adaptive",
+        "melee",
+        "ranged"
+      ]
+    ],
+    [
+      "behavior.hazard",
+      "Hazard tolerance",
+      [
+        "cautious",
+        "balanced",
+        "reckless"
+      ]
+    ],
+    [
+      "behavior.memory",
+      "Remember last seen targets",
+      "checkbox"
+    ],
+    [
+      "behavior.retreat",
+      "Use morale / retreat",
+      "checkbox"
+    ],
+    [
+      "behavior.avoidOpportunity",
+      "Avoid opportunity attacks",
+      "checkbox"
+    ]
+  ],
+  "Encounter & lore (optional)": [
+    [
+      "encounter.number",
+      "Number appearing"
+    ],
+    [
+      "encounter.habitat",
+      "Climate / habitat"
+    ],
+    [
+      "encounter.activity",
+      "Activity cycle",
+      [
+        "any",
+        "day",
+        "night",
+        "twilight"
+      ]
+    ],
+    [
+      "encounter.organization",
+      "Organization"
+    ],
+    [
+      "encounter.diet",
+      "Diet"
+    ],
+    [
+      "encounter.frequency",
+      "Frequency"
+    ],
+    [
+      "encounter.carriedTreasure",
+      "Carried treasure notes"
+    ],
+    [
+      "encounter.lairTreasure",
+      "Lair treasure notes"
+    ],
+    [
+      "encounter.notes",
+      "Ecology / encounter notes"
+    ]
+  ]
+}

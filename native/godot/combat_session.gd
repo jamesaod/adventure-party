@@ -13,6 +13,7 @@ var action_token := 0
 var pending: Dictionary={}
 var last_result := ""
 var last_attack_outcome:Dictionary={}
+var ai_cost_cache:Dictionary={}
 
 func setup(snapshot: Dictionary,definitions: Dictionary) -> bool:
 	catalog=definitions
@@ -29,7 +30,21 @@ func setup(snapshot: Dictionary,definitions: Dictionary) -> bool:
 	random.seed=snapshot.config.seed
 	for unit in state.units:
 		var definition: Dictionary=catalog[unit.definition_id]
+		if not definition.get("loadouts",[]).is_empty():
+			var roll:=random.randf()*100.0
+			var threshold:=0.0
+			for option in definition.loadouts:
+				threshold+=float(option.weight)
+				if roll<threshold:
+					definition=option.definition
+					unit.loadout_label=option.label
+					unit.definition_id=definition.id
+					catalog[definition.id]=definition
+					break
 		unit.combat=definition.combat.duplicate(true)
+		unit.morale=int(unit.combat.get("morale",10))
+		unit.ai_memory={}
+		unit.fleeing=false;unit.fled=false
 		unit.height=float(definition.height)
 		unit.ranged_capacity=0
 		for variant in definition.get("weaponVariants",{}).values():
@@ -75,9 +90,9 @@ func select_at(cell: Vector2i) -> bool:
 func legal_moves() -> Dictionary:
 	return {} if selected().is_empty() or busy or state.phase=="finished" else Rules.reachable(field,state.units,selected())
 
-func move_to(cell: Vector2i) -> Dictionary:
+func move_to(cell: Vector2i,authored_path:Array=[]) -> Dictionary:
 	if busy or selected().is_empty() or state.phase=="finished": return {}
-	var result := Rules.plan(field,state.units,selected_id,cell)
+	var result := Rules.plan(field,state.units,selected_id,cell) if authored_path.is_empty() else validate_ai_path(cell,authored_path)
 	if not result.is_empty():
 		busy=true
 		action_token+=1
@@ -115,7 +130,9 @@ func commit_movement_step(token:int,index:int) -> bool:
 	# Do not charge a changed water cost for a step already being presented.
 	var cost:=Rules.step_cost(field,unit,pending.step.origin,pending.step.destination)
 	if not is_equal_approx(cost,float(pending.step.cost)):return false
+	preload("res://enemy_policy.gd").observe(self)
 	unit.x=pending.step.destination.x;unit.y=pending.step.destination.y
+	preload("res://enemy_policy.gd").observe(self)
 	unit.spent+=cost;unit.full_move=unit.spent>floor(unit.move/2.0)
 	pending.next+=1;pending.step={}
 	return true
@@ -156,7 +173,7 @@ func attack_legal(actor: Dictionary,target: Dictionary) -> bool:
 	if busy or state.phase=="finished" or actor.is_empty() or target.is_empty(): return false
 	if not sees(actor,target): return false
 	if not actor.alive or not target.alive or actor.get("fled",false) or target.get("fled",false): return false
-	if actor.team==target.team or actor.full_move: return false
+	if actor.team==target.team or actor.full_move or actor.get("fleeing",false): return false
 	var a := Vector2i(actor.x,actor.y); var b := Vector2i(target.x,target.y)
 	if actor.combat.get("ranged")!=null:
 		var band := Ranged.range_band(Rules.distance(a,b),actor.combat.ranged.increment,actor.combat.ranged.maximum)
@@ -362,3 +379,38 @@ func switch_weapon(item: String) -> bool:
 	unit.move=float(next.move)
 	last_result=unit.combat.name+" equips "+unit.combat.weapon.name
 	return true
+
+# An AI-selected safe route must not be replaced by the shortest click route.
+func validate_ai_path(cell:Vector2i,path:Array) -> Dictionary:
+	var unit:=selected()
+	if path.size()<2 or path[0]!=Vector2i(unit.x,unit.y) or path[-1]!=cell:return {}
+	var cost:=0.0
+	for i in range(1,path.size()):
+		if Rules.distance(path[i-1],path[i])!=1 or Rules.blocked(field,state.units,unit,path[i-1],path[i]):return {}
+		cost+=Rules.step_cost(field,unit,path[i-1],path[i])
+	if not is_finite(cost) or cost>unit.move-unit.spent:return {}
+	return {"path":path.duplicate(),"cost":cost,"p":cell}
+
+func escape_selected() -> bool:
+	var unit:=selected()
+	if busy or unit.is_empty() or not unit.get("fleeing",false) or unit.move-unit.spent<1:return false
+	var p:=Vector2i(unit.x,unit.y)
+	if not Rules.DIRS.any(func(d):return not Rules.inside(field,p+d)):return false
+	unit.spent+=1;unit.fled=true;unit.guard=false
+	last_result=unit.combat.name+" flees the battlefield"
+	var teams:Dictionary={}
+	for survivor in state.units:
+		if survivor.alive and not survivor.get("fled",false):teams[survivor.team]=true
+	if teams.size()<=1:state.phase="finished"
+	else:end_turn()
+	return true
+
+# Original setMoraleFleeing state/effect contract. No invented orc/elf casualty
+# trigger: the browser only automatically rolls group morale for Kobolds.
+func set_morale_fleeing(unit:Dictionary,fleeing:bool) -> void:
+	unit.fleeing=fleeing
+	var effects:Array=unit.get("effects",[]).filter(func(e):return (e.get("id","") if e is Dictionary else e)!="morale-panic")
+	if fleeing:
+		effects.append({"id":"morale-panic","name":"PANIC!","kind":"debuff","detail":"Morale broken — fleeing"})
+		unit.guard=false;unit.guard_baseline=[]
+	unit.effects=effects

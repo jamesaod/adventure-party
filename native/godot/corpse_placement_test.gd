@@ -30,4 +30,5 @@ func run() -> void:
  var weak=weakref(actor);app.show_setup();await process_frame;await process_frame
  assert(weak.get_ref()==null)
  print("CORPSE_PLACEMENT_GATE_PASS: 12 original fixtures; idempotent reservation; final pose; unchanged combat cell and neighbor; teardown")
- quit()
+ if root.has_node("EvaluationShutdown"):root.get_node("EvaluationShutdown").shutdown()
+ else:quit()

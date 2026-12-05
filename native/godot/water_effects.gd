@@ -16,6 +16,7 @@ var rng:=RandomNumberGenerator.new()
 var elapsed:=0.0
 var emissions:=0
 var rain_intensity:=0.0
+var basin_water:=0.0
 var rain_credit:=0.0
 var rain_points: Array[Vector2]=[]
 var active_last:=false
@@ -34,7 +35,7 @@ func pool(droplets: bool,limit: int) -> MultiMeshInstance3D:
   var plane:=PlaneMesh.new();plane.size=Vector2.ONE;mm.mesh=plane
  mm.instance_count=limit;mm.visible_instance_count=0;node.multimesh=mm
  var mat:=ShaderMaterial.new();mat.shader=load("res://water_effects.gdshader");mat.set_shader_parameter("channel",channel);mat.set_shader_parameter("stream_bounds",Field.field_bounds);mat.set_shader_parameter("droplets",droplets);mat.render_priority=3
- node.material_override=mat;node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ mat.set_shader_parameter("wear_map",ImageTexture.create_from_image(Image.create_from_data(1024,1024,false,Image.FORMAT_RGBA8,Field.wear)));node.material_override=mat;node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  add_child(node);return node
 func register_actor(actor: Node3D) -> void:
  var surfaces: Array=[]
@@ -50,7 +51,7 @@ func register_actor(actor: Node3D) -> void:
  for mesh in actor.find_children("*","MeshInstance3D",true,false):
   for surface in mesh.mesh.get_surface_count():
    var original: Material=mesh.get_active_material(surface)
-   if not original is StandardMaterial3D: continue
+   if not original is StandardMaterial3D and not original.has_meta("workshop_cutoff"): continue
    var id:=original.get_instance_id()
    wet_material(original)
    surfaces.append({"mesh":weakref(mesh),"surface":surface,"dry":original,"wet":material_cache[id]})
@@ -69,7 +70,12 @@ func update_contact_materials(record: Dictionary,actor: Node3D) -> void:
   if is_instance_valid(mesh):mesh.set_surface_override_material(surface.surface,surface.wet if wet else surface.dry)
 func water_hit(point: Vector3) -> Variant:
  var s:=Field.sample(point.x,point.z)
- if s.y<=0.002:return null
+ if s.y<=0.002:
+  if s.x>0.001:return null
+  var elevation:=Field.elevation(point.x,point.z)
+  var depth:float=maxf(0,basin_water-0.1524-elevation/Scale.AUTHORED_TO_WORLD)
+  if depth<=0.002:return null
+  return Vector3(point.x,(basin_water-0.1524)*Scale.AUTHORED_TO_WORLD+0.004,point.z)
  return Vector3(point.x,(s.y-s.x+0.012)*Scale.AUTHORED_TO_WORLD,point.z)
 func add_ring(point: Vector3,life: float,reach: float,strength: float) -> void:
  if rings.size()>=RING_LIMIT:rings.pop_front()
@@ -121,7 +127,10 @@ func _process(delta: float) -> void:
  var dt:=minf(delta,0.1);elapsed+=dt;track_actors();contact_mask.update()
  rain_credit=minf(8,rain_credit+dt*80*rain_intensity*rain_intensity)
  while rain_credit>=1 and not rain_points.is_empty():
-  rain_credit-=1;var p:=rain_points[rng.randi_range(0,rain_points.size()-1)];emit_at(Vector3(p.x+rng.randf_range(-1,1),0,p.y+rng.randf_range(-1,1)),"rain")
+  rain_credit-=1
+  for attempt in 8:
+   var p:=rain_points[rng.randi_range(0,rain_points.size()-1)] if basin_water<=0.002 else Vector2(rng.randf_range(-36,35),rng.randf_range(-36,35))
+   if emit_at(Vector3(p.x+rng.randf_range(-1,1),0,p.y+rng.randf_range(-1,1)),"rain"):break
  if rings.is_empty() and drops.is_empty() and not active_last:return
  for ring in rings:ring.age+=dt
  rings=rings.filter(func(r):return r.age<r.life)
@@ -190,14 +199,15 @@ func leg_contacts(actor: Node3D,record: Dictionary) -> Array[Vector3]:
 
 
 # Same shared submerged tint for retained arrows; no actor tracking or pose work.
-func wet_material(original: StandardMaterial3D) -> Material:
+func wet_material(original: Material) -> Material:
  var id:=original.get_instance_id()
  if not material_cache.has(id):
-  var copy: StandardMaterial3D=original.duplicate()
+  var copy: Material=original.duplicate()
   var contact:=ShaderMaterial.new();contact.shader=load("res://water_contact.gdshader");contact.set_shader_parameter("channel",channel);contact.set_shader_parameter("vertical_scale",Scale.AUTHORED_TO_WORLD);contact.set_shader_parameter("stream_bounds",Field.field_bounds);contact.render_priority=2
-  if original.albedo_texture:
-   contact.set_shader_parameter("cutout",original.albedo_texture);contact.set_shader_parameter("has_cutout",true)
-   contact.set_shader_parameter("cutoff",original.alpha_scissor_threshold if original.transparency==BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR else 0.01)
+  var cutout=original.albedo_texture if original is StandardMaterial3D else original.get_meta("workshop_cutout",null)
+  if cutout:
+   contact.set_shader_parameter("cutout",cutout);contact.set_shader_parameter("has_cutout",true)
+   contact.set_shader_parameter("cutoff",(original.alpha_scissor_threshold if original.transparency==BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR else 0.01) if original is StandardMaterial3D else original.get_meta("workshop_cutoff",0.01))
   copy.next_pass=contact;material_cache[id]=copy
  return material_cache[id]
 

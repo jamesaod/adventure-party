@@ -19,6 +19,7 @@ var blood:Node2D
 var outlines:Node3D
 var controller=Session.new()
 var camera: Camera3D
+var combat_camera:Node
 var orbit_tween: Tween
 var orbit_pivot := Vector3.ZERO
 var orbit_offset := Vector3.ZERO
@@ -27,6 +28,11 @@ var orbit_target := 0.0
 var overlay: MeshInstance3D
 var ai = preload("res://enemy_turn_driver.gd").new()
 var ai_enabled := true
+var combat_started := true
+func start_combat() -> void:
+	if not ready_for_test or combat_started:return
+	combat_started=true
+	refresh()
 signal combat_event(kind:String,id:String,data:Dictionary)
 var audio:Node
 var foot_sequence:=0
@@ -95,6 +101,7 @@ func prepare(snapshot: Dictionary,catalog: Dictionary) -> void:
 		preload("res://unit_outlines.gd").register_cover(barrier)
 	camera=Camera3D.new(); camera.projection=Camera3D.PROJECTION_ORTHOGONAL; camera.size=37; camera.far=100.0; add_child(camera)
 	camera.position=Vector3(0,30,32); camera.look_at(Vector3.ZERO)
+	combat_camera=preload("res://combat_camera.gd").new();combat_camera.view=self;add_child(combat_camera)
 	var grid_layer:=Node3D.new(); add_child(grid_layer)
 	inspection_grid=preload("res://inspection_hex_grid.gd").new(); grid_layer.add_child(inspection_grid)
 	inspection_grid.prepare(self,cells)
@@ -102,7 +109,9 @@ func prepare(snapshot: Dictionary,catalog: Dictionary) -> void:
 	var phase_random := RandomNumberGenerator.new()
 	phase_random.seed = snapshot.config.seed
 	for unit in controller.state.units:
-		if not scenes.has(unit.definition_id): scenes[unit.definition_id]=load("res://generated/"+unit.definition_id+".glb")
+		if not scenes.has(unit.definition_id):
+			var source:Dictionary=catalog[unit.definition_id]
+			scenes[unit.definition_id]=preload("res://workshop_assets.gd").load_scene(source.asset_root+source.id+".glb",source.generatedSha256) if source.has("asset_root") else load("res://generated/"+unit.definition_id+".glb")
 		var actor := Actor.new(); actor.name=unit.id; add_child(actor)
 		actor.setup(scenes[unit.definition_id],catalog[unit.definition_id],phase_random.randf())
 		actor.position=grounded_position(Rules.world(Vector2i(unit.x,unit.y)))
@@ -133,33 +142,38 @@ func grounded_position(point: Vector3) -> Vector3:
 	return point
 
 func refresh() -> void:
+	for item in controller.state.units:
+		if item.get("fled",false) and views.has(item.id):views[item.id].visible=false
 	if is_instance_valid(production_view):
 		var signature := ""
-		for item in controller.state.units: signature+="%s:%s:%s:%s;" % [item.id,item.x,item.y,item.alive]
+		for item in controller.state.units: signature+="%s:%s:%s:%s;" % [item.id,item.x,item.y,str(item.alive)+str(item.get("fled",false))]
 		if signature!=visibility_key:
 			visibility_key=signature
 			production_view.refresh(controller)
-			for item in controller.state.units: views[item.id].visible=item.team=="friendly" or controller.party_sees(Vector2i(item.x,item.y))
+			for item in controller.state.units: views[item.id].visible=not item.get("fled",false) and (item.team=="friendly" or controller.party_sees(Vector2i(item.x,item.y)))
 	var cells: Array=[]; var colors: Array=[]
 	# Movement reachability is gameplay data, not a persistent battlefield overlay.
 	var unit := controller.selected()
 	if not unit.is_empty():
-		status_changed.emit("Round %d • %s (%s) • HP %d/%d • Movement %.1f/%.1f%s\n%s" % [controller.turns.round_number,unit.combat.name,unit.team,unit.hp,unit.max_hp,unit.move-unit.spent,unit.move,(" • Shots %d • Arrows %d" % [unit.shots_remaining,unit.ammo]) if unit.combat.get("ranged")!=null else " • Select an enemy to attack",controller.last_result])
+		status_changed.emit("Round %d â€¢ %s (%s) â€¢ HP %d/%d â€¢ Movement %.1f/%.1f%s\n%s" % [controller.turns.round_number,unit.combat.name,unit.team,unit.hp,unit.max_hp,unit.move-unit.spent,unit.move,(" â€¢ Shots %d â€¢ Arrows %d" % [unit.shots_remaining,unit.ammo]) if unit.combat.get("ranged")!=null else " â€¢ Select an enemy to attack",controller.last_result])
 	overlay.mesh=hex_mesh(cells,colors,0.02)
+	if is_instance_valid(combat_camera):combat_camera.turn_changed()
 	state_changed.emit()
 	ai.schedule()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
-		camera.size=clampf(camera.size*(0.9 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 1.1),2,50)
+		combat_camera.manual()
+		camera.size=combat_camera.clamp_zoom(camera.size*(0.9 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 1.1))
 		return
 	if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
+		combat_camera.manual()
 		stop_rotation()
 		var right := camera.global_basis.x; right.y=0
 		var forward := camera.global_basis.z; forward.y=0
 		camera.position-=(right.normalized()*event.relative.x+forward.normalized()*event.relative.y*1.4)*camera.size/get_viewport().get_visible_rect().size.y
 		return
-	if not ready_for_test or controller.busy or ai.automated(): return
+	if not ready_for_test or not combat_started or controller.busy or ai.automated(): return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_SPACE:
 		end_turn()
 		return
@@ -173,11 +187,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				if Vector2i(target.x,target.y)==cell and controller.can_attack(target):
 					attack_selected(target.id)
 					return
-				if target.alive and Vector2i(target.x,target.y)==cell: return
+				if target.alive and not target.get("fled",false) and Vector2i(target.x,target.y)==cell: return
 			if not aim_only: move_selected(cell)
 
-func move_selected(cell: Vector2i) -> void:
-	var command := controller.move_to(cell)
+func move_selected(cell: Vector2i,authored_path:Array=[]) -> void:
+	if not combat_started:return
+	var command := controller.move_to(cell,authored_path)
 	if command.is_empty(): return
 	overlay.mesh=ArrayMesh.new()
 	busy_changed.emit(true)
@@ -187,12 +202,13 @@ func move_selected(cell: Vector2i) -> void:
 	var curves:=Walk.prepare(controller.field,controller.state.units,controller.unit_by_id(command.actor_id),command.path)
 	var deadline:=Time.get_ticks_usec()/1000000.0
 	var completed:=deadline
+	var turn_frame:Array=[-1,0.0]
 	for i in range(1,command.path.size()):
 		if controller.begin_movement_step(command.token,i).is_empty():
 			stop_movement(command);return
-		var curve:Array=curves[i-1]
+		var curve:Array=Walk.anchored(curves[i-1],actor.position)
 		if not Walk.clear(controller.field,controller.state.units,controller.unit_by_id(command.actor_id),curve):
-			var from:=Vector2(command.path[i-1]);var to:=Vector2(command.path[i])
+			var from:=Walk.from_world(actor.position);var to:=Vector2(command.path[i])
 			curve=[from,from+(to-from)/3,from+2*(to-from)/3,to]
 		var arc:=Walk.arc(curve)
 		var duration:=Timing.walk_seconds(arc.length)
@@ -209,7 +225,12 @@ func move_selected(cell: Vector2i) -> void:
 			var tangent:=Walk.world(Walk.sample(curve,minf(1,t+0.001))-Walk.sample(curve,maxf(0,t-0.001)))
 			var target_angle:=atan2(tangent.x,tangent.z)
 			var delta_angle:=wrapf(target_angle-actor.rotation.y,-PI,PI)
-			actor.rotation.y+=clampf(delta_angle,-PI*2.5*(seconds-elapsed[0]),PI*2.5*(seconds-elapsed[0]))
+			# Adjacent tweens can both tick in one render frame; share the turn budget.
+			var frame_id:=Engine.get_process_frames()
+			if turn_frame[0]!=frame_id:turn_frame[0]=frame_id;turn_frame[1]=0.0
+			var turn_budget:=maxf(0.0,PI*2.5*get_process_delta_time()-float(turn_frame[1]))
+			var turn_step:=clampf(delta_angle,-turn_budget,turn_budget)
+			actor.rotation.y+=turn_step;turn_frame[1]+=absf(turn_step)
 			elapsed[0]=seconds
 			actor.position=grounded_position(Walk.world(p)),carry,duration,maxf(0.0001,duration-carry))
 		var attackers:=controller.prepare_leaving_attacks(command.token,i)
@@ -238,7 +259,7 @@ func present_guard_attacks(command:Dictionary,index:int,ids:Array) -> void:
 		if not controller.begin_guard_attack(command.token,index,id):continue
 		var guarder:Node3D=views[id]
 		var direction:=mover.position-guarder.position
-		guarder.rotation.y=atan2(direction.x,direction.z)
+		await turn_toward(guarder,mover.position)
 		guarder.set_action(guarder.attack_slot())
 		combat_event.emit("windup",str(command.token)+":guard:"+str(index)+":"+id,{"ranged":false})
 		var timing:=Timing.attack(guarder.definition.assignments[guarder.attack_slot()],guarder.attack_slot())
@@ -264,10 +285,14 @@ func present_leaving_attacks(command:Dictionary,index:int,ids:Array) -> void:
 	var windup:=0.0
 	var duration:=0.0
 	var target:Node3D=views[command.actor_id]
+	var turns:Array[Tween]=[]
+	for id in ids:
+		var turning:=start_turn(views[id],target.position)
+		if turning!=null:turns.append(turning)
+	while turns.any(func(t):return t.is_valid() and t.is_running()):await get_tree().process_frame
 	for id in ids:
 		var attacker:Node3D=views[id]
 		var offset:=target.position-attacker.position
-		attacker.rotation.y=atan2(offset.x,offset.z)
 		attacker.set_action(attacker.attack_slot())
 		combat_event.emit("windup",str(command.token)+":leave:"+str(index)+":"+id,{"ranged":false})
 		var timing:=Timing.attack(attacker.definition.assignments[attacker.attack_slot()],attacker.attack_slot())
@@ -305,9 +330,10 @@ func stop_movement(command:Dictionary) -> void:
 	busy_changed.emit(false);refresh()
 
 func end_turn() -> void:
-	if not ready_for_test: return
+	if not ready_for_test or not combat_started: return
 	if controller.end_turn(): refresh()
 func attack_selected(target_id: String) -> void:
+	if not combat_started:return
 	var planned_flight: Dictionary={}
 	var shooter:=controller.selected()
 	if not shooter.is_empty() and shooter.combat.get("ranged")!=null and views.has(target_id):
@@ -325,8 +351,9 @@ func attack_selected(target_id: String) -> void:
 	var actor: Node3D=views[command.actor_id]
 	var target: Node3D=views[command.target_id]
 	var direction := target.position-actor.position
-	actor.rotation.y=atan2(direction.x,direction.z)
+	await turn_toward(actor,target.position)
 	var ranged: bool=controller.selected().combat.get("ranged")!=null
+	if ranged:await combat_camera.frame_attack(command.actor_id,command.target_id)
 	var slot: String=actor.attack_slot()
 	actor.set_action(slot)
 	var assignment: Dictionary=actor.definition.assignments[slot]
@@ -390,7 +417,8 @@ func attack_selected(target_id: String) -> void:
 				outdoor_view.water_effects.emit_at(environment_hit.point,"rain")
 				arrow.position.y=preload("res://outdoor_field.gd").elevation(arrow.position.x,arrow.position.z)+0.01
 	var outcome := controller.resolve_attack(command.token)
-	impact_event(str(command.token),outcome,ranged,command.actor_id)
+	if ranged:combat_camera.impact(target,outcome.get("hit",false))
+	impact_event(str(command.token),outcome,ranged,command.actor_id,body_hit,Projectile.tangent(planned_flight,1.0) if ranged else Vector3.ZERO)
 	if outcome.get("killed",false): begin_death(target)
 	var hold_started:=Time.get_ticks_msec()
 	var hold_seconds:=Timing.result_hold(outcome,target.definition.assignments.death)
@@ -423,6 +451,7 @@ func apply_orbit(angle: float) -> void:
 	camera.look_at(orbit_pivot)
 
 func rotate_view(direction: int) -> void:
+	if is_instance_valid(combat_camera):combat_camera.manual()
 	if not ready_for_test or direction==0: return
 	if not orbit_tween or not orbit_tween.is_running():
 		var center := get_viewport().get_visible_rect().size*0.5
@@ -439,8 +468,8 @@ func rotate_view(direction: int) -> void:
 
 
 
-func switch_weapon(item: String) -> bool:
-	if not ready_for_test or ai.automated() or not controller.can_switch_weapon(item):return false
+func switch_weapon(item: String,automated:bool=false) -> bool:
+	if not ready_for_test or (ai.automated() and not automated) or not controller.can_switch_weapon(item):return false
 	var unit:=controller.selected()
 	var actor=views[unit.id]
 	# Prepared mounts and clips make this synchronous: no asynchronous state gap.
@@ -454,9 +483,9 @@ func switch_weapon(item: String) -> bool:
 	refresh()
 	return true
 
-func impact_event(id:String,outcome:Dictionary,ranged:bool,actor_id:String) -> void:
+func impact_event(id:String,outcome:Dictionary,ranged:bool,actor_id:String,hit:Dictionary={},direction:Vector3=Vector3.ZERO) -> void:
 	if outcome.is_empty():return
-	if outcome.get("damage",0)>0 and is_instance_valid(blood) and views.has(outcome.target_id):blood.emit_burst(views[outcome.target_id],false)
+	if outcome.get("damage",0)>0 and is_instance_valid(blood) and views.has(outcome.target_id):blood.emit_burst(views[outcome.target_id],false,hit,direction)
 	combat_event.emit("impact",id,{"outcome":outcome,"ranged":ranged,"definition_id":controller.unit_by_id(actor_id).definition_id})
 	if outcome.get("killed",false):combat_event.emit("death",id,{"definition_id":controller.unit_by_id(outcome.target_id).definition_id})
 
@@ -489,6 +518,8 @@ func _process(_delta:float) -> void:
 
 func begin_death(actor:Node3D) -> void:
 	if not actor.death_placement.is_empty():return
+	actor.selected_death_slot=""
+	actor.death_random=corpse_random.randf
 	var Placement=preload("res://corpse_placement.gd")
 	var center:Vector2=Placement.to_source(actor.position)
 	var height:float=actor.definition.height
@@ -518,3 +549,19 @@ func begin_death(actor:Node3D) -> void:
 	actor.death_placement={"start":start,"end":end,"yaw":yaw,"angle":angle,"tilt":tilt}
 	actor.sample()
 	if is_instance_valid(blood):blood.emit_burst(actor,true)
+
+# Presentation-only shortest-arc turn; action budgets and windup/release stay unchanged.
+func turn_toward(actor:Node3D,point:Vector3)->void:
+	var turn:=start_turn(actor,point)
+	if turn!=null:await turn.finished
+
+func start_turn(actor:Node3D,point:Vector3)->Tween:
+	var offset:=point-actor.position
+	if Vector2(offset.x,offset.z).length_squared()<0.000001:return null
+	var start:float=actor.rotation.y
+	var difference:=wrapf(atan2(offset.x,offset.z)-start,-PI,PI)
+	if absf(difference)<0.001:return null
+	var turn:=create_tween()
+	turn.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	turn.tween_property(actor,"rotation:y",start+difference,clampf(absf(difference)/PI*0.45,0.08,0.45))
+	return turn

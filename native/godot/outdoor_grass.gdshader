@@ -1,14 +1,22 @@
 shader_type spatial;
+#include "res://snow_surface.gdshaderinc"
+varying vec2 snow_position;
 render_mode cull_disabled, diffuse_burley;
+#include "res://wind.gdshaderinc"
+uniform float grass_height=1.0;
 // Original placement seed and coverage field, uploaded once per clump.
 uniform sampler2D unit_clearance : filter_linear, repeat_disable;
+uniform int profile=0;
 varying vec2 clump_style;
 varying float clearance;
-void vertex(){
+void vertex(){snow_position=MODEL_MATRIX[3].xz;
  clump_style=INSTANCE_CUSTOM.rg;
  vec3 world=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
  clearance=texture(unit_clearance,(world.xz+64.0)/128.0).r;
- VERTEX.y*=1.0-clearance;
+ VERTEX.y*=grass_height*(1.0-clearance);
+ VERTEX=snow_press(VERTEX,snow_position,UV.y);
+ vec3 wp=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
+ VERTEX+=(inverse(MODEL_MATRIX)*vec4(grass_wind(wp,clamp(VERTEX.y/0.72,0.0,2.0),TIME),0.0)).xyz;
 }
 void fragment(){
  if(clearance>0.95)discard;
@@ -22,6 +30,7 @@ void fragment(){
  float ridge=1.0-smoothstep(0.025,0.23,abs(UV.x-0.5));
  color*=0.96+0.08*ridge;
  color+=vec3(0.018,0.020,0.006)*smoothstep(0.72,1.0,UV.y);
+ if(profile>0)color=mix(color,vec3(0.34,0.42,0.18),0.25);
  // Browser palette is display-referred; native albedo is linear.
  ALBEDO=pow(max(color,vec3(0.0)),vec3(2.2));
  // Thin blades are lit on their visible side; roots remain visually anchored.
@@ -32,4 +41,5 @@ void fragment(){
  ROUGHNESS=1.0;
  SPECULAR=0.0;
  AO=mix(0.9,1.0,smoothstep(0.0,0.65,UV.y));
+ vec4 snow_state=snow_at(snow_position);float coat=snow_cover_at(snow_position);ALBEDO=mix(ALBEDO,vec3(0.78,0.83,0.88),coat*0.85);
 }

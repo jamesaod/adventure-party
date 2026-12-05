@@ -6,6 +6,8 @@ static var wear:=PackedByteArray()
 static func load_field() -> Dictionary:
 	var field: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://generated/outdoor/map.json"))
 	wear=FileAccess.get_file_as_bytes("res://generated/outdoor/wear.bin")
+	# Remove procedural bare-patch colour/plant exclusion, retain basin depth and slopes.
+	for i in range(0,wear.size(),4):wear[i]=0
 	values=FileAccess.get_file_as_bytes("res://generated/outdoor/stream.bin").to_float32_array()
 	field_size=int(field.size)
 	field_bounds=Vector4(field.bounds[0],field.bounds[1],field.bounds[2],field.bounds[3])

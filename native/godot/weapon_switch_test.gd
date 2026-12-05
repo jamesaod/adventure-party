@@ -22,11 +22,12 @@ func run() -> void:
  var max_error:=0.0
  for iteration in 8:
   assert(view.switch_weapon("long-sword"))
-  assert(actor.active_weapon=="long-sword" and actor.attack_slot()=="one-handed-swing")
+  assert(actor.active_weapon=="long-sword" and actor.attack_slot()=="one-handed-shield")
   assert(actor.equipment.has("shield") and unit.combat.shieldBonus==1 and unit.combat.ac==original.combat.ac-1)
   assert(unit.combat.ranged==null and unit.combat.weapon.melee)
+  assert(unit.combat.attackBonus==1 and unit.combat.damageBonus==1,"Original elf sword bonuses missing")
   var variant:Dictionary=actor.definition.weaponVariants["long-sword"]
-  for slot in ["idle","move","one-handed-swing"]:
+  for slot in ["idle","move","one-handed-shield"]:
    actor.set_action(slot)
    var actual_slot:String=variant.actions.get(slot,slot)
    var assignment:Dictionary=actor.definition.assignments[actual_slot]
@@ -43,6 +44,8 @@ func run() -> void:
      assert((actual*point).distance_to(expected*point)<0.003,"Alternate equipment differs from original attachment")
   assert(view.switch_weapon("composite-longbow"))
   assert(not actor.equipment.has("shield") and unit.combat.shieldBonus==0)
+  assert(unit.combat.attackBonus==0 and unit.combat.damageBonus==0)
+  assert(unit.combat.ranged.hitBonus==1 and unit.combat.ranged.damageBonus==1)
   assert(actor.attack_slot()=="bow" and actor.definition.equipment[0].has("projectileSocket"))
   actor.set_action("bow",0.2);assert(actor.projectile_release_point().is_finite())
   assert(unit.spent==1 and unit.ammo==17 and unit.shots_remaining==1 and unit.attacks_remaining==1 and unit.hp==hp)

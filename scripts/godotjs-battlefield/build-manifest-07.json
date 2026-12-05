@@ -1,0 +1,19 @@
+{
+  "revision": "JS-EVAL-07",
+  "date": "2026-12-02",
+  "godotCommit": "14d19694e0c88a3f9e82d899a0400f27a24c176e",
+  "godotJS": "1.1.0.beta1-4.6.1",
+  "msvc": "14.44.35207",
+  "windowsSDK": "10.0.26100",
+  "python": "3.13.17",
+  "scons": "4.11.1",
+  "productionSwitch": false,
+  "options": "platform=windows arch=x86_64 d3d12=no accesskit=no debug_symbols=no -j8",
+  "files": {
+    "build/godot/bin/godot.windows.editor.x86_64.exe": "ad89bae8a0da412bbb7fc9d90c36b6f75703a9288441c5300eeabbf3775cd9d8",
+    "build/godot/bin/godot.windows.template_release.x86_64.exe": "b3dc065b8c5b3efae4d3dadc6627583d96dbb93a3fd8d2101d8110c1c72127af",
+    "dist/GodotJS-Evaluation.exe": "b3dc065b8c5b3efae4d3dadc6627583d96dbb93a3fd8d2101d8110c1c72127af",
+    "dist/GodotJS-Evaluation.pck": "75eb50ce14d0d2baaa77ff2b12bdd7ec4438d6215b3ed0a563b769a77d0bcb66"
+  },
+  "patch": "3d9e88140106e498d2175bdf6b9d9b5ca28b20344803c96aac0e66adc59a7929"
+}

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, fog_disabled, depth_test_disabled, depth_draw_never, cull_disabled;
+uniform sampler2D scene_depth : hint_depth_texture, repeat_disable, filter_nearest;
 uniform sampler2D silhouettes : filter_linear;
 uniform sampler2D cover_depth : filter_nearest;
 uniform vec2 pixels=vec2(1.0);
@@ -26,6 +27,9 @@ void fragment(){
  vec4 cover=texture(cover_depth,uv);
  float front=cover.r+cover.g/255.0;
  bool hidden=cover.a>0.5 && front>depth+0.00005;
+ // Only registered walls/trees may reveal an otherwise occluded unit.
+ // Snow, terrain and grass must not expose the hidden body silhouette.
+ if(!hidden)discard; // Visible actors need no extra silhouette border.
  ALBEDO=hidden?(encoded.b>0.5?vec3(1.0,0.3412,0.3412):vec3(0.349,0.6667,1.0)):vec3(0.01176,0.01569,0.01961);
  ALPHA=ring*(hidden?0.88:0.85);
 }

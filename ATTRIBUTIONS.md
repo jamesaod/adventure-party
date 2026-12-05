@@ -159,3 +159,9 @@ Local-only experiment using user-supplied Synty SIDEKICK Starter v1.0.4. Proprie
 - Creator/storefront identifier: coan on Gumroad; exact credited author name pending package documentation.
 - Intended use: tree authoring for Adventure Party. Five Norway maple seed variants are integrated in the local Godot G059 summer import test. Runtime geometry and baked material atlases derive from the supplied generator; original generator is archived privately.
 - License and redistribution terms: not yet verified; retain the supplied package license when available. This source record does not establish permission to redistribute the generator or its source assets.
+
+## Ground comparison textures — G063
+- Poly Haven [Sparse Grass](https://polyhaven.com/a/sparse_grass) and [Forest Leaves 04](https://polyhaven.com/a/forest_leaves_04).
+- License: [CC0](https://polyhaven.com/license), verified 2026-12-02.
+- Six unchanged 2048x2048 JPEGs: diffuse, OpenGL normal and roughness for each material. URLs and SHA-256 hashes: native/godot/ground_trials/sources.json.
+- Godot uses mipmaps, GPU compression, normal-map import and anisotropic sampling. Field trials blend the sparse-grass scan with the existing game grass; woodland blends leaf litter near tree sites. No displacement or extra ground pass.

@@ -1,0 +1,8 @@
+import {createSnowCoatCoverage} from '../../../js/combat-snow-coats.mjs';
+export function create(size=4096){
+ const n=size*size,k=createSnowCoatCoverage();
+ const state={width:size,height:size,bounds:[0,0,size,size],first:new Uint8Array(n),second:new Uint8Array(n),depth:new Uint8Array(n),extra:new Uint8Array(n),eligible:new Uint8Array(n).fill(1),missing:[new Uint32Array(size*Math.ceil(size/32)),new Uint32Array(size*Math.ceil(size/32))],rows:[new Int32Array(size+1),new Int32Array(size+1)],stride:Math.ceil(size/32),limits:new Uint8Array(n*4).fill(255),exposure:new Float32Array(n).fill(1),total:0,counts:[0,0,0],progress:[0,0,0],regions:new Map()};
+ k.importDepositState(state);k.applyDepositPatch({indices:[],values:[],total:0,counts:[0,0,0],progress:[0,0,0]});
+ let seed=8276; const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+const retained=new Uint8Array(n*4);return {snapshot(){return retained;},step(count){const start=Date.now();k.beginDepositPatch();for(let j=0;j<count;j++){const i=Math.floor(random()*n);k.deposit({x:i%size+.5,y:Math.floor(i/size)+.5},random);}const loop=Date.now()-start;const patch=k.takeDepositPatch();const bytes=new Uint32Array(patch.indices.length*2);for(let j=0;j<patch.indices.length;j++){const i=patch.indices[j],v=patch.values;const packed=(v[j*4]|v[j*4+1]<<8|v[j*4+2]<<16|(i%251)<<24)>>>0;bytes[j*2]=i;bytes[j*2+1]=packed;retained[i*4]=v[j*4];retained[i*4+1]=v[j*4+1];retained[i*4+2]=v[j*4+2];retained[i*4+3]=i%251;}return {bytes,loop,pack:Date.now()-start-loop,changed:patch.indices.length,counts:patch.counts};}};
+}

@@ -1,0 +1,5 @@
+{
+  "source": "js/adventure-party.js:startRainAmbience/createLoopingNoiseSource",
+  "sha256": "fe5e5870eddfdf5f7fbac008132edb5bf675a7a925658fb1908a1ab4a2511015",
+  "adaptation": "Separate body/hiss filters baked with OfflineAudioContext; native gains follow source intensity, weather bus 0.52; 2 second steady-state loops; no light-rain spatter layer yet."
+}

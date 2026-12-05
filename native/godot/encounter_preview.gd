@@ -23,7 +23,7 @@ func prepare(session: Dictionary, catalog: Dictionary) -> void:
 	var random := RandomNumberGenerator.new()
 	random.seed = session.config.seed
 	for unit in session.units:
-		if not scenes.has(unit.definition_id): scenes[unit.definition_id] = load("res://generated/" + unit.definition_id + ".glb")
+		if not scenes.has(unit.definition_id): scenes[unit.definition_id] = preload("res://workshop_assets.gd").load_scene(str(catalog[unit.definition_id].asset_root).path_join(unit.definition_id+".glb"),catalog[unit.definition_id].get("generatedSha256","")) if catalog[unit.definition_id].has("asset_root") else load("res://generated/" + unit.definition_id + ".glb")
 		var actor := Actor.new()
 		actor.name = unit.id
 		add_child(actor)

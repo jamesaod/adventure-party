@@ -1,0 +1,47 @@
+{
+  "revision": "GPU-SNOW-01 / DEV-JS-24.13",
+  "decision": "Not promoted: real battlefield GPU tail processing is slower than retained CPU/V8.",
+  "gpu": {
+    "control_enqueue_ms": [
+      0.299
+    ],
+    "max_frame_ms": 79.401,
+    "median_frame_ms": 14.008,
+    "p95_frame_ms": 77.422,
+    "stats": {
+      "authority": "GPU TRIAL",
+      "eligible": 15697418,
+      "first_missing": 15240669,
+      "gpu_deposits": 8192,
+      "gpu_enqueue_ms": 0.212,
+      "pending_grains": 7163475.68826854,
+      "upload_bytes": 0
+    }
+  },
+  "cpu": {
+    "control_enqueue_ms": [
+      0.3
+    ],
+    "max_frame_ms": 130.707,
+    "median_frame_ms": 7.698,
+    "p95_frame_ms": 8.925,
+    "stats": {
+      "apply_ms": 0.714,
+      "bulk_mirror_bytes": 0,
+      "depth_encode_ms": 425.0,
+      "depth_revision": 2,
+      "depth_roundtrip_ms": 481.46,
+      "eligible": 15697418,
+      "first_missing": 245496,
+      "flakes": 8258,
+      "helper_error": "",
+      "mirror_ms": 1.587,
+      "pending_grains": 0.18100680232601,
+      "second_missing": 2970920,
+      "upload_bytes": 53864,
+      "v8_ms": 26.0,
+      "worker_ms": 50.015
+    }
+  },
+  "scope": "30-second matched walking + two layers + heavy snowfall + depth edit, RTX 3070; CPU command enqueue timings are not visible response latency."
+}

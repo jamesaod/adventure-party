@@ -1,0 +1,384 @@
+{
+  "memory": [
+    {
+      "intelligence": 0,
+      "lifetime": 0
+    },
+    {
+      "intelligence": 1,
+      "lifetime": 0
+    },
+    {
+      "intelligence": 2,
+      "lifetime": 1
+    },
+    {
+      "intelligence": 3,
+      "lifetime": 1
+    },
+    {
+      "intelligence": 4,
+      "lifetime": 1
+    },
+    {
+      "intelligence": 5,
+      "lifetime": 2
+    },
+    {
+      "intelligence": 6,
+      "lifetime": 2
+    },
+    {
+      "intelligence": 7,
+      "lifetime": 2
+    },
+    {
+      "intelligence": 8,
+      "lifetime": 3
+    },
+    {
+      "intelligence": 9,
+      "lifetime": 3
+    },
+    {
+      "intelligence": 10,
+      "lifetime": 3
+    },
+    {
+      "intelligence": 11,
+      "lifetime": 4
+    },
+    {
+      "intelligence": 12,
+      "lifetime": 4
+    },
+    {
+      "intelligence": 13,
+      "lifetime": 4
+    },
+    {
+      "intelligence": 14,
+      "lifetime": 4
+    },
+    {
+      "intelligence": 15,
+      "lifetime": 6
+    },
+    {
+      "intelligence": 16,
+      "lifetime": 6
+    },
+    {
+      "intelligence": 17,
+      "lifetime": 6
+    },
+    {
+      "intelligence": 18,
+      "lifetime": 6
+    },
+    {
+      "intelligence": 19,
+      "lifetime": 6
+    },
+    {
+      "intelligence": 20,
+      "lifetime": 6
+    },
+    {
+      "intelligence": 21,
+      "lifetime": 6
+    },
+    {
+      "intelligence": 22,
+      "lifetime": 6
+    },
+    {
+      "intelligence": 23,
+      "lifetime": 6
+    },
+    {
+      "intelligence": 24,
+      "lifetime": 6
+    },
+    {
+      "intelligence": 25,
+      "lifetime": 6
+    }
+  ],
+  "archers": [
+    {
+      "name": "retreat-short",
+      "target": [
+        2,
+        0
+      ],
+      "path": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          0,
+          -2
+        ],
+        [
+          0,
+          -3
+        ],
+        [
+          0,
+          -4
+        ],
+        [
+          0,
+          -5
+        ],
+        [
+          0,
+          -6
+        ]
+      ],
+      "score": 0
+    },
+    {
+      "name": "hold-medium",
+      "target": [
+        9,
+        0
+      ],
+      "path": [
+        [
+          0,
+          0
+        ]
+      ],
+      "score": null
+    },
+    {
+      "name": "approach-long",
+      "target": [
+        16,
+        0
+      ],
+      "path": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "score": 0
+    },
+    {
+      "name": "blocked",
+      "target": [
+        2,
+        0
+      ],
+      "blocked": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          -1
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "path": [
+        [
+          0,
+          0
+        ]
+      ],
+      "score": null
+    },
+    {
+      "name": "water-cost",
+      "target": [
+        2,
+        0
+      ],
+      "water": true,
+      "path": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          0,
+          -2
+        ],
+        [
+          0,
+          -3
+        ],
+        [
+          0,
+          -4
+        ],
+        [
+          0,
+          -5
+        ],
+        [
+          0,
+          -6
+        ]
+      ],
+      "score": 0
+    }
+  ],
+  "navigation": [
+    {
+      "name": "wall-detour",
+      "blocked": [
+        [
+          2,
+          -1
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "target": [
+        5,
+        0
+      ],
+      "path": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "unreachable",
+      "blocked": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          -1
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "target": [
+        5,
+        0
+      ],
+      "path": []
+    },
+    {
+      "name": "reaction-detour",
+      "blocked": [],
+      "target": [
+        5,
+        0
+      ],
+      "threat": [
+        -1,
+        0
+      ],
+      "path": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ]
+    }
+  ]
+}

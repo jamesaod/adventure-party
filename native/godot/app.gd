@@ -20,6 +20,7 @@ func _ready() -> void:
 		return
 	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://generated/manifest.json"))
 	for definition in manifest.units: catalog[definition.id] = definition
+	load_workshop_overrides()
 	show_title()
 	if "--flow-test" in OS.get_cmdline_user_args(): call_deferred("flow_test")
 
@@ -82,6 +83,9 @@ func show_title() -> void:
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(spacer)
 	play_button = button(box, "Combat Test — Set Up Encounter", show_setup)
+	button(box, "MOB Workshop", show_workshop)
+	if has_node("/root/WindowMode"):
+		button(box, "Toggle Fullscreen (F11)", func():get_node("/root/WindowMode").toggle_fullscreen())
 	button(box, "Quit", func(): get_tree().quit())
 	text(box, "Native combat: movement, melee, bows and automated enemy turns.", 16)
 	play_button.grab_focus()
@@ -124,7 +128,7 @@ func show_setup() -> void:
 	var actions := HBoxContainer.new()
 	box.add_child(actions)
 	button(actions, "Back to Title", show_title)
-	start_button = button(actions, "Enter Combat Test", launch_encounter)
+	start_button = button(actions, "Enter Combat Test", func():launch_encounter(true))
 	validate_setup()
 
 func add_row(group: Dictionary) -> void:
@@ -171,7 +175,7 @@ func validate_setup() -> void:
 	status.text = error if not error.is_empty() else "%d units ready • maximum %d for this test" % [total, Config.MAX_UNITS]
 	start_button.disabled = not error.is_empty()
 
-func launch_encounter() -> void:
+func launch_encounter(environment_setup:bool=false) -> void:
 	if not Config.validate(draft,catalog).is_empty(): return
 	session=Config.create_session(draft,catalog)
 	new_screen("encounter","COMBAT SYSTEM TEST")
@@ -180,6 +184,7 @@ func launch_encounter() -> void:
 	screen.add_child(hud)
 	hud.return_requested.connect(show_setup)
 	preview=Preview.new()
+	preview.combat_started=not environment_setup
 	preview.ai_enabled=not "--flow-test" in OS.get_cmdline_user_args()
 	hud.world.add_child(preview)
 	hud.bind(preview)
@@ -391,3 +396,21 @@ func flow_test() -> void:
 	get_tree().quit()
 
 
+
+func show_workshop()	-> void:
+	new_screen("workshop", "")
+	for child in screen.get_children():child.free()
+	var editor:=preload("res://mob_workshop.gd").new()
+	screen.add_child(editor)
+	editor.closed.connect(show_title)
+	editor.activated.connect(func(definition:Dictionary):catalog[definition.id]=definition)
+func load_workshop_overrides() -> void:
+	var library:=ProjectSettings.globalize_path("user://workshop-library")
+	if not DirAccess.dir_exists_absolute(library):return
+	for id in DirAccess.get_directories_at(library):
+		var file:=library.path_join(id).path_join("active.json")
+		if not FileAccess.file_exists(file):continue
+		var active=JSON.parse_string(FileAccess.get_file_as_string(file))
+		if not active is Dictionary or not active.has("manifest"):continue
+		var loaded:=preload("res://workshop_assets.gd").open_generation(active.manifest)
+		if not loaded.is_empty():catalog[loaded.definition.id]=loaded.definition

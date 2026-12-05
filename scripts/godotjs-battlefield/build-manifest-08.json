@@ -1,0 +1,10 @@
+{
+  "revision": "JS-EVAL-08",
+  "date": "2026-12-02",
+  "productionSwitch": false,
+  "referenceSHA256": "3186ac211c5fa78c277871d18065e6e5eeecf76f3ac21852a18d7d7bfdf20413",
+  "packageSHA256": "f485da0383d6612615aee58cfc504888722c08bd7b6f000f5d4f1e93858e0ba4",
+  "originalKernelSHA256": "8240e7cdfb19eb08ca617b2e6ba8275c10814b76107f96d6bd5a197ba7de5336",
+  "originalBrowserCoatsSHA256": "d26652f5fd2cbe53f824da339dd78c5909e85a4135f354ee175747675feaeaaa",
+  "originalBrowserShelterSHA256": "3114ad6429c20e621a431661123f9f671dfbcfb247f60eccb986151c371dcc3d"
+}

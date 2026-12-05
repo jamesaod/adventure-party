@@ -32,8 +32,12 @@ func set_held(value: bool) -> void:
  samples.clear();averages.clear();cursor=0;refresh=0;warmup=3
  queue_redraw()
 
+func _input(event:InputEvent)->void:
+ if event is InputEventKey and event.physical_keycode==KEY_F2 and event.pressed and not event.echo:
+  set_held(not held)
+  get_viewport().set_input_as_handled()
+
 func _process(delta: float) -> void:
- set_held(Input.is_physical_key_pressed(KEY_F2) and DisplayServer.window_is_focused())
  if held:sample_frame(delta)
 
 func outline_time(gpu:bool)->float:
@@ -102,10 +106,13 @@ func _draw() -> void:
  var titles:=["Frame interval","Process (engine)","Physics process","Render setup","Battlefield render","Window/UI render"]
  for i in titles.size():metric(titles[i],averages[i],12,57+i*27,Color("77bce8"))
  text_at("Frame p95: %.2f ms | FPS: %.0f"%[frame_p95,Engine.get_frames_per_second()],12,235)
- text_at("60 FPS budget: 16.67 ms",12,259)
+ var snow=get_tree().get_first_node_in_group("native_snow")
+ if is_instance_valid(snow):
+  text_at("Snow worker/apply: %.2f / %.2f ms"%[snow.last_stats.get("worker_ms",0.0),snow.last_stats.get("apply_ms",0.0)],12,259,Color("a1adb8"),12)
+ else:text_at("60 FPS budget: 16.67 ms",12,259)
  text_at("Elapsed times overlap; not CPU %.",12,291,Color("a1adb8"),13)
  text_at("Logical CPUs: %d (OS schedules threads)"%OS.get_processor_count(),12,315,Color("a1adb8"),12)
- text_at("Hold F2 to inspect; release to hide",12,338,Color("a1adb8"),13)
+ text_at("F2 toggles this overlay",12,338,Color("a1adb8"),13)
  if averages[6]+averages[7]>0:
   metric("Battlefield GPU",averages[6],374,57,Color("a8d68b"))
   metric("Window/UI GPU",averages[7],374,84,Color("a8d68b"))

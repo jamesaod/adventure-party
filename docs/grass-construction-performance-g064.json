@@ -1,0 +1,110 @@
+[
+  {
+    "median_ms": 1.333,
+    "mode": 1,
+    "p95_ms": 8.838,
+    "setup_ms": 363,
+    "triangles": 2885488,
+    "video_bytes": 336420640.0,
+    "zoom": 8.0
+  },
+  {
+    "median_ms": 4.891,
+    "mode": 1,
+    "p95_ms": 5.259,
+    "setup_ms": 363,
+    "triangles": 2885488,
+    "video_bytes": 336420640.0,
+    "zoom": 50.0
+  },
+  {
+    "median_ms": 1.592,
+    "mode": 2,
+    "p95_ms": 2.18,
+    "setup_ms": 369,
+    "triangles": 20198416,
+    "video_bytes": 336422944.0,
+    "zoom": 8.0
+  },
+  {
+    "median_ms": 12.506,
+    "mode": 2,
+    "p95_ms": 13.231,
+    "setup_ms": 369,
+    "triangles": 20198416,
+    "video_bytes": 336422944.0,
+    "zoom": 50.0
+  },
+  {
+    "median_ms": 1.138,
+    "mode": 3,
+    "p95_ms": 1.578,
+    "setup_ms": 200,
+    "triangles": 648612,
+    "video_bytes": 308383696.0,
+    "zoom": 8.0
+  },
+  {
+    "median_ms": 2.533,
+    "mode": 3,
+    "p95_ms": 3.091,
+    "setup_ms": 200,
+    "triangles": 648612,
+    "video_bytes": 308383696.0,
+    "zoom": 50.0
+  },
+  {
+    "median_ms": 1.828,
+    "mode": 4,
+    "p95_ms": 2.417,
+    "setup_ms": 5522,
+    "triangles": 1638400,
+    "video_bytes": 479790176.0,
+    "zoom": 8.0
+  },
+  {
+    "median_ms": 4.156,
+    "mode": 4,
+    "p95_ms": 4.55,
+    "setup_ms": 5522,
+    "triangles": 1638400,
+    "video_bytes": 479790176.0,
+    "zoom": 50.0
+  },
+  {
+    "median_ms": 1.306,
+    "mode": 5,
+    "p95_ms": 1.663,
+    "setup_ms": 428,
+    "triangles": 7094736,
+    "video_bytes": 318070720.0,
+    "zoom": 8.0
+  },
+  {
+    "median_ms": 6.016,
+    "mode": 5,
+    "p95_ms": 6.342,
+    "setup_ms": 428,
+    "triangles": 7094736,
+    "video_bytes": 318070720.0,
+    "zoom": 50.0
+  },
+  {
+    "median_ms": 1.312,
+    "mode": 0,
+    "p95_ms": 1.742,
+    "setup_ms": 0,
+    "triangles": 14427440,
+    "video_bytes": 347963632.0,
+    "zoom": 8.0
+  },
+  {
+    "median_ms": 7.979,
+    "mode": 0,
+    "p95_ms": 8.602,
+    "setup_ms": 0,
+    "triangles": 14427440,
+    "video_bytes": 347963632.0,
+    "zoom": 50.0
+  }
+]

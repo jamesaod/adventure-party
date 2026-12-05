@@ -76,7 +76,7 @@ static func deploy(map: Dictionary,units: Array) -> bool:
 	else: available=disk(Vector2i.ZERO,17)
 	var positions := available.filter(func(p): return inside(map,p) and not key(p) in map.blocked)
 	for direction in DIRS:
-		var enemy: Vector2i = player+direction*10
+		var enemy: Vector2i = Vector2i(8,0) if map.get("id")=="outdoor-field" else player+direction*10
 		var occupied := {}; var friendly_cells: Array=[]; var valid := true
 		for team in ["friendly","hostile"]:
 			var anchor: Vector2i=player if team=="friendly" else enemy
@@ -89,6 +89,13 @@ static func deploy(map: Dictionary,units: Array) -> bool:
 				var found := false
 				for p in candidates:
 					if occupied.has(key(p)): continue
+					if map.get("id")=="outdoor-field":
+						if team=="hostile" and world(p).x<6.:continue
+						var dry:=true
+						for offset in [Vector3.ZERO,Vector3(.45,0,0),Vector3(-.45,0,0),Vector3(0,0,.45),Vector3(0,0,-.45)]:
+							var point:Vector3=world(p)+offset
+							if preload("res://outdoor_field.gd").sample(point.x,point.z).y>.001:dry=false;break
+						if not dry:continue
 					if team=="friendly" and distance(p,enemy)<10: continue
 					if team=="hostile" and friendly_cells.any(func(f): return distance(p,f)<10): continue
 					unit.x=p.x; unit.y=p.y; occupied[key(p)]=true

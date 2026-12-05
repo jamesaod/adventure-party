@@ -39,7 +39,24 @@ func prepare(instance: MeshInstance3D,_species: String,_winter: bool=false) -> v
     var bark: StandardMaterial3D=original.duplicate()
     bark.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
     materials[key]=bark
+  if materials[key] is StandardMaterial3D:
+   var base:StandardMaterial3D=materials[key]
+   var animated:=ShaderMaterial.new();animated.shader=load("res://tree_native_wind.gdshader")
+   animated.set_shader_parameter("albedo_map",base.albedo_texture)
+   animated.set_shader_parameter("albedo_tint",base.albedo_color)
+   animated.set_shader_parameter("has_albedo",base.albedo_texture!=null)
+   animated.set_shader_parameter("normal_map",base.normal_texture)
+   animated.set_shader_parameter("normal_strength",base.normal_scale if base.normal_enabled else 0.0)
+   animated.set_shader_parameter("roughness",base.roughness)
+   animated.set_shader_parameter("specular",base.metallic_specular)
+   animated.set_shader_parameter("metallic",base.metallic)
+   animated.set_shader_parameter("alpha_cutoff",base.alpha_scissor_threshold if base.transparency==BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR else 0.0)
+   animated.set_shader_parameter("backlight_tint",base.backlight if base.backlight_enabled else Color.BLACK)
+   animated.set_shader_parameter("ao_map",base.ao_texture)
+   animated.set_shader_parameter("has_ao",base.ao_enabled and base.ao_texture!=null)
+   materials[key]=animated
   instance.set_surface_override_material(surface,materials[key])
+
 
 
 

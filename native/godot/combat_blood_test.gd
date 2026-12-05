@@ -1,0 +1,33 @@
+extends SceneTree
+class Actor extends Node3D:
+ var skeleton:Skeleton3D
+class Field extends Node3D:
+ var controller={"field":{"radius":100,"blocked":{}}}
+ var camera:Camera3D
+func _initialize():call_deferred("run")
+func run():
+ var field=Field.new();root.add_child(field)
+ var actor=Actor.new();field.add_child(actor)
+ actor.skeleton=Skeleton3D.new();actor.add_child(actor.skeleton)
+ actor.skeleton.add_bone("Spine");actor.skeleton.set_bone_pose_position(0,Vector3(0,1,0))
+ var blood=load("res://combat_blood.gd").new();field.add_child(blood);blood.view=field;blood.rng.seed=42
+ var point=Vector3(0,1,0.1)
+ blood.emit_burst(actor,false,{"bone":0,"point":point},Vector3.FORWARD)
+ var burst=blood.bursts[0]
+ assert(blood.anchor_position(burst).distance_to(point)<0.0001)
+ for drop in burst.drops:
+  assert((drop.end-point).normalized().dot(Vector3.FORWARD)>=cos(deg_to_rad(10.01)))
+ actor.skeleton.set_bone_pose_position(0,Vector3(0,0.2,0))
+ assert(absf(blood.anchor_position(burst).y-0.2)<0.0001)
+ actor.position.x=2
+ assert(absf(blood.anchor_position(burst).x-2)<0.0001)
+ blood.emit_burst(actor,true)
+ assert(blood.bursts[-1].bone==0)
+ actor.skeleton.set_bone_pose_position(0,Vector3(0,0.1,0))
+ assert(absf(blood.anchor_position(blood.bursts[-1]).y-0.1)<0.0001)
+ actor.hide();var count=blood.bursts.size();blood.emit_burst(actor,false)
+ assert(blood.bursts.size()==count)
+ actor.show();blood._process(10);assert(blood.bursts.is_empty())
+ assert(load("res://hex_battlefield.gd")!=null)
+ print("PASS blood: impact origin, 10-degree cone, animated bone fall, corpse translation, death attachment, visibility, expiry")
+ field.free();quit()
