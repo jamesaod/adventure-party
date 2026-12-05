@@ -1,0 +1,1577 @@
+{
+  "status": "Planning inventory only; no runtime or UI implementation",
+  "scope": "Repository-saved packages, not private native drafts",
+  "sources": [
+    "native/godot/workshop_layout.gd",
+    "native/godot/workshop_controller.gd",
+    "scripts/native-workshop-project.mjs",
+    "js/mob-workshop.mjs",
+    "js/mob-workshop-core.mjs",
+    "js/mob-workshop-fit-store.mjs"
+  ],
+  "groups": {
+    "identity": [
+      "name",
+      "raceId",
+      "gender",
+      "moraleOverride",
+      "templateType",
+      "classes"
+    ],
+    "model": [
+      "model",
+      "height",
+      "modelUpAxis",
+      "modelAppearance"
+    ],
+    "animations": [
+      "clips",
+      "assignments",
+      "flailAttackDefaults",
+      "flailPhysics"
+    ],
+    "equipment": [
+      "equipment"
+    ],
+    "inventory": [
+      "inventoryItems",
+      "weaponLoadouts"
+    ],
+    "characteristics": [
+      "stats"
+    ],
+    "creature": [
+      "creature"
+    ],
+    "metadata": [
+      "schema",
+      "version",
+      "moduleOrderVersion",
+      "publishedSource",
+      "capabilities",
+      "checks",
+      "step"
+    ]
+  },
+  "mobs": [
+    {
+      "id": "wood-elf-archer",
+      "file": "data/mobs/wood-elf-archer.workshop-unit.json",
+      "sha256": "e4aaa7936397f372dda6a8b2944b4ca8e185a3e1892553ac88c8958fcd06fcb2",
+      "mappedFields": [
+        {
+          "key": "schema",
+          "group": "metadata"
+        },
+        {
+          "key": "version",
+          "group": "metadata"
+        },
+        {
+          "key": "name",
+          "group": "identity"
+        },
+        {
+          "key": "templateType",
+          "group": "identity"
+        },
+        {
+          "key": "classes",
+          "group": "identity"
+        },
+        {
+          "key": "model",
+          "group": "model"
+        },
+        {
+          "key": "height",
+          "group": "model"
+        },
+        {
+          "key": "inventoryItems",
+          "group": "inventory"
+        },
+        {
+          "key": "clips",
+          "group": "animations"
+        },
+        {
+          "key": "assignments",
+          "group": "animations"
+        },
+        {
+          "key": "equipment",
+          "group": "equipment"
+        },
+        {
+          "key": "stats",
+          "group": "characteristics"
+        },
+        {
+          "key": "capabilities",
+          "group": "metadata"
+        },
+        {
+          "key": "checks",
+          "group": "metadata"
+        },
+        {
+          "key": "step",
+          "group": "metadata"
+        },
+        {
+          "key": "creature",
+          "group": "creature"
+        },
+        {
+          "key": "modelUpAxis",
+          "group": "model"
+        },
+        {
+          "key": "raceId",
+          "group": "identity"
+        },
+        {
+          "key": "gender",
+          "group": "identity"
+        },
+        {
+          "key": "moraleOverride",
+          "group": "identity"
+        },
+        {
+          "key": "publishedSource",
+          "group": "metadata"
+        }
+      ],
+      "fieldPaths": [
+        "assignments.bow[]",
+        "assignments.bow[].bowTiming.draw",
+        "assignments.bow[].bowTiming.release",
+        "assignments.bow[].clipId",
+        "assignments.bow[].end",
+        "assignments.bow[].loop",
+        "assignments.bow[].speed",
+        "assignments.bow[].start",
+        "assignments.death[]",
+        "assignments.death[].clipId",
+        "assignments.death[].end",
+        "assignments.death[].loop",
+        "assignments.death[].speed",
+        "assignments.death[].start",
+        "assignments.idle[]",
+        "assignments.idle[].clipId",
+        "assignments.idle[].end",
+        "assignments.idle[].loop",
+        "assignments.idle[].mode",
+        "assignments.idle[].speed",
+        "assignments.idle[].start",
+        "assignments.move[]",
+        "assignments.move[].clipId",
+        "assignments.move[].end",
+        "assignments.move[].loop",
+        "assignments.move[].speed",
+        "assignments.move[].start",
+        "assignments.one-handed-swing[]",
+        "assignments.one-handed-swing[].clipId",
+        "assignments.one-handed-swing[].end",
+        "assignments.one-handed-swing[].loop",
+        "assignments.one-handed-swing[].speed",
+        "assignments.one-handed-swing[].start",
+        "capabilities.cast",
+        "capabilities.melee",
+        "capabilities.ranged",
+        "checks.equipment",
+        "checks.ground",
+        "classes[]",
+        "clips[]",
+        "clips[].actionProfiles[]",
+        "clips[].bowSequence.blend",
+        "clips[].bowSequence.draw",
+        "clips[].bowSequence.notch.clipId",
+        "clips[].bowSequence.notch.end",
+        "clips[].bowSequence.notch.speed",
+        "clips[].bowSequence.notch.start",
+        "clips[].bowSequence.release",
+        "clips[].bowSequence.shoot.clipId",
+        "clips[].bowSequence.shoot.end",
+        "clips[].bowSequence.shoot.speed",
+        "clips[].bowSequence.shoot.start",
+        "clips[].bowSequencePreview",
+        "clips[].data [source animation payload]",
+        "clips[].duration",
+        "clips[].id",
+        "clips[].name",
+        "creature.attacks[]",
+        "creature.behavior.avoidOpportunity",
+        "creature.behavior.hazard",
+        "creature.behavior.memory",
+        "creature.behavior.retreat",
+        "creature.behavior.spellExplain",
+        "creature.behavior.spellFriendlyFire",
+        "creature.behavior.spellRisk",
+        "creature.behavior.spellRole",
+        "creature.behavior.spellSpending",
+        "creature.behavior.style",
+        "creature.behavior.target",
+        "creature.body.burrow",
+        "creature.body.climb",
+        "creature.body.fly",
+        "creature.body.footprint",
+        "creature.body.maneuverability",
+        "creature.body.size",
+        "creature.body.swim",
+        "creature.combat.acMode",
+        "creature.combat.acModifier",
+        "creature.combat.hitDice",
+        "creature.combat.hpMode",
+        "creature.combat.hpRangeMax",
+        "creature.combat.hpRangeMin",
+        "creature.combat.hpRangeModifier",
+        "creature.combat.lessThanOneHitDie",
+        "creature.combat.magicResistance",
+        "creature.combat.naturalArmorClass",
+        "creature.combat.saveBreath",
+        "creature.combat.savePetrification",
+        "creature.combat.savePoison",
+        "creature.combat.saveSpell",
+        "creature.combat.saveWand",
+        "creature.encounter.activity",
+        "creature.encounter.carriedTreasure",
+        "creature.encounter.diet",
+        "creature.encounter.frequency",
+        "creature.encounter.habitat",
+        "creature.encounter.lairTreasure",
+        "creature.encounter.notes",
+        "creature.encounter.number",
+        "creature.encounter.organization",
+        "creature.identity.alignment",
+        "creature.identity.description",
+        "creature.identity.languages",
+        "creature.identity.subtype",
+        "creature.spells[]",
+        "creature.traits[]",
+        "creature.version",
+        "equipment.ammo",
+        "equipment.armor",
+        "equipment.back",
+        "equipment.fitStoreVersion",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"back\",\"elf-quiver\"].arrows.count",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"back\",\"elf-quiver\"].arrows.position[]",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"back\",\"elf-quiver\"].arrows.rotation[]",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"back\",\"elf-quiver\"].arrows.spacingPercent",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"back\",\"elf-quiver\"].arrows.widthPercent",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"back\",\"elf-quiver\"].item",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"back\",\"elf-quiver\"].position[]",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"back\",\"elf-quiver\"].rotation[]",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"back\",\"elf-quiver\"].sizePercent",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"back\",\"empty-quiver\"].arrows.count",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"back\",\"empty-quiver\"].arrows.position[]",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"back\",\"empty-quiver\"].arrows.rotation[]",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"back\",\"empty-quiver\"].arrows.spacingPercent",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"back\",\"empty-quiver\"].arrows.widthPercent",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"back\",\"empty-quiver\"].item",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"back\",\"empty-quiver\"].position[]",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"back\",\"empty-quiver\"].rotation[]",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"back\",\"empty-quiver\"].sizePercent",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"main\",\"composite-longbow\"].position[]",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"main\",\"composite-longbow\"].presetRevision",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"main\",\"composite-longbow\"].rightHand",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"main\",\"composite-longbow\"].rotation[]",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"main\",\"composite-longbow\"].secondaryGripOffsetInches[]",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"main\",\"composite-longbow\"].shaftRollDegrees",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"main\",\"composite-longbow\"].sizePercent",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"main\",\"composite-longbow\"].version",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"main\",\"long-sword\"].position[]",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"main\",\"long-sword\"].presetRevision",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"main\",\"long-sword\"].rightHand",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"main\",\"long-sword\"].rotation[]",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"main\",\"long-sword\"].secondaryGripOffsetInches[]",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"main\",\"long-sword\"].shaftRollDegrees",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"main\",\"long-sword\"].sizePercent",
+        "equipment.fitsByItem.[\"tripo-elf-archer-cc5\",\"main\",\"long-sword\"].version",
+        "equipment.grips.back.arrows.count",
+        "equipment.grips.back.arrows.position[]",
+        "equipment.grips.back.arrows.rotation[]",
+        "equipment.grips.back.arrows.spacingPercent",
+        "equipment.grips.back.arrows.widthPercent",
+        "equipment.grips.back.item",
+        "equipment.grips.back.position[]",
+        "equipment.grips.back.rotation[]",
+        "equipment.grips.back.sizePercent",
+        "equipment.grips.main.position[]",
+        "equipment.grips.main.presetRevision",
+        "equipment.grips.main.rightHand",
+        "equipment.grips.main.rotation[]",
+        "equipment.grips.main.secondaryGripOffsetInches[]",
+        "equipment.grips.main.shaftRollDegrees",
+        "equipment.grips.main.sizePercent",
+        "equipment.grips.main.version",
+        "equipment.grips.off.position[]",
+        "equipment.grips.off.presetRevision",
+        "equipment.grips.off.rightHand",
+        "equipment.grips.off.rotation[]",
+        "equipment.grips.off.secondaryGripOffsetInches[]",
+        "equipment.grips.off.shaftRollDegrees",
+        "equipment.grips.off.sizePercent",
+        "equipment.grips.off.version",
+        "equipment.grips.shield.distanceInches",
+        "equipment.grips.shield.forearmRollDegrees",
+        "equipment.grips.shield.forearmSlideInches",
+        "equipment.grips.shield.leftHandShield",
+        "equipment.grips.shield.position[]",
+        "equipment.grips.shield.presetRevision",
+        "equipment.grips.shield.rotation[]",
+        "equipment.grips.shield.sizePercent",
+        "equipment.grips.shield.version",
+        "equipment.inventory",
+        "equipment.main",
+        "equipment.off",
+        "equipment.quantity",
+        "equipment.shield",
+        "gender",
+        "height",
+        "inventoryItems[]",
+        "inventoryItems[].id",
+        "inventoryItems[].location",
+        "inventoryItems[].quantity",
+        "model.file",
+        "model.id",
+        "model.label",
+        "model.path",
+        "modelUpAxis",
+        "moraleOverride",
+        "name",
+        "publishedSource.file",
+        "publishedSource.id",
+        "publishedSource.modelSha256",
+        "raceId",
+        "schema",
+        "stats.abilities",
+        "stats.ac",
+        "stats.cha",
+        "stats.con",
+        "stats.dex",
+        "stats.hp",
+        "stats.int",
+        "stats.morale",
+        "stats.move",
+        "stats.notes",
+        "stats.species",
+        "stats.str",
+        "stats.thaco",
+        "stats.wis",
+        "stats.xp",
+        "step",
+        "templateType",
+        "version"
+      ],
+      "model": {
+        "file": "assets/workshop-units/wood-elf-archer/6f4a9da11c2d75ef464597acbb92415afefc6ad713257c1154a6f70e7f729418.glb",
+        "sha256": "6f4a9da11c2d75ef464597acbb92415afefc6ad713257c1154a6f70e7f729418"
+      },
+      "clipCount": 41,
+      "assignments": {
+        "idle": [
+          {
+            "clipId": "323d8f29-bf9c-4d56-ba9d-63b394749a39",
+            "start": 0,
+            "end": 2.5,
+            "speed": 1,
+            "loop": true,
+            "mode": "animation",
+            "clipName": "01 Idle"
+          }
+        ],
+        "move": [
+          {
+            "clipId": "dea39e4a-fb24-405a-a150-0e7911075519",
+            "start": 0,
+            "end": 0.9333333373069763,
+            "speed": 1,
+            "loop": true,
+            "clipName": "02 Jog"
+          }
+        ],
+        "one-handed-swing": [
+          {
+            "clipId": "01d3c8ae-e19e-4348-b01a-3d627991497b",
+            "start": 0,
+            "end": 1.5,
+            "speed": 1,
+            "loop": true,
+            "clipName": "03 One Handed Swing"
+          }
+        ],
+        "bow": [
+          {
+            "clipId": "8b618ab9-bf57-46a0-8bf7-507bfa081386",
+            "start": 0,
+            "end": 3.0866666865348815,
+            "speed": 1,
+            "loop": false,
+            "bowTiming": {
+              "draw": 0.625,
+              "release": 2.486666668653488
+            },
+            "clipName": "Bow — Notch + Shoot"
+          }
+        ],
+        "death": [
+          {
+            "clipId": "889adcbf-1ca3-4c97-9885-c9c61c537b25",
+            "start": 0,
+            "end": 3.6666667461395264,
+            "speed": 1,
+            "loop": false,
+            "clipName": "05 Death Forward"
+          },
+          {
+            "clipId": "43312a13-056a-49c9-845c-e63ae16b4d78",
+            "start": 0,
+            "end": 2.4000000953674316,
+            "speed": 1,
+            "loop": false,
+            "clipName": "06 Death Sword"
+          }
+        ]
+      },
+      "identity": {
+        "raceId": "elf",
+        "gender": "female",
+        "moraleOverride": 13
+      },
+      "stats": {
+        "species": "Elf",
+        "hp": 12,
+        "ac": 10,
+        "thaco": 18,
+        "move": 12,
+        "morale": 13,
+        "xp": 0,
+        "str": 10,
+        "dex": 14,
+        "con": 10,
+        "int": 16,
+        "wis": 10,
+        "cha": 10,
+        "abilities": "",
+        "notes": ""
+      },
+      "creature": {
+        "version": 1,
+        "identity": {
+          "subtype": "",
+          "alignment": "unspecified",
+          "description": "",
+          "languages": ""
+        },
+        "body": {
+          "size": "medium",
+          "footprint": 1,
+          "fly": 0,
+          "swim": 0,
+          "climb": 0,
+          "burrow": 0,
+          "maneuverability": "none"
+        },
+        "combat": {
+          "hpMode": "roll",
+          "hitDice": "1d8+1",
+          "hpRangeMin": 1,
+          "hpRangeMax": 4,
+          "hpRangeModifier": 0,
+          "lessThanOneHitDie": false,
+          "acMode": "equipment",
+          "naturalArmorClass": null,
+          "acModifier": 0,
+          "magicResistance": 0,
+          "savePoison": 14,
+          "saveWand": 16,
+          "savePetrification": 15,
+          "saveBreath": 17,
+          "saveSpell": 17
+        },
+        "attacks": [],
+        "traits": [],
+        "spells": [],
+        "behavior": {
+          "spellRole": "mixed",
+          "spellSpending": "balanced",
+          "spellRisk": "cautious",
+          "spellFriendlyFire": "forbidden",
+          "spellExplain": false,
+          "target": "weakest-visible",
+          "memory": true,
+          "hazard": "cautious",
+          "style": "ranged",
+          "retreat": true,
+          "avoidOpportunity": true
+        },
+        "encounter": {
+          "number": "1",
+          "habitat": "",
+          "activity": "any",
+          "organization": "",
+          "diet": "",
+          "frequency": "",
+          "carriedTreasure": "",
+          "lairTreasure": "",
+          "notes": ""
+        }
+      },
+      "equipmentSlots": {
+        "main": "composite-longbow",
+        "off": "none",
+        "shield": "none",
+        "back": "elf-quiver",
+        "armor": "leather",
+        "ammo": "arrow"
+      },
+      "inventory": [
+        {
+          "id": "composite-longbow",
+          "quantity": 1,
+          "location": "main-hand"
+        },
+        {
+          "id": "long-sword",
+          "quantity": 1,
+          "location": "back"
+        },
+        {
+          "id": "arrow",
+          "quantity": 20,
+          "location": "back"
+        },
+        {
+          "id": "shield-orc",
+          "quantity": 1,
+          "location": "back"
+        }
+      ],
+      "loadouts": null,
+      "fitCount": 4
+    },
+    {
+      "id": "orc-warrior",
+      "file": "data/mobs/orc-warrior.workshop-unit.json",
+      "sha256": "1aca7b4a6fc2dd46404a28890cccdb61b7673cf8f33bbe59dae1f820e5fd28ed",
+      "mappedFields": [
+        {
+          "key": "schema",
+          "group": "metadata"
+        },
+        {
+          "key": "version",
+          "group": "metadata"
+        },
+        {
+          "key": "name",
+          "group": "identity"
+        },
+        {
+          "key": "raceId",
+          "group": "identity"
+        },
+        {
+          "key": "gender",
+          "group": "identity"
+        },
+        {
+          "key": "moraleOverride",
+          "group": "identity"
+        },
+        {
+          "key": "templateType",
+          "group": "identity"
+        },
+        {
+          "key": "classes",
+          "group": "identity"
+        },
+        {
+          "key": "model",
+          "group": "model"
+        },
+        {
+          "key": "height",
+          "group": "model"
+        },
+        {
+          "key": "inventoryItems",
+          "group": "inventory"
+        },
+        {
+          "key": "clips",
+          "group": "animations"
+        },
+        {
+          "key": "assignments",
+          "group": "animations"
+        },
+        {
+          "key": "equipment",
+          "group": "equipment"
+        },
+        {
+          "key": "stats",
+          "group": "characteristics"
+        },
+        {
+          "key": "capabilities",
+          "group": "metadata"
+        },
+        {
+          "key": "checks",
+          "group": "metadata"
+        },
+        {
+          "key": "step",
+          "group": "metadata"
+        },
+        {
+          "key": "creature",
+          "group": "creature"
+        },
+        {
+          "key": "modelUpAxis",
+          "group": "model"
+        },
+        {
+          "key": "moduleOrderVersion",
+          "group": "metadata"
+        },
+        {
+          "key": "modelAppearance",
+          "group": "model"
+        },
+        {
+          "key": "publishedSource",
+          "group": "metadata"
+        },
+        {
+          "key": "weaponLoadouts",
+          "group": "inventory"
+        },
+        {
+          "key": "flailAttackDefaults",
+          "group": "animations"
+        },
+        {
+          "key": "flailPhysics",
+          "group": "animations"
+        }
+      ],
+      "fieldPaths": [
+        "assignments.bow-move[]",
+        "assignments.bow-move[].clipId",
+        "assignments.bow-move[].end",
+        "assignments.bow-move[].loop",
+        "assignments.bow-move[].speed",
+        "assignments.bow-move[].start",
+        "assignments.bow[]",
+        "assignments.bow[].bowTiming.draw",
+        "assignments.bow[].bowTiming.release",
+        "assignments.bow[].clipId",
+        "assignments.bow[].end",
+        "assignments.bow[].loop",
+        "assignments.bow[].speed",
+        "assignments.bow[].start",
+        "assignments.death[]",
+        "assignments.death[].clipId",
+        "assignments.death[].end",
+        "assignments.death[].loop",
+        "assignments.death[].speed",
+        "assignments.death[].start",
+        "assignments.direct-fire-move[]",
+        "assignments.direct-fire-move[].clipId",
+        "assignments.direct-fire-move[].end",
+        "assignments.direct-fire-move[].loop",
+        "assignments.direct-fire-move[].speed",
+        "assignments.direct-fire-move[].start",
+        "assignments.dual-wield-move[]",
+        "assignments.dual-wield-move[].clipId",
+        "assignments.dual-wield-move[].end",
+        "assignments.dual-wield-move[].loop",
+        "assignments.dual-wield-move[].speed",
+        "assignments.dual-wield-move[].start",
+        "assignments.idle[]",
+        "assignments.idle[].clipId",
+        "assignments.idle[].end",
+        "assignments.idle[].loop",
+        "assignments.idle[].mode",
+        "assignments.idle[].speed",
+        "assignments.idle[].start",
+        "assignments.move[]",
+        "assignments.move[].clipId",
+        "assignments.move[].end",
+        "assignments.move[].loop",
+        "assignments.move[].speed",
+        "assignments.move[].start",
+        "assignments.one-handed-shield-idle[]",
+        "assignments.one-handed-shield-idle[].clipId",
+        "assignments.one-handed-shield-idle[].end",
+        "assignments.one-handed-shield-idle[].loop",
+        "assignments.one-handed-shield-idle[].mode",
+        "assignments.one-handed-shield-idle[].speed",
+        "assignments.one-handed-shield-idle[].start",
+        "assignments.one-handed-shield-move[]",
+        "assignments.one-handed-shield-move[].clipId",
+        "assignments.one-handed-shield-move[].end",
+        "assignments.one-handed-shield-move[].loop",
+        "assignments.one-handed-shield-move[].speed",
+        "assignments.one-handed-shield-move[].start",
+        "assignments.one-handed-shield[]",
+        "assignments.one-handed-shield[].clipId",
+        "assignments.one-handed-shield[].end",
+        "assignments.one-handed-shield[].loop",
+        "assignments.one-handed-shield[].speed",
+        "assignments.one-handed-shield[].start",
+        "assignments.one-handed-swing-idle[]",
+        "assignments.one-handed-swing-idle[].clipId",
+        "assignments.one-handed-swing-idle[].end",
+        "assignments.one-handed-swing-idle[].loop",
+        "assignments.one-handed-swing-idle[].mode",
+        "assignments.one-handed-swing-idle[].speed",
+        "assignments.one-handed-swing-idle[].start",
+        "assignments.one-handed-swing-move[]",
+        "assignments.one-handed-swing-move[].clipId",
+        "assignments.one-handed-swing-move[].end",
+        "assignments.one-handed-swing-move[].loop",
+        "assignments.one-handed-swing-move[].speed",
+        "assignments.one-handed-swing-move[].start",
+        "assignments.one-handed-swing[]",
+        "assignments.one-handed-swing[].clipId",
+        "assignments.one-handed-swing[].end",
+        "assignments.one-handed-swing[].loop",
+        "assignments.one-handed-swing[].speed",
+        "assignments.one-handed-swing[].start",
+        "assignments.one-handed-thrust-idle[]",
+        "assignments.one-handed-thrust-idle[].clipId",
+        "assignments.one-handed-thrust-idle[].end",
+        "assignments.one-handed-thrust-idle[].loop",
+        "assignments.one-handed-thrust-idle[].mode",
+        "assignments.one-handed-thrust-idle[].speed",
+        "assignments.one-handed-thrust-idle[].start",
+        "assignments.one-handed-thrust-move[]",
+        "assignments.one-handed-thrust-move[].clipId",
+        "assignments.one-handed-thrust-move[].end",
+        "assignments.one-handed-thrust-move[].loop",
+        "assignments.one-handed-thrust-move[].speed",
+        "assignments.one-handed-thrust-move[].start",
+        "assignments.one-handed-thrust[]",
+        "assignments.one-handed-thrust[].clipId",
+        "assignments.one-handed-thrust[].end",
+        "assignments.one-handed-thrust[].loop",
+        "assignments.one-handed-thrust[].speed",
+        "assignments.one-handed-thrust[].start",
+        "assignments.polearm-idle[]",
+        "assignments.polearm-idle[].clipId",
+        "assignments.polearm-idle[].end",
+        "assignments.polearm-idle[].loop",
+        "assignments.polearm-idle[].mode",
+        "assignments.polearm-idle[].speed",
+        "assignments.polearm-idle[].start",
+        "assignments.polearm-move[]",
+        "assignments.polearm-move[].clipId",
+        "assignments.polearm-move[].end",
+        "assignments.polearm-move[].loop",
+        "assignments.polearm-move[].speed",
+        "assignments.polearm-move[].start",
+        "assignments.polearm[]",
+        "assignments.polearm[].clipId",
+        "assignments.polearm[].end",
+        "assignments.polearm[].loop",
+        "assignments.polearm[].speed",
+        "assignments.polearm[].start",
+        "assignments.sling-move[]",
+        "assignments.sling-move[].clipId",
+        "assignments.sling-move[].end",
+        "assignments.sling-move[].loop",
+        "assignments.sling-move[].speed",
+        "assignments.sling-move[].start",
+        "assignments.throw-move[]",
+        "assignments.throw-move[].clipId",
+        "assignments.throw-move[].end",
+        "assignments.throw-move[].loop",
+        "assignments.throw-move[].speed",
+        "assignments.throw-move[].start",
+        "assignments.two-handed-spear-idle[]",
+        "assignments.two-handed-spear-idle[].clipId",
+        "assignments.two-handed-spear-idle[].end",
+        "assignments.two-handed-spear-idle[].loop",
+        "assignments.two-handed-spear-idle[].mode",
+        "assignments.two-handed-spear-idle[].speed",
+        "assignments.two-handed-spear-idle[].start",
+        "assignments.two-handed-spear-move[]",
+        "assignments.two-handed-spear-move[].clipId",
+        "assignments.two-handed-spear-move[].end",
+        "assignments.two-handed-spear-move[].loop",
+        "assignments.two-handed-spear-move[].speed",
+        "assignments.two-handed-spear-move[].start",
+        "assignments.two-handed-spear[]",
+        "assignments.two-handed-spear[].clipId",
+        "assignments.two-handed-spear[].end",
+        "assignments.two-handed-spear[].loop",
+        "assignments.two-handed-spear[].speed",
+        "assignments.two-handed-spear[].start",
+        "assignments.two-handed-swing-move[]",
+        "assignments.two-handed-swing-move[].clipId",
+        "assignments.two-handed-swing-move[].end",
+        "assignments.two-handed-swing-move[].loop",
+        "assignments.two-handed-swing-move[].speed",
+        "assignments.two-handed-swing-move[].start",
+        "assignments.two-handed-swing[]",
+        "assignments.two-handed-swing[].clipId",
+        "assignments.two-handed-swing[].end",
+        "assignments.two-handed-swing[].loop",
+        "assignments.two-handed-swing[].speed",
+        "assignments.two-handed-swing[].start",
+        "assignments.wizard-staff-grip-move[]",
+        "assignments.wizard-staff-grip-move[].clipId",
+        "assignments.wizard-staff-grip-move[].end",
+        "assignments.wizard-staff-grip-move[].loop",
+        "assignments.wizard-staff-grip-move[].speed",
+        "assignments.wizard-staff-grip-move[].start",
+        "capabilities.cast",
+        "capabilities.melee",
+        "capabilities.ranged",
+        "checks.equipment",
+        "checks.ground",
+        "classes[]",
+        "clips[]",
+        "clips[].attackType",
+        "clips[].category",
+        "clips[].data [source animation payload]",
+        "clips[].derivedFrom[]",
+        "clips[].duration",
+        "clips[].id",
+        "clips[].kevinRetargetVersion",
+        "clips[].masked",
+        "clips[].name",
+        "clips[].referenceBowTiming.draw",
+        "clips[].referenceBowTiming.pickup",
+        "clips[].referenceBowTiming.release",
+        "clips[].sourceAnimation",
+        "clips[].sourceKey",
+        "clips[].sourceLibrary",
+        "clips[].sourcePack",
+        "clips[].sourceVariant",
+        "clips[].tailored",
+        "clips[].tailoredLibrary",
+        "creature.attacks[]",
+        "creature.behavior.avoidOpportunity",
+        "creature.behavior.hazard",
+        "creature.behavior.memory",
+        "creature.behavior.retreat",
+        "creature.behavior.spellExplain",
+        "creature.behavior.spellFriendlyFire",
+        "creature.behavior.spellRisk",
+        "creature.behavior.spellRole",
+        "creature.behavior.spellSpending",
+        "creature.behavior.style",
+        "creature.behavior.target",
+        "creature.body.burrow",
+        "creature.body.climb",
+        "creature.body.fly",
+        "creature.body.footprint",
+        "creature.body.maneuverability",
+        "creature.body.size",
+        "creature.body.swim",
+        "creature.combat.acMode",
+        "creature.combat.acModifier",
+        "creature.combat.hitDice",
+        "creature.combat.hpMode",
+        "creature.combat.hpRangeMax",
+        "creature.combat.hpRangeMin",
+        "creature.combat.hpRangeModifier",
+        "creature.combat.lessThanOneHitDie",
+        "creature.combat.magicResistance",
+        "creature.combat.naturalArmorClass",
+        "creature.combat.saveBreath",
+        "creature.combat.savePetrification",
+        "creature.combat.savePoison",
+        "creature.combat.saveSpell",
+        "creature.combat.saveWand",
+        "creature.encounter.activity",
+        "creature.encounter.carriedTreasure",
+        "creature.encounter.diet",
+        "creature.encounter.frequency",
+        "creature.encounter.habitat",
+        "creature.encounter.lairTreasure",
+        "creature.encounter.notes",
+        "creature.encounter.number",
+        "creature.encounter.organization",
+        "creature.identity.alignment",
+        "creature.identity.description",
+        "creature.identity.languages",
+        "creature.identity.subtype",
+        "creature.spells[]",
+        "creature.traits[]",
+        "creature.version",
+        "equipment.ammo",
+        "equipment.armor",
+        "equipment.back",
+        "equipment.fitStoreVersion",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"back\",\"orc-quiver\"].arrows.count",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"back\",\"orc-quiver\"].arrows.position[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"back\",\"orc-quiver\"].arrows.rotation[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"back\",\"orc-quiver\"].arrows.spacingPercent",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"back\",\"orc-quiver\"].arrows.widthPercent",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"back\",\"orc-quiver\"].item",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"back\",\"orc-quiver\"].position[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"back\",\"orc-quiver\"].rotation[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"back\",\"orc-quiver\"].sizePercent",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"axe-1\"].position[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"axe-1\"].presetRevision",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"axe-1\"].rightHand",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"axe-1\"].rotation[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"axe-1\"].secondaryGripOffsetInches[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"axe-1\"].shaftRollDegrees",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"axe-1\"].sizePercent",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"axe-1\"].version",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"battle-axe\"].position[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"battle-axe\"].presetRevision",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"battle-axe\"].rightHand",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"battle-axe\"].rotation[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"battle-axe\"].secondaryGripOffsetInches[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"battle-axe\"].shaftRollDegrees",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"battle-axe\"].sizePercent",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"battle-axe\"].version",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"flail\"].position[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"flail\"].presetRevision",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"flail\"].rightHand",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"flail\"].rotation[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"flail\"].secondaryGripOffsetInches[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"flail\"].shaftRollDegrees",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"flail\"].sizePercent",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"flail\"].version",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"hand-axe\"].position[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"hand-axe\"].presetRevision",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"hand-axe\"].rightHand",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"hand-axe\"].rotation[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"hand-axe\"].secondaryGripOffsetInches[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"hand-axe\"].shaftRollDegrees",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"hand-axe\"].sizePercent",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"hand-axe\"].version",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"light-crossbow-1\"].position[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"light-crossbow-1\"].presetRevision",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"light-crossbow-1\"].rightHand",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"light-crossbow-1\"].rotation[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"light-crossbow-1\"].secondaryGripOffsetInches[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"light-crossbow-1\"].shaftRollDegrees",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"light-crossbow-1\"].sizePercent",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"light-crossbow-1\"].version",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"longbow-1\"].position[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"longbow-1\"].presetRevision",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"longbow-1\"].rightHand",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"longbow-1\"].rotation[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"longbow-1\"].secondaryGripOffsetInches[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"longbow-1\"].shaftRollDegrees",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"longbow-1\"].sizePercent",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"longbow-1\"].version",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"lucerne-hammer\"].position[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"lucerne-hammer\"].presetRevision",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"lucerne-hammer\"].rightHand",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"lucerne-hammer\"].rotation[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"lucerne-hammer\"].secondaryGripOffsetInches[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"lucerne-hammer\"].shaftRollDegrees",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"lucerne-hammer\"].sizePercent",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"lucerne-hammer\"].version",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"medieval-sword\"].position[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"medieval-sword\"].presetRevision",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"medieval-sword\"].rightHand",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"medieval-sword\"].rotation[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"medieval-sword\"].secondaryGripOffsetInches[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"medieval-sword\"].shaftRollDegrees",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"medieval-sword\"].sizePercent",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"medieval-sword\"].version",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"spear-1\"].position[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"spear-1\"].presetRevision",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"spear-1\"].rightHand",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"spear-1\"].rotation[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"spear-1\"].secondaryGripOffsetInches[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"spear-1\"].shaftRollDegrees",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"spear-1\"].sizePercent",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"spear-1\"].version",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"spear-2\"].position[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"spear-2\"].presetRevision",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"spear-2\"].rightHand",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"spear-2\"].rotation[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"spear-2\"].secondaryGripOffsetInches[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"spear-2\"].shaftRollDegrees",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"spear-2\"].sizePercent",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"spear-2\"].version",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"two-handed-battle-axe\"].position[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"two-handed-battle-axe\"].presetRevision",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"two-handed-battle-axe\"].rightHand",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"two-handed-battle-axe\"].rotation[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"two-handed-battle-axe\"].secondaryGripOffsetInches[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"two-handed-battle-axe\"].shaftRollDegrees",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"two-handed-battle-axe\"].sizePercent",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"two-handed-battle-axe\"].version",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"voulge-guisarme-1\"].position[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"voulge-guisarme-1\"].presetRevision",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"voulge-guisarme-1\"].rightHand",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"voulge-guisarme-1\"].rotation[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"voulge-guisarme-1\"].secondaryGripOffsetInches[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"voulge-guisarme-1\"].shaftRollDegrees",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"voulge-guisarme-1\"].sizePercent",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"voulge-guisarme-1\"].version",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"warhammer\"].position[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"warhammer\"].presetRevision",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"warhammer\"].rightHand",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"warhammer\"].rotation[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"warhammer\"].secondaryGripOffsetInches[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"warhammer\"].shaftRollDegrees",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"warhammer\"].sizePercent",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"warhammer\"].version",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"warhammer-2\"].position[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"warhammer-2\"].presetRevision",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"warhammer-2\"].rightHand",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"warhammer-2\"].rotation[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"warhammer-2\"].secondaryGripOffsetInches[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"warhammer-2\"].shaftRollDegrees",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"warhammer-2\"].sizePercent",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"main\",\"warhammer-2\"].version",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"shield\",\"shield-orc\"].distanceInches",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"shield\",\"shield-orc\"].forearmRollDegrees",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"shield\",\"shield-orc\"].forearmSlideInches",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"shield\",\"shield-orc\"].leftHandShield",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"shield\",\"shield-orc\"].position[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"shield\",\"shield-orc\"].presetRevision",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"shield\",\"shield-orc\"].rotation[]",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"shield\",\"shield-orc\"].sizePercent",
+        "equipment.fitsByItem.[\"orc-warrior-cc5\",\"shield\",\"shield-orc\"].version",
+        "equipment.grips.back.arrows.count",
+        "equipment.grips.back.arrows.position[]",
+        "equipment.grips.back.arrows.rotation[]",
+        "equipment.grips.back.arrows.spacingPercent",
+        "equipment.grips.back.arrows.widthPercent",
+        "equipment.grips.back.item",
+        "equipment.grips.back.position[]",
+        "equipment.grips.back.rotation[]",
+        "equipment.grips.back.sizePercent",
+        "equipment.grips.main.position[]",
+        "equipment.grips.main.presetRevision",
+        "equipment.grips.main.rightHand",
+        "equipment.grips.main.rotation[]",
+        "equipment.grips.main.secondaryGripOffsetInches[]",
+        "equipment.grips.main.shaftRollDegrees",
+        "equipment.grips.main.sizePercent",
+        "equipment.grips.main.version",
+        "equipment.grips.off.position[]",
+        "equipment.grips.off.presetRevision",
+        "equipment.grips.off.rightHand",
+        "equipment.grips.off.rotation[]",
+        "equipment.grips.off.secondaryGripOffsetInches[]",
+        "equipment.grips.off.shaftRollDegrees",
+        "equipment.grips.off.sizePercent",
+        "equipment.grips.off.version",
+        "equipment.grips.shield.distanceInches",
+        "equipment.grips.shield.forearmRollDegrees",
+        "equipment.grips.shield.forearmSlideInches",
+        "equipment.grips.shield.leftHandShield",
+        "equipment.grips.shield.position[]",
+        "equipment.grips.shield.presetRevision",
+        "equipment.grips.shield.rotation[]",
+        "equipment.grips.shield.sizePercent",
+        "equipment.grips.shield.version",
+        "equipment.inventory",
+        "equipment.main",
+        "equipment.off",
+        "equipment.quantity",
+        "equipment.shield",
+        "flailAttackDefaults.active",
+        "flailAttackDefaults.clipId",
+        "flailAttackDefaults.previous.one-handed-shield[]",
+        "flailAttackDefaults.previous.one-handed-swing[]",
+        "flailAttackDefaults.previous.one-handed-swing[].clipId",
+        "flailAttackDefaults.previous.one-handed-swing[].end",
+        "flailAttackDefaults.previous.one-handed-swing[].loop",
+        "flailAttackDefaults.previous.one-handed-swing[].speed",
+        "flailAttackDefaults.previous.one-handed-swing[].start",
+        "flailPhysics.bakes [preserved bake records]",
+        "flailPhysics.tuning.length",
+        "flailPhysics.tuning.mass",
+        "flailPhysics.version",
+        "gender",
+        "height",
+        "inventoryItems[]",
+        "model.file",
+        "model.id",
+        "model.label",
+        "modelAppearance.brightness",
+        "modelAppearance.contrast",
+        "modelAppearance.hue",
+        "modelUpAxis",
+        "moduleOrderVersion",
+        "moraleOverride",
+        "name",
+        "publishedSource.file",
+        "publishedSource.id",
+        "publishedSource.modelSha256",
+        "raceId",
+        "schema",
+        "stats.abilities",
+        "stats.ac",
+        "stats.cha",
+        "stats.con",
+        "stats.dex",
+        "stats.hp",
+        "stats.int",
+        "stats.morale",
+        "stats.move",
+        "stats.notes",
+        "stats.species",
+        "stats.str",
+        "stats.thaco",
+        "stats.wis",
+        "stats.xp",
+        "step",
+        "templateType",
+        "version",
+        "weaponLoadouts.enabled",
+        "weaponLoadouts.options[]",
+        "weaponLoadouts.options[].items[]",
+        "weaponLoadouts.options[].items[].id",
+        "weaponLoadouts.options[].items[].location",
+        "weaponLoadouts.options[].items[].quantity",
+        "weaponLoadouts.options[].label",
+        "weaponLoadouts.options[].weight"
+      ],
+      "model": {
+        "file": "assets/workshop-units/orc-warrior/49c83c918559fe34e288afa4a1a003f2e1b13ae1b1b27e3bb78aac9758fd6f86.glb",
+        "sha256": "49c83c918559fe34e288afa4a1a003f2e1b13ae1b1b27e3bb78aac9758fd6f86"
+      },
+      "clipCount": 76,
+      "assignments": {
+        "idle": [
+          {
+            "clipId": "6bb16d7c-400d-4287-ae84-928997d37e18",
+            "start": 0,
+            "end": 2.5,
+            "speed": 1,
+            "loop": true,
+            "mode": "animation",
+            "clipName": "UAL1 Idle"
+          }
+        ],
+        "move": [
+          {
+            "clipId": "8cefee4d-51af-4ba1-a210-3f8f3de12bb5",
+            "start": 0,
+            "end": 0.6333333253860474,
+            "speed": 1,
+            "loop": true,
+            "clipName": "M One Handed Weapon Ready Running"
+          }
+        ],
+        "one-handed-swing": [
+          {
+            "clipId": "743ff3da-33f5-4a4b-99cb-e3d23409c838",
+            "start": 0,
+            "end": 1.4333332777023315,
+            "speed": 1,
+            "loop": true,
+            "clipName": "Kevin melee M · Attack1H02_R"
+          }
+        ],
+        "death": [
+          {
+            "clipId": "dc6fed66-e3a7-426e-a73d-41201f6ceb2b",
+            "start": 0,
+            "end": 3.1666667461395264,
+            "speed": 1,
+            "loop": false,
+            "clipName": "Standing Death Forward 01"
+          },
+          {
+            "clipId": "b1f24db5-ec16-4410-a068-9e8ab5bbe96a",
+            "start": 0,
+            "end": 2.4000000953674316,
+            "speed": 1,
+            "loop": false,
+            "clipName": "Two Handed Sword Death"
+          }
+        ],
+        "two-handed-swing": [
+          {
+            "clipId": "9a241311-7f99-4ee5-a977-7f69dc20c7da",
+            "start": 0,
+            "end": 1.399999976158142,
+            "speed": 1,
+            "loop": true,
+            "clipName": "F Two Handed Pole Stab"
+          }
+        ],
+        "bow": [
+          {
+            "clipId": "9ba4ab2d-26c5-4180-8e41-93fd496cb653",
+            "start": 0,
+            "end": 3.7799999713897705,
+            "speed": 1,
+            "loop": true,
+            "bowTiming": {
+              "draw": 0.9449999928474426,
+              "release": 2.4569999814033507
+            },
+            "clipName": "M Bow Sequence"
+          }
+        ],
+        "one-handed-swing-move": [
+          {
+            "clipId": "8cefee4d-51af-4ba1-a210-3f8f3de12bb5",
+            "start": 0,
+            "end": 0.6333333253860474,
+            "speed": 1,
+            "loop": true,
+            "clipName": "M One Handed Weapon Ready Running"
+          }
+        ],
+        "one-handed-shield-move": [
+          {
+            "clipId": "8cefee4d-51af-4ba1-a210-3f8f3de12bb5",
+            "start": 0,
+            "end": 0.6333333253860474,
+            "speed": 1,
+            "loop": true,
+            "clipName": "M One Handed Weapon Ready Running"
+          }
+        ],
+        "two-handed-swing-move": [
+          {
+            "clipId": "8cefee4d-51af-4ba1-a210-3f8f3de12bb5",
+            "start": 0,
+            "end": 0.6333333253860474,
+            "speed": 1,
+            "loop": true,
+            "clipName": "M One Handed Weapon Ready Running"
+          }
+        ],
+        "one-handed-thrust-move": [
+          {
+            "clipId": "8cefee4d-51af-4ba1-a210-3f8f3de12bb5",
+            "start": 0,
+            "end": 0.6333333253860474,
+            "speed": 1,
+            "loop": true,
+            "clipName": "M One Handed Weapon Ready Running"
+          }
+        ],
+        "two-handed-spear-move": [
+          {
+            "clipId": "f8fe2c16-3d29-40f0-b65d-85536c5a0650",
+            "start": 0,
+            "end": 0.6333333253860474,
+            "speed": 1,
+            "loop": true,
+            "clipName": "M Two Handed Pole Running"
+          }
+        ],
+        "polearm-move": [
+          {
+            "clipId": "8cefee4d-51af-4ba1-a210-3f8f3de12bb5",
+            "start": 0,
+            "end": 0.6333333253860474,
+            "speed": 1,
+            "loop": true,
+            "clipName": "M One Handed Weapon Ready Running"
+          }
+        ],
+        "dual-wield-move": [
+          {
+            "clipId": "8cefee4d-51af-4ba1-a210-3f8f3de12bb5",
+            "start": 0,
+            "end": 0.6333333253860474,
+            "speed": 1,
+            "loop": true,
+            "clipName": "M One Handed Weapon Ready Running"
+          }
+        ],
+        "bow-move": [
+          {
+            "clipId": "8cefee4d-51af-4ba1-a210-3f8f3de12bb5",
+            "start": 0,
+            "end": 0.6333333253860474,
+            "speed": 1,
+            "loop": true,
+            "clipName": "M One Handed Weapon Ready Running"
+          }
+        ],
+        "direct-fire-move": [
+          {
+            "clipId": "8cefee4d-51af-4ba1-a210-3f8f3de12bb5",
+            "start": 0,
+            "end": 0.6333333253860474,
+            "speed": 1,
+            "loop": true,
+            "clipName": "M One Handed Weapon Ready Running"
+          }
+        ],
+        "sling-move": [
+          {
+            "clipId": "8cefee4d-51af-4ba1-a210-3f8f3de12bb5",
+            "start": 0,
+            "end": 0.6333333253860474,
+            "speed": 1,
+            "loop": true,
+            "clipName": "M One Handed Weapon Ready Running"
+          }
+        ],
+        "throw-move": [
+          {
+            "clipId": "8cefee4d-51af-4ba1-a210-3f8f3de12bb5",
+            "start": 0,
+            "end": 0.6333333253860474,
+            "speed": 1,
+            "loop": true,
+            "clipName": "M One Handed Weapon Ready Running"
+          }
+        ],
+        "wizard-staff-grip-move": [
+          {
+            "clipId": "8cefee4d-51af-4ba1-a210-3f8f3de12bb5",
+            "start": 0,
+            "end": 0.6333333253860474,
+            "speed": 1,
+            "loop": true,
+            "clipName": "M One Handed Weapon Ready Running"
+          }
+        ],
+        "one-handed-swing-idle": [
+          {
+            "clipId": "f434210d-a00f-4811-971f-1329de3c84e6",
+            "start": 0,
+            "end": 1.3666666746139526,
+            "speed": 1,
+            "loop": true,
+            "mode": "animation",
+            "clipName": "F One Handed Pole Idle"
+          }
+        ],
+        "one-handed-shield-idle": [
+          {
+            "clipId": "f434210d-a00f-4811-971f-1329de3c84e6",
+            "start": 0,
+            "end": 1.3666666746139526,
+            "speed": 1,
+            "loop": true,
+            "mode": "animation",
+            "clipName": "F One Handed Pole Idle"
+          }
+        ],
+        "one-handed-shield": [
+          {
+            "clipId": "2c5ac0c4-789a-45d7-8b80-0c1ac6776fa3",
+            "start": 0,
+            "end": 1.4333332777023315,
+            "speed": 1,
+            "loop": true,
+            "clipName": "Kevin melee F · Attack1H02_R"
+          }
+        ],
+        "one-handed-thrust-idle": [
+          {
+            "clipId": "f434210d-a00f-4811-971f-1329de3c84e6",
+            "start": 0,
+            "end": 1.3666666746139526,
+            "speed": 1,
+            "loop": true,
+            "mode": "animation",
+            "clipName": "F One Handed Pole Idle"
+          }
+        ],
+        "one-handed-thrust": [
+          {
+            "clipId": "8301f68f-b73a-49d3-a6c4-14fc3c26312f",
+            "start": 0,
+            "end": 1.1333333253860474,
+            "speed": 1,
+            "loop": true,
+            "clipName": "F One Handed Stab"
+          }
+        ],
+        "two-handed-spear-idle": [
+          {
+            "clipId": "03d62383-9a31-4468-8e92-8c820923dcf8",
+            "start": 0,
+            "end": 1.3666666746139526,
+            "speed": 1,
+            "loop": true,
+            "mode": "animation",
+            "clipName": "M Two Handed Pole Idle"
+          }
+        ],
+        "two-handed-spear": [
+          {
+            "clipId": "15d433fb-c44f-4acc-88a2-a10b9f299ec3",
+            "start": 0,
+            "end": 1.399999976158142,
+            "speed": 1,
+            "loop": true,
+            "clipName": "M Two Handed Pole Stab"
+          }
+        ],
+        "polearm-idle": [
+          {
+            "clipId": "03d62383-9a31-4468-8e92-8c820923dcf8",
+            "start": 0,
+            "end": 1.3666666746139526,
+            "speed": 1,
+            "loop": true,
+            "mode": "animation",
+            "clipName": "M Two Handed Pole Idle"
+          }
+        ],
+        "polearm": [
+          {
+            "clipId": "fa04779e-0553-4d78-8c56-885c2640c7eb",
+            "start": 0,
+            "end": 1.5666667222976685,
+            "speed": 1,
+            "loop": true,
+            "clipName": "M Two Handed Pole Slash"
+          }
+        ]
+      },
+      "identity": {
+        "raceId": "orc",
+        "gender": "male",
+        "moraleOverride": 11
+      },
+      "stats": {
+        "species": "Orc",
+        "hp": 8,
+        "ac": 10,
+        "thaco": 19,
+        "move": 12,
+        "morale": 11,
+        "xp": 0,
+        "str": 10,
+        "dex": 10,
+        "con": 10,
+        "int": 10,
+        "wis": 10,
+        "cha": 10,
+        "abilities": "",
+        "notes": ""
+      },
+      "creature": {
+        "version": 1,
+        "identity": {
+          "subtype": "",
+          "alignment": "unspecified",
+          "description": "",
+          "languages": ""
+        },
+        "body": {
+          "size": "medium",
+          "footprint": 1,
+          "fly": 0,
+          "swim": 0,
+          "climb": 0,
+          "burrow": 0,
+          "maneuverability": "none"
+        },
+        "combat": {
+          "hpMode": "roll",
+          "hitDice": "1d8",
+          "hpRangeMin": 1,
+          "hpRangeMax": 4,
+          "hpRangeModifier": 0,
+          "lessThanOneHitDie": false,
+          "acMode": "equipment",
+          "naturalArmorClass": null,
+          "acModifier": 0,
+          "magicResistance": 0,
+          "savePoison": 14,
+          "saveWand": 16,
+          "savePetrification": 15,
+          "saveBreath": 17,
+          "saveSpell": 17
+        },
+        "attacks": [],
+        "traits": [],
+        "spells": [],
+        "behavior": {
+          "spellRole": "mixed",
+          "spellSpending": "balanced",
+          "spellRisk": "cautious",
+          "spellFriendlyFire": "forbidden",
+          "spellExplain": false,
+          "target": "nearest-visible",
+          "memory": true,
+          "hazard": "cautious",
+          "style": "adaptive",
+          "retreat": true,
+          "avoidOpportunity": true
+        },
+        "encounter": {
+          "number": "1",
+          "habitat": "",
+          "activity": "any",
+          "organization": "",
+          "diet": "",
+          "frequency": "",
+          "carriedTreasure": "",
+          "lairTreasure": "",
+          "notes": ""
+        }
+      },
+      "equipmentSlots": {
+        "main": "axe-1",
+        "off": "none",
+        "shield": "none",
+        "back": "none",
+        "armor": "brigandine",
+        "ammo": ""
+      },
+      "inventory": [],
+      "loadouts": {
+        "enabled": true,
+        "options": [
+          {
+            "label": "Loadout 1",
+            "items": [
+              {
+                "id": "flail",
+                "quantity": 1,
+                "location": "main-hand"
+              },
+              {
+                "id": "shield-orc",
+                "quantity": 1,
+                "location": "off-hand"
+              },
+              {
+                "id": "flail",
+                "quantity": 1,
+                "location": "back"
+              }
+            ],
+            "weight": 50
+          },
+          {
+            "label": "Loadout 2",
+            "items": [
+              {
+                "id": "axe-1",
+                "quantity": 1,
+                "location": "main-hand"
+              },
+              {
+                "id": "shield-orc",
+                "quantity": 1,
+                "location": "off-hand"
+              }
+            ],
+            "weight": 50
+          }
+        ]
+      },
+      "fitCount": 16
+    }
+  ]
+}

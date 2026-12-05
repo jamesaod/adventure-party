@@ -225,3 +225,129 @@ Validation:
 - Existing elf/shared/Kevin playback and original-layout preservation tests pass.
 - Separate dist-24.45; original browser assets, current ground snow/movement and
   forest placement are unchanged. User visual QA remains separate.
+
+## MOB Graph Editor — planning checkpoint, 2026-12-05
+
+Status: proposed design, not implemented. James intends this to become the primary
+Workshop interface IF it works and he accepts it. Scope covers the entire MOB:
+model, animation, characteristics, equipment, inventory, spells and behavior.
+Preserve the six-stage Workshop during evaluation. This authorization is for the
+first planning steps; no graph runtime, schema migration or replacement UI yet.
+
+### Evidence and inventory
+
+[Machine-readable saved-data inventory](WORKSHOP_GRAPH_INVENTORY.json) records source
+hashes, all top-level draft fields, nested field paths, exact animation assignments,
+fits counts, inventory, loadout tables and creature configuration. It reads the
+repository packages without invoking validators that normalize/mutate drafts.
+These are repository-saved fixtures, NOT a claim about James's latest private
+native drafts. Before editable prototype acceptance, include exported copies of
+those drafts in the same audit, without overwriting either set.
+
+| Fixture | Source clips | Authored action slots | Per-item fits | Top-level fields mapped |
+|---|---:|---:|---:|---:|
+| wood-elf-archer | 41 | 5 | 4 | 21/21 |
+| orc-warrior | 76 | 27 | 16 | 26/26 |
+
+Reviewed the current native layout/controller and service, original browser
+mob-workshop.mjs, core assignment/fallback and validation functions, and fit-store.
+The older opening sections of this document describe earlier milestones; they
+are not a substitute for current source or a full native-combat support audit.
+Mapping every saved field does not prove every browser control is migrated.
+
+### Proposed node families and preserved operations
+
+| Family / node types | Existing storage | Operations and details that must remain accessible |
+|---|---|---|
+| MOB / Identity / Class | name, templateType, raceId, gender, moraleOverride, classes, creature.identity | Name, identity, languages, class/level; race defaults and explicit morale override remain distinguishable. |
+| Model / Body / Appearance | model, height, modelUpAxis, modelAppearance, creature.body | Repository gallery, GLB/FBX import adapter, source hashes, physical scale, orientation, ground review, appearance, size/footprint/movement modes; unsupported rigs visibly gated. |
+| Characteristics / HP Policy / Defenses | stats, creature.combat | Ability scores, species, XP, THAC0, selected fixed/range/rolled HP, Hit Dice classification, AC mode, saves and magic defenses. Display derived values as derived. |
+| Clip / Action Assignment / Variant Set / Timing | clips, assignments, flailAttackDefaults | Shared/Kevin/local import, retargeting, search/filter, source provenance, trim, speed, loop, frozen idle, weapon-specific idle/move, death alternatives, bow sequence composition and draw/release markers, original fallback rules. |
+| Equipped Item / Attachment Fit / Hand Pose / Quiver | equipment, fitsByItem, grips, primaryHandPose | Main/off/shield/back selection; catalog/per-item/reusable fits; local/world gizmos, snap/numeric transforms, reference grip/bow apply and undo; finger/wrist/opposition; quiver bundle and pickup; appearance controls where supported. |
+| Inventory Item / Loadout Option / Loadout Table | inventoryItems, weaponLoadouts, equipment armor/ammo/quantity/notes | Quantity, carried location, always-carried items, weighted alternatives, original 100% validation and sample rolls. A fitted preview item is not the entire combat inventory. |
+| Natural Attack / Trait / Spell / Magic Policy | creature.attacks, traits, spells, stats.abilities, creature.behavior spell fields | Ordered attacks, damage/type/target policy, trait exceptions, learned/innate sources, caster level, uses, targeting/risk/friendly-fire policies; authorable versus combat-supported status. |
+| Behavior / Morale Policy | creature.behavior, stats.morale, moraleOverride, raceId | Target choice, memory, hazard policy, style, retreat, opportunity avoidance. Initially edit original policy fields; do not invent a new execution order. |
+| Encounter Profile | creature.encounter | Number appearing, habitat/activity, organization, diet/frequency, treasure and notes. Do not drop these because the combat test does not exercise them. |
+| Flail Simulation / Bake Reference | flailPhysics | Tuning, status, generate/reuse/stale bake detection, source timing and fit dependencies, preview and original-tool access. Keep large frame payloads as referenced resources. |
+| Review / Provenance | checks, capabilities, publishedSource, schema/version | Readiness, errors, supported/unsupported status, source IDs/hashes, last good generated revision; retain unknown fields. |
+
+Save/restore, open published versus saved draft, ZIP import/export, clone, activation,
+revision conflicts, navigation to existing authoring tools, and undo/redo belong
+in the workspace commands. They should not require constructing graph nodes.
+Current native anchors: workshop_layout.gd build_model/build_timing/build_sequence,
+build_assignments/build_equipment/build_stats/build_spells/build_inventory/
+build_review, refresh_flail, refresh_quiver and handle_file. The controller and
+native-workshop-project.mjs retain persistence and generation ownership.
+
+### Graph semantics proposal
+
+Configuration is the first graph layer. A wire means a typed reference or explicit
+membership, not automatically "run this next". Example: a Clip connects to an
+Action Assignment; the Assignment owns trim/speed/timing; the action slot consumes
+it. A clip can feed many assignments without duplicating animation data. A model
+feeds attachment fitting; equipped items and inventory items stay distinct.
+
+Use typed, named ports, input cardinality and compatible-type checks. A single
+model input cannot silently accept two sources. Cyclic execution and state-machine
+semantics are a separate future design: current behavior is stored policy data,
+not a programmable graph. Show fallback relationships as derived/read-only until
+their rule authoring is explicitly designed. A layout group is organizational;
+a subgraph exposes explicit ports. Reusable templates must specify whether an
+instance inherits shared defaults or is a detached copy, with visible overrides.
+
+### Two real configurations the design must represent
+
+Elf: female elf; 41 clips; Idle, Jog, one-handed swing, bow sequence and two death
+alternatives. Bow draw 0.625 s / release 2.486666668653488 s on its source timeline.
+HP policy is ROLL 1d8+1 even though stats.hp stores 12. The graph must not label
+12 as the effective rolled HP. Bow main hand and elf quiver are preview equipment;
+long sword, 20 arrows and a shield are also carried. Behavior selects weakest
+visible target, ranged style, cautious hazard handling, memory/retreat/opportunity
+avoidance enabled. No spells/natural attacks/traits are authored in this fixture.
+
+Orc: male orc; 76 clips and 27 explicit action slots, several sharing source clips.
+HP policy ROLL 1d8 while stats.hp stores 8. Preview main hand is axe-1; its enabled
+loadout table is 50% flail + shield + spare flail, 50% axe + shield. These must not
+be collapsed into one Equipment node that loses the alternatives. Current saved
+behavior is nearest-visible, adaptive, cautious, with memory/retreat/opportunity
+avoidance enabled; preserve this evidence over older descriptions of reckless AI.
+Two death variants, weapon-specific idle/move and flail records remain accessible.
+
+### Workspace proposal for the next review
+
+An overview of collapsed families around the MOB, searchable node palette, graph
+canvas with breadcrumbs/minimap, and persistent model preview. Selected-node
+properties use familiar controls; animation selection exposes the existing timing
+editor; equipment selection exposes fitting controls beside the model. No tiny
+editable controls at distant zoom. Labels and connection symbols supplement color;
+provide keyboard navigation, search-to-focus and an outline/list alternative.
+
+Aim for a few meaningful groups at overview level, not one visible node per number
+or hundreds of source clips. Open the library as a browser and instantiate the
+selected clip references. Persist visual positions/collapse state separately from
+the authored draft; arrange nodes without writing gameplay fields. Use existing
+edit commands and validators as the only path back to authoritative draft data.
+UI layout changes should not trigger model conversion or animation retargeting.
+
+### Phases and acceptance gates
+
+1. This inventory and semantics proposal: review coverage and distinctions. Done
+   as a planning checkpoint, not approved final node taxonomy.
+2. Visual mockup of complete orc/elf overviews plus expanded bow and loadout groups.
+   Review preview/inspector/timeline placement before coding.
+3. Read-only graph projection of both fixtures. Every displayed relationship has
+   a source path; no inferred execution behavior masquerades as saved data.
+4. Editable configuration through original commands. Roundtrip equality for all
+   untouched fields and asset hashes; exact timing/fit preservation; undo/redo,
+   broken-reference handling, conflicts, archive and reopen checks. Unknown data
+   and generated bakes must survive. Graph layout persistence tested separately.
+5. Performance and usability: real full libraries, sustained browsing, incremental
+   preview reuse, measured frame gaps, search/navigation, fitting and spell data
+   authoring. Test supported combat activation separately from authoring-only data.
+6. User review and explicit promotion. Keep the current Workshop available until
+   accepted; no automatic replacement based solely on automated tests.
+
+Open decisions for the mockup: preview dock placement/size; overview grouping and
+how deeply to expand; shared-template ownership; desired future executable behavior
+scope. Spells and traits are in the graph design now even where combat execution
+remains deferred. No new executable is required for this planning checkpoint.
