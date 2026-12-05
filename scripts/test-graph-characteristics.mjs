@@ -14,3 +14,8 @@ const c=nativeCombatDefinition(d,[{slot:'main',item:'axe-1'}]);assert.equal(c.at
 const again=nativeCombatDefinition(d,[{slot:'main',item:'axe-1'}]);assert.equal(again.attackBonus,c.attackBonus);assert.equal(d.stats.str,10);
 d.characteristicRules.modifiers.str=9;assert.equal(characteristicRules(d).strength.damage,7);
 console.log('PASS original class progression parity, percentile boundaries, native attack/defense integration, nonmutation and no repeated bonus accumulation');
+
+for(const [i,pair] of [[3,7],[3,8],[4,9],[4,10],[5,11],[6,12],[7,14]].entries())assert.deepEqual(strengthMods(19+i,100),{hit:pair[0],damage:pair[1]});
+assert.deepEqual(strengthMods(1),{hit:-5,damage:-4});assert.deepEqual(strengthMods(2),{hit:-3,damage:-2});
+for(const score of [3,18,19,20,21,22,23,24,25]){const x=structuredClone(original);for(const k of ['str','dex','con','int','wis','cha'])x.stats[k]=score;const y=characteristicRules(x);for(const k of ['str','dex','con','int','wis','cha'])assert.equal(y.draft.stats[k],score);assert(Number.isFinite(y.dex.missile));}
+console.log('PASS all six scores retain 3–25; exact Strength 19–25 bonuses and reduced Strength 1/2');

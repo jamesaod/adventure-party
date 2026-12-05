@@ -1,8 +1,10 @@
-// Extracted unchanged from original adventure-party.js ability rules. Parity checked by tests.
+// Original browser ability rules; corrected PHB Strength 1/2 penalties for reduced-score effects.
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function strengthMods(score,exceptional=0){
   // PHB Table 1: giant-strength scores must not fall through to ordinary 18.
   if(score>=19){const [hit,damage]=[[3,7],[3,8],[4,9],[4,10],[5,11],[6,12],[7,14]][Math.min(25,Math.floor(score))-19];return {hit,damage};}
+  if(score<=1) return {hit:-5,damage:-4};
+  if(score===2) return {hit:-3,damage:-2};
   if(score<=3) return {hit:-3,damage:-1};
   if(score<=5) return {hit:-2,damage:-1};
   if(score<=7) return {hit:-1,damage:0};

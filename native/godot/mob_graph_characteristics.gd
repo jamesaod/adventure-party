@@ -5,7 +5,7 @@ var node_size:=Vector2.ZERO
 var fields:Dictionary={}
 var classes_box:VBoxContainer
 var class_choice:OptionButton
-const NUMBERS=[["hp","HP",1,1000000],["ac","AC",-100,100],["thaco","THAC0",-100,100],["move","Move",0,1000],["morale","Morale",2,20],["xp","XP",0,1000000000],["str","Strength",0,100],["dex","Dexterity",0,100],["con","Constitution",0,100],["int","Intelligence",0,100],["wis","Wisdom",0,100],["cha","Charisma",0,100]]
+const NUMBERS=[["hp","HP",1,1000000],["ac","AC",-100,100],["thaco","THAC0",-100,100],["move","Move",0,1000],["morale","Morale",2,20],["xp","XP",0,1000000000],["str","Strength",3,25],["dex","Dexterity",3,25],["con","Constitution",3,25],["int","Intelligence",3,25],["wis","Wisdom",3,25],["cha","Charisma",3,25]]
 func populate(card:GraphNode):
  fields.clear()
  for child in card.get_children():card.remove_child(child);child.queue_free()
@@ -28,7 +28,7 @@ func populate(card:GraphNode):
  for item in NUMBERS:
   if item[0] in ["morale"] or (item[0]=="hp" and not character):continue
   var title:String="Maximum HP" if item[0]=="hp" else ("Earned XP" if character else "XP award") if item[0]=="xp" else item[1]
-  caption(numbers,title);var spin:=SpinBox.new();spin.min_value=item[2];spin.max_value=item[3];spin.allow_greater=true;spin.allow_lesser=true;spin.step=1;spin.value=float(editor.document.stats.get(item[0],0));spin.size_flags_horizontal=Control.SIZE_EXPAND_FILL;spin.custom_minimum_size.x=85;numbers.add_child(spin);fields[item[0]]=spin
+  caption(numbers,title);var spin:=SpinBox.new();spin.min_value=item[2];spin.max_value=item[3];spin.allow_greater=item[0] not in ["str","dex","con","int","wis","cha"];spin.allow_lesser=spin.allow_greater;spin.step=1;spin.value=float(editor.document.stats.get(item[0],0));spin.size_flags_horizontal=Control.SIZE_EXPAND_FILL;spin.custom_minimum_size.x=85;numbers.add_child(spin);fields[item[0]]=spin
   editor.rules_tools.attach(numbers,item[0])
   spin.get_line_edit().focus_entered.connect(func():editor.epoch+=1)
   spin.value_changed.connect(func(v):

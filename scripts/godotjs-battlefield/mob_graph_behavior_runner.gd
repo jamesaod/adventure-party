@@ -33,6 +33,10 @@ func run():
   e.identity_tools.set_type("character");await get_tree().process_frame
   check(c.fields.has("hp") and c.fields.has("class_choice"),"character HP and classes")
   check(not e.combat_fields.fields.has(JSON.stringify(["creature","combat","hitDice"])),"character hides HD")
+  for key in ["str","dex","con","int","wis","cha"]:
+   check(c.fields[key].min_value==3 and c.fields[key].max_value==25 and not c.fields[key].allow_greater and not c.fields[key].allow_lesser,"ability input bounds "+key)
+   c.fields[key].value=25;check(e.document.stats[key]==25,"ability accepts 25 "+key)
+   c.fields[key].value=original.stats[key]
   c.fields.hp.value=27
   c.fields.str.value=18
   e.rules_tools.percentile.value=100
