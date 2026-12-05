@@ -402,3 +402,57 @@ title/editor transitions. Fullscreen input transform was 2x; the test explicitly
 uses local viewport coordinates. Kevin import took 990 ms in the final package
 and retained the preview actor. No errors were emitted by the final package test.
 Logs: .local/standalone-graph-package2.log and .err; export .local/package-24-47.log.
+
+## DEV-JS-24.48 — standalone fitting and animation sequences
+
+The independent graph editor now owns live equipment fitting and animation
+sequence authoring. It does not instantiate the old Workshop controller or its
+layout. `mob_graph_tools.gd` adapts the original contact-aware fitting math,
+shield rotation order, move/rotate gizmos, world/local axes, snapping, hand-pose
+deltas, reusable calibration, reference grips/bow setup and quiver preview.
+Numeric position/rotation/scale changes update the existing actor immediately;
+Undo fit and Escape during a handle drag restore the previous attachment fit.
+The equipped-item catalog and revisioned saved fits remain authoritative.
+
+Select Equipment, then Fit main/off/shield/back; the fitting inspector also
+exposes quiver arrows and the primary hand pose. Close up focuses the selected
+socket. The original quiver pickup sampler supports 1.0 Longbow; other bows
+retain the original explicit unsupported state. Preview a Bow assignment before
+using Go to pickup. Automatic quivers use the original sampled bundle adapter.
+
+Animation nodes and assignment variants expose trim, speed, looping, frozen
+poses and bow attach/release timing. The preview uses the original
+`workshop_timeline.gd` and embedded `js/animation-timeline.mjs`, including its
+source-time handles. Animation sequence opens Notch -> Shoot editing with source
+clips, trims, speeds, blend and event times. Composition calls the original
+`bow-sequence` service and `js/bow-animation-sequence.mjs`. Sequence resources have
+two input ports showing their source connections. Reconnecting a source stages
+that recipe in the inspector; Preview or Apply composes it. Save also composes
+pending recipe edits. Apply sequence to Bow writes the original assignment data.
+No replacement blending or bow-timing algorithm was introduced.
+
+Test entry points: `mob_graph_tools_test.gd` / packaged `--mob-graph-tools-test`,
+and the existing `--mob-graph-test`. Tests use isolated libraries, never the
+user's saved projects. Fitting checks compare live main/off/shield transforms
+against original-service rebuilds, and exercise calibration, hand poses, gizmo
+move/cancel, numeric controls, quiver pickup, sequence playback, assignment and
+serialized save/reopen. JSON roundtrip comparison intentionally ignores binary
+floating-point differences below serialized precision. Original JavaScript bow,
+timeline and native fit tests remain unchanged.
+
+Review package: C:/Users/james/Tools/GodotJS-development/dist-24.48/AdventureParty.exe.
+Use its Launch MOB Graph Editor.cmd to enter the standalone editor directly.
+Older packages, assets and the accepted combat/snow/movement source are preserved.
+
+Validation (2026-12-05): final packaged --mob-graph-tools-test passed with empty
+stderr. Live main/off/shield fitting measured 110 / 69 / 78 microseconds in that
+run and matched full source rebuilds. Numeric precision, fit undo, handle picking,
+move/cancel, hand deltas, reusable calibration, supported quiver pickup, two-source
+sequence ports, playback, serialized roundtrips and Save of pending sequence
+edits passed. Packaged --mob-graph-test also passed with empty stderr at 2x
+fullscreen scale; Kevin incremental import was 997 ms. Logs:
+.local/graph-tools-package-final.log/.err and
+.local/graph-regression-24-48.log/.err. Final export:
+.local/package-24-48-final.log. Original bow-animation-sequence,
+animation-timeline and native-workshop-fits JS regressions passed. Toolchain
+verification passed. User visual acceptance remains pending.

@@ -1044,3 +1044,12 @@ canvas, node inspector and preview dock. The rejected integrated graph has been
 removed; the original Workshop remains unchanged. See docs/NATIVE_MOB_WORKSHOP.md.
 Local package: C:/Users/james/Tools/GodotJS-development/dist-24.47/AdventureParty.exe.
 Accepted combat, snow and movement code is unchanged; this is not publication.
+
+## DEV-JS-24.48 — standalone equipment and sequence tools
+
+The graph editor adds live equipment handles/numeric fitting, original hand and
+quiver adapters, reusable calibration, and the original trim/bow-sequence timeline
+and composer. Source connections remain visible on the graph. See
+NATIVE_MOB_WORKSHOP.md for controls, scope and isolated regression entry points.
+Review package: C:/Users/james/Tools/GodotJS-development/dist-24.48/AdventureParty.exe.
+No combat, snow, movement or original Workshop UI changes; no remote publication.

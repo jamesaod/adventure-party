@@ -52,6 +52,8 @@ var elevation:=0.2
 var hand_pose:Dictionary={}
 var library:Dictionary={}
 var source_rows:Array=[]
+var editing_tools:Node
+var camera_focus:Variant=null
 
 func _ready():
  set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -83,6 +85,7 @@ func _ready():
  button(bar,"Add node",func():add_record(palette.selected))
  sources=OptionButton.new();sources.custom_minimum_size.x=210;bar.add_child(sources)
  button(bar,"Add clip / model",add_source)
+ button(bar,"Animation sequence",func():editing_tools.show_sequence())
  var split:=HSplitContainer.new();split.size_flags_vertical=Control.SIZE_EXPAND_FILL;split.split_offset=900;root.add_child(split)
  graph=GraphEdit.new();graph.size_flags_horizontal=Control.SIZE_EXPAND_FILL;graph.size_flags_vertical=Control.SIZE_EXPAND_FILL;graph.custom_minimum_size=Vector2(450,400);graph.minimap_enabled=true;split.add_child(graph)
  graph.node_selected.connect(func(node):select_node(node.name));graph.connection_request.connect(connect_nodes)
@@ -96,7 +99,9 @@ func _ready():
  preview=SubViewport.new();preview.own_world_3d=true;preview.size=Vector2i(400,250);frame.add_child(preview)
  world=Node3D.new();preview.add_child(world);world.add_child(preload("res://workshop_lighting.gd").environment(Color("29343b")))
  camera=Camera3D.new();camera.projection=Camera3D.PROJECTION_ORTHOGONAL;world.add_child(camera);update_camera();frame.gui_input.connect(preview_input)
- timeline=HSlider.new();timeline.step=0.001;preview_box.add_child(timeline);timeline.value_changed.connect(func(v):clock=v)
+ timeline=preload("res://workshop_timeline.gd").new();preview_box.add_child(timeline);timeline.value_changed.connect(func(v):clock=v)
+ editing_tools=preload("res://mob_graph_tools.gd").new();editing_tools.editor=self;add_child(editing_tools)
+ timeline.model_edited.connect(editing_tools.timeline_edited);timeline.interaction_started.connect(func():playing=false)
  var scroll:=ScrollContainer.new();scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;dock.add_child(scroll)
  inspector=VBoxContainer.new();inspector.size_flags_horizontal=Control.SIZE_EXPAND_FILL;scroll.add_child(inspector)
  status=Label.new();status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;root.add_child(status)
@@ -159,6 +164,7 @@ func request(operation:Dictionary)->Dictionary:
  if not response.get("ok",false):status.text=str(response.get("error","Operation failed"));return {}
  return response.result
 func set_fields_editable(enabled:bool):
+ if is_instance_valid(timeline):timeline.locked=not enabled;timeline.refresh()
  for control in controls.values():
   if not is_instance_valid(control):continue
   if control is BaseButton:control.disabled=not enabled
@@ -168,6 +174,7 @@ func accept(result:Dictionary):
  if not result.has("pack"):return
  if mob_id!=result.pack.id:
   store_positions();expanded.clear();visible_clips.clear();selected={}
+  editing_tools.recipe={};editing_tools.sequence_dirty=false;editing_tools.sequence_owner="";editing_tools.fit_undo=[];editing_tools.assignment_path=[];editing_tools.sequence_editing=false
   for c in graph.get_children():
    if c is GraphNode:graph.remove_child(c);c.queue_free()
   nodes.clear()
@@ -185,6 +192,9 @@ func reload_project():
  dialog.confirmed.connect(func():dirty=false;open_project(mob_id);dialog.queue_free());dialog.canceled.connect(dialog.queue_free);dialog.popup_centered()
 func save_project():
  if document.is_empty():return
+ if editing_tools.sequence_dirty:
+  await editing_tools.compose_sequence(false)
+  if editing_tools.sequence_dirty:return
  var result:Dictionary=await request(payload("save"))
  if not result.is_empty():accept(result);status.text="Saved "+str(document.name)
 func validate_project():
@@ -291,11 +301,18 @@ func add_clip_node(index:int)->String:
  for spec in nodes.values():
   if spec.has("clip"):row+=1
  add_node(id,clip.name,"%.2f seconds"%float(clip.duration),{"clip":index,"path":["clips",index]},Vector2(1400,row*150),-1,1)
+ if clip.has("bowSequence"):
+  var n:GraphNode=graph.get_node(NodePath(id))
+  for part in ["notch","shoot"]:
+   label(n,part.capitalize());var row_index:int=n.get_child_count()-1
+   n.set_slot(row_index,true,1,Color("72c9e8"),false,0,Color.WHITE)
+   for i in document.clips.size():
+    if document.clips[i].id==clip.bowSequence[part].clipId and i!=index:
+     var source_id:=add_clip_node(i);graph.connect_node(source_id,0,id,0 if part=="notch" else 1);break
  return id
 func select_node(id:StringName):
  if rebuilding or not nodes.has(str(id)):return
  epoch+=1;selected=nodes[str(id)];show_inspector(selected)
- if selected.has("clip"):play_clip(selected.clip)
  var path:Array=selected.get("path",[])
  if path.size()==3 and path[0]=="assignments":play_assignment(value_at(path))
 func fit_canvas():
@@ -314,15 +331,17 @@ func find_node(text:String):
 
 func show_inspector(spec:Dictionary):
  clear(inspector);controls.clear()
+ editing_tools.fit_enabled=false
  if document.is_empty():label(inspector,"Node properties",20);return
  label(inspector,"Node properties",20)
  if spec.has("clip"):
-  var clip:Dictionary=document.clips[spec.clip];label(inspector,clip.name);label(inspector,"%.3f seconds"%float(clip.duration));button(inspector,"Play clip",func():play_clip(spec.clip));return
+  var clip:Dictionary=document.clips[spec.clip];label(inspector,clip.name);label(inspector,"%.3f seconds"%float(clip.duration));button(inspector,"Play clip",func():play_clip(spec.clip));editing_tools.show_animation(spec.clip,[]);return
  if spec.has("fields"):
   for path in spec.fields:property_group(path)
  elif spec.has("path"):
   property_group(spec.path)
   var path:Array=spec.path
+  if path.size()==3 and path[0]=="assignments":editing_tools.show_assignment(path)
   if path.size()>1 and path[0] not in ["clips","model","flailPhysics"] and value_at(path.slice(0,-1)) is Array:
    button(inspector,"Delete node…",func():confirm_delete(path))
  else:label(inspector,"Select a node on the canvas.")
@@ -435,8 +454,15 @@ func reveal(path:Array):
  var id:=node_id(path)
  if nodes.has(id):graph.zoom=1;graph.scroll_offset=graph.get_node(NodePath(id)).position_offset-graph.size*.5
 func connect_nodes(from:StringName,from_port:int,to:StringName,to_port:int):
- if client.busy or from_port!=0 or to_port!=0:return
+ if client.busy or from_port!=0:return
  var source:Dictionary=nodes.get(str(from),{});var target:Dictionary=nodes.get(str(to),{});var path:Array=target.get("path",[])
+ if source.has("clip") and target.has("clip") and document.clips[target.clip].has("bowSequence"):
+  var source_clip:Dictionary=document.clips[source.clip]
+  if source_clip.has("bowSequence") or to_port>1:status.text="Choose a source animation for Notch or Shoot.";return
+  var recipe:Dictionary=document.clips[target.clip].bowSequence.duplicate(true)
+  recipe["notch" if to_port==0 else "shoot"]={"clipId":source_clip.id,"start":0,"end":source_clip.duration,"speed":1}
+  editing_tools.show_sequence(recipe,document.clips[target.clip].id);editing_tools.mark_sequence_dirty();return
+ if to_port!=0:return
  if not source.has("clip") or path.size()<2 or path[0]!="assignments":status.text="Edit membership in the node inspector.";return
  var clip:Dictionary=document.clips[source.clip]
  var assignment:Dictionary={"clipId":clip.id,"start":0.0,"end":clip.duration,"speed":1.0,"loop":path[1]!="death","mode":"animation"}
@@ -492,19 +518,7 @@ func equip(slot:String,item:String):
  var result:Dictionary=await request(operation)
  if not result.is_empty():accept(result);await build_preview()
 func show_fit(slot:String):
- clear(inspector);label(inspector,"Fit "+slot,20)
- for key in fits[slot]:
-  if key not in ["position","rotation","sizePercent"]:continue
-  label(inspector,key.capitalize())
-  var values:Array=fits[slot][key] if fits[slot][key] is Array else [fits[slot][key]]
-  for i in values.size():
-   var spin:=SpinBox.new();spin.min_value=-10000;spin.max_value=10000;spin.step=.005;spin.value=values[i];inspector.add_child(spin)
-   spin.value_changed.connect(func(v):
-    if client.busy:return
-    if fits[slot][key] is Array:fits[slot][key][i]=v
-    else:fits[slot][key]=v
-    dirty=true;status.text="Fit changed; update preview to apply.")
- button(inspector,"Update preview",build_preview)
+ editing_tools.show_fit(slot)
 func bake_flail():
  var result:Dictionary=await request(payload("flail-bake"))
  if result.has("physics"):epoch+=1;edit_value(["flailPhysics"],result.physics);status.text="Physics bakes ready; save to retain."
@@ -540,10 +554,11 @@ func build_preview():
  if is_instance_valid(actor):actor.free()
  actor=preload("res://actor.gd").new();world.add_child(actor);actor.setup(loaded.scene,loaded.definition,0);actor.paused=true;actor.workshop_preview=true
  hand_pose=document.equipment.get("primaryHandPose",{}).duplicate(true)
- preload("res://workshop_lighting.gd").apply(actor.model);frame_actor()
+ preload("res://workshop_lighting.gd").apply(actor.model);editing_tools.capture_preview();frame_actor()
  if document.assignments.get("idle",[]).size()>0:play_assignment(document.assignments.idle[0])
  status.text="Preview updated."
 func play_clip(index:int):
+ editing_tools.assignment_path=[];editing_tools.sequence_editing=false
  var clip:Dictionary=document.clips[index];play_assignment({"clipId":clip.id,"start":0.0,"end":clip.duration,"speed":1.0,"loop":true})
 func play_assignment(assignment:Dictionary):
  if not is_instance_valid(actor):return
@@ -557,6 +572,9 @@ func play_assignment(assignment:Dictionary):
  for key in ["start","end","speed","loop","mode","bowTiming"]:
   if assignment.has(key):a[key]=assignment[key]
  actor.definition.assignments[action]=a;actor.player.stop();actor.skeleton.reset_bone_poses();actor.set_action(action)
+ editing_tools.preview_assignment=assignment.duplicate(true)
+ if not editing_tools.sequence_editing:editing_tools.range_fields=assignment.duplicate(true)
+ editing_tools.set_clip_timeline(document.clips[index],assignment)
  clock=0;timeline.max_value=maxf(.001,(float(a.end)-float(a.start))/maxf(.001,float(a.get("speed",1))));playing=a.get("mode","")!="pose"
 func _process(delta:float):
  if not is_instance_valid(actor):return
@@ -564,13 +582,16 @@ func _process(delta:float):
   var a:Dictionary=actor.definition.assignments.get(action,{})
   clock=fposmod(clock+delta,maxf(.001,timeline.max_value)) if a.get("loop",true) else minf(clock+delta,timeline.max_value)
   timeline.set_value_no_signal(clock)
- actor.clock=clock;actor.sample()
+ editing_tools.before_sample()
+ actor.clock=clock;actor.sample();editing_tools.after_sample()
+ timeline.refresh()
 func frame_actor():
  if document.is_empty():return
- camera_zoom=maxf(1.0,float(document.get("height",6.0))*.4921259843*1.5);update_camera()
+ camera_focus=null;camera_zoom=maxf(1.0,float(document.get("height",6.0))*.4921259843*1.5);update_camera()
 func update_camera():
- camera.size=camera_zoom;var target:=Vector3(0,camera_zoom*.3,0);camera.position=target+Vector3(sin(orbit)*cos(elevation),sin(elevation),cos(orbit)*cos(elevation))*10;camera.look_at(target)
+ camera.size=camera_zoom;var target:Vector3=camera_focus if camera_focus is Vector3 else Vector3(0,camera_zoom*.3,0);camera.position=target+Vector3(sin(orbit)*cos(elevation),sin(elevation),cos(orbit)*cos(elevation))*10;camera.look_at(target)
 func preview_input(event:InputEvent):
+ if editing_tools.fit_input(event):return
  if event is InputEventMouseMotion and event.button_mask&MOUSE_BUTTON_MASK_RIGHT:orbit-=event.relative.x*.01;elevation=clampf(elevation+event.relative.y*.01,-.2,1.4);update_camera()
  if event is InputEventMouseButton and event.pressed:
   if event.button_index==MOUSE_BUTTON_WHEEL_UP:camera_zoom=maxf(.15,camera_zoom*.9)
