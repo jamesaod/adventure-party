@@ -63,6 +63,7 @@ var behavior_tools:Node
 var live_preview:Node
 var height_ruler:Control
 var animation_previews:Node
+var equipment_fitting:PanelContainer
 var flail_simulator:PanelContainer
 var weapon_library:PanelContainer
 var animation_library:PanelContainer
@@ -103,6 +104,7 @@ func _ready():
  button(bar,"Add clip / model",add_source)
  button(bar,"Animation Library",func():animation_library.open())
  button(bar,"Weapon Library",func():weapon_library.open())
+ button(bar,"Equipment Fitting",func():equipment_fitting.open())
  button(bar,"Flail Simulator",func():flail_simulator.open())
  var split:=HSplitContainer.new();split.size_flags_vertical=Control.SIZE_EXPAND_FILL;split.split_offset=900;root.add_child(split)
  graph=GraphEdit.new();graph.zoom_min=.05;graph.size_flags_horizontal=Control.SIZE_EXPAND_FILL;graph.size_flags_vertical=Control.SIZE_EXPAND_FILL;graph.custom_minimum_size=Vector2(450,400);graph.minimap_enabled=true;split.add_child(graph)
@@ -137,6 +139,7 @@ func _ready():
  animation_library=preload("res://mob_graph_animation_library.gd").new();animation_library.editor=self;add_child(animation_library)
  weapon_library=preload("res://mob_graph_weapon_library.gd").new();weapon_library.editor=self;add_child(weapon_library)
  flail_simulator=preload("res://mob_graph_flail_simulator.gd").new();flail_simulator.editor=self;add_child(flail_simulator)
+ equipment_fitting=preload("res://mob_graph_equipment_fitting.gd").new();equipment_fitting.editor=self;add_child(equipment_fitting)
  characteristics_tools=preload("res://mob_graph_characteristics.gd").new();characteristics_tools.editor=self;add_child(characteristics_tools)
  identity_tools=preload("res://mob_graph_identity.gd").new();identity_tools.editor=self;add_child(identity_tools)
  refresh_timer=Timer.new();refresh_timer.one_shot=true;refresh_timer.wait_time=.18;add_child(refresh_timer);refresh_timer.timeout.connect(render_graph)
@@ -325,6 +328,9 @@ func render_graph():
   elif i==3:
    add_node(id,GROUPS[i][0],"",{"characteristics":true,"fields":fields},pos)
    characteristics_tools.populate(graph.get_node(NodePath(id)))
+  elif i==4:
+   add_node(id,"Equipment fitting","",{"behavior":true,"fields":fields},pos)
+   button(graph.get_node(NodePath(id)),"Open Equipment Fitting",func():equipment_fitting.open())
   elif i==7:
    add_node(id,"Flail simulation","",{"behavior":true,"fields":fields},pos)
    button(graph.get_node(NodePath(id)),"Open Flail Simulator",func():flail_simulator.open())
@@ -429,6 +435,7 @@ func find_node(text:String):
  status.text="No visible node matches. Expand its parent or add the source clip."
 
 func show_inspector(spec:Dictionary):
+ if is_instance_valid(equipment_fitting) and equipment_fitting.visible:return
  clear(inspector);controls.clear()
  editing_tools.fit_enabled=false
  if document.is_empty():label(inspector,"Node properties",20);return
@@ -620,7 +627,7 @@ func equip(slot:String,item:String):
  var result:Dictionary=await request(operation)
  if not result.is_empty():accept(result);await build_preview()
 func show_fit(slot:String):
- editing_tools.show_fit(slot)
+ equipment_fitting.open(slot)
 func bake_flail():
  var result:Dictionary=await request(payload("flail-bake"))
  if result.has("physics"):epoch+=1;edit_value(["flailPhysics"],result.physics);status.text="Physics bakes ready; save to retain."

@@ -13,6 +13,11 @@ func run():
  var e=load("res://mob_graph_editor.gd").new();add_child(e)
  while e.client.busy:await get_tree().process_frame
  e.client.library=ProjectSettings.globalize_path("user://graph-behavior-test-"+str(Time.get_ticks_usec()));e.layout_path=e.client.library+"-layout.json";e.positions={}
+ if OS.get_cmdline_user_args().has("--only-fitting"):
+  await test_fitting(e)
+  print("GRAPH_FITTING_RESULT ","FAIL" if failed else "PASS")
+  while e.editing_tools.hand_client.busy:await get_tree().process_frame
+  e.free();get_node("/root/EvaluationShutdown").shutdown();return
  if OS.get_cmdline_user_args().has("--only-flail"):
   await test_flail(e)
   print("GRAPH_FLAIL_RESULT ","FAIL" if failed else "PASS")
@@ -422,3 +427,61 @@ func test_flail(e):
  get_viewport().get_texture().get_image().save_png("user://graph-flail-simulator.png")
  simulator.close();check(simulator.entry.is_empty() and not simulator.visible,"closing frees preview")
  simulator.open();check(simulator.visible,"panel reopens");simulator.close()
+
+func test_fitting(e):
+ for id in ["orc-warrior","wood-elf-archer"]:
+  await e.open_project(id)
+  var panel=e.equipment_fitting;var tools=e.editing_tools
+  panel.open();await get_tree().process_frame
+  check(panel.visible and e.preview.get_parent()==panel.frame,"standalone fitting viewport")
+  await panel.change_item("main","axe-1")
+  check(e.actor.equipment.has("main"),"equipped weapon preview")
+  e.playing=false;tools.update_axes()
+  var base_fit:Dictionary=e.fits.main.duplicate(true)
+  var origin:Vector2=e.camera.unproject_position(tools.fit_axes.global_position)
+  var endpoint:Vector2=e.camera.unproject_position(tools.fit_axes.global_position+tools.fit_axes.global_basis.x)
+  var press:=InputEventMouseButton.new();press.button_index=MOUSE_BUTTON_LEFT;press.pressed=true;press.position=origin.lerp(endpoint,.75)
+  check(tools.fit_input(press),"fit gizmo axis picks in preview")
+  var drag:=InputEventMouseMotion.new();drag.position=press.position+Vector2(20,5);drag.button_mask=MOUSE_BUTTON_MASK_LEFT
+  tools.fit_input(drag)
+  check(not same(base_fit,e.fits.main),"gizmo drag edits fit")
+  var release:=InputEventMouseButton.new();release.button_index=MOUSE_BUTTON_LEFT;tools.fit_input(release)
+  tools.restore_fit();check(same(base_fit,e.fits.main),"gizmo undo")
+  var original:Dictionary=e.fits.main.duplicate(true)
+  tools.fit_controls.position0.value=float(original.position[0])+.015
+  tools.fit_controls.rotation1.value=float(original.rotation[1])+7
+  var live:Transform3D=e.actor.equipment.main.fit
+  await e.build_preview()
+  check(transform_near(live,e.actor.equipment.main.fit),"live transform matches original source rebuild")
+  tools.show_fit("main")
+  var operation:Dictionary=e.payload("reference-fit");operation.slot="main"
+  var expected:Dictionary=await e.request(operation)
+  await tools.reference_fit()
+  check(same(e.fits.main,expected.get("fit",{})),"Kevin reference grip exactly reused")
+  tools.restore_fit();check(not same(e.fits.main,expected.fit),"reference fit undo")
+  await tools.reference_fit()
+  await tools.calibrate("capture")
+  check(e.document.equipment.get("handCalibrations",{}).has("main"),"reusable hand calibration")
+  await panel.change_item("off","dagger")
+  check(e.actor.equipment.has("off"),"off-hand equipped")
+  check(e.actor.skeleton.get_bone_name(e.actor.equipment.off.bone).contains("L_Hand"),"off-hand mounted on left hand")
+  tools.show_fit("off");tools.fit_controls.position2.value+=.01
+  var off:Dictionary=e.fits.off.duplicate(true)
+  await e.save_project();panel.close()
+  check(e.preview.get_parent()==panel.preview_parent and not tools.fit_enabled,"close restores source viewport and hides gizmo")
+  await e.open_project(id);panel.open("off")
+  check(same(off,e.fits.off),"fit save/reopen")
+  check(e.document.equipment.get("handCalibrations",{}).has("main"),"calibration survives reopen")
+  await panel.change_item("main","longsword-1")
+  check(same(off,e.fits.off),"main weapon change preserves off-hand fit")
+  await panel.change_item("main","axe-1")
+  check(same(e.fits.main,expected.fit),"returning weapon restores per-item reference fit")
+  if id=="wood-elf-archer":
+   tools.show_hand();check(e.controls.has("Thumb opposition"),"hand pose editor available in fitting panel")
+   tools.show_fit("main");e.frame_actor();await get_tree().create_timer(.25).timeout
+   await RenderingServer.frame_post_draw
+   check(panel.get_global_rect().end.y<=get_viewport().get_visible_rect().size.y,"fitting panel stays on screen")
+   get_viewport().get_texture().get_image().save_png("user://graph-equipment-fitting.png")
+  panel.close();panel.open();check(panel.visible,"fitting panel reopens");panel.close()
+func transform_near(a:Transform3D,b:Transform3D)->bool:
+ return a.origin.distance_to(b.origin)<.00001 and a.basis.x.distance_to(b.basis.x)<.00001 and a.basis.y.distance_to(b.basis.y)<.00001 and a.basis.z.distance_to(b.basis.z)<.00001

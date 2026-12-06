@@ -37,24 +37,26 @@ func _ready():
   lines.surface_set_color([Color.RED,Color.GREEN,Color.DODGER_BLUE][i]);lines.surface_add_vertex(Vector3.ZERO)
   var endpoint:=Vector3.ZERO;endpoint[i]=1;lines.surface_add_vertex(endpoint)
  lines.surface_end();editor.world.add_child(fit_axes);fit_axes.visible=false
+func host()->VBoxContainer:
+ return editor.equipment_fitting.fields if is_instance_valid(editor.equipment_fitting) and editor.equipment_fitting.visible else editor.inspector
 func numeric(title:String,value:float,lo:float,hi:float,step:float,changed:Callable)->SpinBox:
- editor.label(editor.inspector,title)
- var spin:=SpinBox.new();spin.min_value=lo;spin.max_value=hi;spin.step=step;spin.value=value;editor.inspector.add_child(spin)
+ var row:=HBoxContainer.new();host().add_child(row);var title_label=editor.label(row,title);title_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+ var spin:=SpinBox.new();spin.min_value=lo;spin.max_value=hi;spin.step=step;spin.value=value;row.add_child(spin)
  spin.value_changed.connect(func(v):if not editor.client.busy:changed.call(v))
  editor.controls[title]=spin;return spin
 func choice(title:String,values:Array,current,changed:Callable):
- editor.label(editor.inspector,title);var pick:=OptionButton.new();editor.inspector.add_child(pick)
+ editor.label(host(),title);var pick:=OptionButton.new();host().add_child(pick)
  for row in values:
   var id=row[0] if row is Array else row;pick.add_item(str(row[1] if row is Array else row));pick.set_item_metadata(pick.item_count-1,id)
   if id==current:pick.select(pick.item_count-1)
  pick.item_selected.connect(func(i):if not editor.client.busy:changed.call(pick.get_item_metadata(i)))
  editor.controls[title]=pick;return pick
 func active_fit()->Dictionary:return editor.fits.get("back",{}).get("arrows",{}) if fit_slot=="quiverArrows" else editor.fits.get(fit_slot,{})
-func snapshot_fit():fit_undo.append({"mob":editor.mob_id,"slot":fit_slot,"fit":active_fit().duplicate(true)})
+func snapshot_fit():fit_undo.append({"mob":editor.mob_id,"slot":fit_slot,"item":editor.document.equipment.get("back" if fit_slot=="quiverArrows" else fit_slot,"none"),"fit":active_fit().duplicate(true)})
 func restore_fit():
  if editor.client.busy or fit_undo.is_empty():return
  var saved:Dictionary=fit_undo.pop_back()
- if saved.mob!=editor.mob_id:return
+ if saved.mob!=editor.mob_id or saved.get("item","")!=editor.document.equipment.get("back" if saved.slot=="quiverArrows" else saved.slot,"none"):return
  fit_slot=saved.slot;active_fit().merge(saved.fit,true);editor.dirty=true;apply_live_fit();show_fit(fit_slot)
 func capture_preview():
  built_fits=editor.fits.duplicate(true);built_mounts.clear()
@@ -63,17 +65,17 @@ func capture_preview():
  if is_instance_valid(quiver_view):quiver_view.free()
 func show_fit(slot:String):
  if editor.document.is_empty():return
- fit_slot=slot;fit_enabled=true;fit_controls.clear();editor.clear(editor.inspector);editor.controls.clear()
- editor.label(editor.inspector,"Equipment fitting",20)
+ fit_slot=slot;fit_enabled=true;fit_controls.clear();editor.clear(host());editor.controls.clear()
+ editor.label(host(),"Equipment fitting",20)
  choice("Attachment",["main","off","shield","back","quiverArrows"],slot,show_fit)
- if active_fit().is_empty():editor.label(editor.inspector,"Equip this attachment first.");return
+ if active_fit().is_empty():editor.label(host(),"Equip this attachment first.");return
  choice("Handle mode",["move","rotate"],fit_mode,func(v):fit_mode=v)
  choice("Handle space",["local","world"],fit_space,func(v):fit_space=v)
- var snap:=CheckBox.new();snap.text="Snap · 0.005 m / 5°";snap.button_pressed=fit_snap;editor.inspector.add_child(snap);snap.toggled.connect(func(v):fit_snap=v)
- editor.button(editor.inspector,"Close up",func():
+ var snap:=CheckBox.new();snap.text="Snap · 0.005 m / 5°";snap.button_pressed=fit_snap;host().add_child(snap);snap.toggled.connect(func(v):fit_snap=v)
+ editor.button(host(),"Close up",func():
   update_axes()
   if fit_axes.visible:editor.camera_focus=fit_axes.global_position;editor.camera_zoom=.35;editor.update_camera())
- editor.button(editor.inspector,"Undo fit",restore_fit)
+ editor.button(host(),"Undo fit",restore_fit)
  for key in ["position","rotation"]:
   for axis in 3:
    var limit:float=180 if key=="rotation" else 1 if slot=="quiverArrows" else 20
@@ -83,13 +85,13 @@ func show_fit(slot:String):
   if not editor.fits.back.has("arrows"):editor.fits.back.arrows={"widthPercent":40,"count":4,"spacing":100,"position":[0,0,0],"rotation":[0,0,0]}
   for row in [["widthPercent",5,100],["count",0,30],["spacing",0,300]]:
    numeric("Arrows "+str(row[0]),editor.fits.back.arrows.get(row[0],40),row[1],row[2],1,func(v):editor.fits.back.arrows[row[0]]=v;editor.dirty=true)
-  editor.button(editor.inspector,"Preview quiver / go to pickup",func():refresh_quiver(true))
+  editor.button(host(),"Preview quiver / go to pickup",func():refresh_quiver(true))
  if slot in ["main","off"]:
-  editor.button(editor.inspector,"Apply reference grip",reference_fit)
-  editor.button(editor.inspector,"Capture reusable hand fit",func():calibrate("capture"))
-  editor.button(editor.inspector,"Reset reusable hand fit",func():calibrate("reset"))
- if slot=="main":editor.button(editor.inspector,"Hand pose",show_hand)
- if slot=="main":editor.button(editor.inspector,"Apply reference bow setup",reference_bow)
+  editor.button(host(),"Auto-fit from Kevin reference",reference_fit)
+  editor.button(host(),"Capture reusable hand fit",func():calibrate("capture"))
+  editor.button(host(),"Reset reusable hand fit",func():calibrate("reset"))
+ if slot=="main":editor.button(host(),"Hand pose",show_hand)
+ if slot=="main":editor.button(host(),"Apply Kevin bow setup",reference_bow)
 func apply_live_fit():
  if fit_slot=="quiverArrows":
   if is_instance_valid(quiver_view):quiver_view.settings=active_fit()
@@ -181,7 +183,7 @@ func calibrate(action:String):
  var result:Dictionary=await editor.request({"op":"calibration","id":editor.mob_id,"revision":editor.revision,"slot":fit_slot,"action":action})
  if not result.is_empty():editor.accept(result);await editor.build_preview();show_fit(fit_slot)
 func show_hand():
- editor.clear(editor.inspector);editor.controls.clear();editor.label(editor.inspector,"Primary hand pose",20)
+ editor.clear(host());editor.controls.clear();editor.label(host(),"Primary hand pose",20)
  if not editor.document.equipment.has("primaryHandPose"):editor.document.equipment.primaryHandPose={"wrist":[0,0,0],"curl":[0,0,0,0,0],"axis":"z","opposition":0}
  var pose:Dictionary=editor.document.equipment.primaryHandPose
  choice("Grip",["authored","relaxed","shaft","tight"],"authored",func(v):editor.edit_value(["equipment","primaryHandPose","curl"],{"authored":[0,0,0,0,0],"relaxed":[12,15,18,20,10],"shaft":[45,55,60,65,30],"tight":[65,75,80,85,45]}[v]);show_hand())
@@ -189,7 +191,7 @@ func show_hand():
  for key in ["wrist","curl"]:
   for i in pose[key].size():numeric(key.capitalize()+" "+str(i+1),pose[key][i],-110,110,1,func(v):editor.edit_value(["equipment","primaryHandPose",key,i],v))
  numeric("Thumb opposition",pose.get("opposition",0),-90,90,1,func(v):editor.edit_value(["equipment","primaryHandPose","opposition"],v))
- editor.button(editor.inspector,"Back to fitting",func():show_fit("main"))
+ editor.button(host(),"Back to fitting",func():show_fit("main"))
 func before_sample():
  for bone in hand_restore:editor.actor.skeleton.set_bone_pose_rotation(bone,hand_restore[bone])
  hand_restore.clear()
@@ -228,24 +230,24 @@ func show_animation(index:int,path:Array):
  fit_enabled=false;sequence_editing=false;clip_index=index;assignment_path=path.duplicate()
  var clip:Dictionary=editor.document.clips[index]
  range_fields=editor.value_at(path).duplicate(true) if not path.is_empty() else {"clipId":clip.id,"start":0.0,"end":clip.duration,"speed":1.0,"loop":true,"mode":"animation"}
- editor.label(editor.inspector,"Animation timing",20)
+ editor.label(host(),"Animation timing",20)
  for key in ["start","end","speed"]:numeric(key.capitalize(),range_fields[key],.1 if key=="speed" else 0,4 if key=="speed" else clip.duration,.01,func(v):range_fields[key]=v;commit_range())
  choice("Playback",["animation","pose"],range_fields.get("mode","animation"),func(v):range_fields.mode=v;commit_range())
- var loop:=CheckBox.new();loop.text="Loop";loop.button_pressed=range_fields.get("loop",true);editor.inspector.add_child(loop);loop.toggled.connect(func(v):if not editor.client.busy:range_fields.loop=v;commit_range())
- editor.button(editor.inspector,"Preview range",func():editor.play_assignment(range_fields))
+ var loop:=CheckBox.new();loop.text="Loop";loop.button_pressed=range_fields.get("loop",true);host().add_child(loop);loop.toggled.connect(func(v):if not editor.client.busy:range_fields.loop=v;commit_range())
+ editor.button(host(),"Preview range",func():editor.play_assignment(range_fields))
  for event in ["draw","release"]:
   if range_fields.get("bowTiming",{}).has(event):numeric(event.capitalize()+" (clip seconds)",range_fields.bowTiming[event],0,clip.duration,.01,func(v):range_fields.bowTiming[event]=v;commit_range())
-  editor.button(editor.inspector,"Set "+event+" here",func():
+  editor.button(host(),"Set "+event+" here",func():
    if not range_fields.has("bowTiming"):range_fields.bowTiming={"draw":range_fields.start,"release":range_fields.end}
    range_fields.bowTiming[event]=range_fields.start+editor.clock*range_fields.speed;commit_range())
  var actions:Array=[]
  for row in editor.catalogs.slots:actions.append(row)
  var pick=choice("Assign to action",actions,"bow",func(_v):pass)
- editor.button(editor.inspector,"Apply edited range",func():
+ editor.button(host(),"Apply edited range",func():
   var slot:String=pick.get_item_metadata(pick.selected)
   var rows:Array=editor.document.assignments.get(slot,[]).duplicate(true) if slot=="death" else []
   rows.append(range_fields.duplicate(true));editor.epoch+=1;editor.edit_value(["assignments",slot],rows);editor.reveal(["assignments",slot,rows.size()-1]))
- if clip.has("bowSequence"):editor.button(editor.inspector,"Edit Notch → Shoot sequence",func():show_sequence(clip.bowSequence,clip.id))
+ if clip.has("bowSequence"):editor.button(host(),"Edit Notch → Shoot sequence",func():show_sequence(clip.bowSequence,clip.id))
  editor.play_assignment(range_fields)
 func commit_range():
  if editor.client.busy:return
@@ -278,12 +280,12 @@ func timeline_edited(model:Dictionary,_id:String,commit:bool):
   if commit:commit_range()
 func show_sequence(initial:Dictionary={},owner:String=""):
  if editor.document.is_empty():return
- fit_enabled=false;sequence_editing=true;editor.clear(editor.inspector);editor.controls.clear();editor.label(editor.inspector,"Bow sequence · Notch → Shoot",20)
+ fit_enabled=false;sequence_editing=true;editor.clear(host());editor.controls.clear();editor.label(host(),"Bow sequence · Notch → Shoot",20)
  if not initial.is_empty():recipe=initial.duplicate(true);sequence_owner=owner
  var options:Array=[]
  for clip in editor.document.clips:
   if not clip.has("bowSequence"):options.append([clip.id,clip.name])
- if options.is_empty():editor.label(editor.inspector,"Import Notch and Shoot source clips first.");return
+ if options.is_empty():editor.label(host(),"Import Notch and Shoot source clips first.");return
  if recipe.is_empty():
   recipe={"blend":.08,"draw":.625,"release":.1}
   for part in ["notch","shoot"]:
@@ -298,8 +300,8 @@ func show_sequence(initial:Dictionary={},owner:String=""):
    mark_sequence_dirty();show_sequence())
   for key in ["start","end","speed"]:numeric(part.capitalize()+" "+key,recipe[part][key],.1 if key=="speed" else 0,4 if key=="speed" else 10000,.01,func(v):recipe[part][key]=v;mark_sequence_dirty();sequence_timeline())
  for key in ["blend","draw","release"]:numeric(key.capitalize()+" (s)",recipe[key],0,10000,.01,func(v):recipe[key]=v;mark_sequence_dirty();sequence_timeline())
- editor.button(editor.inspector,"Preview full sequence",func():compose_sequence(false))
- editor.button(editor.inspector,"Apply sequence to Bow",func():compose_sequence(true))
+ editor.button(host(),"Preview full sequence",func():compose_sequence(false))
+ editor.button(host(),"Apply sequence to Bow",func():compose_sequence(true))
  sequence_timeline()
 func sequence_timeline():
  var segments:Array=[]
