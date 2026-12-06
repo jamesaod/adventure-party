@@ -13,6 +13,10 @@ func run():
  var e=load("res://mob_graph_editor.gd").new();add_child(e)
  while e.client.busy:await get_tree().process_frame
  e.client.library=ProjectSettings.globalize_path("user://graph-behavior-test-"+str(Time.get_ticks_usec()));e.layout_path=e.client.library+"-layout.json";e.positions={}
+ if OS.get_cmdline_user_args().has("--only-flail"):
+  await test_flail(e)
+  print("GRAPH_FLAIL_RESULT ","FAIL" if failed else "PASS")
+  e.free();get_node("/root/EvaluationShutdown").shutdown();return
  if OS.get_cmdline_user_args().has("--only-weapons"):
   await test_weapons(e)
   print("GRAPH_WEAPONS_RESULT ","FAIL" if failed else "PASS")
@@ -344,3 +348,40 @@ func test_weapons(e):
  e.dirty=false;await e.open_project("wood-elf-archer")
  await book.assign("one-handed-swing",{"type":"mob-weapon","id":"axe-1","kind":"weapon"})
  check(book.selection("one-handed-swing").get("main")=="axe-1","elf equipment fitting")
+
+func test_flail(e):
+ await e.open_project("orc-warrior")
+ var before:Dictionary=e.document.duplicate(true)
+ var simulator=e.flail_simulator;simulator.open()
+ check(simulator.visible and not simulator.choices.is_empty(),"simulator opens with assignments")
+ for i in simulator.choices.size():
+  if simulator.choices[i].slot=="one-handed-swing":simulator.motions.select(i);break
+ var started:=Time.get_ticks_msec();await simulator.simulate()
+ print("FLAIL_SIM_MS ",Time.get_ticks_msec()-started," status=",simulator.status.text)
+ check(not simulator.entry.is_empty(),"simulation creates preview")
+ check(same(before,e.document),"simulation leaves draft and equipment unchanged")
+ if simulator.entry.is_empty():return
+ var actor=simulator.entry.actor
+ check(actor.flails.size()==1,"original articulated flail visual")
+ if actor.flails.is_empty():return
+ var first_frames:Dictionary=actor.flails[0].data.frames.duplicate(true)
+ simulator.playing=false;simulator.seek(simulator.duration*.2);var p:Vector3=actor.flails[0].head.global_position
+ simulator.seek(simulator.duration*.7);check(p.distance_to(actor.flails[0].head.global_position)>.01,"baked flail moves with animation")
+ check(actor.flails[0].head.global_position.is_finite(),"finite flail position")
+ simulator.length.value=.8;simulator.mass.value=3.0
+ check(simulator.entry.is_empty(),"tuning clears stale preview")
+ await simulator.simulate();check(not simulator.entry.is_empty(),"tuned simulation")
+ if simulator.entry.is_empty():return
+ check(not same(first_frames,simulator.entry.actor.flails[0].data.frames),"tuning changes original physics output")
+ check(same(before,e.document),"local tuning is not implicitly saved")
+ simulator.apply_tuning();check(e.document.flailPhysics.tuning.length==.8 and e.document.flailPhysics.tuning.mass==3,"apply stores tuning")
+ e.undo_edit(false);check(same(before,e.document),"tuning undo restores document")
+ e.undo_edit(true);await e.save_project();await e.open_project("orc-warrior")
+ simulator.open();check(simulator.length.value==.8 and simulator.mass.value==3,"tuning save and reopen")
+ for i in simulator.choices.size():
+  if simulator.choices[i].slot=="one-handed-swing":simulator.motions.select(i);break
+ await simulator.simulate();await get_tree().create_timer(.25).timeout
+ simulator.playing=false;await RenderingServer.frame_post_draw
+ get_viewport().get_texture().get_image().save_png("user://graph-flail-simulator.png")
+ simulator.close();check(simulator.entry.is_empty() and not simulator.visible,"closing frees preview")
+ simulator.open();check(simulator.visible,"panel reopens");simulator.close()

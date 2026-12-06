@@ -28,9 +28,9 @@ func on_screen(rect:Control)->bool:
   if parent is ScrollContainer:bounds=bounds.intersection(parent.get_global_rect())
   parent=parent.get_parent()
  return bounds.has_area()
-func create_preview(assignment:Dictionary,set_id:String="")->Dictionary:
+func create_preview(assignment:Dictionary,set_id:String="",equipment_override:Dictionary={})->Dictionary:
  var chosen:Dictionary=editor.weapon_library.selection(set_id)
- var equipped:Dictionary=editor.weapon_library.ready_equipment(set_id)
+ var equipped:Dictionary=equipment_override if not equipment_override.is_empty() else editor.weapon_library.ready_equipment(set_id)
  if not chosen.is_empty() and equipped.is_empty():
   editor.weapon_library.ensure(set_id);return {}
  var index:=-1
@@ -44,7 +44,7 @@ func create_preview(assignment:Dictionary,set_id:String="")->Dictionary:
  viewport.add_child(preload("res://workshop_lighting.gd").environment(Color("10283f")))
  var actor=preload("res://actor.gd").new();viewport.add_child(actor)
  var metadata:Dictionary=definition.duplicate();metadata.erase("weaponVariants")
- if not chosen.is_empty():metadata.equipment=equipped.equipment;metadata.asset_root=equipped.asset_root
+ if not chosen.is_empty() or not equipment_override.is_empty():metadata.equipment=equipped.equipment;metadata.asset_root=equipped.asset_root
  actor.setup(scene,metadata,0.0,true);actor.set_process(false)
  if is_instance_valid(editor.actor) and editor.actor.player.has_animation_library(""):
   if actor.player.has_animation_library(""):actor.player.remove_animation_library("")

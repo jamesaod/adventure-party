@@ -40,7 +40,7 @@ async function save(r){
 }
 export async function request(r){
  if(!r.library||!path.isAbsolute(r.library))throw Error('Absolute native library path required');
- if(r.op==='set-equipment'){const p=await current(r),pack=editedPack(p,r);return prepareSetEquipment({repo,directory:p.directory,bytes:p.bytes,draft:pack.draft,selection:r.selection,setId:r.setId});}
+ if(r.op==='set-equipment'){const p=await current(r),pack=editedPack(p,r);return prepareSetEquipment({repo,directory:p.directory,bytes:p.bytes,draft:pack.draft,selection:r.selection,setId:r.setId,previewAssignment:r.previewAssignment});}
  if(r.op==='hand-deltas'){
   const root=new FitTHREE.Group(),bones=r.bones.map(b=>{const n=new FitTHREE.Bone();n.name=b.name;return n;});
   r.bones.forEach((b,i)=>(b.parent<0?root:bones[b.parent]).add(bones[i]));root.updateMatrixWorld(true);

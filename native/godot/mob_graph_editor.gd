@@ -63,6 +63,7 @@ var behavior_tools:Node
 var live_preview:Node
 var height_ruler:Control
 var animation_previews:Node
+var flail_simulator:PanelContainer
 var weapon_library:PanelContainer
 var animation_library:PanelContainer
 var animation_tools:Node
@@ -102,6 +103,7 @@ func _ready():
  button(bar,"Add clip / model",add_source)
  button(bar,"Animation Library",func():animation_library.open())
  button(bar,"Weapon Library",func():weapon_library.open())
+ button(bar,"Flail Simulator",func():flail_simulator.open())
  var split:=HSplitContainer.new();split.size_flags_vertical=Control.SIZE_EXPAND_FILL;split.split_offset=900;root.add_child(split)
  graph=GraphEdit.new();graph.zoom_min=.05;graph.size_flags_horizontal=Control.SIZE_EXPAND_FILL;graph.size_flags_vertical=Control.SIZE_EXPAND_FILL;graph.custom_minimum_size=Vector2(450,400);graph.minimap_enabled=true;split.add_child(graph)
  graph.node_selected.connect(func(node):select_node(node.name));graph.connection_request.connect(connect_nodes)
@@ -134,6 +136,7 @@ func _ready():
  animation_tools=preload("res://mob_graph_animations.gd").new();animation_tools.editor=self;add_child(animation_tools)
  animation_library=preload("res://mob_graph_animation_library.gd").new();animation_library.editor=self;add_child(animation_library)
  weapon_library=preload("res://mob_graph_weapon_library.gd").new();weapon_library.editor=self;add_child(weapon_library)
+ flail_simulator=preload("res://mob_graph_flail_simulator.gd").new();flail_simulator.editor=self;add_child(flail_simulator)
  characteristics_tools=preload("res://mob_graph_characteristics.gd").new();characteristics_tools.editor=self;add_child(characteristics_tools)
  identity_tools=preload("res://mob_graph_identity.gd").new();identity_tools.editor=self;add_child(identity_tools)
  refresh_timer=Timer.new();refresh_timer.one_shot=true;refresh_timer.wait_time=.18;add_child(refresh_timer);refresh_timer.timeout.connect(render_graph)
@@ -322,6 +325,9 @@ func render_graph():
   elif i==3:
    add_node(id,GROUPS[i][0],"",{"characteristics":true,"fields":fields},pos)
    characteristics_tools.populate(graph.get_node(NodePath(id)))
+  elif i==7:
+   add_node(id,"Flail simulation","",{"behavior":true,"fields":fields},pos)
+   button(graph.get_node(NodePath(id)),"Open Flail Simulator",func():flail_simulator.open())
   else:add_node(id,GROUPS[i][0],str(fields.size())+" sections",{"fields":fields,"expandable":true},pos)
   graph.connect_node("mob",0,id,0)
   if i not in [2,3,6] and expanded.has(id):

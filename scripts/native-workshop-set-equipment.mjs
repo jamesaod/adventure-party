@@ -11,7 +11,7 @@ import {prepareEquipment} from './godot-equipment-bridge.mjs';
 import {correctHandClip} from './workshop-hand-animation.mjs';
 import {removeWorkshopRootTravel,isWorkshopLocomotionClip} from '../js/workshop-grounding.mjs';
 export function setWeaponCatalog(){return [...STUDIO_WEAPONS.filter(x=>x.label.startsWith('1.0 ')).map(x=>({id:x.id,label:x.label,kind:'weapon',hands:x.handsRequired||1,left:x.attachmentHand==='left',off:STUDIO_OFF_HAND_WEAPONS.some(o=>o.id===x.id)})),...STUDIO_SHIELDS.filter(x=>x.label.startsWith('1.0 ')).map(x=>({id:x.id,label:x.label,kind:'shield',hands:1,off:false}))];}
-export async function prepareSetEquipment({repo,directory,bytes,draft,selection,setId}){
+export async function prepareSetEquipment({repo,directory,bytes,draft,selection,setId,previewAssignment=null}){
  const catalog=setWeaponCatalog(),copy=structuredClone(draft);
  // Seed existing per-item fits before changing the slot mirrors.
  for(const slot of ['main','off','shield','back'])savedFit(copy,slot);
@@ -28,7 +28,7 @@ export async function prepareSetEquipment({repo,directory,bytes,draft,selection,
   const fit=savedFit(copy,slot)||(slot==='shield'?normalizeShield({leftHandShield:copy.equipment[slot]}):applyHandCalibration(THREE,await baselineFit(copy,bytes,slot),copy.equipment.handCalibrations?.[slot]));
   saveFit(copy,slot,fit);
  }
- const hash=createHash('sha256').update(bytes).update(JSON.stringify({equipment:copy.equipment,height:copy.height,setId,assignments:copy.assignments,clips:copy.clips.map(c=>[c.id,c.data])})).digest('hex');
+ const hash=createHash('sha256').update(bytes).update(JSON.stringify({equipment:copy.equipment,height:copy.height,setId,tuning:copy.flailPhysics?.tuning,previewAssignment,assignments:copy.assignments,clips:copy.clips.map(c=>[c.id,c.data])})).digest('hex');
  const out=path.join(directory,'set-equipment',hash);await fs.mkdir(out,{recursive:true});
  registerHooks({resolve(s,c,next){return s==='three'?{url:new URL('../assets/vendor/three/three.module.min.js',import.meta.url).href,shortCircuit:true}:next(s,c);}});
  const {GLTFLoader}=await import('../assets/vendor/three/addons/loaders/GLTFLoader.js');
@@ -36,7 +36,8 @@ export async function prepareSetEquipment({repo,directory,bytes,draft,selection,
  model.updateMatrixWorld(true);
  const prepared=await prepareEquipment({repo,out,THREE,GLTFLoader,model,draft:copy,bindBounds:new THREE.Box3().setFromObject(model,true)});
  if(copy.equipment.main==='flail'||copy.equipment.off==='flail'){
-  for(const slot of [setId+'-idle',setId+'-move',setId])for(const a of copy.assignments[slot]||[]){
+  const selected=previewAssignment?[previewAssignment]:[setId+'-idle',setId+'-move',setId].flatMap(slot=>copy.assignments[slot]||[]);
+  for(const a of selected){
    const index=copy.clips.findIndex(c=>c.id===a.clipId);if(index<0)continue;
    const source=copy.clips[index],clip=correctHandClip(THREE,model,THREE.AnimationClip.parse(source.data),copy.equipment.primaryHandPose);
    removeWorkshopRootTravel(clip,model,{locomotion:isWorkshopLocomotionClip(copy,source)});

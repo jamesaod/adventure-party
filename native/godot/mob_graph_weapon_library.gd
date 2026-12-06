@@ -35,7 +35,7 @@ func label_for(id:String)->String:
  return str(item(id).get("label",id))
 func selection(set_id:String)->Dictionary:return editor.document.get("animationSetEquipment",{}).get(set_id,{})
 func key_for(set_id:String,chosen:Dictionary)->String:
- return JSON.stringify([editor.mob_id,set_id if chosen.values().has("flail") else "",editor.document.get("model"),editor.document.get("height"),editor.document.get("equipment"),editor.fits,chosen,editor.document.assignments if chosen.values().has("flail") else {}])
+ return JSON.stringify([editor.mob_id,set_id if chosen.values().has("flail") else "",editor.document.get("model"),editor.document.get("height"),editor.document.get("equipment"),editor.fits,chosen,editor.document.get("flailPhysics",{}).get("tuning",{}) if chosen.values().has("flail") else {},editor.document.assignments if chosen.values().has("flail") else {}])
 func ready_equipment(set_id:String)->Dictionary:return prepared.get(key_for(set_id,selection(set_id)),{})
 func ensure(set_id:String):
  var chosen:=selection(set_id);var key:=key_for(set_id,chosen)
