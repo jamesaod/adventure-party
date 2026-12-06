@@ -61,6 +61,7 @@ var rules_tools:Node
 var behavior_tools:Node
 var live_preview:Node
 var height_ruler:Control
+var animation_previews:Node
 var animation_tools:Node
 var characteristics_tools:Node
 var identity_tools:Node
@@ -125,6 +126,7 @@ func _ready():
  rules_tools=preload("res://mob_graph_rules.gd").new();rules_tools.editor=self;add_child(rules_tools)
  behavior_tools=preload("res://mob_graph_behavior.gd").new();behavior_tools.editor=self;add_child(behavior_tools)
  live_preview=preload("res://mob_graph_live_preview.gd").new();live_preview.editor=self;add_child(live_preview)
+ animation_previews=preload("res://mob_graph_animation_previews.gd").new();animation_previews.editor=self;add_child(animation_previews)
  animation_tools=preload("res://mob_graph_animations.gd").new();animation_tools.editor=self;add_child(animation_tools)
  characteristics_tools=preload("res://mob_graph_characteristics.gd").new();characteristics_tools.editor=self;add_child(characteristics_tools)
  identity_tools=preload("res://mob_graph_identity.gd").new();identity_tools.editor=self;add_child(identity_tools)
@@ -629,6 +631,7 @@ func build_preview():
  if loaded.is_empty():status.text="Preview failed asset validation.";return
  if is_instance_valid(actor):actor.free()
  actor=preload("res://actor.gd").new();world.add_child(actor);actor.setup(loaded.scene,loaded.definition,0);actor.paused=true;actor.workshop_preview=true
+ animation_previews.set_source(loaded.scene,loaded.definition)
  hand_pose=document.equipment.get("primaryHandPose",{}).duplicate(true)
  preload("res://workshop_lighting.gd").apply(actor.model);editing_tools.capture_preview();live_preview.capture();frame_actor()
  print("GRAPH_PREVIEW_TIMING conversion_ms=",converted_at-build_start," setup_ms=",Time.get_ticks_msec()-converted_at)

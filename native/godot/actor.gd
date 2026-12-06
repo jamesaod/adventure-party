@@ -41,7 +41,7 @@ var grass_contact_bones: Array[int]=[]
 static func matrix_from_array(values: Array) -> Transform3D:
 	return Transform3D(Basis(Vector3(values[0], values[1], values[2]), Vector3(values[4], values[5], values[6]), Vector3(values[8], values[9], values[10])), Vector3(values[12], values[13], values[14]))
 
-func setup(scene: PackedScene, metadata: Dictionary, phase: float) -> void:
+func setup(scene: PackedScene, metadata: Dictionary, phase: float, preview_only: bool = false) -> void:
 	gait_phase=fposmod(phase,1.0)
 	definition = metadata.duplicate()
 	definition.assignments=metadata.assignments.duplicate()
@@ -69,6 +69,11 @@ func setup(scene: PackedScene, metadata: Dictionary, phase: float) -> void:
 	for key in equipment_variants:
 		for mount in equipment_variants[key].values():mount.root.visible=key==active_weapon
 	model_base_y=model.position.y;model_base_position=model.position
+	if preview_only:
+		workshop_preview=true
+		paused=true
+		set_action("idle",phase)
+		return
 	# Each authored fall has its own cached final geometry and support points.
 	var support_key:=scene.resource_path+JSON.stringify([metadata.height,factor,metadata.bindBounds])
 	preparing_death_support=true

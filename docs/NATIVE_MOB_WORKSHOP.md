@@ -717,3 +717,12 @@ Validation: test-high-abilities, test-graph-characteristics, test-cleric-phase-o
 The standalone Animations node contains a resizable, vertically scrollable grid: three weapon cards across, four when widened to 1480 graph units. Cards come from the original action-slot catalog, with Idle / Moving / Attack columns. Only explicitly saved assignments are displayed; empty slots remain blank, without showing fallback assignments. All saved variants remain visible. Clicking an assigned clip uses existing preview playback and sequence editing. Base Idle/Move, Death and other non-weapon slots remain below the weapon grid. No assignment data is rewritten and no Animation Book or new drag/drop workflow is introduced yet.
 
 Packaged regression checks cover the saved orc and elf, three/four-column resizing, explicit/empty assignment counts, playback, nonmutation, existing save/reopen and undo. Visual acceptance is with the user.
+
+
+## DEV-JS-24.63: simultaneous live animation cards
+
+Each explicitly assigned clip now has a live unit viewport above its name. The card renderer uses the existing actor sampling, trim, speed, pose mode, model/equipment and Workshop lighting. It repeats demonstrations locally without changing stored loop flags. It does not add fallback assignments to empty slots or change equipment per weapon card: the current authored unit equipment is shown.
+
+Identical assignments share a 160x200 viewport/actor. Visible previews update at 30 Hz; graph/scroll clipping stops sampling and rendering off-screen entries. Only one new viewport is built per update, and hidden entries are evicted when the pool exceeds 24. Geometry and animation resources are shared. The optional preview-only actor setup skips combat death-support scans, projectile warming and snow contact preparation; ordinary combat setup is unchanged.
+
+Regression checks verify multiple advancing skeleton poses, sharing, scroll-out pause/scroll-in resume, orc/elf saved-data preservation, resize, undo and save/reopen. The elf fixture has only five populated action categories; tests scroll to its actual assigned slots rather than substituting fallbacks. Packaged Orc Warrior measurement: 10 active distinct previews, 0.594 ms p95 CPU sampling and 9.001 ms p95 frame interval in this local RTX 3070 run. This is not a hardware-independent performance guarantee. User visual acceptance remains pending.

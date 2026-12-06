@@ -30,6 +30,32 @@ func run():
   check(same(original,e.document),"animation grid does not change saved assignments")
   e.find_node("Animations");e.graph.zoom=0.4
   e.graph.scroll_offset=animation_node.position_offset*e.graph.zoom-e.graph.size*0.5+animation_node.size*e.graph.zoom*0.5
+  if mob=="wood-elf-archer":
+   await get_tree().process_frame
+   animation_node.get_child(0).ensure_control_visible(animations.slots.move[0].get_parent())
+  await get_tree().create_timer(3.0).timeout
+  var previews=e.animation_previews
+  check(previews.active_count>=2,"multiple live animations visible")
+  check(previews.pool.size()<previews.tiles.size(),"duplicate assignments share viewport resources")
+  var poses:Dictionary={}
+  for key in previews.pool:poses[key]=previews.pool[key].actor.pose_signature()
+  await get_tree().create_timer(0.25).timeout
+  var changed:=0
+  for key in poses:
+   if previews.pool.has(key) and poses[key]!=previews.pool[key].actor.pose_signature():changed+=1
+  check(changed>=2,"multiple skeleton poses advance independently")
+  var costs:Array=[];var times:Array=[];var last:=Time.get_ticks_usec()
+  for frame in 90:
+   await get_tree().process_frame
+   costs.append(previews.sample_us);var now:=Time.get_ticks_usec();times.append(now-last);last=now
+  costs.sort();times.sort()
+  print("LIVE_GRID_PERF ",mob," active=",previews.active_count," pooled=",previews.pool.size()," sample_p95_us=",costs[85]," frame_p95_us=",times[85]," max_setup_us=",previews.peak_setup_us)
+  var scroll_offset:Vector2=e.graph.scroll_offset;e.graph.scroll_offset+=Vector2(100000,100000)
+  await get_tree().create_timer(0.2).timeout
+  check(previews.active_count==0,"off-screen previews stop sampling")
+  e.graph.scroll_offset=scroll_offset
+  await get_tree().create_timer(0.2).timeout
+  check(previews.active_count>=2,"visible previews resume")
   await RenderingServer.frame_post_draw
   get_viewport().get_texture().get_image().save_png("user://graph-animation-grid-"+mob+".png")
   e.reveal(["creature"]);await get_tree().process_frame

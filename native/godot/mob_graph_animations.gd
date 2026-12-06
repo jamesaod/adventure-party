@@ -5,6 +5,7 @@ var slots:Dictionary={}
 var weapon_ids:Array=[]
 var node_size:=Vector2(1120,700)
 func populate(card:GraphNode):
+ editor.animation_previews.clear_tiles()
  slots.clear();weapon_ids.clear()
  for child in card.get_children():card.remove_child(child);child.queue_free()
  card.title="Animations";card.resizable=true;card.custom_minimum_size=Vector2(1120,440)
@@ -48,7 +49,8 @@ func add_slot(parent:HBoxContainer,key:String,title:String):
   var assignment:Dictionary=assignments[i];var name:String=str(assignment.get("clipId",""))
   for clip in editor.document.clips:
    if clip.id==assignment.get("clipId",""):name=str(clip.name);break
-  var button:=Button.new();button.text=name;button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;button.custom_minimum_size=Vector2(106,100);button.size_flags_horizontal=Control.SIZE_EXPAND_FILL;body.add_child(button);slots[key].append(button)
+  editor.animation_previews.add_tile(body,assignment)
+  var button:=Button.new();button.text=name;button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;button.custom_minimum_size=Vector2(106,48);button.size_flags_horizontal=Control.SIZE_EXPAND_FILL;body.add_child(button);slots[key].append(button)
   button.pressed.connect(func():
    if editor.client.busy:return
    editor.clear(editor.inspector)
