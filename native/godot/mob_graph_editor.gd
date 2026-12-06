@@ -234,7 +234,7 @@ func accept(result:Dictionary):
  if not result.has("pack"):return
  if mob_id!=result.pack.id:
   store_positions();expanded.clear();visible_clips.clear();selected={}
-  editing_tools.recipe={};editing_tools.sequence_dirty=false;editing_tools.sequence_owner="";editing_tools.fit_undo=[];editing_tools.assignment_path=[];editing_tools.sequence_editing=false
+  editing_tools.recipe={};editing_tools.sequence_dirty=false;editing_tools.sequence_owner="";editing_tools.fit_undo=[];editing_tools.fit_redo=[];editing_tools.assignment_path=[];editing_tools.sequence_editing=false
   for c in graph.get_children():
    if c is GraphNode:graph.remove_child(c);c.queue_free()
   nodes.clear()
@@ -705,6 +705,10 @@ func frame_actor():
 func update_camera():
  camera.size=camera_zoom;var target:Vector3=camera_focus if camera_focus is Vector3 else Vector3(0,camera_zoom*.3,0);camera.position=target+Vector3(sin(orbit)*cos(elevation),sin(elevation),cos(orbit)*cos(elevation))*10;camera.look_at(target)
 func preview_input(event:InputEvent):
+ if event is InputEventMouseMotion and event.button_mask&MOUSE_BUTTON_MASK_MIDDLE:
+  var target:Vector3=camera_focus if camera_focus is Vector3 else Vector3(0,camera_zoom*.3,0)
+  var units:float=camera.size/maxf(1,preview.size.y)
+  camera_focus=target-camera.global_basis.x*event.relative.x*units+camera.global_basis.y*event.relative.y*units;update_camera();return
  if editing_tools.fit_input(event):return
  if event is InputEventMouseMotion and event.button_mask&MOUSE_BUTTON_MASK_RIGHT:orbit-=event.relative.x*.01;elevation=clampf(elevation+event.relative.y*.01,-.2,1.4);update_camera()
  if event is InputEventMouseButton and event.pressed:

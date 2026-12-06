@@ -13,6 +13,8 @@ var built_fits:Dictionary={}
 var built_mounts:Dictionary={}
 var fit_controls:Dictionary={}
 var fit_undo:Array=[]
+var fit_redo:Array=[]
+var gizmo=preload("res://mob_graph_fit_gizmo.gd").new()
 var quiver_view:Node3D
 var hand_client:Node
 var built_hand:Dictionary={}
@@ -52,12 +54,16 @@ func choice(title:String,values:Array,current,changed:Callable):
  pick.item_selected.connect(func(i):if not editor.client.busy:changed.call(pick.get_item_metadata(i)))
  editor.controls[title]=pick;return pick
 func active_fit()->Dictionary:return editor.fits.get("back",{}).get("arrows",{}) if fit_slot=="quiverArrows" else editor.fits.get(fit_slot,{})
-func snapshot_fit():fit_undo.append({"mob":editor.mob_id,"slot":fit_slot,"item":editor.document.equipment.get("back" if fit_slot=="quiverArrows" else fit_slot,"none"),"fit":active_fit().duplicate(true)})
-func restore_fit():
- if editor.client.busy or fit_undo.is_empty():return
- var saved:Dictionary=fit_undo.pop_back()
+func fit_snapshot()->Dictionary:return {"mob":editor.mob_id,"slot":fit_slot,"item":editor.document.equipment.get("back" if fit_slot=="quiverArrows" else fit_slot,"none"),"fit":active_fit().duplicate(true)}
+func snapshot_fit():fit_undo.append(fit_snapshot());fit_redo.clear()
+func restore_fit(redo:bool=false):
+ var source:Array=fit_redo if redo else fit_undo
+ if editor.client.busy or source.is_empty():return
+ var saved:Dictionary=source[-1]
  if saved.mob!=editor.mob_id or saved.get("item","")!=editor.document.equipment.get("back" if saved.slot=="quiverArrows" else saved.slot,"none"):return
- fit_slot=saved.slot;active_fit().merge(saved.fit,true);editor.dirty=true;apply_live_fit();show_fit(fit_slot)
+ source.pop_back();fit_slot=saved.slot
+ var target:Array=fit_undo if redo else fit_redo;target.append(fit_snapshot())
+ active_fit().clear();active_fit().merge(saved.fit,true);editor.dirty=true;apply_live_fit();show_fit(fit_slot)
 func capture_preview():
  built_fits=editor.fits.duplicate(true);built_mounts.clear()
  for slot in editor.actor.equipment:built_mounts[slot]=editor.actor.equipment[slot].fit
@@ -69,13 +75,16 @@ func show_fit(slot:String):
  editor.label(host(),"Equipment fitting",20)
  choice("Attachment",["main","off","shield","back","quiverArrows"],slot,show_fit)
  if active_fit().is_empty():editor.label(host(),"Equip this attachment first.");return
- choice("Handle mode",["move","rotate"],fit_mode,func(v):fit_mode=v)
+ var modes:=HBoxContainer.new();host().add_child(modes);var group:=ButtonGroup.new()
+ for mode in ["rotate","move","none"]:
+  var button=editor.button(modes,mode.capitalize(),func():fit_mode=mode;gizmo.rebuild(self);update_axes());button.toggle_mode=true;button.button_group=group;button.button_pressed=fit_mode==mode;button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
  choice("Handle space",["local","world"],fit_space,func(v):fit_space=v)
  var snap:=CheckBox.new();snap.text="Snap · 0.005 m / 5°";snap.button_pressed=fit_snap;host().add_child(snap);snap.toggled.connect(func(v):fit_snap=v)
  editor.button(host(),"Close up",func():
   update_axes()
   if fit_axes.visible:editor.camera_focus=fit_axes.global_position;editor.camera_zoom=.35;editor.update_camera())
- editor.button(host(),"Undo fit",restore_fit)
+ var history:=HBoxContainer.new();host().add_child(history)
+ editor.button(history,"Undo",func():restore_fit(false));editor.button(history,"Redo",func():restore_fit(true))
  for key in ["position","rotation"]:
   for axis in 3:
    var limit:float=180 if key=="rotation" else 1 if slot=="quiverArrows" else 20
@@ -84,7 +93,7 @@ func show_fit(slot:String):
  if slot=="back" or slot=="quiverArrows":
   if not editor.fits.back.has("arrows"):editor.fits.back.arrows={"widthPercent":40,"count":4,"spacing":100,"position":[0,0,0],"rotation":[0,0,0]}
   for row in [["widthPercent",5,100],["count",0,30],["spacing",0,300]]:
-   numeric("Arrows "+str(row[0]),editor.fits.back.arrows.get(row[0],40),row[1],row[2],1,func(v):editor.fits.back.arrows[row[0]]=v;editor.dirty=true)
+   numeric("Arrows "+str(row[0]),editor.fits.back.arrows.get(row[0],40),row[1],row[2],1,func(v):snapshot_fit();editor.fits.back.arrows[row[0]]=v;editor.dirty=true)
   editor.button(host(),"Preview quiver / go to pickup",func():refresh_quiver(true))
  if slot in ["main","off"]:
   editor.button(host(),"Auto-fit from Kevin reference",reference_fit)
@@ -114,7 +123,7 @@ func sync_fit_controls():
    var id:String=key+str(axis)
    if is_instance_valid(fit_controls.get(id)):fit_controls[id].set_value_no_signal(active_fit()[key][axis])
 func update_axes():
- fit_axes.visible=fit_enabled and is_instance_valid(editor.actor) and not active_fit().is_empty()
+ fit_axes.visible=fit_enabled and fit_mode!="none" and is_instance_valid(editor.actor) and not active_fit().is_empty()
  if not fit_axes.visible:return
  var frame:Transform3D
  if fit_slot=="quiverArrows":
@@ -125,39 +134,54 @@ func update_axes():
   fit_axes.visible=editor.actor.equipment.has(fit_slot)
   if not fit_axes.visible:return
   frame=editor.actor.equipment[fit_slot].root.global_transform
- fit_axes.global_transform=Transform3D((Basis.IDENTITY if fit_space=="world" else frame.basis.orthonormalized()).scaled(Vector3.ONE*editor.camera_zoom*.07),frame.origin)
+ fit_axes.global_transform=Transform3D((Basis.IDENTITY if fit_space=="world" else frame.basis.orthonormalized()).scaled(Vector3.ONE*editor.camera_zoom*.14),frame.origin)
+ gizmo.update(self)
 func fit_input(event:InputEvent)->bool:
- if editor.client.busy:return false
+ if editor.client.busy or fit_mode=="none":return false
  var camera:Camera3D=editor.camera
  if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
   if not event.pressed:fit_drag={};return false
   if fit_axes.visible:
-   var pointer:Vector2=event.position;var origin:Vector2=camera.unproject_position(fit_axes.global_position)
-   var best:=12.0;var chosen:=-1
-   for axis in 3:
-    var endpoint:Vector2=camera.unproject_position(fit_axes.global_position+fit_axes.global_basis[axis])
-    var distance:=pointer.distance_to(Geometry2D.get_closest_point_to_segment(pointer,origin,endpoint))
-    if distance<best:best=distance;chosen=axis
-   if chosen>=0:
-    editor.playing=false;snapshot_fit()
-    var parent:Transform3D;var socket_basis:Basis
-    if fit_slot=="quiverArrows":parent=quiver_view.bundle_parent;socket_basis=quiver_view.bundle_transform.basis.orthonormalized()
-    else:
-     var mount:Dictionary=editor.actor.equipment[fit_slot]
-     parent=editor.actor.skeleton.global_transform*editor.actor.skeleton.get_bone_global_pose(mount.bone);socket_basis=mount.root.global_basis.orthonormalized()
-    fit_drag={"pointer":pointer,"axis":fit_axes.global_basis[chosen].normalized(),"origin":fit_axes.global_position,"parent":parent,"fit":active_fit().duplicate(true),"socket":socket_basis,"dirty":editor.dirty};return true
+   var selected:Dictionary=gizmo.pick(self,event.position)
+   if selected.is_empty():return false
+   var was_dirty:bool=editor.dirty;var old_redo:Array=fit_redo.duplicate(true);snapshot_fit();editor.playing=false
+   var parent:Transform3D;var socket_basis:Basis
+   if fit_slot=="quiverArrows":parent=quiver_view.bundle_parent;socket_basis=quiver_view.bundle_transform.basis.orthonormalized()
+   else:
+    var mount:Dictionary=editor.actor.equipment[fit_slot]
+    parent=editor.actor.skeleton.global_transform*editor.actor.skeleton.get_bone_global_pose(mount.bone);socket_basis=mount.root.global_basis.orthonormalized()
+   var direction:Vector3=fit_axes.global_basis[selected.axis].normalized() if selected.axis>=0 else camera.global_basis.z
+   var hit=Plane(direction,fit_axes.global_position).intersects_ray(camera.project_ray_origin(event.position),camera.project_ray_normal(event.position))
+   fit_drag={"pointer":event.position,"axis":direction,"origin":fit_axes.global_position,"parent":parent,"fit":active_fit().duplicate(true),"socket":socket_basis,"dirty":was_dirty,"kind":selected.kind,"hit":hit,"angle":0.0,"redo":old_redo}
+   return true
  if event is InputEventMouseMotion and not fit_drag.is_empty():
   var direction:Vector3=fit_drag.axis;var origin:Vector3=fit_drag.origin
   var screen_axis:Vector2=camera.unproject_position(origin+direction)-camera.unproject_position(origin)
-  if screen_axis.length_squared()<.0001:return true
-  var distance:float=(event.position-fit_drag.pointer).dot(screen_axis)/screen_axis.length_squared()
   var start:Dictionary=fit_drag.fit;var parent:Transform3D=fit_drag.parent
   if fit_mode=="move":
-   if fit_snap:distance=snappedf(distance,.005*parent.basis.get_scale().x)
-   var offset:Vector3=parent.basis.inverse()*(direction*distance)
+   var world_offset:=Vector3.ZERO
+   if fit_drag.kind=="axis":
+    if screen_axis.length_squared()<.0001:return true
+    world_offset=direction*(event.position-fit_drag.pointer).dot(screen_axis)/screen_axis.length_squared()
+   else:
+    var hit=Plane(direction,origin).intersects_ray(camera.project_ray_origin(event.position),camera.project_ray_normal(event.position))
+    if hit==null or fit_drag.hit==null:return true
+    world_offset=hit-fit_drag.hit
+   var offset:Vector3=parent.basis.inverse()*world_offset
+   if fit_snap:offset=offset.snapped(Vector3.ONE*.005)
    for axis in 3:active_fit().position[axis]=clampf(float(start.position[axis])+offset[axis],-1 if fit_slot=="quiverArrows" else -20,1 if fit_slot=="quiverArrows" else 20)
   else:
-   var angle:float=(event.position-fit_drag.pointer).dot(Vector2(-screen_axis.y,screen_axis.x).normalized())*.01
+   var angle:=0.0
+   if fit_drag.kind=="free":
+    var delta:Vector2=event.position-fit_drag.pointer;angle=delta.length()*.005
+    direction=(camera.global_basis.y*delta.x+camera.global_basis.x*delta.y).normalized()
+    if direction.length_squared()<.1:return true
+   else:
+    var hit=Plane(direction,origin).intersects_ray(camera.project_ray_origin(event.position),camera.project_ray_normal(event.position))
+    if hit!=null and fit_drag.hit!=null and (hit-origin).length_squared()>.000001:
+     var previous:Vector3=(fit_drag.hit-origin).normalized();var current:Vector3=(hit-origin).normalized()
+     fit_drag.angle+=atan2(direction.dot(previous.cross(current)),previous.dot(current));fit_drag.hit=hit;angle=fit_drag.angle
+    else:angle=(event.position-fit_drag.pointer).dot(Vector2(-screen_axis.y,screen_axis.x).normalized())*.005
    if fit_snap:angle=snappedf(angle,deg_to_rad(5))
    var local_axis:Vector3=(parent.basis.orthonormalized().inverse()*direction).normalized()
    var old:=Basis.from_euler(Vector3(deg_to_rad(start.rotation[0]),deg_to_rad(start.rotation[1]),deg_to_rad(start.rotation[2])),EULER_ORDER_XYZ)
@@ -171,7 +195,7 @@ func fit_input(event:InputEvent)->bool:
 func _input(event:InputEvent):
  if fit_drag.is_empty():return
  if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
-  active_fit().merge(fit_drag.fit.duplicate(true),true);editor.dirty=fit_drag.dirty;fit_drag={};apply_live_fit();get_viewport().set_input_as_handled()
+  active_fit().merge(fit_drag.fit.duplicate(true),true);editor.dirty=fit_drag.dirty;fit_redo=fit_drag.redo;fit_undo.pop_back();fit_drag={};apply_live_fit();get_viewport().set_input_as_handled()
  elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and not event.pressed:fit_drag={}
 func reference_fit():
  var op:Dictionary=editor.payload("reference-fit");op.slot=fit_slot

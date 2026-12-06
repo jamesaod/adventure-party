@@ -1,0 +1,66 @@
+[
+  {
+    "name": "Human_Dagger",
+    "archive": "Human Melee Animations.zip",
+    "entry": "Models/Weapons/Human_Dagger.fbx",
+    "sha256": "98b8d6370312b95c6d63a64e926013de5320793d7358fed2fcaccd2f0c201d1c",
+    "units": "metres",
+    "conversion": "Blender FBX import, glTF Y-up export; original geometry and origin, no fit or size normalization"
+  },
+  {
+    "name": "Human_Greatsword",
+    "archive": "Human Melee Animations.zip",
+    "entry": "Models/Weapons/Human_Greatsword.fbx",
+    "sha256": "9dc0df4ede2c0a21aebc2beb57ff84a922a2370eb8f51a889f86b15dd4f692c8",
+    "units": "metres",
+    "conversion": "Blender FBX import, glTF Y-up export; original geometry and origin, no fit or size normalization"
+  },
+  {
+    "name": "Human_Polearm",
+    "archive": "Human Melee Animations.zip",
+    "entry": "Models/Weapons/Human_Polearm.fbx",
+    "sha256": "5c682ec431e700869372636e65ebf4aca0cc4751360fa1862af95801103d6172",
+    "units": "metres",
+    "conversion": "Blender FBX import, glTF Y-up export; original geometry and origin, no fit or size normalization"
+  },
+  {
+    "name": "Human_Shield",
+    "archive": "Human Melee Animations.zip",
+    "entry": "Models/Weapons/Human_Shield.fbx",
+    "sha256": "6a8e39912855f844f714a9aa48f76425014ad18093bd8e218ae701d96d008750",
+    "units": "metres",
+    "conversion": "Blender FBX import, glTF Y-up export; original geometry and origin, no fit or size normalization"
+  },
+  {
+    "name": "Human_Sword",
+    "archive": "Human Melee Animations.zip",
+    "entry": "Models/Weapons/Human_Sword.fbx",
+    "sha256": "906bd34dc2bac9d4c3a680e7db6b42413a97fa6dc1914160d4dc65c5131d96a4",
+    "units": "metres",
+    "conversion": "Blender FBX import, glTF Y-up export; original geometry and origin, no fit or size normalization"
+  },
+  {
+    "name": "Human_Warhammer",
+    "archive": "Human Melee Animations.zip",
+    "entry": "Models/Weapons/Human_Warhammer.fbx",
+    "sha256": "5ab8a2934cda0e0824de9fd6082faee0c4c76252f7cf600a407cadd2c509c559",
+    "units": "metres",
+    "conversion": "Blender FBX import, glTF Y-up export; original geometry and origin, no fit or size normalization"
+  },
+  {
+    "name": "HumanArcher_Bow",
+    "archive": "Human Archer Animations.zip",
+    "entry": "Models/Props/HumanArcher_Bow.fbx",
+    "sha256": "30b25344ace54d7314c96704bbf1c85665bfd5f288890e55edf64bcd22e3af0a",
+    "units": "metres",
+    "conversion": "Blender FBX import, glTF Y-up export; original geometry and origin, no fit or size normalization"
+  },
+  {
+    "name": "HumanArcher_Quiver",
+    "archive": "Human Archer Animations.zip",
+    "entry": "Models/Props/HumanArcher_Quiver.fbx",
+    "sha256": "7a612521cb5656ab230a53e1d2cbf20778889771e023d983de195ae8b3739ef7",
+    "units": "metres",
+    "conversion": "Blender FBX import, glTF Y-up export; original geometry and origin, no fit or size normalization"
+  }
+]

@@ -85,6 +85,10 @@ export async function request(r){
   return {rows,tuning,...(r.op==='flail-bake'?{physics:draft.flailPhysics}:{})};
  }
  if(r.op==='back-default')return {fit:normalizeBackEquipment({item:'auto'})};
+ if(r.op==='reference-prop'){
+  const p=await current(r),pack=editedPack(p,r);const {referenceProp}=await import('./native-workshop-reference-prop.mjs');
+  return referenceProp({repo,bytes:p.bytes,draft:pack.draft,slot:r.slot});
+ }
  if(r.op==='reference-fit'){
   const p=await current(r),pack=editedPack(p,r);
   return {fit:await baselineFit(pack.draft,p.bytes,r.slot,true)};

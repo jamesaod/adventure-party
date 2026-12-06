@@ -447,6 +447,10 @@ func test_fitting(e):
   check(not same(base_fit,e.fits.main),"gizmo drag edits fit")
   var release:=InputEventMouseButton.new();release.button_index=MOUSE_BUTTON_LEFT;tools.fit_input(release)
   tools.restore_fit();check(same(base_fit,e.fits.main),"gizmo undo")
+  tools.restore_fit(true);check(not same(base_fit,e.fits.main),"gizmo redo")
+  tools.restore_fit(false);check(same(base_fit,e.fits.main),"gizmo undo after redo")
+  await test_fit_controls(e)
+  tools.fit_mode="move";tools.update_axes()
   var original:Dictionary=e.fits.main.duplicate(true)
   tools.fit_controls.position0.value=float(original.position[0])+.015
   tools.fit_controls.rotation1.value=float(original.rotation[1])+7
@@ -485,3 +489,40 @@ func test_fitting(e):
   panel.close();panel.open();check(panel.visible,"fitting panel reopens");panel.close()
 func transform_near(a:Transform3D,b:Transform3D)->bool:
  return a.origin.distance_to(b.origin)<.00001 and a.basis.x.distance_to(b.basis.x)<.00001 and a.basis.y.distance_to(b.basis.y)<.00001 and a.basis.z.distance_to(b.basis.z)<.00001
+
+func test_fit_controls(e):
+ var tools=e.editing_tools;var panel=e.equipment_fitting
+ await get_tree().process_frame
+ check(e.preview.size.x>=int(panel.frame.size.x*1.99) and e.preview.msaa_3d==Viewport.MSAA_4X,"full resolution antialiased preview")
+ var old_fit:Dictionary=e.fits.main.duplicate(true)
+ var old_camera:Vector3=e.camera.position
+ var pan:=InputEventMouseMotion.new();pan.button_mask=MOUSE_BUTTON_MASK_MIDDLE;pan.relative=Vector2(30,20);pan.position=Vector2(200,200)
+ panel.preview_input(pan)
+ check(e.camera.position.distance_to(old_camera)>.001 and same(old_fit,e.fits.main),"middle button pans without fitting edits")
+ e.frame_actor();tools.fit_mode="rotate";tools.update_axes()
+ check(tools.fit_axes.get_child_count()==4,"three full axis rings plus view ring")
+ var picked:=false
+ for shape in tools.gizmo.shapes:
+  if picked:break
+  for i in range(8,100,9):
+   var point:Vector2=e.camera.unproject_position(tools.fit_axes.to_global(shape.points[i]))
+   var hit:Dictionary=tools.gizmo.pick(tools,point)
+   if hit.get("kind","")!="ring" or hit.axis!=shape.axis:continue
+   var press:=InputEventMouseButton.new();press.button_index=MOUSE_BUTTON_LEFT;press.pressed=true;press.position=point
+   check(tools.fit_input(press),"rotation ring pick")
+   var drag:=InputEventMouseMotion.new();drag.button_mask=MOUSE_BUTTON_MASK_LEFT;drag.position=e.camera.unproject_position(tools.fit_axes.to_global(shape.points[i+8]));tools.fit_input(drag)
+   var release:=InputEventMouseButton.new();release.button_index=MOUSE_BUTTON_LEFT;tools.fit_input(release)
+   check(not same(old_fit,e.fits.main),"ring rotation changes fit")
+   tools.restore_fit();check(same(old_fit,e.fits.main),"rotation undo")
+   tools.restore_fit(true);check(not same(old_fit,e.fits.main),"rotation redo");tools.restore_fit();picked=true;break
+ check(picked,"rotation ring test found a visible arc")
+ tools.fit_mode="none";tools.update_axes();check(not tools.fit_axes.visible,"None hides all handles")
+ var snapshot:Dictionary=e.document.duplicate(true)
+ await panel.cycle_reference()
+ check(panel.reference_mode==1 and is_instance_valid(panel.reference_root),"original Kevin mesh loaded")
+ if is_instance_valid(panel.reference_root):
+  check(panel.reference_data.name=="Kevin Warhammer","original one-hand prop identified")
+  check(not panel.reference_target.visible and panel.reference_root.visible,"reference-only mode")
+  await panel.cycle_reference();check(panel.reference_target.visible and panel.reference_root.visible,"overlapping mode")
+  await panel.cycle_reference();check(panel.reference_target.visible and not panel.reference_root.visible,"equipped-only mode")
+ check(same(snapshot,e.document) and same(old_fit,e.fits.main),"reference comparison never edits fit or draft")

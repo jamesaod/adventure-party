@@ -5,7 +5,7 @@ export function packageWorkshop(repo,target){
  fs.mkdirSync(target,{recursive:true});
  for(const file of fs.readdirSync(repo))if(file.endsWith(".html"))copy(file);
  fs.cpSync(path.join(repo,"css"),path.join(target,"css"),{recursive:true});
- for(const folder of ['assets/characters/quaternius','assets/characters/synty-starter','assets/textures/ui','assets/models/weapons/flail-pieces'])fs.cpSync(path.join(repo,folder),path.join(target,folder),{recursive:true});
+ for(const folder of ['assets/characters/quaternius','assets/characters/synty-starter','assets/textures/ui','assets/models/weapons/flail-pieces','assets/models/kevin-reference'])fs.cpSync(path.join(repo,folder),path.join(target,folder),{recursive:true});
  for(const file of fs.readdirSync(path.join(repo,'assets'),{recursive:true}))if(/\.(mjs|js|json)$/.test(file))copy(path.join('assets',file));
  for(const folder of ['js','assets/vendor/three'])fs.cpSync(path.join(repo,folder),path.join(target,folder),{recursive:true});
  for(const name of fs.readdirSync(path.join(repo,'scripts')))if(name.endsWith('.mjs'))copy('scripts/'+name);
