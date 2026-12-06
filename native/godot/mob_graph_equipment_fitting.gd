@@ -109,6 +109,10 @@ func cycle_reference():
   var scene=preload("res://workshop_assets.gd").load_scene(result.file,result.sha256)
   if scene==null:return
   reference_root=scene.instantiate();editor.world.add_child(reference_root);reference_data=result;reference_key=key
+  # Kevin's source props have no materials; give their original geometry a readable neutral surface.
+  var material:=StandardMaterial3D.new();material.albedo_color=Color(.72,.82,.88);material.roughness=.8
+  for mesh in reference_root.find_children("*","MeshInstance3D",true,false):mesh.material_override=material
+  preload("res://workshop_lighting.gd").apply(reference_root)
   reference_target=editor.actor.equipment[slot].root
  reference_mode=next
  reference_button.text="Show Reference Item: "+["Equipped",str(reference_data.get("name","Reference")),"Both overlapping"][reference_mode]
@@ -118,5 +122,8 @@ func update_reference():
  if reference_key!=current_reference_key():clear_reference();return
  var bone:int=editor.actor.skeleton.find_bone(reference_data.bone)
  if bone<0:clear_reference();return
- reference_root.global_transform=editor.actor.skeleton.global_transform*editor.actor.skeleton.get_bone_global_pose(bone)*preload("res://actor.gd").matrix_from_array(reference_data.matrix)
+ var pose:Transform3D=editor.actor.skeleton.global_transform*editor.actor.skeleton.get_bone_global_pose(bone)*preload("res://actor.gd").matrix_from_array(reference_data.matrix)
+ # Source GLB is already in metres; skeletal import scale must not shrink it again.
+ pose.basis=pose.basis.orthonormalized().scaled(Vector3.ONE*preload("res://render_scale.gd").AUTHORED_TO_WORLD)
+ reference_root.global_transform=pose
  reference_root.visible=reference_mode!=0;reference_target.visible=reference_mode!=1

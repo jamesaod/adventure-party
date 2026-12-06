@@ -521,8 +521,18 @@ func test_fit_controls(e):
  await panel.cycle_reference()
  check(panel.reference_mode==1 and is_instance_valid(panel.reference_root),"original Kevin mesh loaded")
  if is_instance_valid(panel.reference_root):
+  var bounds:=AABB();var first:=true
+  for mesh in panel.reference_root.find_children("*","MeshInstance3D",true,false):
+   check(mesh.material_override!=null and mesh.material_override.get_meta("workshop_noon",false),"reference uses Workshop lighting")
+   var mesh_bounds:AABB=mesh.global_transform*mesh.get_aabb()
+   bounds=mesh_bounds if first else bounds.merge(mesh_bounds);first=false
+  check(bounds.size.length()>.25*preload("res://render_scale.gd").AUTHORED_TO_WORLD,"reference has visible physical dimensions")
+  await RenderingServer.frame_post_draw
+  get_viewport().get_texture().get_image().save_png("user://reference-debug-"+e.mob_id+".png")
   check(panel.reference_data.name=="Kevin Warhammer","original one-hand prop identified")
   check(not panel.reference_target.visible and panel.reference_root.visible,"reference-only mode")
   await panel.cycle_reference();check(panel.reference_target.visible and panel.reference_root.visible,"overlapping mode")
+  await RenderingServer.frame_post_draw
+  get_viewport().get_texture().get_image().save_png("user://reference-both-"+e.mob_id+".png")
   await panel.cycle_reference();check(panel.reference_target.visible and not panel.reference_root.visible,"equipped-only mode")
  check(same(snapshot,e.document) and same(old_fit,e.fits.main),"reference comparison never edits fit or draft")
