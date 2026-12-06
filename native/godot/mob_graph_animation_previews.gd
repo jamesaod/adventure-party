@@ -33,6 +33,7 @@ func create_preview(assignment:Dictionary)->Dictionary:
  for i in editor.document.clips.size():
   if editor.document.clips[i].id==assignment.get("clipId",""):index=i;break
  var action:="clip__"+str(index)
+ if is_instance_valid(editor.actor):definition=editor.actor.definition
  if scene==null or not definition.get("assignments",{}).has(action):return {}
  var start:=Time.get_ticks_usec()
  var viewport:=SubViewport.new();viewport.size=Vector2i(160,200);viewport.own_world_3d=true;viewport.render_target_update_mode=SubViewport.UPDATE_DISABLED;viewport.msaa_3d=Viewport.MSAA_2X;add_child(viewport)
@@ -40,6 +41,9 @@ func create_preview(assignment:Dictionary)->Dictionary:
  var actor=preload("res://actor.gd").new();viewport.add_child(actor)
  var metadata:Dictionary=definition.duplicate();metadata.erase("weaponVariants")
  actor.setup(scene,metadata,0.0,true);actor.set_process(false)
+ if is_instance_valid(editor.actor) and editor.actor.player.has_animation_library(""):
+  if actor.player.has_animation_library(""):actor.player.remove_animation_library("")
+  actor.player.add_animation_library("",editor.actor.player.get_animation_library("").duplicate())
  var a:Dictionary=actor.definition.assignments[action].duplicate(true)
  for key in ["start","end","speed","mode","bowTiming"]:
   if assignment.has(key):a[key]=assignment[key]

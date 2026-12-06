@@ -1,14 +1,22 @@
 extends Node
 var failed:=false
+var recording_import:=false
+var import_frames:Array=[]
+func _process(delta:float):
+ if recording_import:import_frames.append(delta*1000.0)
 func check(ok:bool,message:String):
  if not ok:failed=true;push_error("GRAPH_BEHAVIOR_FAIL "+message)
 func same(a,b):return JSON.parse_string(JSON.stringify(a))==JSON.parse_string(JSON.stringify(b))
 func _ready():call_deferred("run")
 func run():
- var timeout:=Timer.new();timeout.one_shot=true;timeout.wait_time=180;add_child(timeout);timeout.timeout.connect(func():push_error("GRAPH_BEHAVIOR_TIMEOUT");get_node("/root/EvaluationShutdown").shutdown());timeout.start()
+ var timeout:=Timer.new();timeout.one_shot=true;timeout.wait_time=240;add_child(timeout);timeout.timeout.connect(func():push_error("GRAPH_BEHAVIOR_TIMEOUT");get_node("/root/EvaluationShutdown").shutdown());timeout.start()
  var e=load("res://mob_graph_editor.gd").new();add_child(e)
  while e.client.busy:await get_tree().process_frame
  e.client.library=ProjectSettings.globalize_path("user://graph-behavior-test-"+str(Time.get_ticks_usec()));e.layout_path=e.client.library+"-layout.json";e.positions={}
+ if OS.get_cmdline_user_args().has("--only-library"):
+  await test_library(e)
+  print("GRAPH_BEHAVIOR_RESULT ","FAIL" if failed else "PASS")
+  e.free();get_node("/root/EvaluationShutdown").shutdown();return
  for mob in ["orc-warrior","wood-elf-archer"]:
   await e.open_project(mob)
   if not e.graph.has_node("group_6"):
@@ -112,5 +120,106 @@ func run():
   e.find_node("AI Behavior");await RenderingServer.frame_post_draw
   get_viewport().get_texture().get_image().save_png("user://graph-behavior-"+mob+".png")
   print("GRAPH_BEHAVIOR_FIXTURE ",mob)
+ await test_library(e)
  print("GRAPH_BEHAVIOR_RESULT ","FAIL" if failed else "PASS")
  e.free();get_node("/root/EvaluationShutdown").shutdown()
+
+func test_library(e):
+ await e.open_project("orc-warrior")
+ var book=e.animation_library
+ await book.open()
+ check(book.visible and not e.library.is_empty(),"library opens catalog")
+ for name in ["Run01_Backward","Run01_ForwardLeft","StrafeWalk01_Left","Walk01_Right","Idle01 [RM]"]:
+  check(book.optional_movement(name),"isolated optional movement "+name)
+ for name in ["Run01_Forward","Walk01","Turn01_Left","Attack_Left","CombatDamage01"]:
+  check(not book.optional_movement(name),"main animations retained "+name)
+ book.source.select(1);book.refresh()
+ var primary_count:int=book.filtered.size()
+ print("LIBRARY_FILTER_DEBUG ",book.source.selected," ",book.section.selected," entries=",book.entries.size()," filtered=",primary_count," rows=",book.rows.get_child_count()," catalog=",e.library.kevin.size())
+ check(primary_count>100 and book.rows.get_child_count()==12,"library pagination")
+ for entry in book.filtered:check(not book.optional_movement(entry.title),"main excludes optional")
+ book.section.select(1);book.refresh()
+ print("LIBRARY_OPTIONAL_DEBUG ",book.filtered.size())
+ check(book.filtered.size()>50,"optional clips retained")
+ for entry in book.filtered:check(book.optional_movement(entry.title),"optional isolation")
+ book.section.select(0);book.search.text="CombatDamage01";book.refresh()
+ check(not book.filtered.is_empty(),"search damage clips")
+ var data:Dictionary={}
+ for entry in book.filtered:
+  var existing:=false
+  for clip in e.document.clips:
+   if clip.get("sourceKey","")==entry.key:existing=true
+  if not existing:data=entry.duplicate();break
+ check(not data.is_empty(),"unimported source available")
+ if data.is_empty():return
+ check(book.can_drop(data) and not book.can_drop({"type":"other"}),"typed drop validation")
+ var before:Array=e.document.assignments.get("unarmed",[]).duplicate(true)
+ var actor_id:int=e.actor.get_instance_id()
+ var start:=Time.get_ticks_msec()
+ recording_import=true
+ await book.assign("unarmed",data)
+ recording_import=false;import_frames.sort()
+ print("LIBRARY_IMPORT_FRAME_MS p95=",import_frames[int(import_frames.size()*.95)]," max=",import_frames.back())
+ print("LIBRARY_IMPORT_MS ",Time.get_ticks_msec()-start)
+ check(e.actor.get_instance_id()==actor_id,"incremental import keeps model")
+ var id:String=e.document.assignments.unarmed[0].clipId
+ check(not id.is_empty() and e.playing,"drop assigns and autoplays")
+ var cached_start:=Time.get_ticks_usec()
+ check(await book.resolve_clip(data)==id,"repeated library selection reuses imported clip")
+ print("LIBRARY_CACHED_US ",Time.get_ticks_usec()-cached_start)
+ var entry:Dictionary=e.animation_previews.create_preview(e.document.assignments.unarmed[0])
+ check(not entry.is_empty(),"new imported clip available to card previews")
+ if not entry.is_empty():
+  var pose=entry.actor.pose_signature();entry.actor.clock+=.25;entry.actor.sample()
+  check(pose!=entry.actor.pose_signature(),"incremental card animation advances")
+  entry.viewport.queue_free()
+ e.undo_edit(false);check(same(e.document.assignments.get("unarmed",[]),before),"drop undo restores assignment")
+ e.undo_edit(true);check(e.document.assignments.unarmed[0].clipId==id,"drop redo")
+ await e.save_project();await e.open_project("orc-warrior")
+ check(e.document.assignments.unarmed[0].clipId==id,"drop save reopen")
+ book.source.select(0);book.search.text="";book.refresh()
+ var local:Dictionary={}
+ for clip in book.entries:
+  if clip.clipId==id:local=clip
+ check(not local.is_empty(),"imported clip in current unit library")
+ if not local.is_empty():
+  var count:int=e.document.clips.size()
+  await book.assign("unarmed-idle",local)
+  check(e.document.clips.size()==count and e.document.assignments["unarmed-idle"][0].clipId==id,"local drop reuses clip")
+ e.find_node("Animations");e.graph.zoom=.65
+ var node:GraphNode=e.graph.get_node("group_2")
+ e.graph.scroll_offset=node.position_offset*e.graph.zoom-Vector2(470,30)
+ book.source.select(0);book.search.text="";book.refresh();book.position=Vector2(15,105)
+ await get_tree().process_frame
+ node.move_to_front()
+ var drop_target:Control=e.animation_tools.drop_targets["unarmed-move"]
+ node.get_child(0).ensure_control_visible(drop_target)
+ await get_tree().process_frame
+ e.graph.scroll_offset+=drop_target.get_global_rect().get_center()-Vector2(700,400)
+ await get_tree().process_frame
+ var row:Control=book.rows.get_child(0)
+ var dragged_id:String=row.clip_data.clipId
+ await drag_between(row.get_global_rect().get_center(),drop_target.get_global_rect().get_center())
+ check(e.document.assignments.get("unarmed-move",[]).size()==1 and e.document.assignments["unarmed-move"][0].clipId==dragged_id,"real GUI drag assigns moving slot")
+ book.source.select(1);book.refresh()
+ await get_tree().create_timer(2).timeout
+ await RenderingServer.frame_post_draw
+ get_viewport().get_texture().get_image().save_png("user://graph-animation-library.png")
+ book.hide();check(not book.visible,"library closes");await book.open();check(book.visible,"library reopens")
+ print("LIBRARY_COUNTS primary=",primary_count," total=",e.library.kevin.size())
+
+func mouse_move(position:Vector2,relative:Vector2,held:bool):
+ var transform:=get_viewport().get_final_transform()
+ position=transform*position;relative=transform.basis_xform(relative)
+ var event:=InputEventMouseMotion.new();event.position=position;event.global_position=position;event.relative=relative;event.button_mask=MOUSE_BUTTON_MASK_LEFT if held else 0;Input.parse_input_event(event)
+func mouse_button(position:Vector2,pressed:bool):
+ position=get_viewport().get_final_transform()*position
+ var event:=InputEventMouseButton.new();event.position=position;event.global_position=position;event.button_index=MOUSE_BUTTON_LEFT;event.pressed=pressed;event.button_mask=MOUSE_BUTTON_MASK_LEFT if pressed else 0;Input.parse_input_event(event)
+func drag_between(start:Vector2,end:Vector2):
+ mouse_move(start,Vector2.ZERO,false);await get_tree().process_frame
+ mouse_button(start,true);await get_tree().process_frame
+ mouse_move(start+Vector2(20,0),Vector2(20,0),true);await get_tree().process_frame
+ mouse_move(end,end-start-Vector2(20,0),true);await get_tree().process_frame
+ print("LIBRARY_GUI_DROP target=",end," hovered=",get_viewport().gui_get_hovered_control()," data=",get_viewport().gui_get_drag_data())
+ check(get_viewport().gui_is_dragging(),"GUI animation drag started")
+ mouse_button(end,false);await get_tree().process_frame;await get_tree().process_frame

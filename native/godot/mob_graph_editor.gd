@@ -62,6 +62,7 @@ var behavior_tools:Node
 var live_preview:Node
 var height_ruler:Control
 var animation_previews:Node
+var animation_library:PanelContainer
 var animation_tools:Node
 var characteristics_tools:Node
 var identity_tools:Node
@@ -97,6 +98,7 @@ func _ready():
  button(bar,"Add node",func():add_record(palette.selected))
  sources=OptionButton.new();sources.custom_minimum_size.x=210;bar.add_child(sources)
  button(bar,"Add clip / model",add_source)
+ button(bar,"Animation Library",func():animation_library.open())
  button(bar,"Animation sequence",func():editing_tools.show_sequence())
  var split:=HSplitContainer.new();split.size_flags_vertical=Control.SIZE_EXPAND_FILL;split.split_offset=900;root.add_child(split)
  graph=GraphEdit.new();graph.zoom_min=.05;graph.size_flags_horizontal=Control.SIZE_EXPAND_FILL;graph.size_flags_vertical=Control.SIZE_EXPAND_FILL;graph.custom_minimum_size=Vector2(450,400);graph.minimap_enabled=true;split.add_child(graph)
@@ -128,6 +130,7 @@ func _ready():
  live_preview=preload("res://mob_graph_live_preview.gd").new();live_preview.editor=self;add_child(live_preview)
  animation_previews=preload("res://mob_graph_animation_previews.gd").new();animation_previews.editor=self;add_child(animation_previews)
  animation_tools=preload("res://mob_graph_animations.gd").new();animation_tools.editor=self;add_child(animation_tools)
+ animation_library=preload("res://mob_graph_animation_library.gd").new();animation_library.editor=self;add_child(animation_library)
  characteristics_tools=preload("res://mob_graph_characteristics.gd").new();characteristics_tools.editor=self;add_child(characteristics_tools)
  identity_tools=preload("res://mob_graph_identity.gd").new();identity_tools.editor=self;add_child(identity_tools)
  refresh_timer=Timer.new();refresh_timer.one_shot=true;refresh_timer.wait_time=.18;add_child(refresh_timer);refresh_timer.timeout.connect(render_graph)
@@ -563,32 +566,21 @@ func add_source():
  var result:Dictionary=await request({"op":"repository-model","modelId":source.model,"id":"graph-mob-"+str(Time.get_unix_time_from_system()).replace(".","-"),"replace":false})
  if not result.is_empty():accept(result);fit_canvas.call_deferred();await build_preview()
 func browse_library():
- if library.is_empty():library=await request({"op":"animation-catalog"})
- clear(inspector);label(inspector,"Animation library",20)
- var filter:=LineEdit.new();filter.placeholder_text="Search clips";inspector.add_child(filter)
- var results:=VBoxContainer.new();inspector.add_child(results)
- var render:=func(text:String):
-  clear(results);var count:=0
-  for source in ["shared","kevin"]:
-   for entry in library.get(source,[]):
-    var title:String=entry.get("displayName",entry.get("label",entry.get("name","Clip")))
-    if not title.to_lower().contains(text.to_lower()):continue
-    button(results,title,func():import_library(source,entry.get("sourceKey",entry.get("file",""))))
-    count+=1
-    if count>=40:return
- filter.text_changed.connect(render);render.call("")
-func import_library(source:String,key:String):
+ await animation_library.open()
+func import_library(source:String,key:String,show_node:bool=true)->String:
  var operation:=payload("library-animation");operation.source=source;operation.keys=[key];operation.incrementalPreview=is_instance_valid(actor) and actor.flails.is_empty();operation.previewHandPose=hand_pose
  var result:Dictionary=await request(operation)
- if result.is_empty():return
+ if result.is_empty() or not result.has("selectedClipId"):return ""
  accept(result)
  var installed:=false
  if result.get("previewClip")!=null and is_instance_valid(actor):installed=await preload("res://workshop_clip_install.gd").install(actor,result.previewClip,document,get_tree())
  if not installed:await build_preview()
- visible_clips[result.selectedClipId]=true;render_graph()
+ if show_node:visible_clips[result.selectedClipId]=true
+ render_graph()
  for i in document.clips.size():
   if document.clips[i].id==result.selectedClipId:play_clip(i);break
  status.text="Imported animation."
+ return str(result.selectedClipId)
 func equip(slot:String,item:String):
  var operation:=payload("equipment");operation.slot=slot;operation.item=item
  var result:Dictionary=await request(operation)

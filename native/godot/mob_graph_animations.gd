@@ -2,11 +2,12 @@ extends Node
 var editor:Control
 var grid:GridContainer
 var slots:Dictionary={}
+var drop_targets:Dictionary={}
 var weapon_ids:Array=[]
 var node_size:=Vector2(1120,700)
 func populate(card:GraphNode):
  editor.animation_previews.clear_tiles()
- slots.clear();weapon_ids.clear()
+ slots.clear();drop_targets.clear();weapon_ids.clear()
  for child in card.get_children():card.remove_child(child);child.queue_free()
  card.title="Animations";card.resizable=true;card.custom_minimum_size=Vector2(1120,440)
  card.resize_request.connect(func(value):node_size=value;card.size=value;columns(value.x))
@@ -56,3 +57,11 @@ func add_slot(parent:HBoxContainer,key:String,title:String):
    editor.clear(editor.inspector)
    editor.play_assignment(assignment)
    editor.editing_tools.show_assignment(["assignments",key,i]))
+ drop_targets[key]=body
+ forward_drop(body,key)
+
+func forward_drop(control:Control,key:String):
+ if control is VBoxContainer:control.mouse_filter=Control.MOUSE_FILTER_STOP
+ control.set_drag_forwarding(Callable(),func(_position,data):return editor.animation_library.can_drop(data),func(_position,data):editor.animation_library.assign(key,data))
+ for child in control.get_children():
+  if child is Control:forward_drop(child,key)

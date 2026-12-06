@@ -1,0 +1,97 @@
+extends PanelContainer
+var editor:Control
+var source:OptionButton
+var section:OptionButton
+var search:LineEdit
+var rows:VBoxContainer
+var page_label:Label
+var page:=0
+var entries:Array=[]
+var filtered:Array=[]
+var importing:=false
+var resolved:Dictionary={}
+const PAGE_SIZE=12
+func _ready():
+ position=Vector2(25,105);custom_minimum_size=Vector2(420,520);size=Vector2(440,minf(600,get_viewport_rect().size.y-125))
+ var style:=StyleBoxFlat.new();style.bg_color=Color("10283f");style.border_color=Color("bfa66b");style.set_border_width_all(2)
+ for side in ["left","right","top","bottom"]:style.set("content_margin_"+side,10)
+ add_theme_stylebox_override("panel",style)
+ var body:=VBoxContainer.new();add_child(body)
+ var header:=HBoxContainer.new();body.add_child(header)
+ var title:=Label.new();title.text="Animation Library";title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;title.mouse_filter=Control.MOUSE_FILTER_STOP;header.add_child(title)
+ title.gui_input.connect(func(event):
+  if event is InputEventMouseMotion and event.button_mask&MOUSE_BUTTON_MASK_LEFT:position+=event.relative)
+ editor.button(header,"Close",hide)
+ var filters:=HBoxContainer.new();body.add_child(filters)
+ source=OptionButton.new();filters.add_child(source)
+ for name in ["Current unit","Kevin's Library","Shared library"]:source.add_item(name)
+ section=OptionButton.new();filters.add_child(section)
+ section.add_item("Main animations");section.add_item("Optional movement")
+ search=LineEdit.new();search.placeholder_text="Search animations";body.add_child(search)
+ source.item_selected.connect(func(_v):refresh());section.item_selected.connect(func(_v):refresh());search.text_changed.connect(func(_v):refresh())
+ var scroll:=ScrollContainer.new();scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;body.add_child(scroll)
+ rows=VBoxContainer.new();rows.size_flags_horizontal=Control.SIZE_EXPAND_FILL;scroll.add_child(rows)
+ var navigation:=HBoxContainer.new();body.add_child(navigation)
+ editor.button(navigation,"Previous",func():page=maxi(0,page-1);render_page())
+ page_label=Label.new();page_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL;navigation.add_child(page_label)
+ editor.button(navigation,"Next",func():page=mini(maxi(0,(filtered.size()-1)/PAGE_SIZE),page+1);render_page())
+ hide()
+static func optional_movement(title:String)->bool:
+ var name:=title.to_lower().replace(" ","").replace("_","").replace("-","")
+ if name.contains("[rm]"):return true
+ var locomotion:=name.contains("walk") or name.contains("run") or name.contains("sprint") or name.contains("strafe")
+ return locomotion and (name.contains("strafe") or name.contains("backward") or name.contains("backpedal") or name.contains("left") or name.contains("right"))
+func open():
+ show();move_to_front()
+ if editor.library.is_empty():editor.library=await editor.request({"op":"animation-catalog"})
+ refresh()
+func refresh():
+ entries.clear();page=0
+ var kind:String=["current","kevin","shared"][source.selected]
+ var clips:Array=editor.document.get("clips",[]) if kind=="current" else editor.library.get(kind,[])
+ for clip in clips:
+  var title:String=str(clip.get("displayName",clip.get("label",clip.get("name","Clip"))))
+  if kind=="kevin":title+=" · "+str(clip.get("pack",""))+" "+str(clip.get("sex",""))
+  entries.append({"type":"mob-animation","source":kind,"key":str(clip.get("sourceKey",clip.get("file",""))),"clipId":str(clip.get("id","")),"mobId":editor.mob_id,"title":title})
+ filtered=entries.filter(func(entry):return optional_movement(entry.title)==(section.selected==1) and (search.text.is_empty() or entry.title.to_lower().contains(search.text.to_lower())))
+ render_page()
+func render_page():
+ editor.clear(rows)
+ for i in range(page*PAGE_SIZE,mini(filtered.size(),(page+1)*PAGE_SIZE)):
+  var row=preload("res://mob_graph_library_row.gd").new();row.text=filtered[i].title;row.clip_data=filtered[i];row.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;row.custom_minimum_size=Vector2(390,38);rows.add_child(row)
+  row.pressed.connect(func():preview_clip(row.clip_data))
+ page_label.text="%d / %d · %d clips"%[page+1,maxi(1,ceili(float(filtered.size())/PAGE_SIZE)),filtered.size()]
+func can_drop(data:Variant)->bool:
+ return not importing and not editor.client.busy and data is Dictionary and data.get("type")=="mob-animation" and data.get("mobId")==editor.mob_id and not editor.mob_id.is_empty()
+func resolve_clip(data:Dictionary)->String:
+ if data.source=="current":return str(data.clipId)
+ var cache_key:String=editor.mob_id+":"+data.source+":"+data.key
+ if resolved.has(cache_key):
+  for clip in editor.document.clips:
+   if clip.id==resolved[cache_key]:return str(clip.id)
+ var undo:Array=editor.undo_stack.duplicate(true);var redo:Array=editor.redo_stack.duplicate(true)
+ var id:String=await editor.import_library(data.source,data.key,false)
+ editor.undo_stack=undo;editor.redo_stack=redo
+ if not id.is_empty():resolved[cache_key]=id
+ return id
+func preview_clip(data:Dictionary):
+ if not can_drop(data):return
+ importing=true
+ var id:String=await resolve_clip(data)
+ for i in editor.document.clips.size():
+  if editor.document.clips[i].id==id:editor.play_clip(i);break
+ importing=false
+func assign(key:String,data:Dictionary):
+ if not can_drop(data):return
+ importing=true
+ var id:String=await resolve_clip(data)
+ var clip:Dictionary={}
+ for entry in editor.document.clips:
+  if entry.id==id:clip=entry;break
+ if not clip.is_empty():
+  var assignment:Dictionary={"clipId":id,"start":0,"end":clip.duration,"speed":1,"loop":key!="death","mode":"animation"}
+  if key=="bow":assignment.bowTiming={"draw":float(clip.duration)*.25,"release":float(clip.duration)*.65}
+  var assignments:Array=editor.document.assignments.get(key,[]).duplicate(true) if key=="death" else []
+  assignments.append(assignment);editor.epoch+=1;editor.edit_value(["assignments",key],assignments);editor.render_graph();editor.play_assignment(assignment)
+  editor.status.text="Assigned "+str(clip.name)+" · "+key
+ importing=false
