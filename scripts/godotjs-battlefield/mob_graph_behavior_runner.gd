@@ -134,7 +134,7 @@ func test_library(e):
  for name in ["Run01_Forward","Walk01","Turn01_Left","Attack_Left","CombatDamage01"]:
   check(not book.optional_movement(name),"main animations retained "+name)
  book.source.select(1);book.refresh()
- check(book.get_theme_default_font_size()==11,"smaller library text")
+ check(book.get_theme_default_font_size()==9,"smaller library text")
  check(not e.inspector.is_visible_in_tree() and not e.timeline.is_visible_in_tree(),"right dock removed from view")
  var all_count:int=book.filtered.size()
  for index in [1,2]:

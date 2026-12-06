@@ -746,3 +746,9 @@ Library text is 11 logical pixels instead of 14, with 30-pixel rows instead of 3
 At the user's request, the right preview/ruler/timeline/properties dock is hidden, along with its Inspector and Animation sequence toolbar access. Its actor source remains alive for in-node previews and incremental clip installation. The graph uses the freed horizontal space. Explicit graph refresh now cancels an already pending refresh, preventing a second rebuild from replacing drop targets during immediate follow-up interaction.
 
 Validation: original 87 timeline fixtures passed. Packaged focused library checks passed with exit 0 and empty stderr: smaller font, hidden dock, male/female filtering, combined female/one-handed filtering, reset, optional grouping, import, advancing animation preview, undo/redo, save/reopen and actual fullscreen mouse drag. Screenshot inspected. Package: C:/Users/james/Tools/GodotJS-development/dist-24.65. Local only; visual acceptance pending.
+
+## DEV-JS-24.66: tightly fitted animation library
+
+Library text is reduced to 9 logical pixels. Buttons and inputs use 1-pixel vertical padding, 3-pixel horizontal padding, and containers use 1-pixel gaps. Clip buttons shrink to their measured text width (capped at 300 logical pixels with wrapping) instead of filling a wide fixed rectangle. Fixed 30-pixel row heights are removed. The panel starts at 320 by 340 instead of 440 by 600, with reduced outer padding. Source/sex/attack filtering, pagination, preview and drag payloads are unchanged.
+
+Packaged focused library regression passed with exit 0 and empty stderr, including filters, live previews, save/reopen and fullscreen drag/drop. Screenshot inspected; user accepted the denser layout ('Much better!').

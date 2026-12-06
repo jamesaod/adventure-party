@@ -14,10 +14,17 @@ var importing:=false
 var resolved:Dictionary={}
 const PAGE_SIZE=12
 func _ready():
- position=Vector2(25,105);custom_minimum_size=Vector2(420,520);size=Vector2(440,minf(600,get_viewport_rect().size.y-125))
- theme=editor.theme.duplicate();theme.default_font_size=11
+ position=Vector2(25,105);custom_minimum_size=Vector2(310,260);size=Vector2(320,minf(340,get_viewport_rect().size.y-125))
+ theme=editor.theme.duplicate();theme.default_font_size=9
+ for type in ["VBoxContainer","HBoxContainer"]:theme.set_constant("separation",type,1)
+ for type in ["Button","OptionButton","LineEdit"]:
+  for state in ["normal","hover","pressed","disabled","focus"]:
+   var compact:StyleBoxFlat=editor.theme.get_stylebox("normal",type).duplicate()
+   compact.content_margin_left=3;compact.content_margin_right=3;compact.content_margin_top=1;compact.content_margin_bottom=1;compact.set_corner_radius_all(2)
+   if state=="hover":compact.bg_color=Color("23435b")
+   theme.set_stylebox(state,type,compact)
  var style:=StyleBoxFlat.new();style.bg_color=Color("10283f");style.border_color=Color("bfa66b");style.set_border_width_all(2)
- for side in ["left","right","top","bottom"]:style.set("content_margin_"+side,10)
+ for side in ["left","right","top","bottom"]:style.set("content_margin_"+side,4)
  add_theme_stylebox_override("panel",style)
  var body:=VBoxContainer.new();add_child(body)
  var header:=HBoxContainer.new();body.add_child(header)
@@ -77,7 +84,9 @@ func refresh():
 func render_page():
  editor.clear(rows)
  for i in range(page*PAGE_SIZE,mini(filtered.size(),(page+1)*PAGE_SIZE)):
-  var row=preload("res://mob_graph_library_row.gd").new();row.text=filtered[i].title;row.clip_data=filtered[i];row.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;row.custom_minimum_size=Vector2(390,30);rows.add_child(row)
+  var row=preload("res://mob_graph_library_row.gd").new();row.text=filtered[i].title;row.clip_data=filtered[i];row.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;row.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN;rows.add_child(row)
+  var text_width:float=row.get_theme_font("font").get_string_size(row.text,HORIZONTAL_ALIGNMENT_LEFT,-1,9).x
+  row.custom_minimum_size=Vector2(minf(300,text_width+8),0)
   row.pressed.connect(func():preview_clip(row.clip_data))
  page_label.text="%d / %d · %d clips"%[page+1,maxi(1,ceili(float(filtered.size())/PAGE_SIZE)),filtered.size()]
 func can_drop(data:Variant)->bool:
