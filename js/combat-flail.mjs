@@ -15,14 +15,14 @@ export async function prepareCombatFlail(T,{equipment,group,mixer,actions,draft,
   visual=createFlailVisual(T,equipment.attachment.model);equipment.attachment.flail=visual;
  }
  const tuning=normalizeFlailTuning(draft.flailPhysics?.tuning),records=new Map(),scale=metresToWorld;
- const bodyContacts=createFlailBodyContacts(T,group,{toPoint:p=>group.worldToLocal(p).divideScalar(scale),height:draft.height});
+ const bodyContacts=createFlailBodyContacts(T,group,{toPoint:p=>group.worldToLocal(p).divideScalar(scale),height:draft.height,radiusScales:normalizeFlailTuning(draft.flailPhysics?.tuning).bodyScales});
  const key=a=>JSON.stringify([a.clipId,a.start,a.end,a.speed,a.mode,a.loop]);
  const sampleBody=(a,t)=>{hand.restore();mixer.stopAllAction();const action=actions.get(a.clipId);action.reset().setLoop(T.LoopOnce,1);action.clampWhenFinished=true;action.play();mixer.setTime(t);hand.apply(draft.equipment.primaryHandPose);group.updateMatrixWorld(true);};
  for(const [slot,list] of Object.entries(draft.assignments))for(const a of list){
   if(!a||records.has(key(a))||!actions.has(a.clipId))continue;
   const duration=Math.max(1/60,(a.end-a.start)/a.speed);if(duration>120)continue;
   const poseAt=t=>{sampleBody(a,a.start+Math.min(a.end-a.start,t*a.speed));const tip=group.worldToLocal(visual.tip()).divideScalar(scale).toArray();return {hand:tip,tip};};
-  const baked=bakeFlailLoop({groundY:0,ballRadius:tuning.radius,collidersAt:()=>bodyContacts(),length:tuning.length,mass:tuning.mass,fps:60,seconds:duration,loop:!!a.loop&&a.mode!=='pose',recover:!a.loop&&['one-handed-swing','one-handed-shield','hit'].includes(slot),poseAt});
+  const baked=bakeFlailLoop({groundY:0,ballRadius:tuning.radius,collidersAt:()=>bodyContacts(),length:tuning.length,mass:tuning.mass,damping:tuning.damping,fps:60,seconds:duration,loop:!!a.loop&&a.mode!=='pose',recover:!a.loop&&['one-handed-swing','one-handed-shield','hit'].includes(slot),poseAt});
   records.set(key(a),baked.frames.map(f=>({t:f.t,offset:f.ball.map((n,i)=>n-f.tip[i])})));
   await new Promise(r=>setTimeout(r,0));
  }

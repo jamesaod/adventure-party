@@ -8,9 +8,9 @@ export function handlePose(t,{duration=1.2,plane='horizontal'}={}){
  const dir=plane==='vertical'?[0,Math.cos(angle),Math.sin(angle)]:[Math.sin(angle)*.88,.48,Math.cos(angle)*.88];
  return {hand,tip:hand.map((v,i)=>v+.55*dir[i])};
 }
-export function bakeFlail({length=.5,mass=1.5,duration=1.2,plane='horizontal',fps=120,poseAt=null,totalSeconds=null,recoveryStart=null,recoveryDuration=.65,groundY=null,ballRadius=.15,collidersAt=null}={}){
- if(!(length>0&&mass>0&&duration>0&&fps>0))throw Error('Invalid bake settings');
- const settings={length,mass,duration,plane,fps},dt=1/480,total=totalSeconds??(.75+duration+.5+1.5+5),frames=[];
+export function bakeFlail({length=.5,mass=1.5,damping=1,duration=1.2,plane='horizontal',fps=120,poseAt=null,totalSeconds=null,recoveryStart=null,recoveryDuration=.65,groundY=null,ballRadius=.15,collidersAt=null}={}){
+ if(!(length>0&&mass>0&&duration>0&&fps>0&&Number.isFinite(damping)&&damping>=0&&damping<=10))throw Error('Invalid bake settings');
+ const settings={length,mass,damping,duration,plane,fps},dt=1/480,total=totalSeconds??(.75+duration+.5+1.5+5),frames=[];
  const pose=t=>poseAt?poseAt(t):handlePose(t,settings);
  let tip=pose(0).tip,ball=[tip[0],tip[1]-length,tip[2]],velocity=[0,0,0];
  const contact=(p,t)=>resolveFlailContacts(p,pose(t).tip,length,{groundY,ballRadius,capsules:collidersAt?.(t)||[]});
@@ -24,7 +24,7 @@ export function bakeFlail({length=.5,mass=1.5,duration=1.2,plane='horizontal',fp
   const d=ball.map((v,i)=>v-tip[i]),dist=Math.hypot(...d);
   if(dist>length)ball=tip.map((v,i)=>v+d[i]*length/dist);
   const collision=contact(ball,t);ball=collision.ball;
-  velocity=ball.map((v,i)=>(v-old[i])/dt*Math.exp(-(.9/mass)*dt));
+  velocity=ball.map((v,i)=>(v-old[i])/dt*Math.exp(-(.9/mass)*damping*dt));
   for(const n of collision.normals){const inward=velocity.reduce((s,v,i)=>s+v*n[i],0);if(inward<0)velocity=velocity.map((v,i)=>v-inward*n[i]);}if(collision.normals.length)velocity=velocity.map(v=>v*.96);
   if(step%stride===0)save(t);
  }

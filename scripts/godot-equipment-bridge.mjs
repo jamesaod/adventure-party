@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import {normalizeFlailTuning} from '../js/flail-tuning.mjs';
 export async function prepareEquipment({repo,out,THREE,GLTFLoader,model,draft,bindBounds}){
  const load=p=>import(new URL('../'+p,import.meta.url));
  const {studioWeapon,findWeaponHand,findLeftHand:findWeaponLeftHand,createWeaponAttachment,normalizeOffHandEquipment}=await load('js/studio-equipment.mjs');
@@ -53,15 +54,15 @@ export async function prepareEquipment({repo,out,THREE,GLTFLoader,model,draft,bi
  if(back){const source=await asset(back.file);const fit=savedFit(draft,'back')||draft.equipment.grips.back;const attachment=createBackAttachment(THREE,model,source.root,{...fit,item:back.id},{metresToWorld});register('back',back.id,source,attachment.anchor.parent,attachment);}
  const flailEntries=live.filter(a=>a.attachment?.flail);
  let flailContacts=null;
- if(flailEntries.length){const {createFlailBodyContacts}=await load('js/flail-contact.mjs');flailContacts=createFlailBodyContacts(THREE,model,{toPoint:p=>model.worldToLocal(p).divideScalar(metresToWorld),height:draft.height});}
+ if(flailEntries.length){const {createFlailBodyContacts}=await load('js/flail-contact.mjs');flailContacts=createFlailBodyContacts(THREE,model,{toPoint:p=>model.worldToLocal(p).divideScalar(metresToWorld),height:draft.height,radiusScales:normalizeFlailTuning(draft.flailPhysics?.tuning).bodyScales});}
  return {descriptors,attachments:()=>Object.fromEntries(live.map((entry,i)=>[descriptors[i].slot,entry.attachment])),sockets:()=>Object.fromEntries(live.map((entry,i)=>[descriptors[i].slot,entry.attachment?.socket||entry.attachment?.anchor])),async bakeFlail(mixer,a,slot){
   for(const flailEntry of flailEntries){
   const {bakeFlailLoop}=await load('js/flail-loop.mjs');const {resolveFlailContacts}=await load('js/flail-contact.mjs');const {settleFlailBall}=await load('js/combat-flail-settle.mjs');const {normalizeFlailTuning}=await load('js/flail-tuning.mjs');
   const tuning=normalizeFlailTuning(draft.flailPhysics?.tuning),duration=Math.max(1/60,(a.end-a.start)/a.speed);
   const poseAt=t=>{mixer.setTime(a.start+Math.min(a.end-a.start,t*a.speed));model.updateMatrixWorld(true);const tip=model.worldToLocal(flailEntry.attachment.flail.tip()).divideScalar(metresToWorld).toArray();return {hand:tip,tip};};
-  const baked=bakeFlailLoop({seconds:duration,poseAt,loop:!!a.loop&&a.mode!=='pose',recover:!a.loop&&['one-handed-swing','one-handed-shield','hit','flail'].includes(slot),groundY:0,ballRadius:tuning.radius,collidersAt:()=>flailContacts(),length:tuning.length,mass:tuning.mass,fps:60});
+  const baked=bakeFlailLoop({seconds:duration,poseAt,loop:!!a.loop&&a.mode!=='pose',recover:!a.loop&&['one-handed-swing','one-handed-shield','hit','flail'].includes(slot),groundY:0,ballRadius:tuning.radius,collidersAt:()=>flailContacts(),length:tuning.length,mass:tuning.mass,damping:tuning.damping,fps:60});
   const d=descriptors[live.indexOf(flailEntry)];d.flail??={length:tuning.length,radius:tuning.radius,metresToModel:metresToWorld,frames:{}};
-  d.flail.frames[slot]=baked.frames.map(f=>{poseAt(f.t);const idle=slot==='idle'||slot.endsWith('-idle')||a.mode==='pose';const base=idle?resolveFlailContacts([f.tip[0],f.tip[1]-tuning.length,f.tip[2]],f.tip,tuning.length,{groundY:0,ballRadius:tuning.radius,capsules:flailContacts()}).ball:f.ball;const ball=(slot==='death'||slot.startsWith('death__variant_'))?settleFlailBall(f.ball,f.tip,tuning.length,{assignment:a,time:a.start+f.t*a.speed},{groundY:0,ballRadius:tuning.radius,capsules:flailContacts()}):base;return {t:f.t,offset:ball.map((n,i)=>n-f.tip[i])};});
+  d.flail.frames[slot]=baked.frames.map(f=>{poseAt(f.t);const idle=slot==='idle'||slot.endsWith('-idle')||a.mode==='pose';const base=idle?resolveFlailContacts([f.tip[0],f.tip[1]-tuning.length,f.tip[2]],f.tip,tuning.length,{groundY:0,ballRadius:tuning.radius,capsules:flailContacts()}).ball:f.ball;const ball=(slot==='death'||slot.startsWith('death__variant_'))?settleFlailBall(f.ball,f.tip,tuning.length,{assignment:a,time:a.start+f.t*a.speed},{groundY:0,ballRadius:tuning.radius,capsules:flailContacts()}):base;return {t:f.t,offset:ball.map((n,i)=>n-f.tip[i]),...(draft._flailDebug?{capsules:flailContacts()}: {})};});
   }
  },captureProjectileSocket(){
   for(let i=0;i<live.length;i++){

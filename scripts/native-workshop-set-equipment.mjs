@@ -28,7 +28,7 @@ export async function prepareSetEquipment({repo,directory,bytes,draft,selection,
   const fit=savedFit(copy,slot)||(slot==='shield'?normalizeShield({leftHandShield:copy.equipment[slot]}):applyHandCalibration(THREE,await baselineFit(copy,bytes,slot),copy.equipment.handCalibrations?.[slot]));
   saveFit(copy,slot,fit);
  }
- const hash=createHash('sha256').update(bytes).update(JSON.stringify({equipment:copy.equipment,height:copy.height,setId,tuning:copy.flailPhysics?.tuning,previewAssignment,assignments:copy.assignments,clips:copy.clips.map(c=>[c.id,c.data])})).digest('hex');
+ const hash=createHash('sha256').update(bytes).update(JSON.stringify({equipment:copy.equipment,height:copy.height,setId,tuning:copy.flailPhysics?.tuning,debug:!!copy._flailDebug,previewAssignment,assignments:copy.assignments,clips:copy.clips.map(c=>[c.id,c.data])})).digest('hex');
  const out=path.join(directory,'set-equipment',hash);await fs.mkdir(out,{recursive:true});
  registerHooks({resolve(s,c,next){return s==='three'?{url:new URL('../assets/vendor/three/three.module.min.js',import.meta.url).href,shortCircuit:true}:next(s,c);}});
  const {GLTFLoader}=await import('../assets/vendor/three/addons/loaders/GLTFLoader.js');

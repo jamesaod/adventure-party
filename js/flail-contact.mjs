@@ -1,6 +1,6 @@
 import {findHumanoidBone} from './humanoid-rig.mjs';
 // Mesh-fitted bone capsules, sampled in the same metre space as the bake.
-export function createFlailBodyContacts(T,root,{toPoint=p=>p,height=null}={}){
+export function createFlailBodyContacts(T,root,{toPoint=p=>p,height=null,radiusScales={}}={}){
  const roles=['hips','chest','neck','head',...['left','right'].flatMap(s=>['UpperArm','ForeArm','Hand','UpperLeg','LowerLeg','Foot'].map(r=>s+r))];
  const bones=Object.fromEntries(roles.map(role=>[role,findHumanoidBone(root,role)]));
  // SkinnedMesh.updateMatrixWorld refreshes bindMatrixInverse after cloning or reparenting.
@@ -29,7 +29,7 @@ export function createFlailBodyContacts(T,root,{toPoint=p=>p,height=null}={}){
    segments[best].radius=Math.max(segments[best].radius,distance+height*.003);
   }
  });
- return ()=>links.map(([a,b,r],index)=>({a:point(bones[a]),b:point(bones[b]),radius:segments[index].radius}));
+ return ()=>links.map(([a,b,r],index)=>({id:a+":"+b,a:point(bones[a]),b:point(bones[b]),radius:segments[index].radius*(radiusScales[a+":"+b]??1)}));
 }
 export function resolveFlailContacts(ball,tip,length,{groundY=null,ballRadius=.15,capsules=[]}={}){
  const p=[...ball],normals=[];

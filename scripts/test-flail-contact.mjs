@@ -43,3 +43,17 @@ assert.equal(normalizeFlailTuning({radius:.001}).radius,.01);
 validateFlailPhysics({version:1,tuning:{length:.5,mass:1.5},bakes:{}});
 assert.throws(()=>validateFlailPhysics({version:1,tuning:{length:.5,mass:1.5,radius:9},bakes:{}}));
 assert.equal(resolveFlailContacts([0,-1,0],[0,.6,0],1,{groundY:0,ballRadius:.3}).ball[1],.3);
+
+const scaledContacts=createFlailBodyContacts(T,body,{height:1.8,radiusScales:{'hips:chest':.5}})();
+assert.equal(scaledContacts[0].id,'hips:chest');
+assert(Math.abs(scaledContacts[0].radius-afterReparent*.5)<1e-6);
+assert.equal(normalizeFlailTuning({}).damping,1);
+validateFlailPhysics({version:1,tuning:{length:.5,mass:1.5,damping:0,bodyScales:{'hips:chest':.5}},bakes:{}});
+assert.throws(()=>validateFlailPhysics({version:1,tuning:{length:.5,mass:1.5,damping:-1},bakes:{}}));
+assert.throws(()=>validateFlailPhysics({version:1,tuning:{length:.5,mass:1.5,bodyScales:{'hips:chest':0}},bakes:{}}));
+const swing={length:.8,mass:1.5,totalSeconds:5,poseAt:t=>({hand:[0,2,0],tip:[Math.min(t,.2)*4,2,0]}),fps:60};
+const undamped=bakeFlail({...swing,damping:0}),damped=bakeFlail({...swing,damping:5});
+const lateMotion=b=>b.frames.filter(f=>f.t>4).reduce((sum,f)=>sum+(f.ball[0]-f.tip[0])**2+f.ball[2]**2,0);
+assert(lateMotion(damped)<lateMotion(undamped)*.5,'Damping reduces late pendulum motion without changing mass or length');
+assert.deepEqual(bakeFlail(swing).frames,bakeFlail({...swing,damping:1}).frames);
+console.log('PASS adjustable body radii and independent motion damping');

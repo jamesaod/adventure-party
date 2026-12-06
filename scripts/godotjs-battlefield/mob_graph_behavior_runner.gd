@@ -389,10 +389,32 @@ func test_flail(e):
  if simulator.entry.is_empty():return
  check(not same(first_frames,simulator.entry.actor.flails[0].data.frames),"tuning changes original physics output")
  check(same(before,e.document),"local tuning is not implicitly saved")
+ var flail_data=simulator.entry.actor.flails[0].data
+ var body_frames:Array=flail_data.frames.values()[0]
+ check(body_frames[0].get("capsules",[]).size()>10,"body collision envelopes returned from original solver")
+ check(simulator.body_overlay.mesh.get_surface_count()==1,"body envelopes rendered")
+ simulator.show_body.button_pressed=false;check(not simulator.body_overlay.visible,"body envelope toggle")
+ simulator.show_body.button_pressed=true
+ var torso_radius:float=body_frames[0].capsules[0].radius
+ simulator.body_part.select(0);simulator.body_size.value=50
+ await simulator.simulate()
+ check(not simulator.entry.is_empty(),"body-size simulation")
+ if simulator.entry.is_empty():return
+ var reduced:Array=simulator.entry.actor.flails[0].data.frames.values()[0]
+ check(is_equal_approx(float(reduced[0].capsules[0].radius),torso_radius*.5),"body percentage changes true collision radius")
+ check(is_equal_approx(float(reduced[0].capsules[1].radius),float(body_frames[0].capsules[1].radius)),"other body envelope unchanged")
+ var motion_before:Dictionary=simulator.entry.actor.flails[0].data.frames.duplicate(true)
+ simulator.damping.value=5;await simulator.simulate()
+ check(not simulator.entry.is_empty(),"damped simulation")
+ if simulator.entry.is_empty():return
+ check(not same(motion_before,simulator.entry.actor.flails[0].data.frames),"damping alone changes motion")
+ check(not e.document.has("_flailDebug"),"diagnostic geometry not saved into draft")
  simulator.apply_tuning();check(e.document.flailPhysics.tuning.length==.8 and e.document.flailPhysics.tuning.mass==3 and e.document.flailPhysics.tuning.radius==.3,"apply stores tuning")
+ check(e.document.flailPhysics.tuning.damping==5 and e.document.flailPhysics.tuning.bodyScales.get("hips:chest")==.5,"body and damping applied")
  e.undo_edit(false);check(same(before,e.document),"tuning undo restores document")
  e.undo_edit(true);await e.save_project();await e.open_project("orc-warrior")
  simulator.open();check(simulator.length.value==.8 and simulator.mass.value==3 and simulator.radius.value==30,"tuning save and reopen")
+ check(simulator.damping.value==5 and simulator.body_scales.get("hips:chest")==.5,"body and damping save/reopen")
  for i in simulator.choices.size():
   if simulator.choices[i].slot=="one-handed-swing":simulator.motions.select(i);break
  await simulator.simulate();await get_tree().create_timer(.25).timeout
