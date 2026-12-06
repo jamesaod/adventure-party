@@ -42,7 +42,7 @@ export async function bakeWorkshopFlail({repo,draft,bytes,out}){
   const looping=!!a.loop&&a.mode!=='pose';
   const poseAt=time=>{action.time=a.mode==='pose'?a.start:a.start+Math.min(a.end-a.start-.000001,(looping?time%seconds:Math.min(time,seconds))*a.speed);mixer.update(0);parent.updateMatrixWorld(true);return {hand:socket.localToWorld(new THREE.Vector3(0,-.08,0)).toArray(),tip:socket.localToWorld(new THREE.Vector3(0,.47,0)).toArray()};};
   const contacts=createFlailBodyContacts(THREE,root,{height:draft.height});parent.updateMatrixWorld(true);
-  const baked=bakeFlailLoop({groundY:0,ballRadius:.15*Math.abs(socket.getWorldScale(new THREE.Vector3()).x),collidersAt:()=>contacts(),length:tuning.length,mass:tuning.mass,fps:60,poseAt,seconds,loop:looping,recover:!looping&&['one-handed-swing','one-handed-shield','hit'].includes(row.slot)});
+  const baked=bakeFlailLoop({groundY:0,ballRadius:tuning.radius*Math.abs(socket.getWorldScale(new THREE.Vector3()).x),collidersAt:()=>contacts(),length:tuning.length,mass:tuning.mass,fps:60,poseAt,seconds,loop:looping,recover:!looping&&['one-handed-swing','one-handed-shield','hit'].includes(row.slot)});
   if(baked.frames.length<2)throw Error('Animation is too short to bake');
   physics.bakes[row.id]={signature,clipId:row.clip.id,assignment:structuredClone(a),fps:60,space:'workshop-world-metres',frames:baked.frames,reviewRequired:true};
   mixer.stopAllAction();mixer.uncacheRoot(root);

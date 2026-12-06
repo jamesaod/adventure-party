@@ -368,16 +368,31 @@ func test_flail(e):
  simulator.playing=false;simulator.seek(simulator.duration*.2);var p:Vector3=actor.flails[0].head.global_position
  simulator.seek(simulator.duration*.7);check(p.distance_to(actor.flails[0].head.global_position)>.01,"baked flail moves with animation")
  check(actor.flails[0].head.global_position.is_finite(),"finite flail position")
+ var camera:Camera3D=simulator.entry.viewport.get_camera_3d();var camera_before:=camera.position
+ var frames_before:Dictionary=actor.flails[0].data.frames.duplicate(true)
+ var motion:=InputEventMouseMotion.new();motion.button_mask=MOUSE_BUTTON_MASK_LEFT;motion.relative=Vector2(60,20);simulator.orbit_input(motion)
+ check(camera.position.distance_to(camera_before)>.1,"drag rotates preview camera")
+ check(same(frames_before,actor.flails[0].data.frames),"camera orbit preserves simulation")
+ check(simulator.envelope.global_position.distance_to(actor.flails[0].head.global_position)<.0001,"envelope follows head")
+ var old_radius:float=simulator.envelope.scale.x
+ simulator.show_envelope.button_pressed=false;check(not simulator.envelope.visible,"envelope visibility toggle")
+ simulator.show_envelope.button_pressed=true
+ simulator.radius.value=30;await simulator.simulate()
+ check(not simulator.entry.is_empty(),"radius-only simulation")
+ if simulator.entry.is_empty():return
+ check(is_equal_approx(simulator.envelope.scale.x,old_radius*2),"envelope displays exact doubled collision radius")
+ check(simulator.entry.actor.flails[0].data.radius==.3,"radius reaches collision bake")
+ check(not same(first_frames,simulator.entry.actor.flails[0].data.frames),"radius alone changes collision output")
  simulator.length.value=.8;simulator.mass.value=3.0
  check(simulator.entry.is_empty(),"tuning clears stale preview")
  await simulator.simulate();check(not simulator.entry.is_empty(),"tuned simulation")
  if simulator.entry.is_empty():return
  check(not same(first_frames,simulator.entry.actor.flails[0].data.frames),"tuning changes original physics output")
  check(same(before,e.document),"local tuning is not implicitly saved")
- simulator.apply_tuning();check(e.document.flailPhysics.tuning.length==.8 and e.document.flailPhysics.tuning.mass==3,"apply stores tuning")
+ simulator.apply_tuning();check(e.document.flailPhysics.tuning.length==.8 and e.document.flailPhysics.tuning.mass==3 and e.document.flailPhysics.tuning.radius==.3,"apply stores tuning")
  e.undo_edit(false);check(same(before,e.document),"tuning undo restores document")
  e.undo_edit(true);await e.save_project();await e.open_project("orc-warrior")
- simulator.open();check(simulator.length.value==.8 and simulator.mass.value==3,"tuning save and reopen")
+ simulator.open();check(simulator.length.value==.8 and simulator.mass.value==3 and simulator.radius.value==30,"tuning save and reopen")
  for i in simulator.choices.size():
   if simulator.choices[i].slot=="one-handed-swing":simulator.motions.select(i);break
  await simulator.simulate();await get_tree().create_timer(.25).timeout

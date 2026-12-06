@@ -53,7 +53,7 @@ func sample()->void:
  var ball:Vector3=tip+actor.model.global_basis*(offset*float(data.metresToModel))
  var scale:float=visual.global_basis.get_scale().abs().x
  var ground:float=actor.ground_sampler.call(ball.x,ball.z) if actor.ground_sampler.is_valid() else actor.global_position.y
- if actor.action=="death":ball.y=maxf(ball.y,ground+0.15*scale)
+ if actor.action=="death":ball.y=maxf(ball.y,ground+float(data.get("radius",.15))*float(data.metresToModel)*actor.model.global_basis.get_scale().abs().x)
  var axis:Vector3=(tip-ball).normalized()
  if axis.length_squared()<0.5:axis=Vector3.UP
  head.global_position=ball

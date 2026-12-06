@@ -35,3 +35,11 @@ const holder=new T.Group();holder.position.set(3,4,-2);holder.add(body);holder.u
 const afterReparent=createFlailBodyContacts(T,body,{height:1.8})()[0].radius;
 assert(Math.abs(afterReparent-beforeReparent)<1e-6,'Reparenting must not inflate skinned collision bounds');
 console.log('PASS reparented skin bounds retain physical size.');
+
+import {normalizeFlailTuning,validateFlailPhysics} from '../js/flail-tuning.mjs';
+assert.equal(normalizeFlailTuning({length:.5,mass:1.5}).radius,.15);
+assert.equal(normalizeFlailTuning({radius:2}).radius,.5);
+assert.equal(normalizeFlailTuning({radius:.001}).radius,.01);
+validateFlailPhysics({version:1,tuning:{length:.5,mass:1.5},bakes:{}});
+assert.throws(()=>validateFlailPhysics({version:1,tuning:{length:.5,mass:1.5,radius:9},bakes:{}}));
+assert.equal(resolveFlailContacts([0,-1,0],[0,.6,0],1,{groundY:0,ballRadius:.3}).ball[1],.3);

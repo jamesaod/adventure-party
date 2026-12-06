@@ -788,3 +788,9 @@ The equipment preparation service accepts one explicit preview assignment, avoid
 Package: C:/Users/james/Tools/GodotJS-development/dist-24.69. Previous packages remain intact; no push. Visual acceptance remains with the user.
 
 Final packaged validation: GRAPH_FLAIL_RESULT PASS in DEV-JS-24.69 (exit 0, empty stderr). Shared equipment regression passed all 16 items, including three flail clips. Initial simulation measured 1.103 seconds in this run. Tuning apply, undo/redo, save/reload and panel reopen passed. Package remains local pending user review.
+
+### DEV-JS-24.70: flail orbit and collision envelope
+
+The Flail Simulator preview now supports left-drag camera orbit with bounded vertical tilt. The camera moves independently of the authored pose and baked physics. Show envelope displays three cyan great circles centered on the animated flail head. Envelope radius (cm), 1–50, edits the actual spherical collision radius, not the rendered weapon geometry. Simulate rebuilds contact-aware motion; Apply to MOB then Save persists the tuning. Old records without a radius retain 15 cm. Native and browser flail contact consumers accept the same optional setting; legacy saved records remain valid. Native death grounding uses the collision radius in the same metre-to-model space as the bake.
+
+Source and packaged --only-flail passed: drag changes camera without changing frames, envelope follows head, visibility toggle, radius doubling doubles the envelope, radius alone changes baked collision results, tuning apply/undo/redo/save/reopen. Original loop/contact, saved-bake compatibility, native eight-action bake integration and corpse settling regressions passed. Packaged test exited 0 with empty stderr; initial simulation 1.132 seconds on this run. Screenshot inspected for visible head envelope. Runtime graph R238C507 verified. Local review package: C:/Users/james/Tools/GodotJS-development/dist-24.70/AdventureParty.exe. No push.
