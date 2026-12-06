@@ -2,6 +2,8 @@ extends PanelContainer
 var editor:Control
 var source:OptionButton
 var section:OptionButton
+var sex:OptionButton
+var attack:OptionButton
 var search:LineEdit
 var rows:VBoxContainer
 var page_label:Label
@@ -13,6 +15,7 @@ var resolved:Dictionary={}
 const PAGE_SIZE=12
 func _ready():
  position=Vector2(25,105);custom_minimum_size=Vector2(420,520);size=Vector2(440,minf(600,get_viewport_rect().size.y-125))
+ theme=editor.theme.duplicate();theme.default_font_size=11
  var style:=StyleBoxFlat.new();style.bg_color=Color("10283f");style.border_color=Color("bfa66b");style.set_border_width_all(2)
  for side in ["left","right","top","bottom"]:style.set("content_margin_"+side,10)
  add_theme_stylebox_override("panel",style)
@@ -27,6 +30,14 @@ func _ready():
  for name in ["Current unit","Kevin's Library","Shared library"]:source.add_item(name)
  section=OptionButton.new();filters.add_child(section)
  section.add_item("Main animations");section.add_item("Optional movement")
+ var choices:=HBoxContainer.new();body.add_child(choices)
+ sex=OptionButton.new();choices.add_child(sex)
+ for item in [["","Male / Female"],["M","Male"],["F","Female"],["unspecified","Unspecified"]]:
+  sex.add_item(item[1]);sex.set_item_metadata(sex.item_count-1,item[0])
+ attack=OptionButton.new();attack.size_flags_horizontal=Control.SIZE_EXPAND_FILL;choices.add_child(attack);attack.add_item("All attack types");attack.set_item_metadata(0,"")
+ var options:Dictionary=JSON.parse_string(get_node("/root/WorkshopLogic").call("query",JSON.stringify({"op":"filters"})))
+ for item in options.attacks:attack.add_item(item[1]);attack.set_item_metadata(attack.item_count-1,item[0])
+ sex.item_selected.connect(func(_v):refresh());attack.item_selected.connect(func(_v):refresh())
  search=LineEdit.new();search.placeholder_text="Search animations";body.add_child(search)
  source.item_selected.connect(func(_v):refresh());section.item_selected.connect(func(_v):refresh());search.text_changed.connect(func(_v):refresh())
  var scroll:=ScrollContainer.new();scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;body.add_child(scroll)
@@ -49,16 +60,24 @@ func refresh():
  entries.clear();page=0
  var kind:String=["current","kevin","shared"][source.selected]
  var clips:Array=editor.document.get("clips",[]) if kind=="current" else editor.library.get(kind,[])
+ var metadata:Array=[]
  for clip in clips:
+  var entry:Dictionary={}
+  for key in ["name","sourceAnimation","sex","sourceVariant","attackType"]:
+   if clip.has(key):entry[key]=clip[key]
+  metadata.append(entry)
+ var classifications:Array=JSON.parse_string(get_node("/root/WorkshopLogic").call("query",JSON.stringify({"op":"animation-metadata","clips":metadata})))
+ for i in clips.size():
+  var clip:Dictionary=clips[i]
   var title:String=str(clip.get("displayName",clip.get("label",clip.get("name","Clip"))))
   if kind=="kevin":title+=" · "+str(clip.get("pack",""))+" "+str(clip.get("sex",""))
-  entries.append({"type":"mob-animation","source":kind,"key":str(clip.get("sourceKey",clip.get("file",""))),"clipId":str(clip.get("id","")),"mobId":editor.mob_id,"title":title})
- filtered=entries.filter(func(entry):return optional_movement(entry.title)==(section.selected==1) and (search.text.is_empty() or entry.title.to_lower().contains(search.text.to_lower())))
+  entries.append({"type":"mob-animation","source":kind,"key":str(clip.get("sourceKey",clip.get("file",""))),"clipId":str(clip.get("id","")),"mobId":editor.mob_id,"title":title,"sex":classifications[i].sex,"attackType":classifications[i].attackType})
+ filtered=entries.filter(func(entry):return optional_movement(entry.title)==(section.selected==1) and (str(sex.get_selected_metadata()).is_empty() or entry.sex==sex.get_selected_metadata()) and (str(attack.get_selected_metadata()).is_empty() or entry.attackType==attack.get_selected_metadata()) and (search.text.is_empty() or entry.title.to_lower().contains(search.text.to_lower())))
  render_page()
 func render_page():
  editor.clear(rows)
  for i in range(page*PAGE_SIZE,mini(filtered.size(),(page+1)*PAGE_SIZE)):
-  var row=preload("res://mob_graph_library_row.gd").new();row.text=filtered[i].title;row.clip_data=filtered[i];row.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;row.custom_minimum_size=Vector2(390,38);rows.add_child(row)
+  var row=preload("res://mob_graph_library_row.gd").new();row.text=filtered[i].title;row.clip_data=filtered[i];row.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;row.custom_minimum_size=Vector2(390,30);rows.add_child(row)
   row.pressed.connect(func():preview_clip(row.clip_data))
  page_label.text="%d / %d · %d clips"%[page+1,maxi(1,ceili(float(filtered.size())/PAGE_SIZE)),filtered.size()]
 func can_drop(data:Variant)->bool:

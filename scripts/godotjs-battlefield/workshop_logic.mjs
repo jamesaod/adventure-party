@@ -51,6 +51,7 @@ export function evaluate(q){
  if(q.op==='edit')return editTimeline(model,q.id,q.value);
  if(q.op==='seek')return timelineToPlayback(model,q.value);
  if(q.op==='source-playback')return sourceToPlayback(model,q.id,q.value);
+ if(q.op==='animation-metadata')return q.clips.map(c=>({sex:animationSex(c),attackType:animationAttackType(c)}));
  if(q.op==='filters')return {categories:ANIMATION_CATEGORIES,attacks:ATTACK_TYPES};
  if(q.op==='clips'||q.op==='browser-state'){
   const loaded=applyTailoredAnimationLabels(q.clips.map((c,index)=>({...c,index,loaded:true})));

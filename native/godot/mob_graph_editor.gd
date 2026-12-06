@@ -99,12 +99,11 @@ func _ready():
  sources=OptionButton.new();sources.custom_minimum_size.x=210;bar.add_child(sources)
  button(bar,"Add clip / model",add_source)
  button(bar,"Animation Library",func():animation_library.open())
- button(bar,"Animation sequence",func():editing_tools.show_sequence())
  var split:=HSplitContainer.new();split.size_flags_vertical=Control.SIZE_EXPAND_FILL;split.split_offset=900;root.add_child(split)
  graph=GraphEdit.new();graph.zoom_min=.05;graph.size_flags_horizontal=Control.SIZE_EXPAND_FILL;graph.size_flags_vertical=Control.SIZE_EXPAND_FILL;graph.custom_minimum_size=Vector2(450,400);graph.minimap_enabled=true;split.add_child(graph)
  graph.node_selected.connect(func(node):select_node(node.name));graph.connection_request.connect(connect_nodes)
  var dock:=VSplitContainer.new();dock.custom_minimum_size.x=340;dock.split_offset=280;split.add_child(dock)
- button(bar,"Inspector",func():dock.visible=not dock.visible)
+ dock.hide() # Keep the actor/animation source alive for the in-node previews.
  var preview_box:=VBoxContainer.new();dock.add_child(preview_box)
  var preview_bar:=HBoxContainer.new();preview_box.add_child(preview_bar)
  button(preview_bar,"Rebuild preview",build_preview);button(preview_bar,"Play / pause",func():playing=not playing)
@@ -294,6 +293,7 @@ func summary(value)->String:
  return str(value).left(90)
 func render_graph():
  if not is_instance_valid(graph) or rebuilding:return
+ if is_instance_valid(refresh_timer):refresh_timer.stop()
  store_positions();rebuilding=true;graph.clear_connections()
  for c in graph.get_children():
   if c is GraphNode:graph.remove_child(c);c.queue_free()

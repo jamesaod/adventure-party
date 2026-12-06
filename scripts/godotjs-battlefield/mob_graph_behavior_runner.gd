@@ -134,6 +134,18 @@ func test_library(e):
  for name in ["Run01_Forward","Walk01","Turn01_Left","Attack_Left","CombatDamage01"]:
   check(not book.optional_movement(name),"main animations retained "+name)
  book.source.select(1);book.refresh()
+ check(book.get_theme_default_font_size()==11,"smaller library text")
+ check(not e.inspector.is_visible_in_tree() and not e.timeline.is_visible_in_tree(),"right dock removed from view")
+ var all_count:int=book.filtered.size()
+ for index in [1,2]:
+  book.sex.select(index);book.refresh()
+  check(not book.filtered.is_empty() and book.filtered.size()<all_count,"sex narrows library")
+  for entry in book.filtered:check(entry.sex==(["","M","F"][index]),"sex filter exact")
+ book.attack.select(1);book.refresh()
+ check(not book.filtered.is_empty(),"combined female and one-handed results")
+ for entry in book.filtered:check(entry.sex=="F" and entry.attackType=="one-hand","combined filters")
+ book.sex.select(0);book.attack.select(0);book.refresh()
+ check(book.filtered.size()==all_count,"reset filters restores catalog")
  var primary_count:int=book.filtered.size()
  print("LIBRARY_FILTER_DEBUG ",book.source.selected," ",book.section.selected," entries=",book.entries.size()," filtered=",primary_count," rows=",book.rows.get_child_count()," catalog=",e.library.kevin.size())
  check(primary_count>100 and book.rows.get_child_count()==12,"library pagination")
@@ -186,6 +198,7 @@ func test_library(e):
   var count:int=e.document.clips.size()
   await book.assign("unarmed-idle",local)
   check(e.document.clips.size()==count and e.document.assignments["unarmed-idle"][0].clipId==id,"local drop reuses clip")
+ await get_tree().create_timer(.3).timeout
  e.find_node("Animations");e.graph.zoom=.65
  var node:GraphNode=e.graph.get_node("group_2")
  e.graph.scroll_offset=node.position_offset*e.graph.zoom-Vector2(470,30)
@@ -197,6 +210,7 @@ func test_library(e):
  await get_tree().process_frame
  e.graph.scroll_offset+=drop_target.get_global_rect().get_center()-Vector2(700,400)
  await get_tree().process_frame
+ print("LIBRARY_GUI_TARGET ",drop_target)
  var row:Control=book.rows.get_child(0)
  var dragged_id:String=row.clip_data.clipId
  await drag_between(row.get_global_rect().get_center(),drop_target.get_global_rect().get_center())
