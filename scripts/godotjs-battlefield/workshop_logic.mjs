@@ -11,7 +11,7 @@ import {HIT_POINT_MODES,diceParts,hitPointSummary} from '../../js/workshop-hit-p
 import {readiness} from '../../js/mob-workshop-core.mjs';
 import {equipmentSummary,creatureIssues} from '../../js/mob-workshop-creature.mjs';
 import {timelineLayout,timelineHandles,sourceToTimeline,sourceToPlayback,playbackToTimeline,timelineToPlayback,editTimeline} from '../../js/animation-timeline.mjs';
-import {filterAnimationClips,animationCategory,animationAttackType,animationSex,ANIMATION_CATEGORIES,ATTACK_TYPES} from '../../js/workshop-animation-browser.mjs';
+import {MOVEMENT_TYPES,animationLibraryMetadata,filterAnimationClips,animationCategory,animationAttackType,animationSex,ANIMATION_CATEGORIES,ATTACK_TYPES} from '../../js/workshop-animation-browser.mjs';
 // The original pure browser functions run inside embedded V8. No UI/DOM recreation.
 export function evaluate(q){
  const model=q.model;
@@ -51,8 +51,8 @@ export function evaluate(q){
  if(q.op==='edit')return editTimeline(model,q.id,q.value);
  if(q.op==='seek')return timelineToPlayback(model,q.value);
  if(q.op==='source-playback')return sourceToPlayback(model,q.id,q.value);
- if(q.op==='animation-metadata')return q.clips.map(c=>({sex:animationSex(c),attackType:animationAttackType(c)}));
- if(q.op==='filters')return {categories:ANIMATION_CATEGORIES,attacks:ATTACK_TYPES};
+ if(q.op==='animation-metadata')return q.clips.map(animationLibraryMetadata);
+ if(q.op==='filters')return {categories:ANIMATION_CATEGORIES,attacks:ATTACK_TYPES,movements:MOVEMENT_TYPES};
  if(q.op==='clips'||q.op==='browser-state'){
   const loaded=applyTailoredAnimationLabels(q.clips.map((c,index)=>({...c,index,loaded:true})));
   const keys=new Set(loaded.map(c=>c.sourceKey).filter(Boolean));

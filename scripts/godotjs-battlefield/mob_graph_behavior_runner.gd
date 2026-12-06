@@ -130,6 +130,8 @@ func run():
 
 func test_library(e):
  await e.open_project("orc-warrior")
+ var original_sheet_height:float=e.graph.get_node("group_2").size.y
+ check(original_sheet_height>2000,"full sheet initially expanded")
  var book=e.animation_library
  await book.open()
  check(book.visible and not e.library.is_empty(),"library opens catalog")
@@ -150,6 +152,18 @@ func test_library(e):
  for entry in book.filtered:check(entry.sex=="F" and entry.attackType=="one-hand","combined filters")
  book.sex.select(0);book.attack.select(0);book.refresh()
  check(book.filtered.size()==all_count,"reset filters restores catalog")
+ for choice in [["idle","one-hand"],["walk","other"],["run","shield"],["run","polearm"],["sprint","other"]]:
+  for i in book.movement.item_count:
+   if book.movement.get_item_metadata(i)==choice[0]:book.movement.select(i)
+  for i in book.attack.item_count:
+   if book.attack.get_item_metadata(i)==choice[1]:book.attack.select(i)
+  book.refresh();check(not book.filtered.is_empty(),"movement plus weapon matches "+str(choice))
+  for entry in book.filtered:check(entry.movementType==choice[0] and entry.attackType==choice[1],"movement/weapon combination exact")
+ book.source.select(2);book.attack.select(0)
+ for i in book.movement.item_count:
+  if book.movement.get_item_metadata(i)=="jog":book.movement.select(i)
+ book.refresh();check(not book.filtered.is_empty(),"shared jogging uses label metadata")
+ book.source.select(1);book.movement.select(0);book.attack.select(0);book.refresh()
  var primary_count:int=book.filtered.size()
  print("LIBRARY_FILTER_DEBUG ",book.source.selected," ",book.section.selected," entries=",book.entries.size()," filtered=",primary_count," rows=",book.rows.get_child_count()," catalog=",e.library.kevin.size())
  check(primary_count>100 and book.rows.get_child_count()==12,"library pagination")
@@ -193,6 +207,17 @@ func test_library(e):
  e.undo_edit(true);check(e.document.assignments.unarmed[0].clipId==id,"drop redo")
  await e.save_project();await e.open_project("orc-warrior")
  check(e.document.assignments.unarmed[0].clipId==id,"drop save reopen")
+ var expanded_height:float=e.graph.get_node("group_2").size.y
+ var clip_count:int=e.document.clips.size()
+ e.animation_tools.remove_buttons.unarmed[0].pressed.emit()
+ check(e.document.assignments.unarmed.is_empty(),"red remove clears only selected slot")
+ check(e.document.clips.size()==clip_count,"remove retains source clip")
+ await get_tree().create_timer(.2).timeout
+ check(e.graph.get_node("group_2").size.y>=expanded_height-1,"removal preserves expanded sheet height")
+ e.undo_edit(false);check(e.document.assignments.unarmed[0].clipId==id,"remove undo")
+ e.undo_edit(true);check(e.document.assignments.unarmed.is_empty(),"remove redo")
+ await e.save_project();await e.open_project("orc-warrior")
+ check(e.document.assignments.unarmed.is_empty(),"removed assignment stays empty on reopen")
  book.source.select(0);book.search.text="";book.refresh()
  var local:Dictionary={}
  for clip in book.entries:
@@ -223,6 +248,7 @@ func test_library(e):
  await get_tree().create_timer(2).timeout
  await RenderingServer.frame_post_draw
  get_viewport().get_texture().get_image().save_png("user://graph-animation-library.png")
+ check(e.graph.get_node("group_2").size.y>=original_sheet_height-1,"rapid edits retain original full sheet")
  book.hide();check(not book.visible,"library closes");await book.open();check(book.visible,"library reopens")
  print("LIBRARY_COUNTS primary=",primary_count," total=",e.library.kevin.size())
 

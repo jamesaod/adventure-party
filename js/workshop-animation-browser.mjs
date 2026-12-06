@@ -47,3 +47,21 @@ export function createAnimationBrowser({category,search,select,count,list,getCli
 }
 
 
+
+// Movement is independent of weapon family: a shield run must match both filters.
+export const MOVEMENT_TYPES=[['idle','Idle / stances'],['movement','All movement'],['walk','Walking'],['jog','Jogging'],['run','Running'],['sprint','Sprinting']];
+export function animationMovementType(clip){
+ const n=[clip.displayName,clip.label,clip.name,clip.sourceAnimation].filter(Boolean).join(' ').replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase();
+ for(const [id,pattern] of [['sprint',/\bsprint(?:ing)?(?=\b|[0-9_])/],['jog',/\bjog(?:ging)?(?=\b|[0-9_])/],['run',/\brun(?:ning)?(?=\b|[0-9_])/],['walk',/\bwalk(?:ing)?(?=\b|[0-9_])/]])if(pattern.test(n))return id;
+ if(/\b(?:idle|stance)(?=\b|[0-9_])/.test(n))return 'idle';
+ return '';
+}
+export function animationLibraryMetadata(clip){
+ const movementType=animationMovementType(clip);
+ let attackType=animationAttackType({...clip,name:clip.name||clip.label});
+ if(movementType){
+  const named=animationAttackType({name:[clip.displayName,clip.label,clip.name].filter(Boolean).join(' ').replace(/\bpole\b/gi,'polearm')});
+  if(named!=='other'&&(attackType==='other'||named==='shield'||attackType==='polearm'))attackType=named;
+ }
+ return {sex:animationSex(clip),attackType,movementType};
+}

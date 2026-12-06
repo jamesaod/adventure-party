@@ -4,6 +4,7 @@ var source:OptionButton
 var section:OptionButton
 var sex:OptionButton
 var attack:OptionButton
+var movement:OptionButton
 var search:LineEdit
 var rows:VBoxContainer
 var page_label:Label
@@ -41,9 +42,12 @@ func _ready():
  sex=OptionButton.new();choices.add_child(sex)
  for item in [["","Male / Female"],["M","Male"],["F","Female"],["unspecified","Unspecified"]]:
   sex.add_item(item[1]);sex.set_item_metadata(sex.item_count-1,item[0])
- attack=OptionButton.new();attack.size_flags_horizontal=Control.SIZE_EXPAND_FILL;choices.add_child(attack);attack.add_item("All attack types");attack.set_item_metadata(0,"")
+ attack=OptionButton.new();attack.size_flags_horizontal=Control.SIZE_EXPAND_FILL;choices.add_child(attack);attack.add_item("All weapon / attack types");attack.set_item_metadata(0,"")
  var options:Dictionary=JSON.parse_string(get_node("/root/WorkshopLogic").call("query",JSON.stringify({"op":"filters"})))
  for item in options.attacks:attack.add_item(item[1]);attack.set_item_metadata(attack.item_count-1,item[0])
+ movement=OptionButton.new();body.add_child(movement);movement.add_item("All animation types");movement.set_item_metadata(0,"")
+ for item in options.movements:movement.add_item(item[1]);movement.set_item_metadata(movement.item_count-1,item[0])
+ movement.item_selected.connect(func(_v):refresh())
  sex.item_selected.connect(func(_v):refresh());attack.item_selected.connect(func(_v):refresh())
  search=LineEdit.new();search.placeholder_text="Search animations";body.add_child(search)
  source.item_selected.connect(func(_v):refresh());section.item_selected.connect(func(_v):refresh());search.text_changed.connect(func(_v):refresh())
@@ -57,7 +61,7 @@ func _ready():
 static func optional_movement(title:String)->bool:
  var name:=title.to_lower().replace(" ","").replace("_","").replace("-","")
  if name.contains("[rm]"):return true
- var locomotion:=name.contains("walk") or name.contains("run") or name.contains("sprint") or name.contains("strafe")
+ var locomotion:=name.contains("walk") or name.contains("run") or name.contains("jog") or name.contains("sprint") or name.contains("strafe")
  return locomotion and (name.contains("strafe") or name.contains("backward") or name.contains("backpedal") or name.contains("left") or name.contains("right"))
 func open():
  show();move_to_front()
@@ -70,7 +74,7 @@ func refresh():
  var metadata:Array=[]
  for clip in clips:
   var entry:Dictionary={}
-  for key in ["name","sourceAnimation","sex","sourceVariant","attackType"]:
+  for key in ["name","label","displayName","sourceAnimation","sex","sourceVariant","attackType"]:
    if clip.has(key):entry[key]=clip[key]
   metadata.append(entry)
  var classifications:Array=JSON.parse_string(get_node("/root/WorkshopLogic").call("query",JSON.stringify({"op":"animation-metadata","clips":metadata})))
@@ -78,8 +82,8 @@ func refresh():
   var clip:Dictionary=clips[i]
   var title:String=str(clip.get("displayName",clip.get("label",clip.get("name","Clip"))))
   if kind=="kevin":title+=" · "+str(clip.get("pack",""))+" "+str(clip.get("sex",""))
-  entries.append({"type":"mob-animation","source":kind,"key":str(clip.get("sourceKey",clip.get("file",""))),"clipId":str(clip.get("id","")),"mobId":editor.mob_id,"title":title,"sex":classifications[i].sex,"attackType":classifications[i].attackType})
- filtered=entries.filter(func(entry):return optional_movement(entry.title)==(section.selected==1) and (str(sex.get_selected_metadata()).is_empty() or entry.sex==sex.get_selected_metadata()) and (str(attack.get_selected_metadata()).is_empty() or entry.attackType==attack.get_selected_metadata()) and (search.text.is_empty() or entry.title.to_lower().contains(search.text.to_lower())))
+  entries.append({"type":"mob-animation","source":kind,"key":str(clip.get("sourceKey",clip.get("file",""))),"clipId":str(clip.get("id","")),"mobId":editor.mob_id,"title":title,"sex":classifications[i].sex,"attackType":classifications[i].attackType,"movementType":classifications[i].movementType})
+ filtered=entries.filter(func(entry):return optional_movement(entry.title)==(section.selected==1) and (str(sex.get_selected_metadata()).is_empty() or entry.sex==sex.get_selected_metadata()) and (str(attack.get_selected_metadata()).is_empty() or entry.attackType==attack.get_selected_metadata()) and (str(movement.get_selected_metadata()).is_empty() or (movement.get_selected_metadata()=="movement" and entry.movementType in ["walk","jog","run","sprint"]) or entry.movementType==movement.get_selected_metadata()) and (search.text.is_empty() or entry.title.to_lower().contains(search.text.to_lower())))
  render_page()
 func render_page():
  editor.clear(rows)

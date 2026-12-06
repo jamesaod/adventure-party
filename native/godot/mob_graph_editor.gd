@@ -37,6 +37,7 @@ var redo_stack:Array=[]
 var epoch:=0
 var layout_path:="user://mob-graph-layout-v2.json"
 var rebuilding:=false
+var layout_pending:=false
 var refresh_timer:Timer
 var world:Node3D
 var camera:Camera3D
@@ -268,7 +269,7 @@ func activate_project():
   if not loaded.is_empty():activated.emit(loaded.definition);status.text="Activated for new encounters."
 
 func store_positions():
- if rebuilding or mob_id.is_empty():return
+ if rebuilding or layout_pending or mob_id.is_empty():return
  var map:Dictionary=positions.get(mob_id,{})
  for id in nodes:
   var n=graph.get_node_or_null(NodePath(id))
@@ -297,11 +298,11 @@ func summary(value)->String:
 func render_graph():
  if not is_instance_valid(graph) or rebuilding:return
  if is_instance_valid(refresh_timer):refresh_timer.stop()
- store_positions();rebuilding=true;graph.clear_connections()
+ store_positions();layout_pending=true;rebuilding=true;graph.clear_connections()
  for c in graph.get_children():
   if c is GraphNode:graph.remove_child(c);c.queue_free()
  nodes.clear()
- if document.is_empty():rebuilding=false;return
+ if document.is_empty():rebuilding=false;layout_pending=false;return
  add_node("mob",str(document.name),"",{"identity":true},Vector2(0,100),-1,0)
  identity_tools.populate(graph.get_node("mob"))
  var covered:Array=[]
@@ -364,6 +365,7 @@ func finish_default_layout():
  defaults.group_3=defaults.encounter_data+Vector2(0,graph.get_node("encounter_data").size.y+40)
  for id in defaults:
   if nodes.has(id) and not saved.has(id):graph.get_node(NodePath(id)).position_offset=defaults[id]
+ layout_pending=false
  store_positions()
  if fresh:fit_canvas()
 

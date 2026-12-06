@@ -3,11 +3,14 @@ var editor:Control
 var grid:GridContainer
 var slots:Dictionary={}
 var drop_targets:Dictionary={}
+var remove_buttons:Dictionary={}
 var weapon_ids:Array=[]
 var node_size:=Vector2(1120,700)
 func populate(card:GraphNode):
+ var saved:Array=editor.positions.get(editor.mob_id,{}).get(str(card.name),[])
+ if saved.size()>=4:node_size=Vector2(saved[2],saved[3])
  editor.animation_previews.clear_tiles()
- slots.clear();drop_targets.clear();weapon_ids.clear();editor.weapon_library.targets.clear()
+ slots.clear();drop_targets.clear();remove_buttons.clear();weapon_ids.clear();editor.weapon_library.targets.clear()
  for child in card.get_children():card.remove_child(child);child.queue_free()
  card.title="Animations";card.resizable=true;card.custom_minimum_size=Vector2(1120,440)
  card.resize_request.connect(func(value):node_size=value;card.size=value;columns(value.x))
@@ -44,7 +47,7 @@ func weapon_card(title:String,parent:Control,set_id:String="")->HBoxContainer:
 func add_slot(parent:HBoxContainer,key:String,title:String,set_id:String=""):
  var body:=VBoxContainer.new();body.custom_minimum_size=Vector2(106,125);body.size_flags_horizontal=Control.SIZE_EXPAND_FILL;parent.add_child(body)
  if not title.is_empty():var label:=Label.new();label.text=title;body.add_child(label)
- slots[key]=[]
+ slots[key]=[];remove_buttons[key]=[]
  var assignments:Array=editor.document.assignments.get(key,[])
  if assignments.is_empty():
   var empty:=PanelContainer.new();empty.custom_minimum_size.y=100;body.add_child(empty)
@@ -60,6 +63,12 @@ func add_slot(parent:HBoxContainer,key:String,title:String,set_id:String=""):
    editor.clear(editor.inspector)
    editor.play_assignment(assignment)
    editor.editing_tools.show_assignment(["assignments",key,i]))
+  var gap:=Control.new();gap.size_flags_vertical=Control.SIZE_EXPAND_FILL;body.add_child(gap)
+  var remove:=Button.new();remove.text="Remove animation";remove.add_theme_font_size_override("font_size",9)
+  for state in ["normal","hover","pressed","disabled"]:
+   var red:=StyleBoxFlat.new();red.bg_color=Color("7e2929") if state=="normal" else Color("a33b3b");red.set_content_margin_all(3);remove.add_theme_stylebox_override(state,red)
+  remove.add_theme_color_override("font_color",Color.WHITE);body.add_child(remove);remove_buttons[key].append(remove)
+  remove.pressed.connect(func():remove_assignment(key,i))
  drop_targets[key]=body
  forward_drop(body,key,set_id)
 
@@ -70,3 +79,9 @@ func forward_drop(control:Control,key:String,set_id:String):
   else:editor.animation_library.assign(key,data))
  for child in control.get_children():
   if child is Control:forward_drop(child,key,set_id)
+
+func remove_assignment(key:String,index:int):
+ if editor.client.busy:return
+ var assignments:Array=editor.document.assignments.get(key,[]).duplicate(true)
+ if index<0 or index>=assignments.size():return
+ assignments.remove_at(index);editor.epoch+=1;editor.edit_value(["assignments",key],assignments);editor.render_graph();editor.status.text="Animation removed from "+key+". Undo restores it."

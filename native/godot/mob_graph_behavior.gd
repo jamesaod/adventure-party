@@ -8,6 +8,8 @@ var node_size:=Vector2.ZERO
 var scroll:ScrollContainer
 var definitions:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://workshop_fields.json"))
 func populate(card:GraphNode):
+ var saved:Array=editor.positions.get(editor.mob_id,{}).get(str(card.name),[])
+ if saved.size()>=4:node_size=Vector2(saved[2],saved[3])
  fields.clear()
  for child in card.get_children():card.remove_child(child);child.queue_free()
  card.custom_minimum_size.x=440

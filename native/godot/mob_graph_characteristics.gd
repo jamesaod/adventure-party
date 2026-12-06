@@ -7,6 +7,8 @@ var classes_box:VBoxContainer
 var class_choice:OptionButton
 const NUMBERS=[["hp","HP",1,1000000],["ac","AC",-100,100],["thaco","THAC0",-100,100],["move","Move",0,1000],["morale","Morale",2,20],["xp","XP",0,1000000000],["str","Strength",3,25],["dex","Dexterity",3,25],["con","Constitution",3,25],["int","Intelligence",3,25],["wis","Wisdom",3,25],["cha","Charisma",3,25]]
 func populate(card:GraphNode):
+ var saved:Array=editor.positions.get(editor.mob_id,{}).get(str(card.name),[])
+ if saved.size()>=4:node_size=Vector2(saved[2],saved[3])
  fields.clear()
  for child in card.get_children():card.remove_child(child);child.queue_free()
  card.custom_minimum_size.x=440
