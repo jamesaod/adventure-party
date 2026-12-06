@@ -210,8 +210,14 @@ func show_hand():
  editor.clear(host());editor.controls.clear();editor.label(host(),"Primary hand pose",20)
  if not editor.document.equipment.has("primaryHandPose"):editor.document.equipment.primaryHandPose={"wrist":[0,0,0],"curl":[0,0,0,0,0],"axis":"z","opposition":0}
  var pose:Dictionary=editor.document.equipment.primaryHandPose
- choice("Grip",["authored","relaxed","shaft","tight"],"authored",func(v):editor.edit_value(["equipment","primaryHandPose","curl"],{"authored":[0,0,0,0,0],"relaxed":[12,15,18,20,10],"shaft":[45,55,60,65,30],"tight":[65,75,80,85,45]}[v]);show_hand())
- choice("Curl axis",["x","y","z"],pose.get("axis","z"),func(v):editor.edit_value(["equipment","primaryHandPose","axis"],v))
+ var presets:Dictionary={"authored":[0,0,0,0,0],"relaxed":[12,15,18,20,10],"shaft":[45,55,60,65,30],"tight":[65,75,80,85,45]}
+ var selected:="custom"
+ for name in presets:
+  if pose.curl==presets[name]:selected=name
+ choice("Grip",["custom","authored","relaxed","shaft","tight"],selected,func(v):
+  if v=="custom":return
+  editor.edit_transaction([{"path":["equipment","primaryHandPose","axis"],"value":"anatomical"},{"path":["equipment","primaryHandPose","curl"],"value":presets[v]}]);show_hand())
+ choice("Curl axis",["anatomical","x","y","z"],pose.get("axis","z"),func(v):editor.edit_value(["equipment","primaryHandPose","axis"],v))
  for key in ["wrist","curl"]:
   for i in pose[key].size():numeric(key.capitalize()+" "+str(i+1),pose[key][i],-110,110,1,func(v):editor.edit_value(["equipment","primaryHandPose",key,i],v))
  numeric("Thumb opposition",pose.get("opposition",0),-90,90,1,func(v):editor.edit_value(["equipment","primaryHandPose","opposition"],v))
@@ -234,7 +240,9 @@ func after_sample():
  update_axes()
 func update_hand(key:String,pose:Dictionary):
  hand_key=key;var target=editor.actor;var bones:Array=[]
- for bone in target.skeleton.get_bone_count():bones.append({"name":target.skeleton.get_bone_name(bone),"parent":target.skeleton.get_bone_parent(bone)})
+ for bone in target.skeleton.get_bone_count():
+  var rest:Transform3D=target.skeleton.get_bone_rest(bone);var q:Quaternion=rest.basis.get_rotation_quaternion()
+  bones.append({"name":target.skeleton.get_bone_name(bone),"parent":target.skeleton.get_bone_parent(bone),"position":[rest.origin.x,rest.origin.y,rest.origin.z],"rotation":[q.x,q.y,q.z,q.w],"scale":[rest.basis.get_scale().x,rest.basis.get_scale().y,rest.basis.get_scale().z]})
  var response:Dictionary=await hand_client.request({"op":"hand-deltas","bones":bones,"before":built_hand,"after":pose})
  if is_instance_valid(target) and target==editor.actor and response.get("ok",false):hand_deltas=response.result
 func refresh_quiver(visit:bool):

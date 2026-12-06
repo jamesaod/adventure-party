@@ -13,6 +13,27 @@ func run():
  var e=load("res://mob_graph_editor.gd").new();add_child(e)
  while e.client.busy:await get_tree().process_frame
  e.client.library=ProjectSettings.globalize_path("user://graph-behavior-test-"+str(Time.get_ticks_usec()));e.layout_path=e.client.library+"-layout.json";e.positions={}
+ if OS.get_cmdline_user_args().has("--only-grip"):
+  for id in ["orc-warrior","wood-elf-archer"]:
+   while e.client.busy:await get_tree().process_frame
+   e.dirty=false
+   await e.open_project(id);e.equipment_fitting.open();e.editing_tools.show_hand();e.playing=false
+   check(e.mob_id==id,"grip test selected unit")
+   for preset in [["shaft",[45,55,60,65,30]],["tight",[65,75,80,85,45]]]:
+    var control:OptionButton=e.controls["Grip"]
+    control.item_selected.emit(3 if preset[0]=="shaft" else 4)
+    await get_tree().create_timer(.5).timeout
+    while e.editing_tools.hand_client.busy or e.client.busy:await get_tree().process_frame
+    await get_tree().process_frame
+    check(e.editing_tools.hand_deltas.size()==15,"grip changes only fifteen finger joints")
+    print("GRIP_DIAGNOSTIC ",id," ",e.document.equipment.primaryHandPose," ",e.editing_tools.hand_deltas.size())
+    var hand:int=e.actor.skeleton.find_bone("CC_Base_R_Hand")
+    e.camera_focus=e.actor.skeleton.global_transform*e.actor.skeleton.get_bone_global_pose(hand).origin;e.camera_zoom=.22;e.orbit=.3;e.elevation=.4;e.update_camera()
+    await RenderingServer.frame_post_draw
+    get_viewport().get_texture().get_image().save_png("user://grip-"+id+"-"+preset[0]+".png")
+   e.equipment_fitting.close()
+  print("GRAPH_GRIP_RESULT ","FAIL" if failed else "PASS")
+  e.free();get_node("/root/EvaluationShutdown").shutdown();return
  if OS.get_cmdline_user_args().has("--only-fitting"):
   await test_fitting(e)
   print("GRAPH_FITTING_RESULT ","FAIL" if failed else "PASS")

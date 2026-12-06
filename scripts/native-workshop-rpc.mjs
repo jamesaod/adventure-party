@@ -42,10 +42,10 @@ export async function request(r){
  if(!r.library||!path.isAbsolute(r.library))throw Error('Absolute native library path required');
  if(r.op==='set-equipment'){const p=await current(r),pack=editedPack(p,r);return prepareSetEquipment({repo,directory:p.directory,bytes:p.bytes,draft:pack.draft,selection:r.selection,setId:r.setId,previewAssignment:r.previewAssignment});}
  if(r.op==='hand-deltas'){
-  const root=new FitTHREE.Group(),bones=r.bones.map(b=>{const n=new FitTHREE.Bone();n.name=b.name;return n;});
+  const root=new FitTHREE.Group(),bones=r.bones.map(b=>{const n=new FitTHREE.Bone();n.name=b.name;if(b.position)n.position.fromArray(b.position);if(b.rotation)n.quaternion.fromArray(b.rotation);if(b.scale)n.scale.fromArray(b.scale);return n;});
   r.bones.forEach((b,i)=>(b.parent<0?root:bones[b.parent]).add(bones[i]));root.updateMatrixWorld(true);
   const hand=createHandPose(FitTHREE);hand.bind(root);hand.apply(r.before);const before=bones.map(b=>b.quaternion.clone());hand.restore();hand.apply(r.after);
-  const result=bones.map((b,i)=>({index:i,q:before[i].invert().multiply(b.quaternion).toArray()})).filter(b=>Math.abs(b.q[3])<1-1e-12);hand.restore();return result;
+  const result=bones.map((b,i)=>({index:i,q:before[i].normalize().invert().multiply(b.quaternion.clone().normalize()).normalize().toArray()})).filter(b=>Math.abs(b.q[3])<1-1e-12);hand.restore();return result;
  }
  if(r.op==='quiver-calibrate'){const p=await current(r),pack=editedPack(p,r);const {calibrateWorkshopQuiver}=await import('./native-workshop-quiver.mjs');return calibrateWorkshopQuiver({repo,draft:pack.draft,bytes:p.bytes,out:path.join(p.directory,'quiver-work',randomUUID()),assignment:r.assignment,preview:!!r.preview});}
  if(r.op==='flail-lab-settings'){

@@ -119,7 +119,7 @@ function changeHand(p){draft.equipment.primaryHandPose=normalizeHandPose(p);draf
 const handFields=[...['X','Y','Z'].map((a,i)=>['wrist',i,'Wrist '+a,90]),...['Index','Middle','Ring','Pinky','Thumb'].map((a,i)=>['curl',i,a+' curl',110]),['opposition',0,'Thumb opposition',90]];
 for(const [key,i,label,limit] of handFields){const l=document.createElement('label');l.textContent=label+' (degrees)';const input=document.createElement('input');input.type='range';input.min=-limit;input.max=limit;input.step=1;input.id='hand-'+key+i;const out=document.createElement('output');input.oninput=()=>{const p=handValue();if(key==='opposition')p[key]=+input.value;else p[key][i]=+input.value;out.textContent=input.value+'°';changeHand(p);$('handPreset').value='';};l.append(input,out);$('handFields').append(l);}
 function fillHand(){const p=handValue();$('handAxis').value=p.axis;for(const [key,i] of handFields){const input=$('hand-'+key+i);input.value=key==='opposition'?p[key]:p[key][i];input.nextSibling.textContent=input.value+'°';}}
-$('handPreset').onchange=()=>{const p=handValue();p.curl=[...GRIP_PRESETS[$('handPreset').value]];p.opposition=0;if($('handPreset').value==='authored')p.wrist=[0,0,0];changeHand(p);fillHand();};
+$('handPreset').onchange=()=>{const p=handValue();p.curl=[...GRIP_PRESETS[$('handPreset').value]];p.axis='anatomical';p.opposition=0;if($('handPreset').value==='authored')p.wrist=[0,0,0];changeHand(p);fillHand();};
 $('handAxis').onchange=()=>{changeHand({...handValue(),axis:$('handAxis').value});};
 $('resetHand').onclick=()=>{changeHand({});$('handPreset').value='authored';fillHand();};
 let handInfo={hand:null,fingers:[]};
