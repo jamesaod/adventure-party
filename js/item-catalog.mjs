@@ -17,7 +17,7 @@ export const ITEM_CATALOG=freezeRecord(installLowPolyWeapons({
   ...Object.fromEntries(INDIVIDUAL_TREE_CLUBS.map(c=>[c.id,c])),
   'shield-orc':{
   "id": "shield-orc",
-  "name": "Shield, Orc",
+  "name": "1.0 Orc Shield",
   "category": "shield",
   "slot": "shield",
   "rules": {

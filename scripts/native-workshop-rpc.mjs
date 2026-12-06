@@ -1,3 +1,4 @@
+import {setWeaponCatalog,prepareSetEquipment} from './native-workshop-set-equipment.mjs';
 import {createHandPose} from '../js/mob-workshop-hand-pose.mjs';
 import {baselineFit,applyHandCalibration,captureHandCalibration,THREE as FitTHREE} from './native-workshop-fits.mjs';
 // File-based requests keep the native UI responsive and reuse original authoring logic.
@@ -39,6 +40,7 @@ async function save(r){
 }
 export async function request(r){
  if(!r.library||!path.isAbsolute(r.library))throw Error('Absolute native library path required');
+ if(r.op==='set-equipment'){const p=await current(r),pack=editedPack(p,r);return prepareSetEquipment({repo,directory:p.directory,bytes:p.bytes,draft:pack.draft,selection:r.selection,setId:r.setId});}
  if(r.op==='hand-deltas'){
   const root=new FitTHREE.Group(),bones=r.bones.map(b=>{const n=new FitTHREE.Bone();n.name=b.name;return n;});
   r.bones.forEach((b,i)=>(b.parent<0?root:bones[b.parent]).add(bones[i]));root.updateMatrixWorld(true);
@@ -111,7 +113,7 @@ export async function request(r){
   await fs.mkdir(r.library,{recursive:true});
   for(const id of await fs.readdir(r.library)){if(!/^[a-z0-9][a-z0-9-]{1,79}$/.test(id)||!await exists(path.join(r.library,id,'head.json')))continue;try{const p=await openNativeProject(r.library,id);entries.set(id,{id,name:p.pack.name,saved:true});}catch(error){entries.set(id,{id,name:id+' (needs repair)',error:error.message,saved:true});}}
   const modelCatalog=JSON.parse(await fs.readFile(path.join(repo,'data/studio-models.json'),'utf8'));
-  return {modules:MODULES,classes:WORKSHOP_CLASSES,races:RACE_PROFILES,genders:GENDERS,spells:MOB_SPELLS.map(({id,name,level,spellGroup})=>({id,name,level,spellGroup})),models:modelCatalog.models.filter(m=>!modelCatalog.studioModelIds||modelCatalog.studioModelIds.includes(m.id)).map(m=>({...m,sourcePath:path.join(repo,m.file)})),entries:[...entries.values()],slots:ACTION_SLOTS,offWeapons:STUDIO_OFF_HAND_WEAPONS.map(({id,label})=>({id,label})),weapons:STUDIO_WEAPONS.map(({id,label})=>({id,label})),shields:STUDIO_SHIELDS.map(({id,label})=>({id,label})),back:BACK_ITEMS.map(({id,label})=>({id,label})),items:Object.values(ITEM_CATALOG).map(({id,name,category,rules})=>({id,name,category,handsRequired:rules?.handsRequired||1}))};
+  return {weaponLibrary:setWeaponCatalog(),modules:MODULES,classes:WORKSHOP_CLASSES,races:RACE_PROFILES,genders:GENDERS,spells:MOB_SPELLS.map(({id,name,level,spellGroup})=>({id,name,level,spellGroup})),models:modelCatalog.models.filter(m=>!modelCatalog.studioModelIds||modelCatalog.studioModelIds.includes(m.id)).map(m=>({...m,sourcePath:path.join(repo,m.file)})),entries:[...entries.values()],slots:ACTION_SLOTS,offWeapons:STUDIO_OFF_HAND_WEAPONS.map(({id,label})=>({id,label})),weapons:STUDIO_WEAPONS.map(({id,label})=>({id,label})),shields:STUDIO_SHIELDS.map(({id,label})=>({id,label})),back:BACK_ITEMS.map(({id,label})=>({id,label})),items:Object.values(ITEM_CATALOG).map(({id,name,category,rules})=>({id,name,category,handsRequired:rules?.handsRequired||1}))};
  }
  if(r.op==='inspect'){
   const d=structuredClone(r.draft);validateDraft(d);

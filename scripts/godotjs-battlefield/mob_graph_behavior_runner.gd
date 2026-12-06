@@ -13,6 +13,10 @@ func run():
  var e=load("res://mob_graph_editor.gd").new();add_child(e)
  while e.client.busy:await get_tree().process_frame
  e.client.library=ProjectSettings.globalize_path("user://graph-behavior-test-"+str(Time.get_ticks_usec()));e.layout_path=e.client.library+"-layout.json";e.positions={}
+ if OS.get_cmdline_user_args().has("--only-weapons"):
+  await test_weapons(e)
+  print("GRAPH_WEAPONS_RESULT ","FAIL" if failed else "PASS")
+  e.free();get_node("/root/EvaluationShutdown").shutdown();return
  if OS.get_cmdline_user_args().has("--only-library"):
   await test_library(e)
   print("GRAPH_BEHAVIOR_RESULT ","FAIL" if failed else "PASS")
@@ -237,3 +241,80 @@ func drag_between(start:Vector2,end:Vector2):
  print("LIBRARY_GUI_DROP target=",end," hovered=",get_viewport().gui_get_hovered_control()," data=",get_viewport().gui_get_drag_data())
  check(get_viewport().gui_is_dragging(),"GUI animation drag started")
  mouse_button(end,false);await get_tree().process_frame;await get_tree().process_frame
+
+func test_weapons(e):
+ await e.open_project("orc-warrior")
+ await get_tree().create_timer(.2).timeout
+ var root_card:GraphNode=e.graph.get_node("mob")
+ var ai_card:GraphNode=e.graph.get_node("group_6")
+ var encounter_card:GraphNode=e.graph.get_node("encounter_data")
+ var stats_card:GraphNode=e.graph.get_node("group_3")
+ var animation_card:GraphNode=e.graph.get_node("group_2")
+ check(root_card.position_offset.x<ai_card.position_offset.x and ai_card.position_offset.x<animation_card.position_offset.x,"default columns")
+ check(encounter_card.position_offset.y>=ai_card.position_offset.y+ai_card.size.y and stats_card.position_offset.y>=encounter_card.position_offset.y+encounter_card.size.y,"stacked nodes without overlap")
+ for card in [ai_card,encounter_card,stats_card,animation_card]:
+  var scroll:ScrollContainer=card.get_child(0)
+  check(scroll.size.y+2>=scroll.get_child(0).get_combined_minimum_size().y,"fully expanded "+card.title)
+ e.fit_canvas();await RenderingServer.frame_post_draw
+ get_viewport().get_texture().get_image().save_png("user://graph-default-layout.png")
+ var original:Dictionary=e.document.equipment.duplicate(true)
+ var assignments:Dictionary=e.document.assignments.duplicate(true)
+ var book=e.weapon_library
+ check(e.catalogs.weaponLibrary.size()==16,"all 15 weapons plus Orc Shield")
+ check(book.item("shield-orc").label=="1.0 Orc Shield","shield stable ID and 1.0 name")
+ var key:="one-handed-swing"
+ var start:=Time.get_ticks_msec()
+ await book.assign(key,{"type":"mob-weapon","id":"axe-1","kind":"weapon"})
+ check(book.selection(key).get("main")=="axe-1","axe assigned to one set")
+ print("WEAPON_FIRST_MS ",Time.get_ticks_msec()-start," status=",e.status.text)
+ await book.assign(key,{"type":"mob-weapon","id":"shield-orc","kind":"shield"})
+ check(book.selection(key).get("shield")=="shield-orc","shield assigned to set")
+ check(same(original,e.document.equipment),"authored unit loadout unchanged")
+ check(same(assignments,e.document.assignments),"animation assignments unchanged")
+ var selected:Dictionary=book.selection(key).duplicate(true)
+ e.undo_edit(false);check(book.selection(key).get("shield")!=selected.shield,"equipment undo")
+ e.undo_edit(true);check(same(book.selection(key),selected),"equipment redo")
+ var result:Dictionary=book.ready_equipment(key)
+ check(result.has("equipment"),"prepared equipment ready")
+ var found:=false
+ for descriptor in result.get("equipment",[]):
+  if descriptor.item=="shield-orc":found=true
+  check(FileAccess.file_exists(result.asset_root+descriptor.file),"equipment asset exists")
+ check(found,"Orc Shield descriptor")
+ var assignment:Dictionary={}
+ for list in assignments.values():
+  if not list.is_empty():assignment=list[0];break
+ check(not assignment.is_empty(),"source animation exists")
+ for suffix in ["-idle","-move",""]:
+  var entry:Dictionary=e.animation_previews.create_preview(assignment,key)
+  check(not entry.is_empty(),"equipped preview "+suffix)
+  if not entry.is_empty():
+   check(same(entry.actor.definition.equipment,result.equipment),"all three previews use set equipment")
+   var pose=entry.actor.pose_signature();entry.actor.clock+=.25;entry.actor.sample()
+   check(pose!=entry.actor.pose_signature(),"equipped animation advances")
+   entry.viewport.queue_free()
+ await book.assign("one-handed-thrust",{"type":"mob-weapon","id":"longsword-1","kind":"weapon"})
+ check(book.selection(key).main=="axe-1","other set unchanged")
+ await book.assign("two-handed-swing",{"type":"mob-weapon","id":"voulge-guisarme-1","kind":"weapon"})
+ check(book.selection("two-handed-swing").shield=="none","two-handed clears shield")
+ await e.save_project();await e.open_project("orc-warrior")
+ check(same(book.selection(key),selected),"save/reopen equipment selection")
+ check(same(original,e.document.equipment),"save preserves authored equipment")
+ e.find_node("Animations");e.graph.zoom=.65
+ var node:GraphNode=e.graph.get_node("group_2");node.move_to_front()
+ book.open();book.position=Vector2(15,105);book.search.text="1.0 Longsword";book.refresh()
+ await get_tree().process_frame
+ var target:Control=book.targets[key].main
+ node.get_child(0).ensure_control_visible(target);await get_tree().process_frame
+ e.graph.scroll_offset+=target.get_global_rect().get_center()-Vector2(700,400);await get_tree().process_frame
+ check(book.rows.get_child_count()==1,"weapon search")
+ if book.rows.get_child_count()==1:
+  await drag_between(book.rows.get_child(0).get_global_rect().get_center(),target.get_global_rect().get_center())
+  while book.working or e.client.busy:await get_tree().process_frame
+  check(book.selection(key).main=="longsword-1","real weapon drag/drop")
+ book.search.text="";book.refresh();await get_tree().create_timer(2).timeout
+ await RenderingServer.frame_post_draw
+ get_viewport().get_texture().get_image().save_png("user://graph-weapon-library.png")
+ e.dirty=false;await e.open_project("wood-elf-archer")
+ await book.assign("one-handed-swing",{"type":"mob-weapon","id":"axe-1","kind":"weapon"})
+ check(book.selection("one-handed-swing").get("main")=="axe-1","elf equipment fitting")

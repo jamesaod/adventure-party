@@ -35,7 +35,7 @@ var controls:Dictionary={}
 var undo_stack:Array=[]
 var redo_stack:Array=[]
 var epoch:=0
-var layout_path:="user://mob-graph-layout-v1.json"
+var layout_path:="user://mob-graph-layout-v2.json"
 var rebuilding:=false
 var refresh_timer:Timer
 var world:Node3D
@@ -62,6 +62,7 @@ var behavior_tools:Node
 var live_preview:Node
 var height_ruler:Control
 var animation_previews:Node
+var weapon_library:PanelContainer
 var animation_library:PanelContainer
 var animation_tools:Node
 var characteristics_tools:Node
@@ -99,6 +100,7 @@ func _ready():
  sources=OptionButton.new();sources.custom_minimum_size.x=210;bar.add_child(sources)
  button(bar,"Add clip / model",add_source)
  button(bar,"Animation Library",func():animation_library.open())
+ button(bar,"Weapon Library",func():weapon_library.open())
  var split:=HSplitContainer.new();split.size_flags_vertical=Control.SIZE_EXPAND_FILL;split.split_offset=900;root.add_child(split)
  graph=GraphEdit.new();graph.zoom_min=.05;graph.size_flags_horizontal=Control.SIZE_EXPAND_FILL;graph.size_flags_vertical=Control.SIZE_EXPAND_FILL;graph.custom_minimum_size=Vector2(450,400);graph.minimap_enabled=true;split.add_child(graph)
  graph.node_selected.connect(func(node):select_node(node.name));graph.connection_request.connect(connect_nodes)
@@ -130,6 +132,7 @@ func _ready():
  animation_previews=preload("res://mob_graph_animation_previews.gd").new();animation_previews.editor=self;add_child(animation_previews)
  animation_tools=preload("res://mob_graph_animations.gd").new();animation_tools.editor=self;add_child(animation_tools)
  animation_library=preload("res://mob_graph_animation_library.gd").new();animation_library.editor=self;add_child(animation_library)
+ weapon_library=preload("res://mob_graph_weapon_library.gd").new();weapon_library.editor=self;add_child(weapon_library)
  characteristics_tools=preload("res://mob_graph_characteristics.gd").new();characteristics_tools.editor=self;add_child(characteristics_tools)
  identity_tools=preload("res://mob_graph_identity.gd").new();identity_tools.editor=self;add_child(identity_tools)
  refresh_timer=Timer.new();refresh_timer.one_shot=true;refresh_timer.wait_time=.18;add_child(refresh_timer);refresh_timer.timeout.connect(render_graph)
@@ -269,7 +272,7 @@ func store_positions():
  var map:Dictionary=positions.get(mob_id,{})
  for id in nodes:
   var n=graph.get_node_or_null(NodePath(id))
-  if n is GraphNode:map[id]=[n.position_offset.x,n.position_offset.y]
+  if n is GraphNode:map[id]=[n.position_offset.x,n.position_offset.y,n.size.x,n.size.y]
  positions[mob_id]=map
  var file=FileAccess.open(layout_path,FileAccess.WRITE)
  if file:file.store_string(JSON.stringify(positions))
@@ -326,7 +329,7 @@ func render_graph():
  encounter_tools.populate(graph.get_node("encounter_data"));graph.connect_node("mob",0,"encounter_data",0)
  var extras:Array=[]
  for key in document:
-  if key not in covered and key not in ["moduleOrderVersion","step","characteristicRules"]:extras.append([key])
+  if key not in covered and key not in ["moduleOrderVersion","step","characteristicRules","animationSetEquipment"]:extras.append([key])
  if not extras.is_empty():
   add_node("extensions","Other saved properties",str(extras.size())+" sections",{"fields":extras},Vector2(650,540));graph.connect_node("mob",0,"extensions",0)
  for clip_id in visible_clips:
@@ -341,6 +344,29 @@ func render_graph():
     if document.clips[i].id==assignment.get("clipId",""):
      var clip_node:=add_clip_node(i);graph.connect_node(clip_node,0,id,0);break
  rebuilding=false
+ finish_default_layout.call_deferred()
+func finish_default_layout():
+ var root_node=graph.get_node_or_null("mob")
+ await get_tree().process_frame
+ await get_tree().process_frame
+ if not is_instance_valid(root_node) or root_node!=graph.get_node_or_null("mob"):return
+ var saved:Dictionary=positions.get(mob_id,{})
+ var fresh:=not saved.has("mob")
+ for id in nodes:
+  var node:GraphNode=graph.get_node(NodePath(id))
+  var record:Array=saved.get(id,[])
+  if record.size()>=4:node.size=Vector2(record[2],record[3])
+  elif node.get_child_count()>0 and node.get_child(0) is ScrollContainer:
+   var scroll:ScrollContainer=node.get_child(0)
+   if scroll.get_child_count()>0:node.size.y=scroll.get_child(0).get_combined_minimum_size().y+50
+ var defaults:Dictionary={"mob":Vector2.ZERO,"group_6":Vector2(480,0),"group_2":Vector2(1000,0),"group_4":Vector2(2400,0),"group_5":Vector2(2400,250),"group_7":Vector2(2400,500),"group_8":Vector2(2400,750),"extensions":Vector2(2400,1000)}
+ defaults.encounter_data=Vector2(480,graph.get_node("group_6").size.y+40)
+ defaults.group_3=defaults.encounter_data+Vector2(0,graph.get_node("encounter_data").size.y+40)
+ for id in defaults:
+  if nodes.has(id) and not saved.has(id):graph.get_node(NodePath(id)).position_offset=defaults[id]
+ store_positions()
+ if fresh:fit_canvas()
+
 func branch(path:Array,parent:String,position:Vector2,depth:int):
  if depth>6:return
  var value=value_at(path);var id:=node_id(path);var can_expand:bool=value is Dictionary or value is Array
@@ -384,7 +410,7 @@ func fit_canvas():
  if nodes.is_empty():return
  var bounds:=Rect2();var first:=true
  for id in nodes:
-  var n:GraphNode=graph.get_node(NodePath(id));var rect:=Rect2(n.position_offset,n.get_combined_minimum_size().max(Vector2(240,120)))
+  var n:GraphNode=graph.get_node(NodePath(id));var rect:=Rect2(n.position_offset,n.size.max(n.get_combined_minimum_size()).max(Vector2(240,120)))
   bounds=rect if first else bounds.merge(rect);first=false
  graph.zoom=clampf(minf((graph.size.x-70)/bounds.size.x,(graph.size.y-80)/bounds.size.y),graph.zoom_min,1.0)
  graph.scroll_offset=bounds.get_center()*graph.zoom-graph.size*.5
