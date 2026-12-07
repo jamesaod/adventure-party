@@ -10,7 +10,9 @@ var results: Label
 var round_label: Label
 var banner: Label
 var stats: Label
-var snow_gauge:Control
+static var msaa_preference:=Viewport.MSAA_4X
+const MSAA_MODES=[Viewport.MSAA_2X,Viewport.MSAA_4X,Viewport.MSAA_8X]
+const MSAA_LABELS=["MSAA: 2x","MSAA: 4x","MSAA: 8x"]
 var stats_overlay: Control
 var end_button: Button
 var aim_button: Button
@@ -63,7 +65,7 @@ func _ready() -> void:
 	var header := panel(layout); header.get_parent().size_flags_vertical=Control.SIZE_FILL
 	var headings := HBoxContainer.new(); header.add_child(headings)
 	var title := VBoxContainer.new(); title.size_flags_horizontal=Control.SIZE_EXPAND_FILL; headings.add_child(title)
-	label(title,"ADVENTURE PARTY â€” AD&D 2ND EDITION RULES TEST",Color("72e6ed"),10)
+	label(title,"ADVENTURE PARTY - AD&D 2ND EDITION RULES TEST",Color("72e6ed"),10)
 	label(title,"Combat System Test",Color("f4d779"),20)
 	round_label=label(headings,"ROUND 1",Color("a4e875"),10); round_label.custom_minimum_size.x=280
 	var body := HBoxContainer.new(); body.size_flags_vertical=Control.SIZE_EXPAND_FILL; body.add_theme_constant_override("separation",6); layout.add_child(body)
@@ -77,7 +79,7 @@ func _ready() -> void:
 	battlefield_area.add_child(frame)
 	battlefield_area.resized.connect(sync_resolution)
 	get_viewport().size_changed.connect(sync_resolution)
-	world=SubViewport.new(); world.own_world_3d=true; world.size=Vector2i(900,550); world.render_target_update_mode=SubViewport.UPDATE_ALWAYS; world.msaa_3d=Viewport.MSAA_DISABLED; world.use_taa=true; frame.add_child(world)
+	world=SubViewport.new(); world.own_world_3d=true; world.size=Vector2i(900,550); world.render_target_update_mode=SubViewport.UPDATE_ALWAYS; world.msaa_3d=msaa_preference; world.use_taa=false; frame.add_child(world)
 	rain_overlay=preload("res://rain_overlay.gd").new();rain_overlay.name="RainOverlay";rain_overlay.view=view;battlefield_area.add_child(rain_overlay);rain_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	banner=label(battlefield_area,"PREPARING BATTLEFIELD",Color("85b7ff"),14)
 	banner.z_index=2; banner.position=Vector2(10,10); banner.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -86,8 +88,6 @@ func _ready() -> void:
 	stats_overlay=preload("res://combat_stats_overlay.gd").new()
 	stats_overlay.world=world
 	battlefield_area.add_child(stats_overlay)
-	if preload("res://snow_backend.gd").baseline_enabled():
-		snow_gauge=preload("res://world_snow_gauge.gd").new();battlefield_area.add_child(snow_gauge)
 	var side := VBoxContainer.new(); side.name="CombatSidebar"; side.custom_minimum_size.x=300; side.size_flags_vertical=Control.SIZE_EXPAND_FILL; body.add_child(side)
 	var summary := panel(side)
 	summary.get_parent().name="UnitSummary"
@@ -126,7 +126,12 @@ func _ready() -> void:
 		time_button.pressed.connect(func():set_daylight_time(preset[1]))
 	label(env,"N      NE      E      SE",Color("72e6ed"),10)
 	label(env,"MAP FACING",Color("aaa7b9"),9)
-	var snow_status:=label(env,"PREPARING SNOWâ€¦",Color("d9c982"),9);snow_status.name="SnowStatus"
+	var mud_toggle:=CheckButton.new();mud_toggle.text="MUD FOOTPRINTS";mud_toggle.button_pressed=true;env.add_child(mud_toggle)
+	mud_toggle.toggled.connect(func(enabled):
+		if is_instance_valid(view.outdoor_view) and is_instance_valid(view.outdoor_view.mud_footprints):view.outdoor_view.mud_footprints.set_enabled(enabled))
+	action(env,"CLEAR MUD FOOTPRINTS",func():
+		if is_instance_valid(view.outdoor_view) and is_instance_valid(view.outdoor_view.mud_footprints):view.outdoor_view.mud_footprints.clear())
+	var snow_status:=label(env,"PREPARING SNOW...",Color("d9c982"),9);snow_status.name="SnowStatus"
 	for weather in ["SNOW","RAIN","CLOUDINESS","WIND"]:
 		var weather_row := HBoxContainer.new(); env.add_child(weather_row)
 		var weather_label := label(weather_row,weather,Color("72e6ed"),9)
@@ -198,6 +203,12 @@ func _ready() -> void:
 	ranged_button.toggled.connect(func(value:bool):
 		ranged_button.text="Ranged framing: ON" if value else "Ranged framing: OFF"
 		if is_instance_valid(view) and is_instance_valid(view.combat_camera):view.combat_camera.set_enabled(value))
+	var aa_button:=action(env,MSAA_LABELS[MSAA_MODES.find(msaa_preference)])
+	aa_button.name="CombatMSAA";aa_button.disabled=false
+	aa_button.pressed.connect(func():
+		msaa_preference=MSAA_MODES[(MSAA_MODES.find(msaa_preference)+1)%MSAA_MODES.size()]
+		world.use_taa=false;world.msaa_3d=msaa_preference
+		aa_button.text=MSAA_LABELS[MSAA_MODES.find(msaa_preference)])
 	var rotate := HBoxContainer.new(); env.add_child(rotate)
 	action(rotate,"ROTATE LEFT",func(): if is_instance_valid(view): view.rotate_view(-1))
 	action(rotate,"ROTATE RIGHT",func(): if is_instance_valid(view): view.rotate_view(1))
@@ -293,7 +304,7 @@ func _ready() -> void:
 	action(commands,"CHARACTER",func(): show_info(false))
 	end_button=action(commands,"SPACE DONE",finish_turn)
 	var spacer := Control.new(); spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL; commands.add_child(spacer)
-	return_button=action(commands,"ESC â€” RETURN",escape_action)
+	return_button=action(commands,"ESC - RETURN",escape_action)
 	for child in commands.get_children():
 		if child is Button: child.add_theme_font_size_override("font_size",8)
 	banner.autowrap_mode=TextServer.AUTOWRAP_OFF; banner.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS; banner.custom_minimum_size.y=16
@@ -329,8 +340,8 @@ func update_state() -> void:
 	for toggle in layer_buttons: toggle.disabled=not is_instance_valid(view.outdoor_view)
 	var s=view.controller; var unit: Dictionary=s.selected()
 	if unit.is_empty(): return
-	round_label.text="ROUND %d\n%s â€¢ %s" % [s.turns.round_number,unit.team.to_upper(),("QUICK" if unit.team=="friendly" else "ENEMY AI") if view.ai.automated() else "YOUR TURN"]
-	banner.text=unit.combat.name+" â€” "+("ENCOUNTER FINISHED" if s.state.phase=="finished" else "ACTING" if s.busy else ("QUICK COMMAND" if unit.team=="friendly" else "ENEMY TURN") if view.ai.automated() else "YOUR TURN")
+	round_label.text="ROUND %d\n%s | %s" % [s.turns.round_number,unit.team.to_upper(),("QUICK" if unit.team=="friendly" else "ENEMY AI") if view.ai.automated() else "YOUR TURN"]
+	banner.text=unit.combat.name+" - "+("ENCOUNTER FINISHED" if s.state.phase=="finished" else "ACTING" if s.busy else ("QUICK COMMAND" if unit.team=="friendly" else "ENEMY TURN") if view.ai.automated() else "YOUR TURN")
 	details.text="%s\nHITPOINTS %d/%d\nAC %d   THAC0 %d\n%s\nMOVE %.1f / %.1f" % [unit.combat.name.to_upper(),unit.hp,unit.max_hp,unit.combat.ac,unit.combat.thaco,unit.combat.weapon.name.to_upper(),unit.move-unit.spent,unit.move]
 	if unit.combat.get("ranged")!=null: details.text+="\nARROWS %d\nSHOTS LEFT %d" % [unit.ammo,unit.shots_remaining]
 	else:details.text+="\nATTACKS LEFT %d" % unit.attacks_remaining
@@ -340,7 +351,7 @@ func update_state() -> void:
 	if not view.combat_started:banner.text="SET UP ENVIRONMENT - PRESS SPACE TO START COMBAT";round_label.text="ENVIRONMENT SETUP"
 	guard_button.disabled=not manual_allowed() or not s.can_guard()
 	quick_button.disabled=not manual_allowed() or unit.team!="friendly"
-	return_button.text="ESC â€” CANCEL ALL QUICK" if not view.ai.quick_units.is_empty() else "ESC â€” RETURN"
+	return_button.text="ESC - CANCEL ALL QUICK" if not view.ai.quick_units.is_empty() else "ESC - RETURN"
 	aim_button.text="AIM: ON" if view.aim_only else "AIM"
 func escape_action() -> void:
 	if is_instance_valid(view) and view.ai.cancel_quick():return
@@ -360,7 +371,7 @@ func show_info(inventory: bool) -> void:
 		popup.remove_child(inventory_controls);inventory_controls.queue_free()
 	var content := ""
 	if inventory:
-		for item in unit.combat.inventory: content+="%s Ã—%d%s\n" % [item.name,unit.ammo if item.type=="Ammo" else item.qty," [EQUIPPED]" if item.equipped else ""]
+		for item in unit.combat.inventory: content+="%s x%d%s\n" % [item.name,unit.ammo if item.type=="Ammo" else item.qty," [EQUIPPED]" if item.equipped else ""]
 
 	else: content=details.text+"\n\nFull character sheet is not migrated yet."
 	popup.dialog_text=content
@@ -404,10 +415,8 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 func _process(delta: float) -> void:
 	var available:bool=is_instance_valid(view) and is_instance_valid(view.outdoor_view) and is_instance_valid(view.outdoor_view.snow_system) and view.outdoor_view.snow_system.ready_field
-	if is_instance_valid(snow_gauge):
-		snow_gauge.system=view.outdoor_view.snow_system if available else null;snow_gauge.update_value()
 	var status=find_child("SnowStatus",true,false)
-	if status:status.text="SNOW READY" if available else "PREPARING SNOWâ€¦"
+	if status:status.text="SNOW READY" if available else "PREPARING SNOW..."
 	if status and available and view.outdoor_view.snow_system.gpu_trial!=null:status.text="BASELINE SNOW" if preload("res://snow_backend.gd").baseline_enabled() else "GPU SNOW TRIAL"
 	var slider=find_child("WeatherSNOW",true,false)
 	if slider:slider.editable=available

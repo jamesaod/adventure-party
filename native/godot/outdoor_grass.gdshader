@@ -1,4 +1,6 @@
 shader_type spatial;
+varying float trail_pressure;
+#include "res://grass_trail.gdshaderinc"
 #include "res://snow_surface.gdshaderinc"
 varying vec2 snow_position;
 render_mode cull_disabled, diffuse_burley;
@@ -12,8 +14,10 @@ varying float clearance;
 void vertex(){snow_position=MODEL_MATRIX[3].xz;
  clump_style=INSTANCE_CUSTOM.rg;
  vec3 world=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
- clearance=texture(unit_clearance,(world.xz+64.0)/128.0).r;
+ vec4 trail=texture(unit_clearance,(MODEL_MATRIX[3].xz+64.0)/128.0);
+ clearance=trail.r;trail_pressure=trail.g;
  VERTEX.y*=grass_height*(1.0-clearance);
+ VERTEX=grass_trail_bend(VERTEX,MODEL_MATRIX,trail);
  VERTEX=snow_press(VERTEX,snow_position,UV.y);
  vec3 wp=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
  VERTEX+=(inverse(MODEL_MATRIX)*vec4(grass_wind(wp,clamp(VERTEX.y/0.72,0.0,2.0),TIME),0.0)).xyz;
@@ -38,7 +42,7 @@ void fragment(){
  // Broad upward leaf response avoids near-black vertical faces.
  vec3 up_normal=normalize((VIEW_MATRIX*vec4(0.0,1.0,0.0,0.0)).xyz);
  NORMAL=normalize(mix(face_normal,up_normal,0.45));
- ROUGHNESS=1.0;
+ ALBEDO*=1.0-trail_pressure*.22;ROUGHNESS=1.0;
  SPECULAR=0.0;
  AO=mix(0.9,1.0,smoothstep(0.0,0.65,UV.y));
  vec4 snow_state=snow_at(snow_position);float coat=snow_cover_at(snow_position);ALBEDO=mix(ALBEDO,vec3(0.78,0.83,0.88),coat*0.85);

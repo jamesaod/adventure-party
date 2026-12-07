@@ -1,4 +1,5 @@
 extends RefCounted
+const Contours=preload("res://terrain_contours.gd")
 static var values:=PackedFloat32Array()
 static var field_size:=1024
 static var field_bounds:=Vector4(-64,-64,128,128)
@@ -12,6 +13,7 @@ static func load_field() -> Dictionary:
 	field_size=int(field.size)
 	field_bounds=Vector4(field.bounds[0],field.bounds[1],field.bounds[2],field.bounds[3])
 	assert(values.size()==field_size*field_size*4)
+	Contours.build(sample)
 	place_trees(field,[],0)
 	return field
 static func sample(x: float,z: float) -> Vector2:
@@ -35,11 +37,11 @@ static func elevation(x: float,z: float) -> float:
 	var b:=wear[(clampi(iz,0,1023)*1024+clampi(ix+1,0,1023))*4+1]/255.0
 	var c:=wear[(clampi(iz+1,0,1023)*1024+clampi(ix,0,1023))*4+1]/255.0
 	var d:=wear[(clampi(iz+1,0,1023)*1024+clampi(ix+1,0,1023))*4+1]/255.0
-	return (-0.1524*lerpf(lerpf(a,b,u),lerpf(c,d,u),v)*(1-blend)-s.x*blend)*preload("res://render_scale.gd").AUTHORED_TO_WORLD
+	return Contours.lift(x,z)+(-0.1524*lerpf(lerpf(a,b,u),lerpf(c,d,u),v)*(1-blend)-s.x*blend)*preload("res://render_scale.gd").AUTHORED_TO_WORLD
 
-# Deterministic seven-preset evaluation forest. Half-density border tapering to a central clearing.
+# Deterministic seven-preset forest, uniformly sampled across eligible interior cells.
 # The original source_trees remain untouched for recovery/comparison.
-# Keep the trunk/root footprint clear of water, including the dense border rows.
+# Keep the trunk/root footprint clear of water, with a three-hex setback from the map boundary.
 static func dry_tree_site(x:float,z:float)->bool:
 	if sample(x,z).y>0.001:return false
 	for i in 16:
@@ -69,9 +71,9 @@ static func place_trees(field: Dictionary,_units: Array,_seed_value: int) -> voi
 	for cell in field.cells:
 		var p:=Vector2i(int(cell[0]),int(cell[1]));var key:String=Rules.key(p)
 		var depth:int=depths[key];var world:Vector3=Rules.world(p)
-		var chance:float=0.5 if depth<2 else (0.32 if depth<5 else (0.12 if depth<9 else 0.012))
+		var chance:float=0.12
 		var roll:=random.randf();var variant:=random.randi_range(0,4);var species_index:=random.randi_range(0,6);var yaw:=random.randf()*TAU
-		if roll>=chance or not dry_tree_site(world.x,world.z):continue
+		if depth<3 or roll>=chance or not dry_tree_site(world.x,world.z):continue
 		if depth>=2:
 			var protected:=false
 			# Preserve both deployment areas, independent of encounter seed/roster.
@@ -81,7 +83,7 @@ static func place_trees(field: Dictionary,_units: Array,_seed_value: int) -> voi
 		var species:String=species_list[species_index]
 		field.trees.append({"cell":[p.x,p.y],"x":world.x,"z":world.z,"species":species,"pack_species":species,"pack_variant":variant,"treegen_index":variant,"yaw":yaw,"border_depth":depth})
 		field.blocked.append(key)
-	field.tree_evaluation={"boundary_rows":2,"trees":field.trees.size(),"seed":724205}
+	field.tree_evaluation={"boundary_rows":3,"distribution":"uniform-interior","density":0.12,"trees":field.trees.size(),"seed":724205}
 
 static func wear_at(x:float,z:float) -> float:
 	var fx:float=(x+64)*8-0.5;var fz:float=(z+64)*8-0.5

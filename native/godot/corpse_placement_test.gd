@@ -12,6 +12,16 @@ func run() -> void:
   for other in test.others:others.append({"center":Vector2(other.center[0],other.center[1]),"radius":other.radius})
   var actual:Vector2=P.sample(Vector2.ZERO,1.8288,others,random,valid)
   assert(actual.distance_to(Vector2(test.expected.x,test.expected.y))<0.0001)
+ var body={"shift":Vector2(35,0),"radius":24.}
+ var old_body={"center":Vector2(35,0),"radius":24.}
+ var clear=func(_a,_b):return true
+ var avoid_living=func(root_position,_at,_radius):return root_position.x<=-24.
+ var placement:Vector2=P.place(Vector2.ZERO,body,[old_body],func():return 0.,clear,avoid_living)
+ assert(placement.x<=-24.,"Living-unit preference ignored")
+ var separation:Vector2=placement+body.shift-old_body.center;separation.y/=P.SQUASH
+ assert(separation.length()>=51.,"Final body footprint overlaps old corpse")
+ var enclosed:Vector2=P.place(Vector2.ZERO,body,[old_body],func():return 0.,func(a,b):return a==b,avoid_living)
+ assert(enclosed==Vector2.ZERO,"Blocked terrain crossed during fallback")
  var app=load("res://app.tscn").instantiate();root.add_child(app);await process_frame
  app.launch_encounter();app.preview.ai_enabled=false
  while not app.preview.ready_for_test:await process_frame
@@ -27,8 +37,19 @@ func run() -> void:
  assert(actor.position.distance_to(actor.death_placement.end)<0.0001)
  assert(Vector2i(unit.x,unit.y)==cell and neighbor.position==neighbor_start)
  assert(actor.action=="death" and neighbor.action!="death")
+ # Reproduce a second unit dying on the first corpse's settled origin.
+ neighbor.position=actor.position
+ var neighbor_unit=view.controller.unit_by_id(str(neighbor.name));neighbor_unit.alive=false
+ view.begin_death(neighbor)
+ var a:Dictionary=view.corpse_reservations[actor.get_instance_id()]
+ var b:Dictionary=view.corpse_reservations[neighbor.get_instance_id()]
+ var gap:Vector2=a.center-b.center;gap.y/=P.SQUASH
+ assert(gap.length()>=a.radius+b.radius+2.99,"Second corpse reused occupied settlement")
+ # Exercise the real ranged-impact event, rather than merely testing vector negation.
+ view.impact_event("blood-direction-check",{"damage":1,"target_id":unit.id},true,neighbor_unit.id,{"bone":-1,"point":actor.global_position+Vector3.UP},Vector3.RIGHT)
+ assert(view.blood.emitter_axis(view.blood.bursts[-1]).dot(Vector3.LEFT)>.99,"Ranged blood did not spray toward source")
  var weak=weakref(actor);app.show_setup();await process_frame;await process_frame
  assert(weak.get_ref()==null)
- print("CORPSE_PLACEMENT_GATE_PASS: 12 original fixtures; idempotent reservation; final pose; unchanged combat cell and neighbor; teardown")
+ print("CORPSE_PLACEMENT_GATE_PASS: original fixtures; living preference; final-pose separation; repeated death on occupied spot; ranged entry spray; teardown")
  if root.has_node("EvaluationShutdown"):root.get_node("EvaluationShutdown").shutdown()
  else:quit()

@@ -1,4 +1,6 @@
 extends Node3D
+var action_blend
+var turn_layer
 var workshop_preview:=false
 ## Actor owns its scene, skeleton, AnimationPlayer and action clock.
 ## Imported meshes/materials/Animation resources stay shared and immutable.
@@ -87,6 +89,8 @@ func setup(scene: PackedScene, metadata: Dictionary, phase: float, preview_only:
 	set_action("idle", phase)
 	snow_foot_shapes=preload("res://snow_foot_shape.gd").prepare(self,support_key)
 	snow_body_shapes=preload("res://snow_body_shape.gd").prepare(self,support_key)
+	turn_layer=preload("res://turn_leg_layer.gd").new();turn_layer.setup(self)
+	action_blend=preload("res://action_blend.gd").new();action_blend.setup(self)
 
 func prepare_death_support(support_key:String,slot:String)->void:
 	action_aliases["death"]=slot
@@ -149,6 +153,8 @@ func attack_slot() -> String:
 	return str(definition.combat.get("actionSlots",{}).get("attack","one-handed-swing"))
 
 func set_action(slot: String, phase: float = 0.0) -> void:
+	if action_blend!=null:action_blend.begin(slot)
+	if turn_layer!=null and slot in ["move","death"]:turn_layer.cancel()
 	assert(definition.assignments.has(slot) and player.has_animation(slot), "Missing assigned action " + slot)
 	if not preparing_death_support and not workshop_preview:
 		if slot=="death" and (action!="death" or selected_death_slot.is_empty()):
@@ -172,12 +178,14 @@ func set_action(slot: String, phase: float = 0.0) -> void:
 	sample()
 
 func sample() -> void:
+	if turn_layer!=null:turn_layer.restore()
+	if action_blend!=null:action_blend.restore()
 	var assignment: Dictionary = definition.assignments[action_aliases.get(action,action)]
 	var begin := float(assignment.start)
 	var end := float(assignment.end)
 	var span := maxf(end - begin, 0.0001)
 	var time := clock * float(assignment.get("speed", 1.0))
-	if (not workshop_preview and (action=="idle" or action.ends_with("-idle"))) or assignment.get("mode","")=="pose":time=0.0
+	if assignment.get("mode","")=="pose":time=0.0
 	time = fposmod(time, span) if assignment.get("loop", false) else minf(time, span)
 	if action=="death" and not death_placement.is_empty():
 		var progress:=smoothstep(0.0,1.0,time/span)
@@ -185,6 +193,8 @@ func sample() -> void:
 		quaternion=Quaternion.IDENTITY.slerp(death_placement.get("tilt",Quaternion.IDENTITY),progress)*Quaternion(Vector3.UP,death_placement.yaw+death_placement.angle*progress)
 	model.position=model_base_position+global_basis.inverse()*Vector3.UP*death_lift*smoothstep(0.15,0.85,time/span) if action=="death" else model_base_position
 	player.seek(begin + time, true)
+	if action_blend!=null:action_blend.apply()
+	if turn_layer!=null:turn_layer.apply()
 	skeleton.force_update_all_bone_transforms()
 	for mount in equipment.values():
 		mount.root.transform = model.global_transform.affine_inverse() * skeleton.global_transform * skeleton.get_bone_global_pose(mount.bone) * mount.fit
@@ -195,6 +205,7 @@ func sample() -> void:
 func _process(delta: float) -> void:
 	if not paused and not settled_death:
 		clock += delta
+		if action_blend!=null:action_blend.elapsed+=delta
 		sample()
 		sample_foot_plants()
 
@@ -208,7 +219,9 @@ func pose_signature() -> PackedFloat32Array:
 
 # Reuse the current animated skeleton; no second animation evaluation or mesh scan.
 func grass_contacts() -> Array:
-	var contacts: Array=[]
+	if not snow_body_shapes.is_empty() and (action=="death" or "prone" in action):return preload("res://grass_shape_contacts.gd").build(self)+preload("res://grass_shape_contacts.gd").equipment(self)
+	if not snow_foot_shapes.is_empty() and action!="death" and not "prone" in action:return preload("res://grass_shape_contacts.gd").build(self)+preload("res://grass_shape_contacts.gd").equipment(self)
+	var contacts: Array=preload("res://grass_shape_contacts.gd").equipment(self)
 	if not is_instance_valid(skeleton):return contacts
 	for bone in grass_contact_bones:
 		var bone_name:=skeleton.get_bone_name(bone).to_lower()
@@ -264,6 +277,7 @@ func create_equipment(descriptors: Array) -> Dictionary:
 			line.material_override = material
 			root.add_child(line)
 			line.transform = matrix_from_array(string_matrix)
+		root.set_meta("grass_parts",preload("res://grass_shape_contacts.gd").prepare_equipment(root))
 		var bone := skeleton.find_bone(descriptor.bone)
 		assert(bone >= 0, "Missing equipment socket " + descriptor.bone)
 		mounts[descriptor.slot] = {"root": root, "bone": bone, "fit": matrix_from_array(descriptor.matrix),"contact":matrix_from_array(descriptor.contactMatrix) if descriptor.has("contactMatrix") else Transform3D.IDENTITY}

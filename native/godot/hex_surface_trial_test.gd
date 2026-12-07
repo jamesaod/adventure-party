@@ -16,7 +16,7 @@ func run():
   assert(o.grass_construction==2 and o.get_node("Trees").get_instance_id()==tree and v.camera.transform==camera)
   print("TRIAL_STATE ",enabled," ground=",o.ground_material.get_shader_parameter("hex_trial")," mask=",o.hex_trial.texture.get_image().get_pixel(128,128))
   o.hex_trial.texture.get_image().save_png(OUT+"hex-weights.png")
-  assert(v.get_viewport().use_taa and v.lighting.world.environment.ssao_enabled)
+  assert(not v.get_viewport().use_taa and v.lighting.world.environment.ssao_enabled)
   for i in 60:await process_frame
   var times:Array[float]=[];var stamp=Time.get_ticks_usec()
   for i in 120:

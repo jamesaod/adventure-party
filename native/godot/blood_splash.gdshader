@@ -16,5 +16,5 @@ void fragment(){
  vec2 d=(q-.5)*vec2(1.,1.25);
  coverage=(1.-smoothstep(.30,.5,length(d)))*(1.-smoothstep(.75,1.,t));
  if(coverage<.01)discard;
- ALBEDO=vec3(.45,.012,.018);ROUGHNESS=.35;SPECULAR=.25;ALPHA=coverage*effect.b;
+ ALBEDO=vec3(.16,.003,.006);ROUGHNESS=.65;SPECULAR=.12;ALPHA=coverage*effect.b;
 }

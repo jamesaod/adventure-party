@@ -10,7 +10,7 @@ func run():
   assert(not OS.get_cmdline_user_args().has("--snow-baseline-trial"))
   assert(v.outdoor_view.snow_system.gpu_trial!=null)
   assert(v.outdoor_view.snow_system.gpu_trial.get_script().resource_path=="res://snow_baseline_owner.gd")
-  assert(app.find_child("WorldSnowGauge",true,false)!=null or app.find_children("*","Control",true,false).any(func(n):return n.get_script()!=null and n.get_script().resource_path=="res://world_snow_gauge.gd"))
+  assert(not app.find_children("*","Control",true,false).any(func(n):return n.get_script()!=null and n.get_script().resource_path=="res://world_snow_gauge.gd"))
   v.outdoor_view.set_season("Winter");v.outdoor_view.snow_system.paused=true
   v.outdoor_view.snow_system.command("depth",.5)
   await get_tree().create_timer(.5).timeout

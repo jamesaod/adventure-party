@@ -1,0 +1,4737 @@
+{
+  "schema": 3,
+  "build": "G062",
+  "engine": "4.7.2",
+  "sourceBuild": "R238C502",
+  "units": [
+    {
+      "id": "orc-warrior",
+      "combat": {
+        "attackBudget": {
+          "kind": "repository",
+          "rate": 1
+        },
+        "actionSlots": {
+          "idle": "one-handed-swing-idle",
+          "move": "one-handed-swing-move",
+          "attack": "one-handed-shield"
+        },
+        "ranged": null,
+        "behavior": {
+          "spellRole": "mixed",
+          "spellSpending": "balanced",
+          "spellRisk": "cautious",
+          "spellFriendlyFire": "forbidden",
+          "spellExplain": false,
+          "target": "nearest-visible",
+          "memory": true,
+          "hazard": "cautious",
+          "style": "adaptive",
+          "retreat": true,
+          "avoidOpportunity": true
+        },
+        "morale": 11,
+        "moraleOverride": 11,
+        "intelligence": 10,
+        "raceId": "orc",
+        "name": "Orc Warrior",
+        "ac": 6,
+        "thaco": 19,
+        "move": 10,
+        "size": "medium",
+        "dexDefense": 0,
+        "shieldBonus": 0,
+        "attackBonus": 0,
+        "damageBonus": 0,
+        "weapon": {
+          "name": "1.0 Axe",
+          "item": "axe-1",
+          "visual": "axe-1",
+          "melee": true,
+          "damageSM": "1d8",
+          "damageL": "1d8"
+        },
+        "hp": {
+          "hpMode": "roll",
+          "hitDice": "1d8",
+          "hpRangeMin": 1,
+          "hpRangeMax": 4,
+          "hpRangeModifier": 0,
+          "lessThanOneHitDie": false,
+          "acMode": "equipment",
+          "naturalArmorClass": null,
+          "acModifier": 0,
+          "magicResistance": 0,
+          "savePoison": 14,
+          "saveWand": 16,
+          "savePetrification": 15,
+          "saveBreath": 17,
+          "saveSpell": 17,
+          "fixed": 8
+        },
+        "inventory": [
+          {
+            "catalogWeaponId": "axe-battle",
+            "baseName": "Axe, battle",
+            "damageSM": "1d8",
+            "damageL": "1d8",
+            "encumbrance": 7,
+            "cost": "5 gp",
+            "handsRequired": 1,
+            "name": "1.0 Axe",
+            "type": "Weapon",
+            "slot": "weapon",
+            "qty": 1,
+            "equipped": true,
+            "equippable": true,
+            "catalogItemId": "axe-1",
+            "appearanceId": "axe-1",
+            "weaponPoseProfileId": "one-handed-swing",
+            "startingLocation": "main-hand"
+          },
+          {
+            "catalogArmorId": "brigandine",
+            "cost": "120 gp",
+            "encumbrance": 35,
+            "baseArmorClass": 6,
+            "acModifier": -4,
+            "movementRule": "phb-specific-encumbrance",
+            "movementNotes": "No fixed speed cap. Strength and total carried weight determine movement. Weight shown is Medium armor; Small ×0.5, Large ×1.5.",
+            "name": "Brigandine",
+            "type": "Armor",
+            "slot": "armor",
+            "qty": 1,
+            "equipped": true,
+            "equippable": true,
+            "catalogItemId": "brigandine",
+            "startingLocation": "back"
+          }
+        ],
+        "loadoutPolicy": "fixed-imported-appearance",
+        "movement": {
+          "move": 10,
+          "weight": 47,
+          "maximum": 110,
+          "unencumberedLimit": 40,
+          "extension": false,
+          "baseMove": 12,
+          "missingWeights": []
+        }
+      },
+      "weaponVariants": {
+        "axe-1": {
+          "combat": {
+            "attackBudget": {
+              "kind": "repository",
+              "rate": 1
+            },
+            "actionSlots": {
+              "idle": "one-handed-swing-idle",
+              "move": "one-handed-swing-move",
+              "attack": "one-handed-shield"
+            },
+            "ranged": null,
+            "behavior": {
+              "spellRole": "mixed",
+              "spellSpending": "balanced",
+              "spellRisk": "cautious",
+              "spellFriendlyFire": "forbidden",
+              "spellExplain": false,
+              "target": "nearest-visible",
+              "memory": true,
+              "hazard": "cautious",
+              "style": "adaptive",
+              "retreat": true,
+              "avoidOpportunity": true
+            },
+            "morale": 11,
+            "moraleOverride": 11,
+            "intelligence": 10,
+            "raceId": "orc",
+            "name": "Orc Warrior",
+            "ac": 6,
+            "thaco": 19,
+            "move": 10,
+            "size": "medium",
+            "dexDefense": 0,
+            "shieldBonus": 0,
+            "attackBonus": 0,
+            "damageBonus": 0,
+            "weapon": {
+              "name": "1.0 Axe",
+              "item": "axe-1",
+              "visual": "axe-1",
+              "melee": true,
+              "damageSM": "1d8",
+              "damageL": "1d8"
+            },
+            "hp": {
+              "hpMode": "roll",
+              "hitDice": "1d8",
+              "hpRangeMin": 1,
+              "hpRangeMax": 4,
+              "hpRangeModifier": 0,
+              "lessThanOneHitDie": false,
+              "acMode": "equipment",
+              "naturalArmorClass": null,
+              "acModifier": 0,
+              "magicResistance": 0,
+              "savePoison": 14,
+              "saveWand": 16,
+              "savePetrification": 15,
+              "saveBreath": 17,
+              "saveSpell": 17,
+              "fixed": 8
+            },
+            "inventory": [
+              {
+                "catalogWeaponId": "axe-battle",
+                "baseName": "Axe, battle",
+                "damageSM": "1d8",
+                "damageL": "1d8",
+                "encumbrance": 7,
+                "cost": "5 gp",
+                "handsRequired": 1,
+                "name": "1.0 Axe",
+                "type": "Weapon",
+                "slot": "weapon",
+                "qty": 1,
+                "equipped": true,
+                "equippable": true,
+                "catalogItemId": "axe-1",
+                "appearanceId": "axe-1",
+                "weaponPoseProfileId": "one-handed-swing",
+                "startingLocation": "main-hand"
+              },
+              {
+                "catalogArmorId": "brigandine",
+                "cost": "120 gp",
+                "encumbrance": 35,
+                "baseArmorClass": 6,
+                "acModifier": -4,
+                "movementRule": "phb-specific-encumbrance",
+                "movementNotes": "No fixed speed cap. Strength and total carried weight determine movement. Weight shown is Medium armor; Small ×0.5, Large ×1.5.",
+                "name": "Brigandine",
+                "type": "Armor",
+                "slot": "armor",
+                "qty": 1,
+                "equipped": true,
+                "equippable": true,
+                "catalogItemId": "brigandine",
+                "startingLocation": "back"
+              }
+            ],
+            "loadoutPolicy": "fixed-imported-appearance",
+            "movement": {
+              "move": 10,
+              "weight": 47,
+              "maximum": 110,
+              "unencumberedLimit": 40,
+              "extension": false,
+              "baseMove": 12,
+              "missingWeights": []
+            }
+          },
+          "equipment": [
+            {
+              "slot": "main",
+              "item": "axe-1",
+              "file": "eq-9536e76b9be4db73.glb",
+              "source": "assets/models/weapons/meshy-1/axe-1-128.glb",
+              "sha256": "9536e76b9be4db73dcfbf586fd8729f845cecc6c2f1eef35d37426d0f7fe41e5",
+              "generatedSha256": "94b007eafeb78a1012c502fbcece3e64d097f6c843b6c21bb479fac5c076dc26",
+              "bone": "CC_Base_R_Hand",
+              "matrix": [
+                1.1543452300368475,
+                -51.38476724573471,
+                0.03382586750671113,
+                0,
+                15.474649232660916,
+                0.37989744678692183,
+                49.01143634678591,
+                0,
+                -48.9992835434455,
+                -1.0905661864050797,
+                15.47926535815619,
+                0,
+                -4.8593460655273475,
+                6.811127803712537,
+                -10.981514719554891,
+                0.9999999999999999
+              ],
+              "hidden": [],
+              "restStrings": [],
+              "contactMatrix": [
+                1.0000000000000002,
+                -1.3877787807814457e-17,
+                8.673617379884035e-19,
+                0,
+                -1.3877787807814457e-17,
+                1.0000000000000002,
+                1.3877787807814457e-17,
+                0,
+                -3.469446951953614e-18,
+                -1.3877787807814457e-17,
+                1.0000000000000002,
+                0,
+                2.220446049250313e-16,
+                0.1800000000000001,
+                -2.220446049250313e-16,
+                1.0000000000000002
+              ]
+            },
+            {
+              "slot": "shield",
+              "item": "shield-orc",
+              "file": "eq-ba277ec6262eded2.glb",
+              "source": "assets/models/shields/shield-orc-128.glb",
+              "sha256": "ba277ec6262eded26d3ebc88d7fc38e5eb66e35916a262a461fad12b5a85d923",
+              "generatedSha256": "7b854c3a5d25f56a41b6ed6f294d2e07494642320d26058db15b0ea221466db2",
+              "bone": "CC_Base_L_Hand",
+              "matrix": [
+                20.364101508471116,
+                -11.365175224099625,
+                -35.11899295647443,
+                0,
+                -5.178450373954881,
+                -40.59191526119382,
+                10.133540588551101,
+                0,
+                -36.54715529848779,
+                -0.5811256779722846,
+                -21.004172474452854,
+                0,
+                0.04615386278045719,
+                20.448154753229986,
+                -12.832376126796671,
+                0.9999999999999998
+              ],
+              "hidden": [],
+              "restStrings": [],
+              "contactMatrix": [
+                1,
+                0,
+                2.7755575615628914e-17,
+                0,
+                5.551115123125783e-17,
+                1,
+                -2.7755575615628914e-17,
+                0,
+                -5.551115123125783e-17,
+                0,
+                1,
+                0,
+                -1.1102230246251565e-16,
+                0.5,
+                -2.220446049250313e-16,
+                1.0000000000000002
+              ]
+            }
+          ],
+          "actions": {
+            "idle": "idle",
+            "move": "move"
+          }
+        }
+      },
+      "name": "Orc Warrior",
+      "modelAppearance": {
+        "hue": 0,
+        "contrast": 1,
+        "brightness": 0.51
+      },
+      "height": 1.8288,
+      "movement": 12,
+      "modelUpAxis": "Y",
+      "source": {
+        "file": "assets/workshop-units/orc-warrior/49c83c918559fe34e288afa4a1a003f2e1b13ae1b1b27e3bb78aac9758fd6f86.glb",
+        "sha256": "49c83c918559fe34e288afa4a1a003f2e1b13ae1b1b27e3bb78aac9758fd6f86"
+      },
+      "deathVariants": [
+        "death__variant_0"
+      ],
+      "packagePath": null,
+      "packageSha256": "4244e237f0b7ec4f07f5c31cee5baf661735142d222de7f868b6745287757542",
+      "generatedSha256": "7b5f00f6d007656ac78d192a26b204b18c7b04f7e20bb98b41bd83dbfed6341b",
+      "assignments": {
+        "idle": {
+          "clipId": "67f822cd-8934-4584-8fb2-a279c96621ec",
+          "start": 0,
+          "end": 2.7333333492279053,
+          "speed": 1,
+          "loop": true,
+          "sourceName": "Kevin melee M · Idle01",
+          "duration": 2.7333333492279053
+        },
+        "move": {
+          "clipId": "ceaa2976-7343-49d6-a6fd-cae1ea1daf26",
+          "start": 0,
+          "end": 0.8333333134651184,
+          "speed": 1,
+          "loop": true,
+          "sourceName": "Kevin melee M · Walk01_Forward",
+          "duration": 0.8333333134651184
+        },
+        "one-handed-swing": {
+          "clipId": "ae5f2dd4-9f51-4a9c-a1d4-a7b294a88f3d",
+          "start": 0,
+          "end": 0.6333333253860474,
+          "speed": 1,
+          "loop": true,
+          "sourceName": "M - Running One Handed Shield Forward",
+          "duration": 0.6333333253860474
+        },
+        "bow": {
+          "clipId": "ae5f2dd4-9f51-4a9c-a1d4-a7b294a88f3d",
+          "start": 0,
+          "end": 0.6333333253860474,
+          "speed": 1,
+          "loop": true,
+          "sourceName": "M - Running One Handed Shield Forward",
+          "duration": 0.6333333253860474
+        },
+        "death": {
+          "clipId": "67f822cd-8934-4584-8fb2-a279c96621ec",
+          "start": 0,
+          "end": 2.7333333492279053,
+          "speed": 1,
+          "loop": true,
+          "sourceName": "Kevin melee M · Idle01",
+          "duration": 2.7333333492279053
+        },
+        "one-handed-shield": {
+          "clipId": "ae5f2dd4-9f51-4a9c-a1d4-a7b294a88f3d",
+          "start": 0,
+          "end": 0.6333333253860474,
+          "speed": 1,
+          "loop": true,
+          "sourceName": "M - Running One Handed Shield Forward",
+          "duration": 0.6333333253860474
+        },
+        "death__variant_0": {
+          "clipId": "67f822cd-8934-4584-8fb2-a279c96621ec",
+          "start": 0,
+          "end": 2.7333333492279053,
+          "speed": 1,
+          "loop": true,
+          "sourceName": "Kevin melee M · Idle01",
+          "duration": 2.7333333492279053
+        },
+        "clip__0": {
+          "clipId": "67f822cd-8934-4584-8fb2-a279c96621ec",
+          "start": 0,
+          "end": 2.7333333492279053,
+          "speed": 1,
+          "loop": false,
+          "sourceName": "Kevin melee M · Idle01",
+          "duration": 2.7333333492279053
+        },
+        "clip__1": {
+          "clipId": "ceaa2976-7343-49d6-a6fd-cae1ea1daf26",
+          "start": 0,
+          "end": 0.8333333134651184,
+          "speed": 1,
+          "loop": false,
+          "sourceName": "Kevin melee M · Walk01_Forward",
+          "duration": 0.8333333134651184
+        },
+        "clip__2": {
+          "clipId": "84f9eff1-e73e-4483-86a4-e1da7f4b498a",
+          "start": 0,
+          "end": 0.6333333253860474,
+          "speed": 1,
+          "loop": false,
+          "sourceName": "M - One Handed Weapon Running Forward",
+          "duration": 0.6333333253860474
+        },
+        "clip__3": {
+          "clipId": "db3a1037-af3e-4bf7-af7c-1311abf52ac0",
+          "start": 0,
+          "end": 0.5666666626930237,
+          "speed": 1,
+          "loop": false,
+          "sourceName": "Kevin melee M · Sprint01_Forward",
+          "duration": 0.5666666626930237
+        },
+        "clip__4": {
+          "clipId": "39ad1123-8f44-4351-af3f-7e1e94102cff",
+          "start": 0,
+          "end": 1.0333333015441895,
+          "speed": 1,
+          "loop": false,
+          "sourceName": "Kevin melee M · Turn01_Left",
+          "duration": 1.0333333015441895
+        },
+        "clip__5": {
+          "clipId": "3977e205-3225-45e5-928a-46e19a04a776",
+          "start": 0,
+          "end": 1.0333333015441895,
+          "speed": 1,
+          "loop": false,
+          "sourceName": "Kevin melee M · Turn01_Right",
+          "duration": 1.0333333015441895
+        },
+        "clip__6": {
+          "clipId": "ae5f2dd4-9f51-4a9c-a1d4-a7b294a88f3d",
+          "start": 0,
+          "end": 0.6333333253860474,
+          "speed": 1,
+          "loop": false,
+          "sourceName": "M - Running One Handed Shield Forward",
+          "duration": 0.6333333253860474
+        }
+      },
+      "references": {
+        "idle": [
+          {
+            "name": "CC_Base_L_Foot",
+            "position": [
+              0.1301632906034329,
+              0.05257414793760473,
+              -0.011191890605812459
+            ]
+          },
+          {
+            "name": "CC_Base_R_Foot",
+            "position": [
+              -0.1137242310572026,
+              0.05999382117863386,
+              -0.11361822170840993
+            ]
+          },
+          {
+            "name": "CC_Base_Head",
+            "position": [
+              -0.007915471342423437,
+              0.8000007098613499,
+              0.022237658010778705
+            ]
+          },
+          {
+            "name": "CC_Base_L_Hand",
+            "position": [
+              0.16856671604418436,
+              0.49354448486388014,
+              0.041868825383604105
+            ]
+          },
+          {
+            "name": "CC_Base_R_Hand",
+            "position": [
+              -0.18402871073325308,
+              0.4754640960302369,
+              -0.0423683528367752
+            ]
+          },
+          {
+            "name": "CC_Base_Hip",
+            "position": [
+              0,
+              0.4852313591417006,
+              -7.26620414792371e-8
+            ]
+          }
+        ],
+        "move": [
+          {
+            "name": "CC_Base_L_Foot",
+            "position": [
+              0.09706117751243387,
+              0.07960514000499791,
+              -0.18089343734580038
+            ]
+          },
+          {
+            "name": "CC_Base_R_Foot",
+            "position": [
+              -0.10591530551438863,
+              0.06290970506088447,
+              0.14442292463902207
+            ]
+          },
+          {
+            "name": "CC_Base_Head",
+            "position": [
+              -0.005235230630862681,
+              0.795770532439245,
+              0.025756797694534705
+            ]
+          },
+          {
+            "name": "CC_Base_L_Hand",
+            "position": [
+              0.16150307479193093,
+              0.49005646338476205,
+              0.10941296535126496
+            ]
+          },
+          {
+            "name": "CC_Base_R_Hand",
+            "position": [
+              -0.16615425847312837,
+              0.4770152022440929,
+              -0.08149571388672253
+            ]
+          },
+          {
+            "name": "CC_Base_Hip",
+            "position": [
+              0,
+              0.4808205657483203,
+              -7.266203430483544e-8
+            ]
+          }
+        ],
+        "one-handed-swing": [
+          {
+            "name": "CC_Base_L_Foot",
+            "position": [
+              0.08727292031262943,
+              0.1400618623386871,
+              -0.281477285770834
+            ]
+          },
+          {
+            "name": "CC_Base_R_Foot",
+            "position": [
+              -0.09144283477987175,
+              0.1003041798810719,
+              0.17585764275656726
+            ]
+          },
+          {
+            "name": "CC_Base_Head",
+            "position": [
+              0.01144868673147944,
+              0.7767454528278265,
+              0.11802753402674174
+            ]
+          },
+          {
+            "name": "CC_Base_L_Hand",
+            "position": [
+              0.28237588341558434,
+              0.5653415042632123,
+              0.14305585635537418
+            ]
+          },
+          {
+            "name": "CC_Base_R_Hand",
+            "position": [
+              -0.1558037062107968,
+              0.6142903403326537,
+              -0.1608531653333806
+            ]
+          },
+          {
+            "name": "CC_Base_Hip",
+            "position": [
+              0,
+              0.4813990178016348,
+              -7.266204042733216e-8
+            ]
+          }
+        ],
+        "bow": [
+          {
+            "name": "CC_Base_L_Foot",
+            "position": [
+              0.08727292031262943,
+              0.1400618623386871,
+              -0.281477285770834
+            ]
+          },
+          {
+            "name": "CC_Base_R_Foot",
+            "position": [
+              -0.09144283477987175,
+              0.1003041798810719,
+              0.17585764275656726
+            ]
+          },
+          {
+            "name": "CC_Base_Head",
+            "position": [
+              0.01144868673147944,
+              0.7767454528278265,
+              0.11802753402674174
+            ]
+          },
+          {
+            "name": "CC_Base_L_Hand",
+            "position": [
+              0.28237588341558434,
+              0.5653415042632123,
+              0.14305585635537418
+            ]
+          },
+          {
+            "name": "CC_Base_R_Hand",
+            "position": [
+              -0.1558037062107968,
+              0.6142903403326537,
+              -0.1608531653333806
+            ]
+          },
+          {
+            "name": "CC_Base_Hip",
+            "position": [
+              0,
+              0.4813990178016348,
+              -7.266204042733216e-8
+            ]
+          }
+        ],
+        "death": [
+          {
+            "name": "CC_Base_L_Foot",
+            "position": [
+              0.13207226340558317,
+              0.05150337402051117,
+              0.0013133191433677208
+            ]
+          },
+          {
+            "name": "CC_Base_R_Foot",
+            "position": [
+              -0.11218720504493737,
+              0.05680057740139091,
+              -0.10222541821293585
+            ]
+          },
+          {
+            "name": "CC_Base_Head",
+            "position": [
+              -0.005347424892100629,
+              0.7955194300292825,
+              0.028747550495354733
+            ]
+          },
+          {
+            "name": "CC_Base_L_Hand",
+            "position": [
+              0.17650467428020014,
+              0.4837518125975172,
+              0.04816383484457809
+            ]
+          },
+          {
+            "name": "CC_Base_R_Hand",
+            "position": [
+              -0.18650658257484043,
+              0.4729956454553449,
+              -0.021520615482749167
+            ]
+          },
+          {
+            "name": "CC_Base_Hip",
+            "position": [
+              0,
+              0.4825251265137165,
+              -7.266204005391732e-8
+            ]
+          }
+        ],
+        "one-handed-shield": [
+          {
+            "name": "CC_Base_L_Foot",
+            "position": [
+              0.08727292031262943,
+              0.1400618623386871,
+              -0.281477285770834
+            ]
+          },
+          {
+            "name": "CC_Base_R_Foot",
+            "position": [
+              -0.09144283477987175,
+              0.1003041798810719,
+              0.17585764275656726
+            ]
+          },
+          {
+            "name": "CC_Base_Head",
+            "position": [
+              0.01144868673147944,
+              0.7767454528278265,
+              0.11802753402674174
+            ]
+          },
+          {
+            "name": "CC_Base_L_Hand",
+            "position": [
+              0.28237588341558434,
+              0.5653415042632123,
+              0.14305585635537418
+            ]
+          },
+          {
+            "name": "CC_Base_R_Hand",
+            "position": [
+              -0.1558037062107968,
+              0.6142903403326537,
+              -0.1608531653333806
+            ]
+          },
+          {
+            "name": "CC_Base_Hip",
+            "position": [
+              0,
+              0.4813990178016348,
+              -7.266204042733216e-8
+            ]
+          }
+        ],
+        "death__variant_0": [
+          {
+            "name": "CC_Base_L_Foot",
+            "position": [
+              0.13207226340558317,
+              0.05150337402051117,
+              0.0013133191433677208
+            ]
+          },
+          {
+            "name": "CC_Base_R_Foot",
+            "position": [
+              -0.11218720504493737,
+              0.05680057740139091,
+              -0.10222541821293585
+            ]
+          },
+          {
+            "name": "CC_Base_Head",
+            "position": [
+              -0.005347424892100629,
+              0.7955194300292825,
+              0.028747550495354733
+            ]
+          },
+          {
+            "name": "CC_Base_L_Hand",
+            "position": [
+              0.17650467428020014,
+              0.4837518125975172,
+              0.04816383484457809
+            ]
+          },
+          {
+            "name": "CC_Base_R_Hand",
+            "position": [
+              -0.18650658257484043,
+              0.4729956454553449,
+              -0.021520615482749167
+            ]
+          },
+          {
+            "name": "CC_Base_Hip",
+            "position": [
+              0,
+              0.4825251265137165,
+              -7.266204005391732e-8
+            ]
+          }
+        ],
+        "clip__0": [
+          {
+            "name": "CC_Base_L_Foot",
+            "position": [
+              0.13207226340558317,
+              0.05150337402051117,
+              0.0013133191433677208
+            ]
+          },
+          {
+            "name": "CC_Base_R_Foot",
+            "position": [
+              -0.11218720504493737,
+              0.05680057740139091,
+              -0.10222541821293585
+            ]
+          },
+          {
+            "name": "CC_Base_Head",
+            "position": [
+              -0.005347424892100629,
+              0.7955194300292825,
+              0.028747550495354733
+            ]
+          },
+          {
+            "name": "CC_Base_L_Hand",
+            "position": [
+              0.17650467428020014,
+              0.4837518125975172,
+              0.04816383484457809
+            ]
+          },
+          {
+            "name": "CC_Base_R_Hand",
+            "position": [
+              -0.18650658257484043,
+              0.4729956454553449,
+              -0.021520615482749167
+            ]
+          },
+          {
+            "name": "CC_Base_Hip",
+            "position": [
+              0,
+              0.4825251265137165,
+              -7.266204005391732e-8
+            ]
+          }
+        ],
+        "clip__1": [
+          {
+            "name": "CC_Base_L_Foot",
+            "position": [
+              0.09706117751243387,
+              0.07960514000499791,
+              -0.18089343734580038
+            ]
+          },
+          {
+            "name": "CC_Base_R_Foot",
+            "position": [
+              -0.10591530551438863,
+              0.06290970506088447,
+              0.14442292463902207
+            ]
+          },
+          {
+            "name": "CC_Base_Head",
+            "position": [
+              -0.005235230630862681,
+              0.795770532439245,
+              0.025756797694534705
+            ]
+          },
+          {
+            "name": "CC_Base_L_Hand",
+            "position": [
+              0.16150307479193093,
+              0.49005646338476205,
+              0.10941296535126496
+            ]
+          },
+          {
+            "name": "CC_Base_R_Hand",
+            "position": [
+              -0.16615425847312837,
+              0.4770152022440929,
+              -0.08149571388672253
+            ]
+          },
+          {
+            "name": "CC_Base_Hip",
+            "position": [
+              0,
+              0.4808205657483203,
+              -7.266203430483544e-8
+            ]
+          }
+        ],
+        "clip__2": [
+          {
+            "name": "CC_Base_L_Foot",
+            "position": [
+              0.08727292378388277,
+              0.12257894426555246,
+              -0.2814772418656005
+            ]
+          },
+          {
+            "name": "CC_Base_R_Foot",
+            "position": [
+              -0.09144300445444287,
+              0.08282137139137263,
+              0.17585780630304543
+            ]
+          },
+          {
+            "name": "CC_Base_Head",
+            "position": [
+              0.01144868673147944,
+              0.7592625891960106,
+              0.11802753402674915
+            ]
+          },
+          {
+            "name": "CC_Base_L_Hand",
+            "position": [
+              0.19264508128998906,
+              0.5692878253668825,
+              0.2546799799621329
+            ]
+          },
+          {
+            "name": "CC_Base_R_Hand",
+            "position": [
+              -0.15580365558926845,
+              0.5968075025977573,
+              -0.1608531820985409
+            ]
+          },
+          {
+            "name": "CC_Base_Hip",
+            "position": [
+              0,
+              0.46391615416981896,
+              -7.266203301277625e-8
+            ]
+          }
+        ],
+        "clip__3": [
+          {
+            "name": "CC_Base_L_Foot",
+            "position": [
+              0.08506012506945572,
+              0.24088387459734995,
+              -0.36082069323213295
+            ]
+          },
+          {
+            "name": "CC_Base_R_Foot",
+            "position": [
+              -0.08606365064675037,
+              0.1373777876565049,
+              0.12862940430317998
+            ]
+          },
+          {
+            "name": "CC_Base_Head",
+            "position": [
+              -0.0047179915545341195,
+              0.6907470946685315,
+              0.22130775735704541
+            ]
+          },
+          {
+            "name": "CC_Base_L_Hand",
+            "position": [
+              0.1479507227658231,
+              0.4818643043352171,
+              0.3898481664886859
+            ]
+          },
+          {
+            "name": "CC_Base_R_Hand",
+            "position": [
+              -0.12595579198633386,
+              0.5976431549874993,
+              -0.0939799275464747
+            ]
+          },
+          {
+            "name": "CC_Base_Hip",
+            "position": [
+              0,
+              0.4646087150019867,
+              -7.266203705373476e-8
+            ]
+          }
+        ],
+        "clip__4": [
+          {
+            "name": "CC_Base_L_Foot",
+            "position": [
+              0.08930292522042568,
+              0.04429732947686699,
+              0.03641160806362765
+            ]
+          },
+          {
+            "name": "CC_Base_R_Foot",
+            "position": [
+              -0.12987999299803987,
+              0.0557158372364884,
+              -0.05581824773074902
+            ]
+          },
+          {
+            "name": "CC_Base_Head",
+            "position": [
+              0.0037237329386855646,
+              0.795607415010611,
+              0.021813034462402653
+            ]
+          },
+          {
+            "name": "CC_Base_L_Hand",
+            "position": [
+              0.19773152744284103,
+              0.5046030491476912,
+              0.060289007248744274
+            ]
+          },
+          {
+            "name": "CC_Base_R_Hand",
+            "position": [
+              -0.18795353291442646,
+              0.48980999130984465,
+              -0.08115983651906909
+            ]
+          },
+          {
+            "name": "CC_Base_Hip",
+            "position": [
+              0,
+              0.4808522381895197,
+              -7.266203855820159e-8
+            ]
+          }
+        ],
+        "clip__5": [
+          {
+            "name": "CC_Base_L_Foot",
+            "position": [
+              0.11844276263880898,
+              0.049521406977156956,
+              0.01157939934031793
+            ]
+          },
+          {
+            "name": "CC_Base_R_Foot",
+            "position": [
+              -0.13533269066460568,
+              0.06279416732628784,
+              -0.06906881915398985
+            ]
+          },
+          {
+            "name": "CC_Base_Head",
+            "position": [
+              -0.021612211108629306,
+              0.7954299277196355,
+              0.016298316562954013
+            ]
+          },
+          {
+            "name": "CC_Base_L_Hand",
+            "position": [
+              0.1734671485554823,
+              0.4987338990943546,
+              -0.04516500985053376
+            ]
+          },
+          {
+            "name": "CC_Base_R_Hand",
+            "position": [
+              -0.18956498175911982,
+              0.4952693023004835,
+              0.018645190054270636
+            ]
+          },
+          {
+            "name": "CC_Base_Hip",
+            "position": [
+              0,
+              0.4808522381895197,
+              -7.266203855820159e-8
+            ]
+          }
+        ],
+        "clip__6": [
+          {
+            "name": "CC_Base_L_Foot",
+            "position": [
+              0.08727292031262943,
+              0.1400618623386871,
+              -0.281477285770834
+            ]
+          },
+          {
+            "name": "CC_Base_R_Foot",
+            "position": [
+              -0.09144283477987175,
+              0.1003041798810719,
+              0.17585764275656726
+            ]
+          },
+          {
+            "name": "CC_Base_Head",
+            "position": [
+              0.01144868673147944,
+              0.7767454528278265,
+              0.11802753402674174
+            ]
+          },
+          {
+            "name": "CC_Base_L_Hand",
+            "position": [
+              0.28237588341558434,
+              0.5653415042632123,
+              0.14305585635537418
+            ]
+          },
+          {
+            "name": "CC_Base_R_Hand",
+            "position": [
+              -0.1558037062107968,
+              0.6142903403326537,
+              -0.1608531653333806
+            ]
+          },
+          {
+            "name": "CC_Base_Hip",
+            "position": [
+              0,
+              0.4813990178016348,
+              -7.266204042733216e-8
+            ]
+          }
+        ]
+      },
+      "equipment": [
+        {
+          "slot": "main",
+          "item": "axe-1",
+          "file": "eq-9536e76b9be4db73.glb",
+          "source": "assets/models/weapons/meshy-1/axe-1-128.glb",
+          "sha256": "9536e76b9be4db73dcfbf586fd8729f845cecc6c2f1eef35d37426d0f7fe41e5",
+          "generatedSha256": "94b007eafeb78a1012c502fbcece3e64d097f6c843b6c21bb479fac5c076dc26",
+          "bone": "CC_Base_R_Hand",
+          "matrix": [
+            1.1543452300368475,
+            -51.38476724573471,
+            0.03382586750671113,
+            0,
+            15.474649232660916,
+            0.37989744678692183,
+            49.01143634678591,
+            0,
+            -48.9992835434455,
+            -1.0905661864050797,
+            15.47926535815619,
+            0,
+            -4.8593460655273475,
+            6.811127803712537,
+            -10.981514719554891,
+            0.9999999999999999
+          ],
+          "hidden": [],
+          "restStrings": [],
+          "contactMatrix": [
+            1.0000000000000002,
+            -1.3877787807814457e-17,
+            8.673617379884035e-19,
+            0,
+            -1.3877787807814457e-17,
+            1.0000000000000002,
+            1.3877787807814457e-17,
+            0,
+            -3.469446951953614e-18,
+            -1.3877787807814457e-17,
+            1.0000000000000002,
+            0,
+            2.220446049250313e-16,
+            0.1800000000000001,
+            -2.220446049250313e-16,
+            1.0000000000000002
+          ]
+        },
+        {
+          "slot": "shield",
+          "item": "shield-orc",
+          "file": "eq-ba277ec6262eded2.glb",
+          "source": "assets/models/shields/shield-orc-128.glb",
+          "sha256": "ba277ec6262eded26d3ebc88d7fc38e5eb66e35916a262a461fad12b5a85d923",
+          "generatedSha256": "7b854c3a5d25f56a41b6ed6f294d2e07494642320d26058db15b0ea221466db2",
+          "bone": "CC_Base_L_Hand",
+          "matrix": [
+            20.364101508471116,
+            -11.365175224099625,
+            -35.11899295647443,
+            0,
+            -5.178450373954881,
+            -40.59191526119382,
+            10.133540588551101,
+            0,
+            -36.54715529848779,
+            -0.5811256779722846,
+            -21.004172474452854,
+            0,
+            0.04615386278045719,
+            20.448154753229986,
+            -12.832376126796671,
+            0.9999999999999998
+          ],
+          "hidden": [],
+          "restStrings": [],
+          "contactMatrix": [
+            1,
+            0,
+            2.7755575615628914e-17,
+            0,
+            5.551115123125783e-17,
+            1,
+            -2.7755575615628914e-17,
+            0,
+            -5.551115123125783e-17,
+            0,
+            1,
+            0,
+            -1.1102230246251565e-16,
+            0.5,
+            -2.220446049250313e-16,
+            1.0000000000000002
+          ]
+        }
+      ],
+      "equipmentReferences": {
+        "idle": [
+          {
+            "slot": "main",
+            "matrix": [
+              -0.020017454984280876,
+              0.5094083450021537,
+              -0.06538470233699611,
+              0,
+              -0.02572210089930131,
+              0.06435784685220239,
+              0.509283312591965,
+              0,
+              0.512942547822018,
+              0.023106826393882524,
+              0.022986877340869766,
+              0,
+              -0.1635995642895601,
+              0.39247188858424653,
+              -0.15078781908382552,
+              1
+            ]
+          },
+          {
+            "slot": "shield",
+            "matrix": [
+              -0.07688832403626812,
+              0.20602814454429405,
+              -0.3596683564243926,
+              0,
+              0.014307052829822545,
+              0.36690519059893556,
+              0.20711514798368647,
+              0,
+              0.414251252271555,
+              0.025568596487374272,
+              -0.07391044638643283,
+              0,
+              0.21101531963089987,
+              0.32438333940684216,
+              -0.12505184167811167,
+              1
+            ]
+          }
+        ],
+        "move": [
+          {
+            "slot": "main",
+            "matrix": [
+              0.03698862727810779,
+              0.5111555999282777,
+              -0.03904499256704419,
+              0,
+              -0.06572527652495144,
+              0.04355187708595885,
+              0.5078941241822981,
+              0,
+              0.5084136620228976,
+              -0.03155789968708947,
+              0.06849854599501279,
+              0,
+              -0.14426098794210412,
+              0.3973425144525818,
+              -0.19209762613062295,
+              1
+            ]
+          },
+          {
+            "slot": "shield",
+            "matrix": [
+              -0.043141384626916135,
+              0.15400341976212303,
+              -0.3900544472935231,
+              0,
+              0.023428911090453405,
+              0.39238581722902827,
+              0.15233263579050724,
+              0,
+              0.41870099334730193,
+              -0.006088498335329144,
+              -0.04871373203422505,
+              0,
+              0.2038259957988281,
+              0.29615074609393177,
+              -0.028025117227442088,
+              1
+            ]
+          }
+        ],
+        "one-handed-swing": [
+          {
+            "slot": "main",
+            "matrix": [
+              0.19830598291567694,
+              0.4152770392684059,
+              0.2288938861383757,
+              0,
+              -0.20874351665149588,
+              -0.14631684669391287,
+              0.44630764776917636,
+              0,
+              0.42576212031584487,
+              -0.2651586020078933,
+              0.11220499682532084,
+              0,
+              -0.12447742490427725,
+              0.5860724683957168,
+              -0.2923151339515984,
+              1
+            ]
+          },
+          {
+            "slot": "shield",
+            "matrix": [
+              -0.09868942117014085,
+              0.0058863934063703854,
+              -0.40981274216692326,
+              0,
+              -0.06994967475236288,
+              0.4150995108939656,
+              0.02280733380498645,
+              0,
+              0.4038416224729751,
+              0.0733380925531885,
+              -0.0961981008104658,
+              0,
+              0.36616397622040137,
+              0.3523330758827011,
+              0.06633016491446503,
+              1
+            ]
+          }
+        ],
+        "bow": [
+          {
+            "slot": "main",
+            "matrix": [
+              0.19830598291567694,
+              0.4152770392684059,
+              0.2288938861383757,
+              0,
+              -0.20874351665149588,
+              -0.14631684669391287,
+              0.44630764776917636,
+              0,
+              0.42576212031584487,
+              -0.2651586020078933,
+              0.11220499682532084,
+              0,
+              -0.12447742490427725,
+              0.5860724683957168,
+              -0.2923151339515984,
+              1
+            ]
+          },
+          {
+            "slot": "shield",
+            "matrix": [
+              -0.09868942117014085,
+              0.0058863934063703854,
+              -0.40981274216692326,
+              0,
+              -0.06994967475236288,
+              0.4150995108939656,
+              0.02280733380498645,
+              0,
+              0.4038416224729751,
+              0.0733380925531885,
+              -0.0961981008104658,
+              0,
+              0.36616397622040137,
+              0.3523330758827011,
+              0.06633016491446503,
+              1
+            ]
+          }
+        ],
+        "death": [
+          {
+            "slot": "main",
+            "matrix": [
+              0.035371199900531766,
+              0.5056793467481655,
+              -0.08491160713642812,
+              0,
+              0.0004931838569221525,
+              0.08507979845434549,
+              0.5068867696499282,
+              0,
+              0.5127582671284285,
+              -0.03496471620277303,
+              0.005369788408276427,
+              0,
+              -0.17960679027024096,
+              0.3843803930313523,
+              -0.1271594562312914,
+              1
+            ]
+          },
+          {
+            "slot": "shield",
+            "matrix": [
+              -0.10112918488520653,
+              0.16949291769606745,
+              -0.3725127574254481,
+              0,
+              -0.04754397414086482,
+              0.37625354100632835,
+              0.18410218124374156,
+              0,
+              0.4064886985126531,
+              0.08617524480356735,
+              -0.07114333286936336,
+              0,
+              0.24826627714852403,
+              0.3137619467540377,
+              -0.10750759533716996,
+              1
+            ]
+          }
+        ],
+        "one-handed-shield": [
+          {
+            "slot": "main",
+            "matrix": [
+              0.19830598291567694,
+              0.4152770392684059,
+              0.2288938861383757,
+              0,
+              -0.20874351665149588,
+              -0.14631684669391287,
+              0.44630764776917636,
+              0,
+              0.42576212031584487,
+              -0.2651586020078933,
+              0.11220499682532084,
+              0,
+              -0.12447742490427725,
+              0.5860724683957168,
+              -0.2923151339515984,
+              1
+            ]
+          },
+          {
+            "slot": "shield",
+            "matrix": [
+              -0.09868942117014085,
+              0.0058863934063703854,
+              -0.40981274216692326,
+              0,
+              -0.06994967475236288,
+              0.4150995108939656,
+              0.02280733380498645,
+              0,
+              0.4038416224729751,
+              0.0733380925531885,
+              -0.0961981008104658,
+              0,
+              0.36616397622040137,
+              0.3523330758827011,
+              0.06633016491446503,
+              1
+            ]
+          }
+        ],
+        "death__variant_0": [
+          {
+            "slot": "main",
+            "matrix": [
+              0.035371199900531766,
+              0.5056793467481655,
+              -0.08491160713642812,
+              0,
+              0.0004931838569221525,
+              0.08507979845434549,
+              0.5068867696499282,
+              0,
+              0.5127582671284285,
+              -0.03496471620277303,
+              0.005369788408276427,
+              0,
+              -0.17960679027024096,
+              0.3843803930313523,
+              -0.1271594562312914,
+              1
+            ]
+          },
+          {
+            "slot": "shield",
+            "matrix": [
+              -0.10112918488520653,
+              0.16949291769606745,
+              -0.3725127574254481,
+              0,
+              -0.04754397414086482,
+              0.37625354100632835,
+              0.18410218124374156,
+              0,
+              0.4064886985126531,
+              0.08617524480356735,
+              -0.07114333286936336,
+              0,
+              0.24826627714852403,
+              0.3137619467540377,
+              -0.10750759533716996,
+              1
+            ]
+          }
+        ],
+        "clip__0": [
+          {
+            "slot": "main",
+            "matrix": [
+              0.035371199900531766,
+              0.5056793467481655,
+              -0.08491160713642812,
+              0,
+              0.0004931838569221525,
+              0.08507979845434549,
+              0.5068867696499282,
+              0,
+              0.5127582671284285,
+              -0.03496471620277303,
+              0.005369788408276427,
+              0,
+              -0.17960679027024096,
+              0.3843803930313523,
+              -0.1271594562312914,
+              1
+            ]
+          },
+          {
+            "slot": "shield",
+            "matrix": [
+              -0.10112918488520653,
+              0.16949291769606745,
+              -0.3725127574254481,
+              0,
+              -0.04754397414086482,
+              0.37625354100632835,
+              0.18410218124374156,
+              0,
+              0.4064886985126531,
+              0.08617524480356735,
+              -0.07114333286936336,
+              0,
+              0.24826627714852403,
+              0.3137619467540377,
+              -0.10750759533716996,
+              1
+            ]
+          }
+        ],
+        "clip__1": [
+          {
+            "slot": "main",
+            "matrix": [
+              0.03698862727810779,
+              0.5111555999282777,
+              -0.03904499256704419,
+              0,
+              -0.06572527652495144,
+              0.04355187708595885,
+              0.5078941241822981,
+              0,
+              0.5084136620228976,
+              -0.03155789968708947,
+              0.06849854599501279,
+              0,
+              -0.14426098794210412,
+              0.3973425144525818,
+              -0.19209762613062295,
+              1
+            ]
+          },
+          {
+            "slot": "shield",
+            "matrix": [
+              -0.043141384626916135,
+              0.15400341976212303,
+              -0.3900544472935231,
+              0,
+              0.023428911090453405,
+              0.39238581722902827,
+              0.15233263579050724,
+              0,
+              0.41870099334730193,
+              -0.006088498335329144,
+              -0.04871373203422505,
+              0,
+              0.2038259957988281,
+              0.29615074609393177,
+              -0.028025117227442088,
+              1
+            ]
+          }
+        ],
+        "clip__2": [
+          {
+            "slot": "main",
+            "matrix": [
+              0.19830595848619412,
+              0.4152770327174448,
+              0.22889393047265041,
+              0,
+              -0.20874362864015789,
+              -0.14631683168648613,
+              0.44630760428736216,
+              0,
+              0.4257620798130413,
+              -0.26515862795294154,
+              0.1122050969791342,
+              0,
+              -0.12447734602705389,
+              0.568589627477431,
+              -0.2923151443358177,
+              1
+            ]
+          },
+          {
+            "slot": "shield",
+            "matrix": [
+              -0.02375067589130317,
+              -0.26908983771711653,
+              -0.3236468620641546,
+              0,
+              -0.0439182480078903,
+              0.32397659478375374,
+              -0.26614113670606737,
+              0,
+              0.41860207882181466,
+              0.0187228106031683,
+              -0.046285677987161086,
+              0,
+              0.2737361480301002,
+              0.36373528573326236,
+              0.35190270618149244,
+              1
+            ]
+          }
+        ],
+        "clip__3": [
+          {
+            "slot": "main",
+            "matrix": [
+              0.11551465485522162,
+              0.4250432480195288,
+              0.26489122708994267,
+              0,
+              -0.349715629545978,
+              -0.12614033337198974,
+              0.3549091974631822,
+              0,
+              0.3585079645739956,
+              -0.2599992008829667,
+              0.260854189858705,
+              0,
+              -0.05242258044295239,
+              0.5635625562909834,
+              -0.20574400594198852,
+              1
+            ]
+          },
+          {
+            "slot": "shield",
+            "matrix": [
+              0.0926354135394486,
+              -0.13948319737216436,
+              -0.38688995923782243,
+              0,
+              -0.05711466378926082,
+              0.3883769504842499,
+              -0.15369458753771997,
+              0,
+              0.4072802683720642,
+              0.08618897949546989,
+              0.06644435972264051,
+              0,
+              0.2488969929189114,
+              0.2672160635211772,
+              0.4347464800066082,
+              1
+            ]
+          }
+        ],
+        "clip__4": [
+          {
+            "slot": "main",
+            "matrix": [
+              0.10078632394722971,
+              0.5033379830556926,
+              -0.025800910413300016,
+              0,
+              -0.16167269009978127,
+              0.0572090778052137,
+              0.4845225346638799,
+              0,
+              0.4773641284868169,
+              -0.08689470767768476,
+              0.16954406973343816,
+              0,
+              -0.15318498142991382,
+              0.40676155496315425,
+              -0.1858209111727021,
+              1
+            ]
+          },
+          {
+            "slot": "shield",
+            "matrix": [
+              -0.2501678025694345,
+              0.03874257098095713,
+              -0.33709904794553175,
+              0,
+              0.006266902457745648,
+              0.41926861309802976,
+              0.043535471602353874,
+              0,
+              0.3392601106606864,
+              0.020823630958649312,
+              -0.24937846699925148,
+              0,
+              0.21235140793648755,
+              0.28583095479208315,
+              -0.04073035217269942,
+              1
+            ]
+          }
+        ],
+        "clip__5": [
+          {
+            "slot": "main",
+            "matrix": [
+              0.15589899679627803,
+              0.4178858650809478,
+              -0.2554204533829927,
+              0,
+              -0.14403149268807,
+              0.29531419146049487,
+              0.39524347918729474,
+              0,
+              0.46810567447430207,
+              -0.0483084695568364,
+              0.2066780744983347,
+              0,
+              -0.16651453826246324,
+              0.3695664925158132,
+              -0.033578491106319594,
+              1
+            ]
+          },
+          {
+            "slot": "shield",
+            "matrix": [
+              -0.2327901935659668,
+              0.22004966660618397,
+              -0.27405766279011984,
+              0,
+              0.05030762486680419,
+              0.34619658018370003,
+              0.23524001539812228,
+              0,
+              0.3478483753649403,
+              0.09719482921567119,
+              -0.2174287964978292,
+              0,
+              0.1676701438685338,
+              0.3528080097825534,
+              -0.23739381991040293,
+              1
+            ]
+          }
+        ],
+        "clip__6": [
+          {
+            "slot": "main",
+            "matrix": [
+              0.19830598291567694,
+              0.4152770392684059,
+              0.2288938861383757,
+              0,
+              -0.20874351665149588,
+              -0.14631684669391287,
+              0.44630764776917636,
+              0,
+              0.42576212031584487,
+              -0.2651586020078933,
+              0.11220499682532084,
+              0,
+              -0.12447742490427725,
+              0.5860724683957168,
+              -0.2923151339515984,
+              1
+            ]
+          },
+          {
+            "slot": "shield",
+            "matrix": [
+              -0.09868942117014085,
+              0.0058863934063703854,
+              -0.40981274216692326,
+              0,
+              -0.06994967475236288,
+              0.4150995108939656,
+              0.02280733380498645,
+              0,
+              0.4038416224729751,
+              0.0733380925531885,
+              -0.0961981008104658,
+              0,
+              0.36616397622040137,
+              0.3523330758827011,
+              0.06633016491446503,
+              1
+            ]
+          }
+        ]
+      },
+      "bindBounds": {
+        "min": [
+          -0.49291995988421067,
+          -1.9105479900737644e-7,
+          -0.11747681830644424
+        ],
+        "size": [
+          0.9858398892608937,
+          0.9790044703495921,
+          0.2299804897059725
+        ]
+      },
+      "sourceEquipment": {
+        "main": "axe-1",
+        "off": "none",
+        "shield": "shield-orc",
+        "back": "none",
+        "armor": "brigandine",
+        "ammo": "",
+        "quantity": 0,
+        "inventory": "",
+        "grips": {
+          "off": {
+            "version": 3,
+            "presetRevision": 0,
+            "rightHand": "none",
+            "sizePercent": 100,
+            "position": [
+              0.005,
+              0.065,
+              -0.005
+            ],
+            "rotation": [
+              73,
+              0,
+              -90
+            ],
+            "shaftRollDegrees": 0,
+            "secondaryGripOffsetInches": [
+              0,
+              0,
+              0
+            ]
+          },
+          "shield": {
+            "version": 3,
+            "presetRevision": 1,
+            "leftHandShield": "shield-orc",
+            "sizePercent": 175,
+            "position": [
+              -2.543071324196965,
+              0.15219712263307483,
+              -7.76560583252112
+            ],
+            "rotation": [
+              178.41519312744992,
+              -60.103930966850015,
+              14.267511428372892
+            ],
+            "distanceInches": 0,
+            "forearmSlideInches": 0,
+            "forearmRollDegrees": 0
+          },
+          "back": {
+            "item": "none",
+            "sizePercent": 100,
+            "position": [
+              0.14,
+              0.1,
+              0.16
+            ],
+            "rotation": [
+              0,
+              0,
+              -15
+            ],
+            "arrows": {
+              "widthPercent": 40,
+              "count": 4,
+              "spacingPercent": 100,
+              "position": [
+                0,
+                0,
+                0
+              ],
+              "rotation": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "main": {
+            "version": 3,
+            "presetRevision": 100,
+            "rightHand": "axe-1",
+            "sizePercent": 135,
+            "position": [
+              -2.0739092036483844,
+              6.879509344134184,
+              -2.159456177133424
+            ],
+            "rotation": [
+              4.030020825421056,
+              -72.42747120493955,
+              -85.73387003036116
+            ],
+            "shaftRollDegrees": 0,
+            "secondaryGripOffsetInches": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "fitsByItem": {
+          "[\"orc-warrior-cc5\",\"main\",\"medieval-sword\"]": {
+            "version": 3,
+            "presetRevision": 100,
+            "rightHand": "medieval-sword",
+            "sizePercent": 100,
+            "position": [
+              -0.0010886674805636173,
+              0.04853089688228634,
+              -0.011981938529205273
+            ],
+            "rotation": [
+              -97.02703681897849,
+              88.74343572560456,
+              179.99401066167982
+            ],
+            "shaftRollDegrees": 0,
+            "secondaryGripOffsetInches": [
+              0,
+              0,
+              0
+            ]
+          },
+          "[\"orc-warrior-cc5\",\"main\",\"lucerne-hammer\"]": {
+            "version": 3,
+            "presetRevision": 1,
+            "rightHand": "lucerne-hammer",
+            "sizePercent": 100,
+            "position": [
+              0.013570094559538589,
+              0.04742239768266232,
+              -0.017803615690993927
+            ],
+            "rotation": [
+              -103.86857481333132,
+              -1.2476196301596802,
+              40.41390910231336
+            ],
+            "shaftRollDegrees": 0,
+            "secondaryGripOffsetInches": [
+              0,
+              0,
+              0
+            ]
+          },
+          "[\"orc-warrior-cc5\",\"main\",\"two-handed-battle-axe\"]": {
+            "version": 3,
+            "presetRevision": 100,
+            "rightHand": "two-handed-battle-axe",
+            "sizePercent": 100,
+            "position": [
+              -0.0010886674805636173,
+              0.04853089688228634,
+              -0.011981938529205273
+            ],
+            "rotation": [
+              -97.02703681897849,
+              88.74343572560456,
+              179.99401066167982
+            ],
+            "shaftRollDegrees": 0,
+            "secondaryGripOffsetInches": [
+              0,
+              0,
+              0
+            ]
+          },
+          "[\"orc-warrior-cc5\",\"main\",\"hand-axe\"]": {
+            "version": 3,
+            "presetRevision": 100,
+            "rightHand": "hand-axe",
+            "sizePercent": 200,
+            "position": [
+              -4.302048179061032,
+              5.869660794115397,
+              0.12509641960412538
+            ],
+            "rotation": [
+              53.039348286459244,
+              -56.52411958697401,
+              -49.222503032658246
+            ],
+            "shaftRollDegrees": 0,
+            "secondaryGripOffsetInches": [
+              0,
+              0,
+              0
+            ]
+          },
+          "[\"orc-warrior-cc5\",\"main\",\"warhammer\"]": {
+            "version": 3,
+            "presetRevision": 100,
+            "rightHand": "warhammer",
+            "sizePercent": 100,
+            "position": [
+              -0.0010886674805636173,
+              0.04853089688228634,
+              -0.011981938529205273
+            ],
+            "rotation": [
+              -97.02703681897849,
+              88.74343572560456,
+              179.99401066167982
+            ],
+            "shaftRollDegrees": 0,
+            "secondaryGripOffsetInches": [
+              0,
+              0,
+              0
+            ]
+          },
+          "[\"orc-warrior-cc5\",\"main\",\"warhammer-2\"]": {
+            "version": 3,
+            "presetRevision": 100,
+            "rightHand": "warhammer-2",
+            "sizePercent": 100,
+            "position": [
+              -0.0010886674805636173,
+              0.04853089688228634,
+              -0.011981938529205273
+            ],
+            "rotation": [
+              -97.02703681897849,
+              88.74343572560456,
+              179.99401066167982
+            ],
+            "shaftRollDegrees": 0,
+            "secondaryGripOffsetInches": [
+              0,
+              0,
+              0
+            ]
+          },
+          "[\"orc-warrior-cc5\",\"shield\",\"shield-orc\"]": {
+            "version": 3,
+            "presetRevision": 1,
+            "leftHandShield": "shield-orc",
+            "sizePercent": 175,
+            "position": [
+              -2.543071324196965,
+              0.15219712263307483,
+              -7.76560583252112
+            ],
+            "rotation": [
+              178.41519312744992,
+              -60.103930966850015,
+              14.267511428372892
+            ],
+            "distanceInches": 0,
+            "forearmSlideInches": 0,
+            "forearmRollDegrees": 0
+          },
+          "[\"orc-warrior-cc5\",\"main\",\"flail\"]": {
+            "version": 3,
+            "presetRevision": 2,
+            "rightHand": "flail",
+            "sizePercent": 100,
+            "position": [
+              -0.966520570908481,
+              2.353604889567096,
+              -2.4491860618565
+            ],
+            "rotation": [
+              94.47477518254274,
+              19.45665107887187,
+              -17.697713202147234
+            ],
+            "shaftRollDegrees": 0,
+            "secondaryGripOffsetInches": [
+              0,
+              0,
+              0
+            ]
+          },
+          "[\"orc-warrior-cc5\",\"main\",\"battle-axe\"]": {
+            "version": 3,
+            "presetRevision": 5,
+            "rightHand": "battle-axe",
+            "sizePercent": 100,
+            "position": [
+              0.015,
+              0.05,
+              0.005
+            ],
+            "rotation": [
+              -129,
+              -90,
+              0
+            ],
+            "shaftRollDegrees": 0,
+            "secondaryGripOffsetInches": [
+              0,
+              0,
+              0
+            ]
+          },
+          "[\"orc-warrior-cc5\",\"main\",\"spear-2\"]": {
+            "version": 3,
+            "presetRevision": 100,
+            "rightHand": "spear-2",
+            "sizePercent": 100,
+            "position": [
+              0.015,
+              0.05,
+              0.005
+            ],
+            "rotation": [
+              -90,
+              0,
+              0
+            ],
+            "shaftRollDegrees": 0,
+            "secondaryGripOffsetInches": [
+              0,
+              0,
+              0
+            ]
+          },
+          "[\"orc-warrior-cc5\",\"main\",\"axe-1\"]": {
+            "version": 3,
+            "presetRevision": 100,
+            "rightHand": "axe-1",
+            "sizePercent": 135,
+            "position": [
+              -2.0739092036483844,
+              6.879509344134184,
+              -2.159456177133424
+            ],
+            "rotation": [
+              4.030020825421056,
+              -72.42747120493955,
+              -85.73387003036116
+            ],
+            "shaftRollDegrees": 0,
+            "secondaryGripOffsetInches": [
+              0,
+              0,
+              0
+            ]
+          },
+          "[\"orc-warrior-cc5\",\"main\",\"spear-1\"]": {
+            "version": 3,
+            "presetRevision": 100,
+            "rightHand": "spear-1",
+            "sizePercent": 100,
+            "position": [
+              -0.8216250659472968,
+              3.264420132824378,
+              0.4201694431145282
+            ],
+            "rotation": [
+              4.029602049878279,
+              -72.42760318648462,
+              -85.73425952081952
+            ],
+            "shaftRollDegrees": 0,
+            "secondaryGripOffsetInches": [
+              0,
+              0,
+              0
+            ]
+          },
+          "[\"orc-warrior-cc5\",\"main\",\"voulge-guisarme-1\"]": {
+            "version": 3,
+            "presetRevision": 100,
+            "rightHand": "voulge-guisarme-1",
+            "sizePercent": 100,
+            "position": [
+              -0.8216334591166822,
+              3.2644254151822416,
+              0.4201750222683951
+            ],
+            "rotation": [
+              4.030033808004209,
+              -72.42746711329124,
+              -85.73385795566999
+            ],
+            "shaftRollDegrees": 0,
+            "secondaryGripOffsetInches": [
+              0,
+              0,
+              0
+            ]
+          },
+          "[\"orc-warrior-cc5\",\"main\",\"longbow-1\"]": {
+            "version": 3,
+            "presetRevision": 100,
+            "rightHand": "longbow-1",
+            "sizePercent": 100,
+            "position": [
+              0.2835341640430784,
+              2.899014436764901,
+              1.7388029510596215
+            ],
+            "rotation": [
+              152.14329120564702,
+              -75.18168058609137,
+              41.47452046380454
+            ],
+            "shaftRollDegrees": 0,
+            "secondaryGripOffsetInches": [
+              0,
+              0,
+              0
+            ]
+          },
+          "[\"orc-warrior-cc5\",\"back\",\"orc-quiver\"]": {
+            "item": "orc-quiver",
+            "sizePercent": 175,
+            "position": [
+              0.12151017486024294,
+              0.38750129693374735,
+              0.18411412020210935
+            ],
+            "rotation": [
+              0,
+              0,
+              -14.999999999999998
+            ],
+            "arrows": {
+              "widthPercent": 40,
+              "count": 3,
+              "spacingPercent": 100,
+              "position": [
+                -0.009149314098122816,
+                0.03727941794709781,
+                -0.010632578104262828
+              ],
+              "rotation": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "[\"orc-warrior-cc5\",\"main\",\"light-crossbow-1\"]": {
+            "version": 3,
+            "presetRevision": 100,
+            "rightHand": "light-crossbow-1",
+            "sizePercent": 100,
+            "position": [
+              0.015,
+              0.05,
+              0.005
+            ],
+            "rotation": [
+              180,
+              0,
+              0
+            ],
+            "shaftRollDegrees": 0,
+            "secondaryGripOffsetInches": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "fitStoreVersion": 1
+      },
+      "triangles": 23985,
+      "movementLab": {
+        "Idle": "clip__0",
+        "Walk": "clip__1",
+        "Jog": "clip__2",
+        "Run": "clip__3",
+        "Left": "clip__4",
+        "Right": "clip__5",
+        "Hold": "clip__6"
+      },
+      "movementLabEquipment": {
+        "main": {
+          "item": "axe-1",
+          "label": "1.0 Axe",
+          "source": "Saved MOB fit",
+          "fit": {
+            "version": 3,
+            "presetRevision": 100,
+            "rightHand": "axe-1",
+            "sizePercent": 135,
+            "position": [
+              -2.0739092036483844,
+              6.879509344134184,
+              -2.159456177133424
+            ],
+            "rotation": [
+              4.030020825421056,
+              -72.42747120493955,
+              -85.73387003036116
+            ],
+            "shaftRollDegrees": 0,
+            "secondaryGripOffsetInches": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "shield": {
+          "item": "shield-orc",
+          "label": "Shield, Orc",
+          "source": "Saved MOB fit",
+          "fit": {
+            "version": 3,
+            "presetRevision": 1,
+            "leftHandShield": "shield-orc",
+            "sizePercent": 175,
+            "position": [
+              -2.543071324196965,
+              0.15219712263307483,
+              -7.76560583252112
+            ],
+            "rotation": [
+              178.41519312744992,
+              -60.103930966850015,
+              14.267511428372892
+            ],
+            "distanceInches": 0,
+            "forearmSlideInches": 0,
+            "forearmRollDegrees": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "wood-elf-archer",
+      "combat": {
+        "attackBudget": {
+          "kind": "repository",
+          "rate": 1
+        },
+        "actionSlots": {
+          "idle": "one-handed-shield-idle",
+          "move": "one-handed-shield-move",
+          "attack": "one-handed-shield"
+        },
+        "ranged": null,
+        "behavior": {
+          "spellRole": "mixed",
+          "spellSpending": "balanced",
+          "spellRisk": "cautious",
+          "spellFriendlyFire": "forbidden",
+          "spellExplain": false,
+          "target": "weakest-visible",
+          "memory": true,
+          "hazard": "cautious",
+          "style": "ranged",
+          "retreat": true,
+          "avoidOpportunity": true
+        },
+        "morale": 13,
+        "moraleOverride": 13,
+        "intelligence": 16,
+        "raceId": "elf",
+        "name": "Wood Elf Archer",
+        "ac": 7,
+        "thaco": 18,
+        "move": 9,
+        "size": "medium",
+        "dexDefense": 0,
+        "shieldBonus": 1,
+        "attackBonus": 1,
+        "damageBonus": 1,
+        "weapon": {
+          "name": "Long Sword",
+          "item": "long-sword",
+          "visual": "long-sword",
+          "melee": true,
+          "damageSM": "1d8",
+          "damageL": "1d12"
+        },
+        "hp": {
+          "hpMode": "roll",
+          "hitDice": "1d8+1",
+          "hpRangeMin": 1,
+          "hpRangeMax": 4,
+          "hpRangeModifier": 0,
+          "lessThanOneHitDie": false,
+          "acMode": "equipment",
+          "naturalArmorClass": null,
+          "acModifier": 0,
+          "magicResistance": 0,
+          "savePoison": 14,
+          "saveWand": 16,
+          "savePetrification": 15,
+          "saveBreath": 17,
+          "saveSpell": 17,
+          "fixed": 12
+        },
+        "inventory": [
+          {
+            "baseName": "Composite Longbow",
+            "catalogMissileWeaponId": "bow-composite-long",
+            "handsRequired": 2,
+            "damageType": "piercing",
+            "attackStyle": "ranged",
+            "name": "Composite Longbow",
+            "type": "Weapon",
+            "slot": "weapon",
+            "qty": 1,
+            "equipped": false,
+            "equippable": true,
+            "catalogItemId": "composite-longbow",
+            "appearanceId": "composite-longbow",
+            "weaponPoseProfileId": "bow",
+            "startingLocation": "back"
+          },
+          {
+            "catalogWeaponId": "sword-long",
+            "baseName": "Long Sword",
+            "damageSM": "1d8",
+            "damageL": "1d12",
+            "encumbrance": 7,
+            "cost": "15 gp",
+            "magicHitBonus": 0,
+            "magicDamageBonus": 0,
+            "handsRequired": 1,
+            "name": "Long Sword",
+            "type": "Weapon",
+            "slot": "weapon",
+            "qty": 1,
+            "equipped": true,
+            "equippable": true,
+            "catalogItemId": "long-sword",
+            "appearanceId": "long-sword",
+            "weaponPoseProfileId": "one-handed-swing",
+            "startingLocation": "main-hand"
+          },
+          {
+            "catalogWeaponId": "arrows",
+            "damageSM": "1d6",
+            "damageL": "1d6",
+            "name": "Arrow",
+            "type": "Ammo",
+            "slot": "inventory",
+            "qty": 20,
+            "equipped": false,
+            "equippable": false,
+            "catalogItemId": "arrow",
+            "appearanceId": null,
+            "startingLocation": "back"
+          },
+          {
+            "catalogArmorId": "shield-medium",
+            "acBonus": 1,
+            "encumbrance": 8,
+            "cost": "12 gp",
+            "rearProtection": false,
+            "maxProtectedAttacksPerRound": 2,
+            "name": "Shield, Orc",
+            "type": "Shield",
+            "slot": "shield",
+            "qty": 1,
+            "equipped": true,
+            "equippable": true,
+            "catalogItemId": "shield-orc",
+            "appearanceId": "shield-orc",
+            "startingLocation": "back"
+          },
+          {
+            "catalogArmorId": "leather",
+            "cost": "5 gp",
+            "encumbrance": 15,
+            "baseArmorClass": 8,
+            "acModifier": -2,
+            "movementRule": "phb-specific-encumbrance",
+            "movementNotes": "No fixed speed cap. Strength and total carried weight determine movement. Weight shown is Medium armor; Small ×0.5, Large ×1.5.",
+            "name": "Leather",
+            "type": "Armor",
+            "slot": "armor",
+            "qty": 1,
+            "equipped": true,
+            "equippable": true,
+            "catalogItemId": "leather",
+            "startingLocation": "back"
+          }
+        ],
+        "loadoutPolicy": "fixed-imported-appearance",
+        "movement": {
+          "move": 9,
+          "weight": 54.666666666666664,
+          "maximum": 110,
+          "unencumberedLimit": 40,
+          "extension": false,
+          "baseMove": 12,
+          "missingWeights": []
+        }
+      },
+      "weaponVariants": {
+        "long-sword": {
+          "combat": {
+            "attackBudget": {
+              "kind": "repository",
+              "rate": 1
+            },
+            "actionSlots": {
+              "idle": "one-handed-shield-idle",
+              "move": "one-handed-shield-move",
+              "attack": "one-handed-shield"
+            },
+            "ranged": null,
+            "behavior": {
+              "spellRole": "mixed",
+              "spellSpending": "balanced",
+              "spellRisk": "cautious",
+              "spellFriendlyFire": "forbidden",
+              "spellExplain": false,
+              "target": "weakest-visible",
+              "memory": true,
+              "hazard": "cautious",
+              "style": "ranged",
+              "retreat": true,
+              "avoidOpportunity": true
+            },
+            "morale": 13,
+            "moraleOverride": 13,
+            "intelligence": 16,
+            "raceId": "elf",
+            "name": "Wood Elf Archer",
+            "ac": 7,
+            "thaco": 18,
+            "move": 9,
+            "size": "medium",
+            "dexDefense": 0,
+            "shieldBonus": 1,
+            "attackBonus": 1,
+            "damageBonus": 1,
+            "weapon": {
+              "name": "Long Sword",
+              "item": "long-sword",
+              "visual": "long-sword",
+              "melee": true,
+              "damageSM": "1d8",
+              "damageL": "1d12"
+            },
+            "hp": {
+              "hpMode": "roll",
+              "hitDice": "1d8+1",
+              "hpRangeMin": 1,
+              "hpRangeMax": 4,
+              "hpRangeModifier": 0,
+              "lessThanOneHitDie": false,
+              "acMode": "equipment",
+              "naturalArmorClass": null,
+              "acModifier": 0,
+              "magicResistance": 0,
+              "savePoison": 14,
+              "saveWand": 16,
+              "savePetrification": 15,
+              "saveBreath": 17,
+              "saveSpell": 17,
+              "fixed": 12
+            },
+            "inventory": [
+              {
+                "baseName": "Composite Longbow",
+                "catalogMissileWeaponId": "bow-composite-long",
+                "handsRequired": 2,
+                "damageType": "piercing",
+                "attackStyle": "ranged",
+                "name": "Composite Longbow",
+                "type": "Weapon",
+                "slot": "weapon",
+                "qty": 1,
+                "equipped": false,
+                "equippable": true,
+                "catalogItemId": "composite-longbow",
+                "appearanceId": "composite-longbow",
+                "weaponPoseProfileId": "bow",
+                "startingLocation": "back"
+              },
+              {
+                "catalogWeaponId": "sword-long",
+                "baseName": "Long Sword",
+                "damageSM": "1d8",
+                "damageL": "1d12",
+                "encumbrance": 7,
+                "cost": "15 gp",
+                "magicHitBonus": 0,
+                "magicDamageBonus": 0,
+                "handsRequired": 1,
+                "name": "Long Sword",
+                "type": "Weapon",
+                "slot": "weapon",
+                "qty": 1,
+                "equipped": true,
+                "equippable": true,
+                "catalogItemId": "long-sword",
+                "appearanceId": "long-sword",
+                "weaponPoseProfileId": "one-handed-swing",
+                "startingLocation": "main-hand"
+              },
+              {
+                "catalogWeaponId": "arrows",
+                "damageSM": "1d6",
+                "damageL": "1d6",
+                "name": "Arrow",
+                "type": "Ammo",
+                "slot": "inventory",
+                "qty": 20,
+                "equipped": false,
+                "equippable": false,
+                "catalogItemId": "arrow",
+                "appearanceId": null,
+                "startingLocation": "back"
+              },
+              {
+                "catalogArmorId": "shield-medium",
+                "acBonus": 1,
+                "encumbrance": 8,
+                "cost": "12 gp",
+                "rearProtection": false,
+                "maxProtectedAttacksPerRound": 2,
+                "name": "Shield, Orc",
+                "type": "Shield",
+                "slot": "shield",
+                "qty": 1,
+                "equipped": true,
+                "equippable": true,
+                "catalogItemId": "shield-orc",
+                "appearanceId": "shield-orc",
+                "startingLocation": "back"
+              },
+              {
+                "catalogArmorId": "leather",
+                "cost": "5 gp",
+                "encumbrance": 15,
+                "baseArmorClass": 8,
+                "acModifier": -2,
+                "movementRule": "phb-specific-encumbrance",
+                "movementNotes": "No fixed speed cap. Strength and total carried weight determine movement. Weight shown is Medium armor; Small ×0.5, Large ×1.5.",
+                "name": "Leather",
+                "type": "Armor",
+                "slot": "armor",
+                "qty": 1,
+                "equipped": true,
+                "equippable": true,
+                "catalogItemId": "leather",
+                "startingLocation": "back"
+              }
+            ],
+            "loadoutPolicy": "fixed-imported-appearance",
+            "movement": {
+              "move": 9,
+              "weight": 54.666666666666664,
+              "maximum": 110,
+              "unencumberedLimit": 40,
+              "extension": false,
+              "baseMove": 12,
+              "missingWeights": []
+            }
+          },
+          "equipment": [
+            {
+              "slot": "main",
+              "item": "long-sword",
+              "file": "eq-8626b19b9d3ebaee.glb",
+              "source": "assets/models/weapons/meshy-1/longsword-1-128.glb",
+              "sha256": "8626b19b9d3ebaeed1711cc110faf2cb79244291c93717faf7dc8ed95b52bf84",
+              "generatedSha256": "dd4b8be7baddb709ead5a028000d45cacd47ba4c343967dc86b346eeac272450",
+              "bone": "CC_Base_R_Hand",
+              "matrix": [
+                0.6304308136750391,
+                -61.749698566537994,
+                -0.2969452440082496,
+                0,
+                2.141703515393014,
+                -0.2749169189792655,
+                61.71586559292355,
+                0,
+                -61.713248966549436,
+                -0.6403436675271713,
+                2.1387602633730802,
+                0,
+                -0.6526125391710025,
+                3.3921966959693037,
+                -7.742458807718283,
+                1
+              ],
+              "hidden": [],
+              "restStrings": [],
+              "contactMatrix": [
+                1,
+                -4.336808689942018e-19,
+                2.168404344971009e-18,
+                0,
+                8.673617379884035e-19,
+                1,
+                1.3877787807814457e-17,
+                0,
+                -2.3852447794681098e-18,
+                0,
+                1,
+                0,
+                -1.1102230246251565e-16,
+                0.14,
+                0,
+                1
+              ]
+            },
+            {
+              "slot": "shield",
+              "item": "shield-orc",
+              "file": "eq-ba277ec6262eded2.glb",
+              "source": "assets/models/shields/shield-orc-128.glb",
+              "sha256": "ba277ec6262eded26d3ebc88d7fc38e5eb66e35916a262a461fad12b5a85d923",
+              "generatedSha256": "7b854c3a5d25f56a41b6ed6f294d2e07494642320d26058db15b0ea221466db2",
+              "bone": "CC_Base_L_Hand",
+              "matrix": [
+                24.312454236877546,
+                3.7730235602495554e-17,
+                0,
+                0,
+                -5.898059818321144e-17,
+                24.312454562652608,
+                0,
+                0,
+                0,
+                0,
+                24.312452674914496,
+                0,
+                1.4210854715202004e-14,
+                -12.156227281326313,
+                0.040000000000000924,
+                0.9999999999999998
+              ],
+              "hidden": [],
+              "restStrings": [],
+              "contactMatrix": [
+                1,
+                5.177065373618284e-18,
+                0,
+                0,
+                -2.6291902682773483e-18,
+                1.0000000000000002,
+                0,
+                0,
+                0,
+                -4.336808689942018e-19,
+                1,
+                0,
+                0,
+                0.5000000000000007,
+                0,
+                1
+              ]
+            }
+          ],
+          "actions": {
+            "idle": "idle",
+            "move": "move"
+          }
+        }
+      },
+      "name": "Wood Elf Archer",
+      "height": 1.85,
+      "movement": 12,
+      "modelUpAxis": "Y",
+      "source": {
+        "file": "assets/workshop-units/wood-elf-archer/6f4a9da11c2d75ef464597acbb92415afefc6ad713257c1154a6f70e7f729418.glb",
+        "sha256": "6f4a9da11c2d75ef464597acbb92415afefc6ad713257c1154a6f70e7f729418"
+      },
+      "deathVariants": [
+        "death__variant_0"
+      ],
+      "packagePath": null,
+      "packageSha256": "f87f63c3d446d39fa23b2a80d605cc44ad6aadf5e42546ef45f9f21168489a23",
+      "generatedSha256": "8fca4cb8010024b7a6bf0971dc35dfeb506a654d1049424730ab99d6c4a7a934",
+      "assignments": {
+        "idle": {
+          "clipId": "d6c94c0a-f98a-45fe-815a-5a2309fc9d32",
+          "start": 0,
+          "end": 2.7333333492279053,
+          "speed": 1,
+          "loop": true,
+          "sourceName": "Kevin melee M · Idle01",
+          "duration": 2.7333333492279053
+        },
+        "move": {
+          "clipId": "352ef08f-a20e-43a0-bc87-0266afeb278e",
+          "start": 0,
+          "end": 0.8333333134651184,
+          "speed": 1,
+          "loop": true,
+          "sourceName": "Kevin melee M · Walk01_Forward",
+          "duration": 0.8333333134651184
+        },
+        "one-handed-swing": {
+          "clipId": "e99a266c-d953-4111-9a43-f445bca3a2d4",
+          "start": 0,
+          "end": 0.6333333253860474,
+          "speed": 1,
+          "loop": true,
+          "sourceName": "M - Running One Handed Shield Forward",
+          "duration": 0.6333333253860474
+        },
+        "bow": {
+          "clipId": "e99a266c-d953-4111-9a43-f445bca3a2d4",
+          "start": 0,
+          "end": 0.6333333253860474,
+          "speed": 1,
+          "loop": true,
+          "sourceName": "M - Running One Handed Shield Forward",
+          "duration": 0.6333333253860474
+        },
+        "death": {
+          "clipId": "d6c94c0a-f98a-45fe-815a-5a2309fc9d32",
+          "start": 0,
+          "end": 2.7333333492279053,
+          "speed": 1,
+          "loop": true,
+          "sourceName": "Kevin melee M · Idle01",
+          "duration": 2.7333333492279053
+        },
+        "one-handed-shield": {
+          "clipId": "e99a266c-d953-4111-9a43-f445bca3a2d4",
+          "start": 0,
+          "end": 0.6333333253860474,
+          "speed": 1,
+          "loop": true,
+          "sourceName": "M - Running One Handed Shield Forward",
+          "duration": 0.6333333253860474
+        },
+        "death__variant_0": {
+          "clipId": "d6c94c0a-f98a-45fe-815a-5a2309fc9d32",
+          "start": 0,
+          "end": 2.7333333492279053,
+          "speed": 1,
+          "loop": true,
+          "sourceName": "Kevin melee M · Idle01",
+          "duration": 2.7333333492279053
+        },
+        "clip__0": {
+          "clipId": "d6c94c0a-f98a-45fe-815a-5a2309fc9d32",
+          "start": 0,
+          "end": 2.7333333492279053,
+          "speed": 1,
+          "loop": false,
+          "sourceName": "Kevin melee M · Idle01",
+          "duration": 2.7333333492279053
+        },
+        "clip__1": {
+          "clipId": "352ef08f-a20e-43a0-bc87-0266afeb278e",
+          "start": 0,
+          "end": 0.8333333134651184,
+          "speed": 1,
+          "loop": false,
+          "sourceName": "Kevin melee M · Walk01_Forward",
+          "duration": 0.8333333134651184
+        },
+        "clip__2": {
+          "clipId": "4ad32bd7-1a9f-409c-bb1d-9926d960478d",
+          "start": 0,
+          "end": 0.6333333253860474,
+          "speed": 1,
+          "loop": false,
+          "sourceName": "M - One Handed Weapon Running Forward",
+          "duration": 0.6333333253860474
+        },
+        "clip__3": {
+          "clipId": "44dc18f2-2a08-4c28-84d2-d877f3668aca",
+          "start": 0,
+          "end": 0.5666666626930237,
+          "speed": 1,
+          "loop": false,
+          "sourceName": "Kevin melee M · Sprint01_Forward",
+          "duration": 0.5666666626930237
+        },
+        "clip__4": {
+          "clipId": "41eeae31-346d-49fa-b29f-17661fd55d53",
+          "start": 0,
+          "end": 1.0333333015441895,
+          "speed": 1,
+          "loop": false,
+          "sourceName": "Kevin melee M · Turn01_Left",
+          "duration": 1.0333333015441895
+        },
+        "clip__5": {
+          "clipId": "eeecb14f-e37e-4943-87a7-36f104e9fc23",
+          "start": 0,
+          "end": 1.0333333015441895,
+          "speed": 1,
+          "loop": false,
+          "sourceName": "Kevin melee M · Turn01_Right",
+          "duration": 1.0333333015441895
+        },
+        "clip__6": {
+          "clipId": "e99a266c-d953-4111-9a43-f445bca3a2d4",
+          "start": 0,
+          "end": 0.6333333253860474,
+          "speed": 1,
+          "loop": false,
+          "sourceName": "M - Running One Handed Shield Forward",
+          "duration": 0.6333333253860474
+        }
+      },
+      "references": {
+        "idle": [
+          {
+            "name": "CC_Base_L_Foot",
+            "position": [
+              0.1270311128432293,
+              0.04519129320859866,
+              -0.019348093572901418
+            ]
+          },
+          {
+            "name": "CC_Base_R_Foot",
+            "position": [
+              -0.11064481247707474,
+              0.0560301563126433,
+              -0.1288009473330072
+            ]
+          },
+          {
+            "name": "CC_Base_Head",
+            "position": [
+              -0.004286269673183411,
+              0.866175455345135,
+              0.04159337456536724
+            ]
+          },
+          {
+            "name": "CC_Base_L_Hand",
+            "position": [
+              0.1554276164147661,
+              0.5290915898487825,
+              0.05112972007286694
+            ]
+          },
+          {
+            "name": "CC_Base_R_Hand",
+            "position": [
+              -0.17118512615014964,
+              0.5143066379605448,
+              -0.03315672599641172
+            ]
+          },
+          {
+            "name": "CC_Base_Hip",
+            "position": [
+              0,
+              0.5392249520596097,
+              1.5158061525324527e-7
+            ]
+          }
+        ],
+        "move": [
+          {
+            "name": "CC_Base_L_Foot",
+            "position": [
+              0.08951255809465111,
+              0.0820556050764839,
+              -0.21191623002772433
+            ]
+          },
+          {
+            "name": "CC_Base_R_Foot",
+            "position": [
+              -0.0977104925666474,
+              0.05837666927766161,
+              0.16718632287018273
+            ]
+          },
+          {
+            "name": "CC_Base_Head",
+            "position": [
+              -0.005141047443826541,
+              0.8622829953802047,
+              0.04484023802729787
+            ]
+          },
+          {
+            "name": "CC_Base_L_Hand",
+            "position": [
+              0.14387377184005473,
+              0.5230280922644763,
+              0.11654535578968638
+            ]
+          },
+          {
+            "name": "CC_Base_R_Hand",
+            "position": [
+              -0.15418667993626226,
+              0.512670142321359,
+              -0.07362626609107481
+            ]
+          },
+          {
+            "name": "CC_Base_Hip",
+            "position": [
+              0,
+              0.534224855025223,
+              1.5158061552395096e-7
+            ]
+          }
+        ],
+        "one-handed-swing": [
+          {
+            "name": "CC_Base_L_Foot",
+            "position": [
+              0.07961498088945818,
+              0.1318282911915844,
+              -0.3248164307088541
+            ]
+          },
+          {
+            "name": "CC_Base_R_Foot",
+            "position": [
+              -0.08242801385075908,
+              0.06671335721748378,
+              0.1837822113039816
+            ]
+          },
+          {
+            "name": "CC_Base_Head",
+            "position": [
+              0.01204245818925722,
+              0.8232488884536293,
+              0.13731904573769982
+            ]
+          },
+          {
+            "name": "CC_Base_L_Hand",
+            "position": [
+              0.27084119265153794,
+              0.5718772052243769,
+              0.15053372636625426
+            ]
+          },
+          {
+            "name": "CC_Base_R_Hand",
+            "position": [
+              -0.1480702803852797,
+              0.6400535096275812,
+              -0.15434837401486176
+            ]
+          },
+          {
+            "name": "CC_Base_Hip",
+            "position": [
+              0,
+              0.5133279178917142,
+              1.5158061843117723e-7
+            ]
+          }
+        ],
+        "bow": [
+          {
+            "name": "CC_Base_L_Foot",
+            "position": [
+              0.07961498088945818,
+              0.1318282911915844,
+              -0.3248164307088541
+            ]
+          },
+          {
+            "name": "CC_Base_R_Foot",
+            "position": [
+              -0.08242801385075908,
+              0.06671335721748378,
+              0.1837822113039816
+            ]
+          },
+          {
+            "name": "CC_Base_Head",
+            "position": [
+              0.01204245818925722,
+              0.8232488884536293,
+              0.13731904573769982
+            ]
+          },
+          {
+            "name": "CC_Base_L_Hand",
+            "position": [
+              0.27084119265153794,
+              0.5718772052243769,
+              0.15053372636625426
+            ]
+          },
+          {
+            "name": "CC_Base_R_Hand",
+            "position": [
+              -0.1480702803852797,
+              0.6400535096275812,
+              -0.15434837401486176
+            ]
+          },
+          {
+            "name": "CC_Base_Hip",
+            "position": [
+              0,
+              0.5133279178917142,
+              1.5158061843117723e-7
+            ]
+          }
+        ],
+        "death": [
+          {
+            "name": "CC_Base_L_Foot",
+            "position": [
+              0.1291642707480422,
+              0.04409251683902904,
+              -0.005279024296797344
+            ]
+          },
+          {
+            "name": "CC_Base_R_Foot",
+            "position": [
+              -0.10831278158652027,
+              0.053460769643642936,
+              -0.12032639674987966
+            ]
+          },
+          {
+            "name": "CC_Base_Head",
+            "position": [
+              -0.0016696962983404895,
+              0.8606173221264242,
+              0.04954567819674204
+            ]
+          },
+          {
+            "name": "CC_Base_L_Hand",
+            "position": [
+              0.1614657689496312,
+              0.5203225731280154,
+              0.0555559285506627
+            ]
+          },
+          {
+            "name": "CC_Base_R_Hand",
+            "position": [
+              -0.17389451393316313,
+              0.5120656961279336,
+              -0.011944857373589392
+            ]
+          },
+          {
+            "name": "CC_Base_Hip",
+            "position": [
+              0,
+              0.5366717387329939,
+              1.515806180414192e-7
+            ]
+          }
+        ],
+        "one-handed-shield": [
+          {
+            "name": "CC_Base_L_Foot",
+            "position": [
+              0.07961498088945818,
+              0.1318282911915844,
+              -0.3248164307088541
+            ]
+          },
+          {
+            "name": "CC_Base_R_Foot",
+            "position": [
+              -0.08242801385075908,
+              0.06671335721748378,
+              0.1837822113039816
+            ]
+          },
+          {
+            "name": "CC_Base_Head",
+            "position": [
+              0.01204245818925722,
+              0.8232488884536293,
+              0.13731904573769982
+            ]
+          },
+          {
+            "name": "CC_Base_L_Hand",
+            "position": [
+              0.27084119265153794,
+              0.5718772052243769,
+              0.15053372636625426
+            ]
+          },
+          {
+            "name": "CC_Base_R_Hand",
+            "position": [
+              -0.1480702803852797,
+              0.6400535096275812,
+              -0.15434837401486176
+            ]
+          },
+          {
+            "name": "CC_Base_Hip",
+            "position": [
+              0,
+              0.5133279178917142,
+              1.5158061843117723e-7
+            ]
+          }
+        ],
+        "death__variant_0": [
+          {
+            "name": "CC_Base_L_Foot",
+            "position": [
+              0.1291642707480422,
+              0.04409251683902904,
+              -0.005279024296797344
+            ]
+          },
+          {
+            "name": "CC_Base_R_Foot",
+            "position": [
+              -0.10831278158652027,
+              0.053460769643642936,
+              -0.12032639674987966
+            ]
+          },
+          {
+            "name": "CC_Base_Head",
+            "position": [
+              -0.0016696962983404895,
+              0.8606173221264242,
+              0.04954567819674204
+            ]
+          },
+          {
+            "name": "CC_Base_L_Hand",
+            "position": [
+              0.1614657689496312,
+              0.5203225731280154,
+              0.0555559285506627
+            ]
+          },
+          {
+            "name": "CC_Base_R_Hand",
+            "position": [
+              -0.17389451393316313,
+              0.5120656961279336,
+              -0.011944857373589392
+            ]
+          },
+          {
+            "name": "CC_Base_Hip",
+            "position": [
+              0,
+              0.5366717387329939,
+              1.515806180414192e-7
+            ]
+          }
+        ],
+        "clip__0": [
+          {
+            "name": "CC_Base_L_Foot",
+            "position": [
+              0.1291642707480422,
+              0.04409251683902904,
+              -0.005279024296797344
+            ]
+          },
+          {
+            "name": "CC_Base_R_Foot",
+            "position": [
+              -0.10831278158652027,
+              0.053460769643642936,
+              -0.12032639674987966
+            ]
+          },
+          {
+            "name": "CC_Base_Head",
+            "position": [
+              -0.0016696962983404895,
+              0.8606173221264242,
+              0.04954567819674204
+            ]
+          },
+          {
+            "name": "CC_Base_L_Hand",
+            "position": [
+              0.1614657689496312,
+              0.5203225731280154,
+              0.0555559285506627
+            ]
+          },
+          {
+            "name": "CC_Base_R_Hand",
+            "position": [
+              -0.17389451393316313,
+              0.5120656961279336,
+              -0.011944857373589392
+            ]
+          },
+          {
+            "name": "CC_Base_Hip",
+            "position": [
+              0,
+              0.5366717387329939,
+              1.515806180414192e-7
+            ]
+          }
+        ],
+        "clip__1": [
+          {
+            "name": "CC_Base_L_Foot",
+            "position": [
+              0.08951255809465111,
+              0.0820556050764839,
+              -0.21191623002772433
+            ]
+          },
+          {
+            "name": "CC_Base_R_Foot",
+            "position": [
+              -0.0977104925666474,
+              0.05837666927766161,
+              0.16718632287018273
+            ]
+          },
+          {
+            "name": "CC_Base_Head",
+            "position": [
+              -0.005141047443826541,
+              0.8622829953802047,
+              0.04484023802729787
+            ]
+          },
+          {
+            "name": "CC_Base_L_Hand",
+            "position": [
+              0.14387377184005473,
+              0.5230280922644763,
+              0.11654535578968638
+            ]
+          },
+          {
+            "name": "CC_Base_R_Hand",
+            "position": [
+              -0.15418667993626226,
+              0.512670142321359,
+              -0.07362626609107481
+            ]
+          },
+          {
+            "name": "CC_Base_Hip",
+            "position": [
+              0,
+              0.534224855025223,
+              1.5158061552395096e-7
+            ]
+          }
+        ],
+        "clip__2": [
+          {
+            "name": "CC_Base_L_Foot",
+            "position": [
+              0.07961498590910634,
+              0.13356205649681038,
+              -0.32481637021166476
+            ]
+          },
+          {
+            "name": "CC_Base_R_Foot",
+            "position": [
+              -0.08242821080712312,
+              0.06844724447076384,
+              0.18378242407996268
+            ]
+          },
+          {
+            "name": "CC_Base_Head",
+            "position": [
+              0.01204245818925722,
+              0.824982723960546,
+              0.1373190457376966
+            ]
+          },
+          {
+            "name": "CC_Base_L_Hand",
+            "position": [
+              0.17559079528416402,
+              0.5965042344764763,
+              0.26619482940982053
+            ]
+          },
+          {
+            "name": "CC_Base_R_Hand",
+            "position": [
+              -0.14807023940144015,
+              0.641787371744086,
+              -0.1543483898521938
+            ]
+          },
+          {
+            "name": "CC_Base_Hip",
+            "position": [
+              0,
+              0.5150617533986308,
+              1.5158061520802805e-7
+            ]
+          }
+        ],
+        "clip__3": [
+          {
+            "name": "CC_Base_L_Foot",
+            "position": [
+              0.07616348090358112,
+              0.280514190646249,
+              -0.421490285405564
+            ]
+          },
+          {
+            "name": "CC_Base_R_Foot",
+            "position": [
+              -0.07657772353863503,
+              0.11743248472476758,
+              0.10685273444821146
+            ]
+          },
+          {
+            "name": "CC_Base_Head",
+            "position": [
+              -0.0007260402466567444,
+              0.7550291102493093,
+              0.2443466214012449
+            ]
+          },
+          {
+            "name": "CC_Base_L_Hand",
+            "position": [
+              0.12891162449818802,
+              0.5098034241968137,
+              0.39105041592647805
+            ]
+          },
+          {
+            "name": "CC_Base_R_Hand",
+            "position": [
+              -0.11636714552413713,
+              0.6323771878861608,
+              -0.09833508189234656
+            ]
+          },
+          {
+            "name": "CC_Base_Hip",
+            "position": [
+              0,
+              0.5158468399592454,
+              1.5158061496860493e-7
+            ]
+          }
+        ],
+        "clip__4": [
+          {
+            "name": "CC_Base_L_Foot",
+            "position": [
+              0.08120805012725761,
+              0.036146076763436896,
+              0.03631132545031493
+            ]
+          },
+          {
+            "name": "CC_Base_R_Foot",
+            "position": [
+              -0.12626504711560022,
+              0.04981142764708846,
+              -0.07348042360964299
+            ]
+          },
+          {
+            "name": "CC_Base_Head",
+            "position": [
+              0.012419702407385678,
+              0.8612196040947716,
+              0.038688187152068065
+            ]
+          },
+          {
+            "name": "CC_Base_L_Hand",
+            "position": [
+              0.1867804800420149,
+              0.5393669500773324,
+              0.07342285523689505
+            ]
+          },
+          {
+            "name": "CC_Base_R_Hand",
+            "position": [
+              -0.17978195175035827,
+              0.5294796702849804,
+              -0.07074028986668077
+            ]
+          },
+          {
+            "name": "CC_Base_Hip",
+            "position": [
+              0,
+              0.5342607332884226,
+              1.515806188084893e-7
+            ]
+          }
+        ],
+        "clip__5": [
+          {
+            "name": "CC_Base_L_Foot",
+            "position": [
+              0.11309097739125328,
+              0.040993939357578835,
+              0.00345990602663402
+            ]
+          },
+          {
+            "name": "CC_Base_R_Foot",
+            "position": [
+              -0.13415755350540287,
+              0.05844471529949863,
+              -0.09282037245632721
+            ]
+          },
+          {
+            "name": "CC_Base_Head",
+            "position": [
+              -0.022639482919496634,
+              0.8612383780330003,
+              0.03553338118043706
+            ]
+          },
+          {
+            "name": "CC_Base_L_Hand",
+            "position": [
+              0.16501680717811518,
+              0.5355837907162777,
+              -0.03715347030931895
+            ]
+          },
+          {
+            "name": "CC_Base_R_Hand",
+            "position": [
+              -0.18106270963994392,
+              0.5320952526209706,
+              0.03428233004135473
+            ]
+          },
+          {
+            "name": "CC_Base_Hip",
+            "position": [
+              0,
+              0.5342607332884226,
+              1.515806188084893e-7
+            ]
+          }
+        ],
+        "clip__6": [
+          {
+            "name": "CC_Base_L_Foot",
+            "position": [
+              0.07961498088945818,
+              0.1318282911915844,
+              -0.3248164307088541
+            ]
+          },
+          {
+            "name": "CC_Base_R_Foot",
+            "position": [
+              -0.08242801385075908,
+              0.06671335721748378,
+              0.1837822113039816
+            ]
+          },
+          {
+            "name": "CC_Base_Head",
+            "position": [
+              0.01204245818925722,
+              0.8232488884536293,
+              0.13731904573769982
+            ]
+          },
+          {
+            "name": "CC_Base_L_Hand",
+            "position": [
+              0.27084119265153794,
+              0.5718772052243769,
+              0.15053372636625426
+            ]
+          },
+          {
+            "name": "CC_Base_R_Hand",
+            "position": [
+              -0.1480702803852797,
+              0.6400535096275812,
+              -0.15434837401486176
+            ]
+          },
+          {
+            "name": "CC_Base_Hip",
+            "position": [
+              0,
+              0.5133279178917142,
+              1.5158061843117723e-7
+            ]
+          }
+        ]
+      },
+      "equipment": [
+        {
+          "slot": "main",
+          "item": "long-sword",
+          "file": "eq-8626b19b9d3ebaee.glb",
+          "source": "assets/models/weapons/meshy-1/longsword-1-128.glb",
+          "sha256": "8626b19b9d3ebaeed1711cc110faf2cb79244291c93717faf7dc8ed95b52bf84",
+          "generatedSha256": "dd4b8be7baddb709ead5a028000d45cacd47ba4c343967dc86b346eeac272450",
+          "bone": "CC_Base_R_Hand",
+          "matrix": [
+            0.6304308136750391,
+            -61.749698566537994,
+            -0.2969452440082496,
+            0,
+            2.141703515393014,
+            -0.2749169189792655,
+            61.71586559292355,
+            0,
+            -61.713248966549436,
+            -0.6403436675271713,
+            2.1387602633730802,
+            0,
+            -0.6526125391710025,
+            3.3921966959693037,
+            -7.742458807718283,
+            1
+          ],
+          "hidden": [],
+          "restStrings": [],
+          "contactMatrix": [
+            1,
+            -4.336808689942018e-19,
+            2.168404344971009e-18,
+            0,
+            8.673617379884035e-19,
+            1,
+            1.3877787807814457e-17,
+            0,
+            -2.3852447794681098e-18,
+            0,
+            1,
+            0,
+            -1.1102230246251565e-16,
+            0.14,
+            0,
+            1
+          ]
+        },
+        {
+          "slot": "shield",
+          "item": "shield-orc",
+          "file": "eq-ba277ec6262eded2.glb",
+          "source": "assets/models/shields/shield-orc-128.glb",
+          "sha256": "ba277ec6262eded26d3ebc88d7fc38e5eb66e35916a262a461fad12b5a85d923",
+          "generatedSha256": "7b854c3a5d25f56a41b6ed6f294d2e07494642320d26058db15b0ea221466db2",
+          "bone": "CC_Base_L_Hand",
+          "matrix": [
+            24.312454236877546,
+            3.7730235602495554e-17,
+            0,
+            0,
+            -5.898059818321144e-17,
+            24.312454562652608,
+            0,
+            0,
+            0,
+            0,
+            24.312452674914496,
+            0,
+            1.4210854715202004e-14,
+            -12.156227281326313,
+            0.040000000000000924,
+            0.9999999999999998
+          ],
+          "hidden": [],
+          "restStrings": [],
+          "contactMatrix": [
+            1,
+            5.177065373618284e-18,
+            0,
+            0,
+            -2.6291902682773483e-18,
+            1.0000000000000002,
+            0,
+            0,
+            0,
+            -4.336808689942018e-19,
+            1,
+            0,
+            0,
+            0.5000000000000007,
+            0,
+            1
+          ]
+        }
+      ],
+      "equipmentReferences": {
+        "idle": [
+          {
+            "slot": "main",
+            "matrix": [
+              0.006247797075403402,
+              0.6173497061307627,
+              -0.013836816752461449,
+              0,
+              -0.05600817462234456,
+              0.01434696916093901,
+              0.6148239301686101,
+              0,
+              0.6149592534644226,
+              -0.004965372785458862,
+              0.05613642161900214,
+              0,
+              -0.16099911807436926,
+              0.4788681724782443,
+              -0.10949950296438118,
+              1
+            ]
+          },
+          {
+            "slot": "shield",
+            "matrix": [
+              -0.24238416278862202,
+              -0.017886816669383524,
+              -0.0062846408127775815,
+              0,
+              0.017189763325707645,
+              -0.24133562180642518,
+              0.023899204103075083,
+              0,
+              -0.007996681932929265,
+              0.023382067231420382,
+              0.2418654033137963,
+              0,
+              0.14681957823160582,
+              0.6497978700377459,
+              0.03957804645174786,
+              1
+            ]
+          }
+        ],
+        "move": [
+          {
+            "slot": "main",
+            "matrix": [
+              0.07101306569360495,
+              0.6131031364610157,
+              0.020317273482805848,
+              0,
+              -0.10809164772144028,
+              -0.007626945356872861,
+              0.6079549239232991,
+              0,
+              0.6038411658355474,
+              -0.07346750697772071,
+              0.10643866114030318,
+              0,
+              -0.14103094429403007,
+              0.4798426012394969,
+              -0.15067908799027388,
+              1
+            ]
+          },
+          {
+            "slot": "shield",
+            "matrix": [
+              -0.24226268576337892,
+              -0.006080389168562225,
+              -0.019527891152759158,
+              0,
+              0.0011080307741834247,
+              -0.23569305696006274,
+              0.05964136691038348,
+              0,
+              -0.02042258491414232,
+              0.05934094305260925,
+              0.23488529789281246,
+              0,
+              0.1432861562478546,
+              0.6409722512778744,
+              0.0871111167644886,
+              1
+            ]
+          }
+        ],
+        "one-handed-swing": [
+          {
+            "slot": "main",
+            "matrix": [
+              0.24751217663137443,
+              0.45703428378472927,
+              0.3334793998350357,
+              0,
+              -0.2875540423062917,
+              -0.2118513135822255,
+              0.5037686296054319,
+              0,
+              0.4872384420539674,
+              -0.3571971003792903,
+              0.12790553757560894,
+              0,
+              -0.12258428856521678,
+              0.6398324423260857,
+              -0.23520796801487087,
+              1
+            ]
+          },
+          {
+            "slot": "shield",
+            "matrix": [
+              -0.23323131780244155,
+              -0.06768876506385837,
+              0.011441504841831306,
+              0,
+              0.06343207791381664,
+              -0.1969988930121916,
+              0.12758274078691517,
+              0,
+              -0.02624972003134479,
+              0.12537627566684892,
+              0.20664285302860289,
+              0,
+              0.23908196641051255,
+              0.6705829267243505,
+              0.0870823345932866,
+              1
+            ]
+          }
+        ],
+        "bow": [
+          {
+            "slot": "main",
+            "matrix": [
+              0.24751217663137443,
+              0.45703428378472927,
+              0.3334793998350357,
+              0,
+              -0.2875540423062917,
+              -0.2118513135822255,
+              0.5037686296054319,
+              0,
+              0.4872384420539674,
+              -0.3571971003792903,
+              0.12790553757560894,
+              0,
+              -0.12258428856521678,
+              0.6398324423260857,
+              -0.23520796801487087,
+              1
+            ]
+          },
+          {
+            "slot": "shield",
+            "matrix": [
+              -0.23323131780244155,
+              -0.06768876506385837,
+              0.011441504841831306,
+              0,
+              0.06343207791381664,
+              -0.1969988930121916,
+              0.12758274078691517,
+              0,
+              -0.02624972003134479,
+              0.12537627566684892,
+              0.20664285302860289,
+              0,
+              0.23908196641051255,
+              0.6705829267243505,
+              0.0870823345932866,
+              1
+            ]
+          }
+        ],
+        "death": [
+          {
+            "slot": "main",
+            "matrix": [
+              0.0746406264573102,
+              0.6117841300694681,
+              -0.03873100691179324,
+              0,
+              -0.028872305644039913,
+              0.04248221083922924,
+              0.6153964908455329,
+              0,
+              0.6123283514485287,
+              -0.0725711092456212,
+              0.03373813734638123,
+              0,
+              -0.17086287433533914,
+              0.47300572340025293,
+              -0.08713120266883559,
+              1
+            ]
+          },
+          {
+            "slot": "shield",
+            "matrix": [
+              -0.23638165330608993,
+              -0.05614521888371313,
+              -0.008996909105876003,
+              0,
+              0.054035827810733635,
+              -0.2337811297629889,
+              0.03919243698745098,
+              0,
+              -0.017701947211985158,
+              0.036105839826129124,
+              0.23977602991294888,
+              0,
+              0.13441873096131202,
+              0.6372725410492753,
+              0.036354200951161715,
+              1
+            ]
+          }
+        ],
+        "one-handed-shield": [
+          {
+            "slot": "main",
+            "matrix": [
+              0.24751217663137443,
+              0.45703428378472927,
+              0.3334793998350357,
+              0,
+              -0.2875540423062917,
+              -0.2118513135822255,
+              0.5037686296054319,
+              0,
+              0.4872384420539674,
+              -0.3571971003792903,
+              0.12790553757560894,
+              0,
+              -0.12258428856521678,
+              0.6398324423260857,
+              -0.23520796801487087,
+              1
+            ]
+          },
+          {
+            "slot": "shield",
+            "matrix": [
+              -0.23323131780244155,
+              -0.06768876506385837,
+              0.011441504841831306,
+              0,
+              0.06343207791381664,
+              -0.1969988930121916,
+              0.12758274078691517,
+              0,
+              -0.02624972003134479,
+              0.12537627566684892,
+              0.20664285302860289,
+              0,
+              0.23908196641051255,
+              0.6705829267243505,
+              0.0870823345932866,
+              1
+            ]
+          }
+        ],
+        "death__variant_0": [
+          {
+            "slot": "main",
+            "matrix": [
+              0.0746406264573102,
+              0.6117841300694681,
+              -0.03873100691179324,
+              0,
+              -0.028872305644039913,
+              0.04248221083922924,
+              0.6153964908455329,
+              0,
+              0.6123283514485287,
+              -0.0725711092456212,
+              0.03373813734638123,
+              0,
+              -0.17086287433533914,
+              0.47300572340025293,
+              -0.08713120266883559,
+              1
+            ]
+          },
+          {
+            "slot": "shield",
+            "matrix": [
+              -0.23638165330608993,
+              -0.05614521888371313,
+              -0.008996909105876003,
+              0,
+              0.054035827810733635,
+              -0.2337811297629889,
+              0.03919243698745098,
+              0,
+              -0.017701947211985158,
+              0.036105839826129124,
+              0.23977602991294888,
+              0,
+              0.13441873096131202,
+              0.6372725410492753,
+              0.036354200951161715,
+              1
+            ]
+          }
+        ],
+        "clip__0": [
+          {
+            "slot": "main",
+            "matrix": [
+              0.0746406264573102,
+              0.6117841300694681,
+              -0.03873100691179324,
+              0,
+              -0.028872305644039913,
+              0.04248221083922924,
+              0.6153964908455329,
+              0,
+              0.6123283514485287,
+              -0.0725711092456212,
+              0.03373813734638123,
+              0,
+              -0.17086287433533914,
+              0.47300572340025293,
+              -0.08713120266883559,
+              1
+            ]
+          },
+          {
+            "slot": "shield",
+            "matrix": [
+              -0.23638165330608993,
+              -0.05614521888371313,
+              -0.008996909105876003,
+              0,
+              0.054035827810733635,
+              -0.2337811297629889,
+              0.03919243698745098,
+              0,
+              -0.017701947211985158,
+              0.036105839826129124,
+              0.23977602991294888,
+              0,
+              0.13441873096131202,
+              0.6372725410492753,
+              0.036354200951161715,
+              1
+            ]
+          }
+        ],
+        "clip__1": [
+          {
+            "slot": "main",
+            "matrix": [
+              0.07101306569360495,
+              0.6131031364610157,
+              0.020317273482805848,
+              0,
+              -0.10809164772144028,
+              -0.007626945356872861,
+              0.6079549239232991,
+              0,
+              0.6038411658355474,
+              -0.07346750697772071,
+              0.10643866114030318,
+              0,
+              -0.14103094429403007,
+              0.4798426012394969,
+              -0.15067908799027388,
+              1
+            ]
+          },
+          {
+            "slot": "shield",
+            "matrix": [
+              -0.24226268576337892,
+              -0.006080389168562225,
+              -0.019527891152759158,
+              0,
+              0.0011080307741834247,
+              -0.23569305696006274,
+              0.05964136691038348,
+              0,
+              -0.02042258491414232,
+              0.05934094305260925,
+              0.23488529789281246,
+              0,
+              0.1432861562478546,
+              0.6409722512778744,
+              0.0871111167644886,
+              1
+            ]
+          }
+        ],
+        "clip__2": [
+          {
+            "slot": "main",
+            "matrix": [
+              0.24751216088535052,
+              0.4570342545142722,
+              0.3334794570580053,
+              0,
+              -0.28755417371920766,
+              -0.21185128491513416,
+              0.5037685696378787,
+              0,
+              0.48723837547789733,
+              -0.3571971572428752,
+              0.1279056356886766,
+              0,
+              -0.12258423055405529,
+              0.6415663021051218,
+              -0.2352079788621636,
+              1
+            ]
+          },
+          {
+            "slot": "shield",
+            "matrix": [
+              -0.23608599945627243,
+              -0.057182674619685625,
+              0.010152065299716665,
+              0,
+              0.025043717237227352,
+              -0.06189204987729342,
+              0.23377709153840906,
+              0,
+              -0.052399746103447074,
+              0.22805492811987435,
+              0.06599049422109796,
+              0,
+              0.16298272611854533,
+              0.6278254661968808,
+              0.1494148543308766,
+              1
+            ]
+          }
+        ],
+        "clip__3": [
+          {
+            "slot": "main",
+            "matrix": [
+              0.1329026320508682,
+              0.46902223566396783,
+              0.37908595317277605,
+              0,
+              -0.4465220181050507,
+              -0.18438280632173387,
+              0.3846714407846741,
+              0,
+              0.40534662681960043,
+              -0.35689253362728834,
+              0.29945416020882,
+              0,
+              -0.06508946716392658,
+              0.6280467188166666,
+              -0.1657123998433351,
+              1
+            ]
+          },
+          {
+            "slot": "shield",
+            "matrix": [
+              -0.21775987713155764,
+              -0.084256160633656,
+              -0.06775733584496091,
+              0,
+              -0.009807446082183336,
+              -0.13634060139653562,
+              0.2010586953151212,
+              0,
+              -0.10767529428641118,
+              0.18281595810158455,
+              0.11871763984172314,
+              0,
+              0.1336381950393223,
+              0.5782745023782027,
+              0.2907163881593935,
+              1
+            ]
+          }
+        ],
+        "clip__4": [
+          {
+            "slot": "main",
+            "matrix": [
+              0.13777104000317403,
+              0.6006265835544996,
+              0.04022378083971797,
+              0,
+              -0.2263306278925635,
+              0.013447502281177033,
+              0.5744081879506927,
+              0,
+              0.5578032354795786,
+              -0.14289145156517588,
+              0.2231332407346519,
+              0,
+              -0.15563252286236517,
+              0.49428556463441786,
+              -0.14399353841817616,
+              1
+            ]
+          },
+          {
+            "slot": "shield",
+            "matrix": [
+              -0.2159962890986715,
+              -0.03849318550858209,
+              0.10475395925382687,
+              0,
+              0.0824642784126037,
+              -0.20881420169803522,
+              0.09330491787976243,
+              0,
+              0.07519813637180243,
+              0.118424803452316,
+              0.19857073713807027,
+              0,
+              0.14567206037545227,
+              0.6439688890285123,
+              0.02709709428967331,
+              1
+            ]
+          }
+        ],
+        "clip__5": [
+          {
+            "slot": "main",
+            "matrix": [
+              0.20457743206572318,
+              0.5299383740300851,
+              -0.24220763724144517,
+              0,
+              -0.20897079992048534,
+              0.3063567391648475,
+              0.493789274817251,
+              0,
+              0.5439027078289227,
+              -0.08162076700160058,
+              0.2808180047043334,
+              0,
+              -0.16281404917176734,
+              0.4642145382357952,
+              -0.013120750422531004,
+              1
+            ]
+          },
+          {
+            "slot": "shield",
+            "matrix": [
+              -0.2219894386126296,
+              -0.05886039734938994,
+              0.07978510556958752,
+              0,
+              0.0561623127170094,
+              -0.2358814551058169,
+              -0.017755604960288857,
+              0,
+              0.08170678178569815,
+              0.002218439343801404,
+              0.22897293966331345,
+              0,
+              0.13707007869141463,
+              0.6535281681507895,
+              -0.0278989506912947,
+              1
+            ]
+          }
+        ],
+        "clip__6": [
+          {
+            "slot": "main",
+            "matrix": [
+              0.24751217663137443,
+              0.45703428378472927,
+              0.3334793998350357,
+              0,
+              -0.2875540423062917,
+              -0.2118513135822255,
+              0.5037686296054319,
+              0,
+              0.4872384420539674,
+              -0.3571971003792903,
+              0.12790553757560894,
+              0,
+              -0.12258428856521678,
+              0.6398324423260857,
+              -0.23520796801487087,
+              1
+            ]
+          },
+          {
+            "slot": "shield",
+            "matrix": [
+              -0.23323131780244155,
+              -0.06768876506385837,
+              0.011441504841831306,
+              0,
+              0.06343207791381664,
+              -0.1969988930121916,
+              0.12758274078691517,
+              0,
+              -0.02624972003134479,
+              0.12537627566684892,
+              0.20664285302860289,
+              0,
+              0.23908196641051255,
+              0.6705829267243505,
+              0.0870823345932866,
+              1
+            ]
+          }
+        ]
+      },
+      "bindBounds": {
+        "min": [
+          -0.48657226128577585,
+          9.769937290677556e-8,
+          -0.11141390016777979
+        ],
+        "size": [
+          0.9731447408423277,
+          0.9995119430288018,
+          0.1997069791103399
+        ]
+      },
+      "sourceEquipment": {
+        "main": "long-sword",
+        "off": "none",
+        "shield": "shield-orc",
+        "armor": "leather",
+        "ammo": "arrow",
+        "quantity": 20,
+        "inventory": "",
+        "grips": {
+          "back": {
+            "item": "elf-quiver",
+            "sizePercent": 200,
+            "position": [
+              0.1693362004469764,
+              0.3453807441839202,
+              0.14533512740849192
+            ],
+            "rotation": [
+              -3.8415071925207407,
+              -1.5246493872497986,
+              -19.128430423044552
+            ],
+            "arrows": {
+              "widthPercent": 40,
+              "count": 4,
+              "spacingPercent": 100,
+              "position": [
+                -0.006171943739804734,
+                0.05125200251791837,
+                -0.022290985622368212
+              ],
+              "rotation": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "off": {
+            "version": 3,
+            "presetRevision": 0,
+            "rightHand": "none",
+            "sizePercent": 100,
+            "position": [
+              0.005,
+              0.065,
+              -0.005
+            ],
+            "rotation": [
+              73,
+              0,
+              -90
+            ],
+            "shaftRollDegrees": 0,
+            "secondaryGripOffsetInches": [
+              0,
+              0,
+              0
+            ]
+          },
+          "shield": {
+            "leftHandShield": "shield-orc",
+            "sizePercent": 100,
+            "position": [
+              0,
+              0,
+              0.04
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "presetRevision": 1
+          },
+          "main": {
+            "version": 3,
+            "presetRevision": 101,
+            "rightHand": "long-sword",
+            "sizePercent": 100,
+            "position": [
+              -0.3527740470159968,
+              3.353708327312197,
+              0.8977623752910135
+            ],
+            "rotation": [
+              16.667671662673463,
+              -87.9281490766717,
+              -73.59770641495696
+            ],
+            "shaftRollDegrees": 0,
+            "secondaryGripOffsetInches": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "fitsByItem": {
+          "[\"tripo-elf-archer-cc5\",\"back\",\"empty-quiver\"]": {
+            "item": "empty-quiver",
+            "sizePercent": 100,
+            "position": [
+              0.14,
+              0.1,
+              0.16
+            ],
+            "rotation": [
+              0,
+              0,
+              -15
+            ],
+            "arrows": {
+              "widthPercent": 40,
+              "count": 4,
+              "spacingPercent": 100,
+              "position": [
+                0,
+                0,
+                0
+              ],
+              "rotation": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "[\"tripo-elf-archer-cc5\",\"main\",\"composite-longbow\"]": {
+            "version": 3,
+            "presetRevision": 100,
+            "rightHand": "composite-longbow",
+            "sizePercent": 100,
+            "position": [
+              1.5956593269788655,
+              0.3297800687652941,
+              0.7083242357283641
+            ],
+            "rotation": [
+              -91.44853847008238,
+              69.40835682587552,
+              4.365232481468518
+            ],
+            "shaftRollDegrees": 0,
+            "secondaryGripOffsetInches": [
+              0,
+              0,
+              0
+            ]
+          },
+          "[\"tripo-elf-archer-cc5\",\"back\",\"elf-quiver\"]": {
+            "item": "elf-quiver",
+            "sizePercent": 200,
+            "position": [
+              0.1693362004469764,
+              0.3453807441839202,
+              0.14533512740849192
+            ],
+            "rotation": [
+              -3.8415071925207407,
+              -1.5246493872497986,
+              -19.128430423044552
+            ],
+            "arrows": {
+              "widthPercent": 40,
+              "count": 4,
+              "spacingPercent": 100,
+              "position": [
+                -0.006171943739804734,
+                0.05125200251791837,
+                -0.022290985622368212
+              ],
+              "rotation": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "[\"tripo-elf-archer-cc5\",\"main\",\"long-sword\"]": {
+            "version": 3,
+            "presetRevision": 101,
+            "rightHand": "long-sword",
+            "sizePercent": 100,
+            "position": [
+              -0.3527740470159968,
+              3.353708327312197,
+              0.8977623752910135
+            ],
+            "rotation": [
+              16.667671662673463,
+              -87.9281490766717,
+              -73.59770641495696
+            ],
+            "shaftRollDegrees": 0,
+            "secondaryGripOffsetInches": [
+              0,
+              0,
+              0
+            ]
+          },
+          "[\"tripo-elf-archer-cc5\",\"shield\",\"shield-orc\"]": {
+            "leftHandShield": "shield-orc",
+            "sizePercent": 100,
+            "position": [
+              0,
+              0,
+              0.04
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "presetRevision": 1
+          }
+        },
+        "fitStoreVersion": 1,
+        "back": "none"
+      },
+      "triangles": 10703,
+      "movementLab": {
+        "Idle": "clip__0",
+        "Walk": "clip__1",
+        "Jog": "clip__2",
+        "Run": "clip__3",
+        "Left": "clip__4",
+        "Right": "clip__5",
+        "Hold": "clip__6"
+      },
+      "movementLabEquipment": {
+        "main": {
+          "item": "long-sword",
+          "label": "Long Sword",
+          "source": "Saved MOB fit",
+          "fit": {
+            "version": 3,
+            "presetRevision": 101,
+            "rightHand": "long-sword",
+            "sizePercent": 100,
+            "position": [
+              -0.3527740470159968,
+              3.353708327312197,
+              0.8977623752910135
+            ],
+            "rotation": [
+              16.667671662673463,
+              -87.9281490766717,
+              -73.59770641495696
+            ],
+            "shaftRollDegrees": 0,
+            "secondaryGripOffsetInches": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "shield": {
+          "item": "shield-orc",
+          "label": "Shield, Orc",
+          "source": "Provisional reference fit",
+          "fit": {
+            "leftHandShield": "shield-orc",
+            "sizePercent": 100,
+            "position": [
+              0,
+              0,
+              0.04
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "presetRevision": 1
+          }
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "Source-weighted prepared loadouts and owned weapon switching; broader unit/action families remain gated."
+  ],
+  "bridgeSourceHashes": {
+    "scripts/godot-combat-bridge.mjs": "70340b63d23876cc92defa1964944d75a864a899359afafee8060a69c002c5c5",
+    "scripts/godot-equipment-bridge.mjs": "11e0a610902b2b8d5357a3e31c47e4fd1e419278b0b163caf28d7fc72dae3e74",
+    "js/auto-shield.mjs": "c494156bedced63939dcbbcea82bde4282fd7c0ad1bd95782a15b50595c7f5af",
+    "js/mob-workshop-fit-store.mjs": "47597274993f69a498c7677cf3f21ff1836991229f026959983422ff7879223e",
+    "js/studio-shield.mjs": "09b60bb43b7acdd6c1248155ba26b021864ae9ba0866a1129f7bfce1826fca09",
+    "js/workshop-animation-runtime.mjs": "0b1f8faa9083039b7bd5fee087cc201268f8f07e786cb2b53c7c41bcb4938479",
+    "js/mob-workshop-core.mjs": "a366918f8a8dae3f3b69495aec0e8dcaa7407ce192516d1cf4e26feba81d8ec8",
+    "js/workshop-grounding.mjs": "da894bcb0e8b0e4aa511e67b751ae2ad451fd97c872ae479a512f55dafdf7ae7",
+    "js/workshop-action-slots.mjs": "4fa1c2f6ba679e1bec1b8025f8895bfe9281fbd38f9a6a9b5a579305dd61fe57",
+    "js/humanoid-rig.mjs": "6d147b51f6a2497b222432ff6eeaa405456dc2b3ebd9cfcee6fbcb7b80b51d22",
+    "assets/vendor/three/addons/loaders/GLTFLoader.js": "010a8c951743eb55c1e26e1c71e43162c5d49c571909fe8ea02ac7cb88c7a077",
+    "assets/vendor/three/three.module.min.js": "e2b5ee6bccd38fd6d8a2428546b83c5f2426d84b152ef82be8055556e3b40eb6"
+  }
+}

@@ -29,7 +29,7 @@ func run() -> void:
  var begin=Time.get_ticks_msec()
  await view.move_selected(destination)
  var duration=Time.get_ticks_msec()-begin
- assert(duration>=600 and duration<1500,"Movement cadence: %d"%duration)
+ assert(duration>=1200 and duration<2200,"Movement plus three idle transitions: %d"%duration)
  assert(not view.controller.busy)
  print("TIMING_GATE_PASS: browser attack fixtures, melee/ranged rules, native step ms=",duration)
  app.show_setup();await process_frame;quit()

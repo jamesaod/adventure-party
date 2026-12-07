@@ -1086,3 +1086,10 @@ Earlier packages preserved. See NATIVE_MOB_WORKSHOP.md for timing measurements.
 DEV-JS-24.54 (2026-12-05): AI Behavior node now contains all existing creature
 data as compact inline controls. Review via
 C:/Users/james/Tools/GodotJS-development/dist-24.54/Launch MOB Graph Editor.cmd.
+
+## Combat AA and gauge change (2026-12-06)
+User-selected replacement for the earlier TAA/gauge baseline: combat now uses 4x MSAA initially with TAA off. The MSAA button beside combat view controls toggles 2x/4x live and retains the choice across encounters within the process. Root-project TAA is also disabled. Independent outline silhouette MSAA remains 4x. The World Snow Gauge UI and its HUD update hook are removed; snow simulation and weather controls remain. --combat-msaa-test validates both modes, label, no TAA, session preference and gauge absence.
+
+The combat MSAA toggle now cycles 2x → 4x → 8x → 2x. Default remains 4x; session preference and disabled TAA are preserved.
+
+Tree placement (6 December 2026): uniform 12% probability across eligible interior hexes, with a three-hex boundary setback. Stream/root clearance and deployment clearings remain. Fixed seed keeps encounters reproducible. Focused tree_distribution_test.gd passes with 226 trees; four quadrants contain 66/50/75/35 trees. Distribution follows available dry area, not a border density gradient.

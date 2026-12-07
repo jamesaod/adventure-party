@@ -4,6 +4,8 @@ const Field=preload("res://outdoor_field.gd")
 const Scale=preload("res://render_scale.gd")
 const RING_LIMIT=96
 const PARTICLE_LIMIT=384
+# Reversible comparison switch; new movement spray is the default.
+var legacy_actor_effects:=OS.get_cmdline_user_args().has("--legacy-actor-water-effects")
 var contact_mask=preload("res://water_distance_mask.gd").new()
 var rings: Array=[]
 var drops: Array=[]
@@ -72,15 +74,16 @@ func water_hit(point: Vector3) -> Variant:
  var s:=Field.sample(point.x,point.z)
  if s.y<=0.002:
   if s.x>0.001:return null
-  var elevation:=Field.elevation(point.x,point.z)
+  var elevation:=Field.elevation(point.x,point.z)-Field.Contours.lift(point.x,point.z)
   var depth:float=maxf(0,basin_water-0.1524-elevation/Scale.AUTHORED_TO_WORLD)
   if depth<=0.002:return null
-  return Vector3(point.x,(basin_water-0.1524)*Scale.AUTHORED_TO_WORLD+0.004,point.z)
+  return Vector3(point.x,(basin_water-0.1524)*Scale.AUTHORED_TO_WORLD+0.004+Field.Contours.lift(point.x,point.z),point.z)
  return Vector3(point.x,(s.y-s.x+0.012)*Scale.AUTHORED_TO_WORLD,point.z)
 func add_ring(point: Vector3,life: float,reach: float,strength: float) -> void:
  if rings.size()>=RING_LIMIT:rings.pop_front()
  rings.append({"p":point,"age":0.0,"life":life,"reach":reach,"strength":strength})
 func emit_at(point: Vector3,kind: String="foot") -> bool:
+ if not legacy_actor_effects and kind in ["foot","idle","impact"]:return false
  var hit=water_hit(point)
  if hit==null:return false
  emissions+=1
@@ -106,13 +109,13 @@ func track_actors() -> void:
   if distance>0.0001 or record.action!=actor.action:update_contact_materials(record,actor)
   record.action=actor.action
   var contacts: Array=[]
-  if actor.action!="death":contacts=leg_contacts(actor,record)
+  if legacy_actor_effects and actor.action!="death":contacts=leg_contacts(actor,record)
   if actor.action=="death":
-   if not record.death_emitted and actor.clock>=0.4:emit_at(p,"impact");record.death_emitted=true
+   if legacy_actor_effects and not record.death_emitted and actor.clock>=0.4:emit_at(p,"impact");record.death_emitted=true
    var clip: Dictionary=actor.definition.assignments.death
    if not record.contour_ready and actor.clock*float(clip.get("speed",1))>=float(clip.end)-float(clip.start):
     record.contour_ready=true;prepare_corpse_fringe(actor)
-  elif distance<2.0:
+  elif legacy_actor_effects and distance<2.0:
    record.distance+=distance
    if distance>0.002:record.idle_at=elapsed+2.5
    if record.distance>=0.45:

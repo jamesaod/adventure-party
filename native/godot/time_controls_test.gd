@@ -29,6 +29,6 @@ func run():
  app.find_child("DaylightTime",true,false).value=14.25
  assert(not light.meadow_reference and is_equal_approx(light.hour,14.25))
  assert(app.find_child("TimeLabel",true,false).text=="TIME 14:15")
- assert(app.preview.get_viewport().use_taa and light.world.environment.ssao_enabled)
- print("TIME_CONTROLS_PASS presets, night, reference restore, slider, preserved TAA/AO")
+ assert(not app.preview.get_viewport().use_taa and light.world.environment.ssao_enabled)
+ print("TIME_CONTROLS_PASS presets, night, reference restore, slider, disabled TAA, preserved AO")
  app.show_setup();await process_frame;root.get_node("EvaluationShutdown").shutdown()

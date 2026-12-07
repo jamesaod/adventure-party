@@ -5,6 +5,8 @@ const TREE_PRESENTATION_SCALE=1.0
 const TREEGEN_TEST=preload("res://treegen_forest.gd")
 var treegen_test_enabled: bool=TREEGEN_TEST.ENABLED
 var tree_materials=preload("res://tree_materials.gd").new()
+var stream_sediment
+var mud_footprints
 var grass_contacts=preload("res://grass_contact_mask.gd").new()
 var map_data: Dictionary
 var water_effects: Node3D
@@ -24,19 +26,25 @@ var ground_profile_setup_ms:=0
 var canopy_image: Image
 var canopy_texture: ImageTexture
 func prepare(field: Dictionary) -> void:
+	mud_footprints=preload("res://mud_footprints.gd").new();mud_footprints.name="MudFootprints";add_child(mud_footprints)
 	map_data=field
 	var image:=Image.create_from_data(int(field.size),int(field.size),false,Image.FORMAT_RGBAF,FileAccess.get_file_as_bytes("res://generated/outdoor/stream.bin"))
 	var texture:=ImageTexture.create_from_image(image)
+	mud_footprints.channel=texture
+	stream_sediment=preload("res://stream_sediment.gd").new();stream_sediment.name="StreamSediment";add_child(stream_sediment);stream_sediment.prepare(field,texture)
+	mud_footprints.foot_disturbed.connect(stream_sediment.emit_step)
+	mud_footprints.water_step.connect(stream_sediment.splashes.emit_step)
 	var wear_texture:=ImageTexture.create_from_image(Image.create_from_data(1024,1024,false,Image.FORMAT_RGBA8,Field.wear))
 	# Original clipped floor fragments with source eight-way subdivision; no camera-following detail patch, baked locally.
 	var mesh:ArrayMesh=load("res://generated/outdoor/snow-surface.res")
 	var ground:=MeshInstance3D.new();ground.mesh=mesh;ground.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var material:=ShaderMaterial.new(); material.shader=load("res://outdoor_ground.gdshader"); material.set_shader_parameter("channel",texture); material.set_shader_parameter("stream_bounds",Field.field_bounds); material.set_shader_parameter("wear_map",wear_texture)
 	material.set_shader_parameter("grass",load("res://generated/outdoor/grass-short-v1.png")); material.set_shader_parameter("soil",load("res://generated/outdoor/dirt-path-v1.png")); ground_material=material
+	mud_footprints.prepare(material)
 	material.set_shader_parameter("snow_grain_texture",load("res://generated/outdoor/grass-short-v1.png"))
 	ground.free()
 	for chunk in JSON.parse_string(FileAccess.get_file_as_string("res://generated/outdoor/snow-chunks.json")):
-		var tile:=MeshInstance3D.new();tile.mesh=load("res://generated/outdoor/"+chunk+".res");tile.material_override=material;tile.extra_cull_margin=0.3;tile.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;add_child(tile)
+		var tile:=MeshInstance3D.new();tile.mesh=Field.Contours.deform(load("res://generated/outdoor/"+chunk+".res"));tile.material_override=material;tile.extra_cull_margin=0.3;tile.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;add_child(tile)
 	var water:=MeshInstance3D.new(); water.mesh=mesh
 	var wet:=ShaderMaterial.new(); wet.shader=load("res://outdoor_water.gdshader"); wet.set_shader_parameter("channel",texture); wet.set_shader_parameter("stream_bounds",Field.field_bounds); wet.set_shader_parameter("water_level",float(field.settings.level)); wet.set_shader_parameter("vertical_scale",preload("res://render_scale.gd").AUTHORED_TO_WORLD); wet.set_shader_parameter("shore_map",ImageTexture.create_from_image(Image.create_from_data(int(field.size),int(field.size),false,Image.FORMAT_RF,FileAccess.get_file_as_bytes("res://generated/outdoor/shore.bin")))); wet.set_shader_parameter("soil",load("res://generated/outdoor/dirt-path-v1.png")); wet.set_shader_parameter("flow_speed",float(field.settings.speed)); wet.set_shader_parameter("fringe_strength",float(field.settings.ripple)); wet.set_shader_parameter("fringe_opacity",0.50); water.material_override=wet; water.name="Water"; water.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(water)
 	water_effects=preload("res://water_effects.gd").new(); water.add_child(water_effects); water_effects.prepare(texture)
@@ -68,12 +76,12 @@ func add_vegetation() -> void:
 		var rank: float=PROFILES.rank(x,z) if ground_profile!=0 else 0.0
 		var density: float=PROFILES.density(ground_profile,patch,cover)
 		if ground_profile==3 and cover>0.5 and rank<0.004:
-			twigs.append(Transform3D(Basis(Vector3.UP,seed*TAU)*Basis(Vector3.RIGHT,PI*0.5),Vector3(x,roots[i+1]*preload("res://render_scale.gd").AUTHORED_TO_WORLD+0.008,z)))
+			twigs.append(Transform3D(Basis(Vector3.UP,seed*TAU)*Basis(Vector3.RIGHT,PI*0.5),Vector3(x,roots[i+1]*preload("res://render_scale.gd").AUTHORED_TO_WORLD+Field.Contours.lift(x,z)+0.008,z)))
 		if rank>=density:continue
 		# Retain the established footprint; restore independent height variation.
 		var width: float=(0.28+seed*0.12)*(1.8 if ground_profile!=0 else 1.0)
 		var basis:=Basis(Vector3.UP,seed*TAU).scaled(Vector3(width,PROFILES.height(ground_profile,patch,cover)*lerpf(0.65,1.35,field_value),width))
-		chunks[key].append([Transform3D(basis,Vector3(x,roots[i+1]*preload("res://render_scale.gd").AUTHORED_TO_WORLD,z)),Color(seed,field_value,patch,1),rank/maxf(density,0.0001)])
+		chunks[key].append([Transform3D(basis,Vector3(x,roots[i+1]*preload("res://render_scale.gd").AUTHORED_TO_WORLD+Field.Contours.lift(x,z),z)),Color(seed,field_value,patch,1),rank/maxf(density,0.0001)])
 	var grass_root:=Node3D.new(); grass_root.name="Grass"; add_child(grass_root)
 	for key in chunks:
 		var transforms: Array=chunks[key]
@@ -238,6 +246,8 @@ func _process(_delta: float) -> void:
 	if camera:update_grass_lod(camera.size,get_viewport().get_visible_rect().size.y)
 	if get_parent() and get_parent().get("views")!=null:
 		grass_contacts.update_actors(get_parent().views.values())
+		mud_footprints.update_actors(get_parent().views.values(),_delta)
+		stream_sediment.splashes.update_actors(get_parent().views.values(),_delta)
 
 func _exit_tree() -> void:
 	RenderingServer.global_shader_parameter_set("weather_wind",0.0)

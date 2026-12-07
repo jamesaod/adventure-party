@@ -10,6 +10,8 @@ func run() -> void:
  while not app.preview.ready_for_test:await process_frame
  var view=app.preview;view.ai.enabled=false;view.set_process_unhandled_input(false)
  var fx=view.outdoor_view.water_effects
+ # This fixture covers the retained legacy comparison implementation.
+ fx.legacy_actor_effects=true
  assert(view.outdoor_view.get_node("Water").material_override.get_shader_parameter("fringe_opacity")==0.5,"Fringe opacity override")
  view.outdoor_view.get_node("Trees").visible=false
  view.outdoor_view.get_node("Grass").visible=false

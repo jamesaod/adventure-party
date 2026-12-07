@@ -29,6 +29,6 @@ func run():
  v.lighting.set_conditions(12,0,"Summer")
  var restored:Vector3=v.lighting.snow_ambient_irradiance
  assert(restored.is_equal_approx(day),"Noon snow lighting did not restore")
- assert(v.get_viewport().use_taa and v.lighting.world.environment.ssao_enabled)
+ assert(not v.get_viewport().use_taa and v.lighting.world.environment.ssao_enabled)
  print("SNOW_SHADOW_CAPTURE_PASS")
  app.show_setup();await process_frame;root.get_node("EvaluationShutdown").shutdown()

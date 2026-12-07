@@ -160,7 +160,7 @@ func _process(delta:float)->void:
    if answer.reset:cursor=0;flakes.multimesh.visible_instance_count=0
    for f in answer.spawned:
     var at:=cursor%LIMIT
-    flakes.multimesh.set_instance_transform(at,Transform3D(Basis.IDENTITY,Vector3(f.x,f.y,f.z)))
+    flakes.multimesh.set_instance_transform(at,Transform3D(Basis.IDENTITY,Vector3(f.x,f.y+preload("res://terrain_contours.gd").lift(f.x,f.z),f.z)))
     flakes.multimesh.set_instance_custom_data(at,Color(f.birth,f.life,f.phase,1))
     cursor+=1
    flakes.multimesh.visible_instance_count=mini(cursor,LIMIT)
@@ -230,6 +230,7 @@ func process_gpu_trial(delta:float)->void:
   for j in count:
    var i:=gpu_rng.randi_range(0,SIZE*SIZE-1);var at:=cursor%LIMIT
    var point:=Vector3(kernel.bounds.x+(i%SIZE+.5)*kernel.bounds.z/SIZE,kernel.heights[i],kernel.bounds.y+(floori(float(i)/SIZE)+.5)*kernel.bounds.w/SIZE)
+   point.y+=preload("res://terrain_contours.gd").lift(point.x,point.z)
    flakes.multimesh.set_instance_transform(at,Transform3D(Basis.IDENTITY,point))
    flakes.multimesh.set_instance_custom_data(at,Color(clock,gpu_rng.randf_range(100,200)/65.,gpu_rng.randf()*TAU,1));cursor+=1
   flakes.multimesh.visible_instance_count=mini(cursor,LIMIT)

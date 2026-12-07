@@ -3,7 +3,7 @@ func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	var Field=load("res://outdoor_field.gd"); var field: Dictionary=Field.load_field()
 	assert(field.cells.size()==2640)
-	assert(field.source_trees.size()==40 and field.trees.size()>300 and field.trees.size()<500)
+	assert(field.source_trees.size()==40 and field.trees.size()>100 and field.trees.size()<300)
 	for site in field.trees:assert(site.pack_species in preload("res://treegen_forest.gd").PACK_SPECIES)
 	assert(field.hex_bounds.minX== -41 and field.hex_bounds.maxX==40 and field.hex_bounds.minY== -31 and field.hex_bounds.maxY==29)
 	assert(absf(float(field.tree_scale_per_hex)-0.18*240.0/210.0/64.0)<0.00000001)
@@ -31,7 +31,7 @@ func run() -> void:
 			var asset: String=tree.get_meta("tree_asset")
 			assert(asset.begins_with("res://treegen_test/") or asset.begins_with("res://treegen_pack/"))
 			variants[asset]=true
-	if outdoor.treegen_test_enabled:assert(variants.size()==11)
+	if outdoor.treegen_test_enabled:assert(variants.size()>20 and variants.size()<=35)
 	var count:=0
 	for chunk in outdoor.get_node("Grass").get_children():
 		count+=chunk.multimesh.instance_count

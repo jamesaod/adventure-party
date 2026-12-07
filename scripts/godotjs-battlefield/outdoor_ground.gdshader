@@ -32,6 +32,12 @@ float snow_fibers(vec2 world,float coverage){
  vec3 broad=textureLod(snow_grain_texture,world/3.0,5.0).rgb;
  return clamp(dot(fine-broad,vec3(0.2126,0.7152,0.0722))*4.0,-1.0,1.0)*visibility*snow_surface_detail;
 }
+uniform bool mud_enabled=false;
+uniform bool mud_patch=false;
+uniform sampler2D mud_pages : filter_nearest, repeat_disable;
+uniform sampler2D mud_impressions : filter_linear, repeat_disable;
+uniform vec2 mud_origin;
+float mud_height(vec2 uv){vec2 m=texture(mud_impressions,uv).rg;return -.020*m.r+.006*m.g;}
 varying vec2 ground_position;
 // Diagnostic only: reproduce the rejected extra sun-normal response for A/B tests.
 // combat-webgl.mjs uses snow normals inside combatLight (local emitters),
@@ -43,11 +49,14 @@ uniform float track_normal_test=0.0;
 // This is independent of zoom; accumulation and contact depths are untouched.
 uniform bool source_snow_projection=true;
 void vertex(){
- ground_position=VERTEX.xz;vec3 view_up=(VIEW_MATRIX*vec4(0.0,1.0,0.0,0.0)).xyz;
+ ground_position=VERTEX.xz;
+ if(mud_patch)VERTEX.y+=mud_height((VERTEX.xz-mud_origin)/4.0);
+vec3 view_up=(VIEW_MATRIX*vec4(0.0,1.0,0.0,0.0)).xyz;
  float snow_scale=source_snow_projection?(35.0/3.5)*(1.5/64.0)/max(0.01,length(view_up.xy)):0.4921259843;
  VERTEX.y+=snow_height(VERTEX.xz)*snow_scale;
 }
 void fragment(){
+ if(mud_enabled&&!mud_patch&&texture(mud_pages,(ground_position+64.)/128.).r>.5)discard;
  vec2 state=texture(channel,(ground_position-stream_bounds.xy)/stream_bounds.zw).rg;
  float bank_wetness=max(smoothstep(0.0,0.14,state.r),smoothstep(0.0,0.02,state.g));
  float wear=bank_wetness;
@@ -98,6 +107,15 @@ void fragment(){
  }
  // Source basin mask and optical threshold; permanent stream remains independent.
  float depth=texture(wear_map,(ground_position+64.0)/128.0).g*0.1524;
+ if(mud_patch){
+  vec2 uv=(ground_position-mud_origin)/4.;vec2 m=texture(mud_impressions,uv).rg;
+  ALBEDO*=1.-m.r*.52+m.g*.18;
+  AO*=1.-m.r*.25;
+  vec2 texel=1./vec2(textureSize(mud_impressions,0));
+  float dx=(mud_height(uv+vec2(texel.x,0))-mud_height(uv-vec2(texel.x,0)))/(8.*texel.x);
+  float dz=(mud_height(uv+vec2(0,texel.y))-mud_height(uv-vec2(0,texel.y)))/(8.*texel.y);
+  NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(-dx,0.,-dz,0.)).xyz);
+ }
  float water=max(0.0,basin_water-0.1524+depth);
  float edge=max(0.0055,fwidth(water)*0.75);
  float puddle=smoothstep(0.0065-edge,0.0065+edge,water)*smoothstep(0.0,0.002,water)*(1.0-bank_wetness);

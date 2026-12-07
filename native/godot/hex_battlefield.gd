@@ -101,7 +101,7 @@ func prepare(snapshot: Dictionary,catalog: Dictionary) -> void:
 		add_child(barrier)
 		preload("res://unit_outlines.gd").register_cover(barrier)
 	camera=Camera3D.new(); camera.projection=Camera3D.PROJECTION_ORTHOGONAL; camera.size=37; camera.far=100.0; add_child(camera)
-	camera.position=Vector3(0,30,32); camera.look_at(Vector3.ZERO)
+	camera.position=Vector3(0,30,32).rotated(Vector3.UP,-PI/3.0); camera.look_at(Vector3.ZERO)
 	combat_camera=preload("res://combat_camera.gd").new();combat_camera.view=self;add_child(combat_camera)
 	var grid_layer:=Node3D.new(); add_child(grid_layer)
 	inspection_grid=preload("res://inspection_hex_grid.gd").new(); grid_layer.add_child(inspection_grid)
@@ -157,7 +157,7 @@ func refresh() -> void:
 	# Movement reachability is gameplay data, not a persistent battlefield overlay.
 	var unit := controller.selected()
 	if not unit.is_empty():
-		status_changed.emit("Round %d â€¢ %s (%s) â€¢ HP %d/%d â€¢ Movement %.1f/%.1f%s\n%s" % [controller.turns.round_number,unit.combat.name,unit.team,unit.hp,unit.max_hp,unit.move-unit.spent,unit.move,(" â€¢ Shots %d â€¢ Arrows %d" % [unit.shots_remaining,unit.ammo]) if unit.combat.get("ranged")!=null else " â€¢ Select an enemy to attack",controller.last_result])
+		status_changed.emit("Round %d | %s (%s) | HP %d/%d | Movement %.1f/%.1f%s\n%s" % [controller.turns.round_number,unit.combat.name,unit.team,unit.hp,unit.max_hp,unit.move-unit.spent,unit.move,(" | Shots %d | Arrows %d" % [unit.shots_remaining,unit.ammo]) if unit.combat.get("ranged")!=null else " | Select an enemy to attack",controller.last_result])
 	overlay.mesh=hex_mesh(cells,colors,0.02)
 	if is_instance_valid(combat_camera):combat_camera.turn_changed()
 	state_changed.emit()
@@ -180,7 +180,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		end_turn()
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
-		var hit=Plane(Vector3.UP,0).intersects_ray(camera.project_ray_origin(event.position),camera.project_ray_normal(event.position))
+		var hit=terrain_pointer_hit(event.position)
 		if hit==null: return
 		var cell := Rules.from_world(hit)
 		if controller.select_at(cell): refresh()
@@ -207,7 +207,7 @@ func move_selected(cell: Vector2i,authored_path:Array=[]) -> void:
 	var turn_frame:Array=[-1,0.0]
 	for i in range(1,command.path.size()):
 		if controller.begin_movement_step(command.token,i).is_empty():
-			stop_movement(command);return
+			await stop_movement(command);return
 		var curve:Array=Walk.anchored(curves[i-1],actor.position)
 		if not Walk.clear(controller.field,controller.state.units,controller.unit_by_id(command.actor_id),curve):
 			var from:=Walk.from_world(actor.position);var to:=Vector2(command.path[i])
@@ -240,15 +240,15 @@ func move_selected(cell: Vector2i,authored_path:Array=[]) -> void:
 		while tween.is_running():await get_tree().process_frame
 		completed=Time.get_ticks_usec()/1000000.0
 		if not controller.commit_movement_step(command.token,i):
-			stop_movement(command);return
+			await stop_movement(command);return
 		combat_event.emit("step",str(command.token)+":"+str(i),{})
 		var guards:=controller.prepare_guard_attacks(command.token,i)
 		if not guards.is_empty():
 			await present_guard_attacks(command,i,guards)
 			if not controller.unit_by_id(command.actor_id).alive:
-				stop_movement(command);return
+				await stop_movement(command);return
 		refresh()
-	actor.set_action("idle")
+	await settle_after_movement(actor)
 	if not controller.finish_movement(command.token): return
 	combat_event.emit("complete",str(command.token),{})
 	busy_changed.emit(false)
@@ -332,14 +332,19 @@ func present_leaving_attacks(command:Dictionary,index:int,ids:Array) -> void:
 	if hold>recovery:
 		var pause:=create_tween();pause.tween_interval(hold-recovery);await pause.finished
 
+func settle_after_movement(actor:Node3D) -> void:
+	actor.set_action("idle")
+	var transition:float=actor.action_blend.duration if actor.action_blend!=null else preload("res://action_blend.gd").IDLE_DURATION
+	await get_tree().create_timer(transition*3.0,false).timeout
+
 func stop_movement(command:Dictionary) -> void:
-	if not controller.abort_movement(command.token):return
 	combat_event.emit("cancel",str(command.token),{})
 	var unit:=controller.unit_by_id(command.actor_id)
 	var actor:Node3D=views[command.actor_id]
 	if actor.death_placement.is_empty():actor.position=grounded_position(Rules.world(Vector2i(unit.x,unit.y)))
-	if unit.alive:actor.set_action("idle")
+	if unit.alive:await settle_after_movement(actor)
 	elif actor.action!="death":begin_death(actor)
+	if not controller.abort_movement(command.token):return
 	busy_changed.emit(false);refresh()
 
 func end_turn() -> void:
@@ -473,7 +478,7 @@ func rotate_view(direction: int) -> void:
 	if not ready_for_test or direction==0: return
 	if not orbit_tween or not orbit_tween.is_running():
 		var center := get_viewport().get_visible_rect().size*0.5
-		var hit=Plane(Vector3.UP,0).intersects_ray(camera.project_ray_origin(center),camera.project_ray_normal(center))
+		var hit=terrain_pointer_hit(center)
 		if hit==null: return
 		orbit_pivot=hit
 		orbit_offset=camera.position-hit
@@ -503,7 +508,7 @@ func switch_weapon(item: String,automated:bool=false) -> bool:
 
 func impact_event(id:String,outcome:Dictionary,ranged:bool,actor_id:String,hit:Dictionary={},direction:Vector3=Vector3.ZERO) -> void:
 	if outcome.is_empty():return
-	if outcome.get("damage",0)>0 and is_instance_valid(blood) and views.has(outcome.target_id):blood.emit_burst(views[outcome.target_id],false,hit,direction)
+	if outcome.get("damage",0)>0 and is_instance_valid(blood) and views.has(outcome.target_id):blood.emit_burst(views[outcome.target_id],false,hit,-direction if ranged else direction)
 	combat_event.emit("impact",id,{"outcome":outcome,"ranged":ranged,"definition_id":controller.unit_by_id(actor_id).definition_id})
 	if outcome.get("killed",false):combat_event.emit("death",id,{"definition_id":controller.unit_by_id(outcome.target_id).definition_id})
 
@@ -568,8 +573,21 @@ func begin_death(actor:Node3D) -> void:
 			previous=cell
 		return true
 	var angle:=corpse_random.randf_range(-PI,PI)
-	var offset:Vector2=Placement.sample(center,height,corpse_reservations.values(),corpse_random.randf,clear)
-	corpse_reservations[actor.get_instance_id()]={"center":center+offset,"radius":Placement.radius(height)}
+	# Select once before measuring the authored final fall, including its root offset.
+	actor.set_action("death")
+	var body:Dictionary=Placement.footprint(actor.get_meta("death_support",[]),actor.rotation.y+angle)
+	var living:Array=[]
+	for unit in controller.state.units:
+		if unit.alive and views.has(unit.id) and views[unit.id]!=actor:
+			living.append({"center":Placement.to_source(views[unit.id].position),"cell":Vector2i(unit.x,unit.y),"radius":Placement.radius(float(views[unit.id].definition.height))})
+	var preferred=func(root_position:Vector2,body_center:Vector2,body_radius:float)->bool:
+		for unit in living:
+			if Rules.from_world(Placement.to_world(root_position))==unit.cell:return false
+			var delta:Vector2=body_center-unit.center;delta.y/=Placement.SQUASH
+			if delta.length()<body_radius+unit.radius:return false
+		return true
+	var offset:Vector2=Placement.place(center,body,corpse_reservations.values(),corpse_random.randf,clear,preferred)
+	corpse_reservations[actor.get_instance_id()]={"center":center+offset+body.shift,"radius":body.radius}
 	var start:Vector3=actor.position;var yaw:float=actor.rotation.y
 	var end:Vector3=grounded_position(Placement.to_world(center+offset))
 	var tilt:=Quaternion.IDENTITY
@@ -584,6 +602,7 @@ func begin_death(actor:Node3D) -> void:
 	actor.death_placement={"start":start,"end":end,"yaw":yaw,"angle":angle,"tilt":tilt}
 	actor.sample()
 	if is_instance_valid(blood):blood.emit_burst(actor,true)
+	if is_instance_valid(outdoor_view) and is_instance_valid(outdoor_view.stream_sediment):outdoor_view.stream_sediment.watch_fall(actor)
 
 # Presentation-only shortest-arc turn; action budgets and windup/release stay unchanged.
 func turn_toward(actor:Node3D,point:Vector3)->void:
@@ -598,5 +617,19 @@ func start_turn(actor:Node3D,point:Vector3)->Tween:
 	if absf(difference)<0.001:return null
 	var turn:=create_tween()
 	turn.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	turn.tween_property(actor,"rotation:y",start+difference,clampf(absf(difference)/PI*0.45,0.08,0.45))
+	var duration:float=clampf(absf(difference)/PI*0.45,0.08,0.45)
+	if actor.turn_layer!=null:
+		var token:int=actor.turn_layer.begin(difference)
+		turn.tween_method(func(t:float):actor.turn_layer.update_turn(t,start,difference,token),0.,1.,duration)
+	else:turn.tween_property(actor,"rotation:y",start+difference,duration)
 	return turn
+
+# Only the optional contour trial changes pointer projection; hex rules stay 2D.
+func terrain_pointer_hit(screen:Vector2)->Variant:
+	var origin:=camera.project_ray_origin(screen);var direction:=camera.project_ray_normal(screen)
+	var hit=Plane(Vector3.UP,0).intersects_ray(origin,direction)
+	if hit==null or controller.field.get("id")!="outdoor-field" or not preload("res://terrain_contours.gd").enabled:return hit
+	for i in 6:
+		hit=Plane(Vector3.UP,preload("res://outdoor_field.gd").elevation(hit.x,hit.z)).intersects_ray(origin,direction)
+		if hit==null:return null
+	return hit

@@ -12,6 +12,7 @@ import {spawnSync} from 'node:child_process';
 const here=path.dirname(fileURLToPath(import.meta.url));
 const repo=path.resolve(here,'../..');
 await import('../build-workshop-lighting.mjs');
+await (await import('../build-native-turn-layers.mjs')).buildTurnLayers();
 const source=path.join(repo,'native/godot');
 const target=development?developmentProject:'C:/Users/james/Tools/GodotJS-evaluation/battlefield';
 if(path.resolve(source)===path.resolve(target)||target.toLowerCase().includes('onedrive'))throw Error('Invalid isolated target');
@@ -64,7 +65,7 @@ s=optimizeColdKernel(s);
 fs.writeFileSync(path.join(target,'snow_kernel.gd'),s);
 s=fs.readFileSync(path.join(target,'snow_track_bank.gd'),'utf8').replace('params.resize(24)','params.resize(32)').replace('set_push_constant(list,params,24)','set_push_constant(list,params,32)');fs.writeFileSync(path.join(target,'snow_track_bank.gd'),s);
 s=fs.readFileSync(path.join(target,'combat_hud.gd'),'utf8').replace('Source snow - G076','Source snow - JS-EVAL-11').replace('(" / V8 TEST" if OS.get_cmdline_user_args().has("--snow-v8") else " / GDScript")','(" / NODE COMPARISON" if OS.get_cmdline_user_args().has("--snow-node-comparison") else " / GODOTJS")');if(development)s=s.replaceAll('JS-EVAL-11','DEV-JS-24.75');fs.writeFileSync(path.join(target,'combat_hud.gd'),s);
-fs.writeFileSync(path.join(target,'snow_v8_build.json'),JSON.stringify({revision:development?'DEV-JS-24.75':'JS-EVAL-11',date:development?'2026-12-06':'2026-12-02',scope:development?'Anatomical finger axes for weapon grip presets':'Separate battlefield embedded-V8 evaluation',productionDefault:false,developmentDefault:development},null,2));
+fs.writeFileSync(path.join(target,'snow_v8_build.json'),JSON.stringify({revision:development?'DEV-JS-24.75':'JS-EVAL-11',date:development?'2026-12-06':'2026-12-02',scope:development?'Anatomical finger axes for weapon grip presets; corpse-outline stream sediment; combat MSAA 2x/4x/8x toggle; TAA off; world snow gauge removed; uniform interior trees with boundary setback':'Separate battlefield embedded-V8 evaluation',productionDefault:false,developmentDefault:development},null,2));
 // These native fixtures must let the embedded worker drain before exiting.
 for(const name of ['combat_timing_test.gd','projectile_timing_test.gd','quick_timing_test.gd']){
  const file=path.join(target,name);const code=fs.readFileSync(file,'utf8').replaceAll('quit()', 'root.get_node("EvaluationShutdown").shutdown()');fs.writeFileSync(file,code);

@@ -14,7 +14,7 @@ export const HUMANOID_CORE_ROLES = Object.freeze([
   'rightUpperLeg', 'rightLowerLeg', 'rightFoot'
 ]);
 
-const ROLE_ALIASES = Object.freeze({
+export const ROLE_ALIASES = Object.freeze({
   hips: ['ccbasehip','mixamorighips','hips','pelvis','rootpelvis','bip01pelvis','bip001pelvis','bip01hips'],
   spine: ['ccbasewaist','mixamorigspine','spine','spine01','spine001','bip01spine','bip001spine'],
   chest: ['ccbasespine01','mixamorigspine1','spine1','spine02','spine002','chest','chest1','bip01spine1','bip001spine1'],

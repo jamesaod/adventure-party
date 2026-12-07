@@ -1,4 +1,6 @@
 shader_type spatial;
+varying float trail_pressure;
+#include "res://grass_trail.gdshaderinc"
 render_mode cull_disabled;
 uniform float wind_strength=0.5;
 uniform float grass_height=1.0;
@@ -15,7 +17,7 @@ float noise2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix
 vec3 curve(float t,vec3 a,vec3 b,vec3 c){float u=1.0-t;return 3.0*u*u*t*a+3.0*u*t*t*b+t*t*t*c;}
 void vertex(){
  vec2 root=MODEL_MATRIX[3].xz;
- float clear=texture(unit_clearance,(root+64.0)/128.0).r;
+ vec4 trail=texture(unit_clearance,(root+64.0)/128.0);float clear=trail.r;trail_pressure=trail.g;
  float h=INSTANCE_CUSTOM.x*grass_height*(1.0-clear);
  float width=INSTANCE_CUSTOM.y;
  float seed=INSTANCE_CUSTOM.w;
@@ -41,6 +43,7 @@ void vertex(){
  vec3 tangent=normalize(3.0*u*u*a+6.0*u*t*(b-a)+3.0*t*t*(c-b));
  vec3 side=vec3(0,0,1);
  VERTEX=center+side*cross_blade*width*pow(1.0-UV.y,0.85)*(0.65+0.35*sin(UV.y*3.14159));
+ VERTEX=grass_trail_bend(VERTEX,MODEL_MATRIX,trail);
  NORMAL=normalize(cross(tangent,side)+side*cross_blade*0.24);
 }
 void fragment(){
@@ -53,6 +56,6 @@ void fragment(){
  vec3 facing=dot(NORMAL,VIEW)<0.0?-NORMAL:NORMAL;
  vec3 up=normalize((VIEW_MATRIX*vec4(0,1,0,0)).xyz);
  NORMAL=normalize(mix(facing,up,0.10));
- ROUGHNESS=mix(0.72,0.95,lod_blend);SPECULAR=0.18;
+ ALBEDO*=1.0-trail_pressure*.22;ROUGHNESS=mix(0.72,0.95,lod_blend);SPECULAR=0.18;
  BACKLIGHT=color*0.10;AO=mix(0.50,1.0,blade_t);AO_LIGHT_AFFECT=0.15;
 }

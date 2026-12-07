@@ -24,7 +24,15 @@ fs.mkdirSync(dist+'/fallback',{recursive:true});
 const node=root+'/templates/node/node-v24.23.0-win-x64';
 fs.copyFileSync(node+'/node.exe',dist+'/fallback/node.exe');fs.copyFileSync(node+'/LICENSE',dist+'/fallback/NODE-LICENSE.txt');
 run(root+'/package/esbuild.exe',[repo+'/scripts/snow-v8-helper.mjs','--bundle','--platform=node','--format=esm','--outfile='+dist+'/fallback/snow-v8-helper.mjs']);
-const exported=spawnSync(root+'/build/godot/bin/godot.windows.editor.x86_64.exe',['--headless','--path',development?developmentProject:root+'/battlefield','--export-release',development?'Windows GodotJS Development':'Windows GodotJS Evaluation',path.join(dist,development?'AdventureParty.exe':'GodotJS-Evaluation.exe')],{cwd:repo,encoding:'utf8',windowsHide:true,maxBuffer:32*1024*1024});
+const contourTrial=process.argv.includes('--gentle-terrain');
+if(contourTrial&&(!development||outputIndex<0))throw Error('Terrain trial requires a separate development output directory');
+const projectFile=path.join(development?developmentProject:root+'/battlefield','project.godot');
+const originalProject=fs.readFileSync(projectFile,'utf8');
+let exported;
+try{
+ if(contourTrial)fs.writeFileSync(projectFile,originalProject+'\n[terrain_trial]\ngentle_contours=true\n');
+ exported=spawnSync(root+'/build/godot/bin/godot.windows.editor.x86_64.exe',['--headless','--path',development?developmentProject:root+'/battlefield','--export-release',development?'Windows GodotJS Development':'Windows GodotJS Evaluation',path.join(dist,development?'AdventureParty.exe':'GodotJS-Evaluation.exe')],{cwd:repo,encoding:'utf8',windowsHide:true,maxBuffer:32*1024*1024});
+}finally{if(contourTrial)fs.writeFileSync(projectFile,originalProject);}
 const exportLog=(exported.stdout||'')+(exported.stderr||'');
 fs.writeFileSync(dist+'/export.log',exportLog);
 if(exported.error||exported.status!==0||/ERROR:|SCRIPT ERROR|WARNING:|Uncaught Error|CrashHandlerException/.test(exportLog))throw Error('Godot export failed; see '+dist+'/export.log');
