@@ -20,14 +20,23 @@ static func sample(x: float,z: float) -> Vector2:
 	if x<field_bounds.x or z<field_bounds.y or x>field_bounds.x+field_bounds.z or z>field_bounds.y+field_bounds.w: return Vector2.ZERO
 	var fx: float=(x-field_bounds.x)/field_bounds.z*field_size-0.5; var fz: float=(z-field_bounds.y)/field_bounds.w*field_size-0.5
 	var ix:=int(floor(fx)); var iz:=int(floor(fz)); var u:=fx-ix; var v:=fz-iz
+	# Both channels use the same four bilinear neighbours.
+	var x0:=clampi(ix,0,field_size-1);var x1:=clampi(ix+1,0,field_size-1)
+	var row0:=clampi(iz,0,field_size-1)*field_size;var row1:=clampi(iz+1,0,field_size-1)*field_size
+	var i00:=(row0+x0)*4;var i10:=(row0+x1)*4
+	var i01:=(row1+x0)*4;var i11:=(row1+x1)*4
 	var result:=Vector2.ZERO
 	for c in 2:
-		var a:=values[(clampi(iz,0,field_size-1)*field_size+clampi(ix,0,field_size-1))*4+c]
-		var b:=values[(clampi(iz,0,field_size-1)*field_size+clampi(ix+1,0,field_size-1))*4+c]
-		var d:=values[(clampi(iz+1,0,field_size-1)*field_size+clampi(ix,0,field_size-1))*4+c]
-		var e:=values[(clampi(iz+1,0,field_size-1)*field_size+clampi(ix+1,0,field_size-1))*4+c]
+		var a:=values[i00+c]
+		var b:=values[i10+c]
+		var d:=values[i01+c]
+		var e:=values[i11+c]
 		result[c]=lerpf(lerpf(a,b,u),lerpf(d,e,u),v)
 	return result
+# Upper bound: terrain contours can rise, while stream depth and wear only lower ground.
+static func maximum_elevation()->float:
+	return Contours.MAX_RISE+.032+.018 if Contours.enabled else 0.0
+
 static func elevation(x: float,z: float) -> float:
 	var s:=sample(x,z)
 	var blend:=maxf(smoothstep(0,0.14,s.x),smoothstep(0,0.02,s.y))
@@ -71,7 +80,7 @@ static func place_trees(field: Dictionary,_units: Array,_seed_value: int) -> voi
 	for cell in field.cells:
 		var p:=Vector2i(int(cell[0]),int(cell[1]));var key:String=Rules.key(p)
 		var depth:int=depths[key];var world:Vector3=Rules.world(p)
-		var chance:float=0.12
+		var chance:float=0.04
 		var roll:=random.randf();var variant:=random.randi_range(0,4);var species_index:=random.randi_range(0,6);var yaw:=random.randf()*TAU
 		if depth<3 or roll>=chance or not dry_tree_site(world.x,world.z):continue
 		if depth>=2:
@@ -83,7 +92,7 @@ static func place_trees(field: Dictionary,_units: Array,_seed_value: int) -> voi
 		var species:String=species_list[species_index]
 		field.trees.append({"cell":[p.x,p.y],"x":world.x,"z":world.z,"species":species,"pack_species":species,"pack_variant":variant,"treegen_index":variant,"yaw":yaw,"border_depth":depth})
 		field.blocked.append(key)
-	field.tree_evaluation={"boundary_rows":3,"distribution":"uniform-interior","density":0.12,"trees":field.trees.size(),"seed":724205}
+	field.tree_evaluation={"boundary_rows":3,"distribution":"uniform-interior","density":0.04,"trees":field.trees.size(),"seed":724205}
 
 static func wear_at(x:float,z:float) -> float:
 	var fx:float=(x+64)*8-0.5;var fz:float=(z+64)*8-0.5

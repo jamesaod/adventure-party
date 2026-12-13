@@ -1,6 +1,8 @@
 // Persistent compression with a small, scale-correct directional lean.
 vec3 grass_trail_bend(vec3 vertex,mat4 model,vec4 state){
  float amount=state.g;
+ // Zero history means exactly no bend; skip inverse/matrix work for untouched grass.
+ if(amount==0.0)return vertex;
  vec2 direction=state.ba*2.-1.;
  direction=length(direction)>.02?normalize(direction):vec2(0.,1.);
  float height=max(vertex.y,0.);

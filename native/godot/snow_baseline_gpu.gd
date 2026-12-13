@@ -7,6 +7,8 @@ var local_shader:RID
 var local_pipeline:RID
 var local_set:RID
 var baseline:=0.0
+# Conservative: only initialization/full clear proves no retained local snow.
+var known_empty:=true
 var bank_target:RID
 func initialize_local(target:RID)->void:
  bank_target=target
@@ -43,6 +45,7 @@ func brush(at:Vector2,angle:float,half:float,width:float,clearance:float)->void:
 func reconcile()->void:local_dispatch(0)
 func refresh()->void:local_dispatch(4)
 func clear_local()->void:
+ known_empty=true
  baseline=0.;rd.buffer_clear(tile_flags,0,ceili(float(n)/64)*ceili(float(n)/64)*4);local_dispatch(2);local_dispatch(0);rd.texture_clear(image,Color(0,0,0,0),0,1,0,1);rd.texture_clear(bank_target,Color(0,0,0,0),0,1,0,1)
 func melt_local(v:Vector4)->void:
  var lo:=Vector2i(((Vector2(v.x,v.y)-Vector2.ONE*v.z-Vector2(bounds.x,bounds.y))/Vector2(bounds.z,bounds.w)*n).floor()).max(Vector2i.ZERO)
@@ -55,12 +58,15 @@ func release()->void:
   if rid.is_valid():rd.free_rid(rid)
  super.release()
 
-func advance(seconds:float)->void:baseline+=seconds*.000254
+func advance(seconds:float)->void:
+ if seconds>0.:known_empty=false
+ baseline+=seconds*.000254
 
 func snapshot()->PackedByteArray:
  local_dispatch(3);flush();return super.snapshot()
 
 func edit_depth(amount:float)->void:
+ if amount>0.:known_empty=false
  if baseline>.4572:
   local_dispatch(7,Vector2i.ZERO,Vector2i.ZERO,0.,Vector4(.4572,0,0,0));baseline=.4572
  reconcile();baseline=maxf(0.,baseline+amount);reconcile()

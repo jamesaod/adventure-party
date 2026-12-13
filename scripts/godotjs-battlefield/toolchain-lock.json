@@ -1,7 +1,7 @@
 {
-  "godot": "4.6.1-stable",
-  "godotCommit": "14d19694e0c88a3f9e82d899a0400f27a24c176e",
-  "godotJS": "1.1.0.beta1-4.6.1",
+  "godot": "4.7.2-stable",
+  "godotCommit": "ed1daf0bf001b61586d9930840f2f1394092c079",
+  "godotJS": "1.1.0.beta1-4.6.1 + local 4.7 compatibility",
   "v8": "12.4.254.21",
   "node": "24.23.0",
   "files": {
@@ -10,11 +10,22 @@
     "build/godot/bin/godot.windows.template_release.x86_64.exe": "b3dc065b8c5b3efae4d3dadc6627583d96dbb93a3fd8d2101d8110c1c72127af",
     "build/godot/bin/godot.windows.template_release.x86_64.console.exe": "18af4ad16577656f7a5039cc46375c5d9f162de35c8083d0386511c5674f8b89",
     "templates/node/node-v24.23.0-win-x64/node.exe": "1a86b01b32f129527aaf4226c334a8f75a0d318fd021c9f05112f3b8bac08c25",
-    "package/esbuild.exe": "c7bee37877d0aa6a046e52783fa0a2cf1a9ce5579d68bb3083bda99d4bff18ef"
+    "package/esbuild.exe": "c7bee37877d0aa6a046e52783fa0a2cf1a9ce5579d68bb3083bda99d4bff18ef",
+    "build/godot/bin/godot_taa.windows.editor.x86_64.exe": "700a5c374db500646c041b6a29e7fbaa3b7a95805c47027d6fd4f9700dc50021",
+    "build/godot/bin/godot_taa.windows.editor.x86_64.console.exe": "e34accef73f3fd36a638ef6634a3a070c6c9989f48596fc33ca4d74d554f7c52",
+    "build/godot/bin/godot_taa.windows.template_release.x86_64.exe": "3b19dce868fa9c599dd8f9116e3ab0b962601e566a5794ee8e394f4101cbb957",
+    "build/godot/bin/godot_taa.windows.template_release.x86_64.console.exe": "c4b6965d1d8e488959a1ccbd3513149cdc604fd97b961f3a07733a31e7500f65",
+    "C:/Users/james/Tools/GodotJS-upgrade-4.7.2/godot/bin/godot_taa.windows.editor.x86_64.console.exe": "28a12faeda9042333460c04dde87afdf8cf8721ea19db967ba73493b7625b0c1",
+    "C:/Users/james/Tools/GodotJS-upgrade-4.7.2/godot/bin/godot_taa.windows.editor.x86_64.exe": "6af0549f58d826b92db9d41e0b7aa844acaaf89856c7d0d48f8f588f49ed300d",
+    "C:/Users/james/Tools/GodotJS-upgrade-4.7.2/godot/bin/godot_taa.windows.template_release.x86_64.console.exe": "95a1d51a467cb91fea59ce4a9f43f92db08d740e19e73d822130bcb923f08ee3",
+    "C:/Users/james/Tools/GodotJS-upgrade-4.7.2/godot/bin/godot_taa.windows.template_release.x86_64.exe": "0d029ecd07593fbe02f5a90703a0c37e16107cb084aa24af4f864d956e13be19"
   },
   "workerPatchSHA256": "3d9e88140106e498d2175bdf6b9d9b5ca28b20344803c96aac0e66adc59a7929",
   "sourceArchives": {
     "GodotJS source.zip": "2e82783a46ca797a07327b7fddbb2c9f61a23e3dd12b673f7c7af42437587344"
   },
-  "editorResourceScopePatchSHA256": "aa175a7c9e85fcc6135fa547587e5c242ebfa0bc9350fd03dff19426b8ec4357"
+  "editorResourceScopePatchSHA256": "aa175a7c9e85fcc6135fa547587e5c242ebfa0bc9350fd03dff19426b8ec4357",
+  "developmentEngineBasename": "godot_taa",
+  "actorTaaPatchSHA256": "4571af81b647ee2a51bb35b5dc1835567192bf92822c3db74728c2987d66166a",
+  "compatibilityPatchSHA256": "05ac0899ece517807b379a7d795b401e9f92dcb50ec58e940b8107fc2ac3f2d8"
 }

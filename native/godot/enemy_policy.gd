@@ -1,4 +1,5 @@
 extends RefCounted
+const Frontier=preload("res://path_frontier.gd")
 const Move=preload("res://movement_rules.gd")
 const Reaction=preload("res://reaction_rules.gd")
 # Native single-hex adapters for r220-mob-hazard-awareness.js and
@@ -113,9 +114,9 @@ static func search(session,unit:Dictionary,enemies:Array,goal:Callable,budget:fl
 	# Stable Dijkstra ordering and source iteration bounds. The source archer
 	# search uses water cost; the R220 search additionally prices reactions.
 	var start:=position(unit)
-	var queue:Array=[{"p":start,"steps":0.0,"cost":0.0,"priority":0.0,"order":0,"path":[start]}]
+	var queue:Array=[{"p":start,"steps":0.0,"cost":0.0,"priority":0.0,"order":0,"parent":{}}]
 	var seen:Dictionary={Move.key(start):0.0}
-	var best:Array=[start];var best_score:float=score.call(start) if score.is_valid() else INF
+	var best:Dictionary=queue[0];var best_score:float=score.call(start) if score.is_valid() else INF
 	var best_steps:=0.0
 	var sequence:=0
 	var seen_steps:Dictionary={Move.key(start):0.0}
@@ -129,17 +130,13 @@ static func search(session,unit:Dictionary,enemies:Array,goal:Callable,budget:fl
 			var temp=queue[cursor];queue[cursor]=queue[first];queue[first]=temp
 			cur=queue[cursor];cursor+=1
 		else:
-			queue.sort_custom(func(a,b):
-				if not score.is_valid() and a.priority!=b.priority:return a.priority<b.priority
-				if a.cost!=b.cost:return a.cost<b.cost
-				return a.steps<b.steps if a.steps!=b.steps else a.order<b.order)
-			cur=queue.pop_front();cursor+=1
+			cur=Frontier.pop(queue,not score.is_valid());cursor+=1
 		if cur.cost>seen.get(Move.key(cur.p),INF)+0.000000001:continue
-		if goal.is_valid() and goal.call(cur.p):return cur.path
+		if goal.is_valid() and goal.call(cur.p):return Frontier.route(cur)
 		if score.is_valid():
 			var value:float=score.call(cur.p)+(0.0 if archer else float(cur.cost))
-			if value<best_score-0.000000001 or (not archer and absf(value-best_score)<=0.000000001 and cur.steps<best_steps):best=cur.path;best_score=value;best_steps=cur.steps
-			if archer and value==0:return best
+			if value<best_score-0.000000001 or (not archer and absf(value-best_score)<=0.000000001 and cur.steps<best_steps):best=cur;best_score=value;best_steps=cur.steps
+			if archer and value==0:return Frontier.route(best)
 		if cur.steps>=budget:continue
 		for dir in Move.DIRS:
 			var next:Vector2i=cur.p+dir
@@ -154,9 +151,10 @@ static func search(session,unit:Dictionary,enemies:Array,goal:Callable,budget:fl
 			if cost>seen.get(id,INF)+0.000000001 or (absf(cost-seen.get(id,INF))<=0.000000001 and steps>=seen_steps.get(id,INF)):continue
 			seen[id]=cost;seen_steps[id]=steps
 			sequence+=1
-			var path:Array=cur.path.duplicate();path.append(next)
-			queue.append({"p":next,"steps":steps,"cost":cost,"order":sequence,"priority":cost+(maxf(0,heuristic.call(next))*0.01 if heuristic.is_valid() else 0.0),"path":path})
-	return best if score.is_valid() else []
+			var candidate:Dictionary={"p":next,"steps":steps,"cost":cost,"order":sequence,"priority":cost+(maxf(0,heuristic.call(next))*0.01 if heuristic.is_valid() else 0.0),"parent":cur}
+			if archer:queue.append(candidate)
+			else:Frontier.push(queue,candidate,not score.is_valid())
+	return Frontier.route(best) if score.is_valid() else []
 static func movement(session,unit:Dictionary,path:Array) -> Dictionary:
 	var prefix:Array=[];var spent:=0.0
 	for i in path.size():
@@ -165,6 +163,12 @@ static func movement(session,unit:Dictionary,path:Array) -> Dictionary:
 		prefix.append(path[i])
 	return {"kind":"move","cell":prefix[-1],"path":prefix} if prefix.size()>1 else {"kind":"end"}
 static func choose(session) -> Dictionary:
+	var stamp:int=preload("res://combat_profiler.gd").start()
+	var result:Dictionary=_profiled_choose(session)
+	preload("res://combat_profiler.gd").finish("AI / decision",stamp)
+	return result
+
+static func _profiled_choose(session)->Dictionary:
 	session.ai_cost_cache.clear()
 	var unit:Dictionary=session.selected()
 	if session.busy or unit.is_empty() or session.state.phase=="finished":return {"kind":"end"}

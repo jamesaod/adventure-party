@@ -6,6 +6,8 @@ var drop_targets:Dictionary={}
 var remove_buttons:Dictionary={}
 var weapon_ids:Array=[]
 var node_size:=Vector2(1120,700)
+static func is_reaction(key:String)->bool:
+ return key in ["hit","hit-bow","hit-cast","dodge"] or key.begins_with("shield-") or key.begins_with("parry-")
 func populate(card:GraphNode):
  var saved:Array=editor.positions.get(editor.mob_id,{}).get(str(card.name),[])
  if saved.size()>=4:node_size=Vector2(saved[2],saved[3])
@@ -26,6 +28,16 @@ func populate(card:GraphNode):
    weapon_ids.append(key);var panel:=weapon_card(str(entry[1]).trim_suffix(" · Attack"),grid,key)
    for slot in [[key+"-idle","Idle"],[key+"-move","Moving"],[key,"Attack"]]:
     add_slot(panel,slot[0],slot[1],key);used[slot[0]]=true
+ editor.label(body,"Hit reactions and defenses",18)
+ editor.label(body,"Biped defaults populate once. Multiple clips provide combat variations; drag clips here to customize.",12)
+ var reactions:=GridContainer.new();reactions.columns=3;reactions.size_flags_horizontal=Control.SIZE_EXPAND_FILL;body.add_child(reactions)
+ for key in ["hit","hit-bow","hit-cast","dodge"]:
+  if known.has(key):var row:=weapon_card(known[key],reactions);add_slot(row,key,"");used[key]=true
+ for entry in [["shield","Shield"],["parry-left","One-handed left"],["parry-right","One-handed right"],["parry-dual","Dual wield"],["parry-two","Two-handed"],["parry-pole","Polearm"]]:
+  var row:=weapon_card(entry[1],reactions)
+  for suffix in ["hold","impact"]:
+   var key:String=entry[0]+"-"+suffix
+   if known.has(key):add_slot(row,key,suffix.capitalize());used[key]=true
  # Preserve access to base locomotion, deaths and non-weapon actions.
  editor.label(body,"Other actions",16)
  var remaining:=GridContainer.new();remaining.columns=3;remaining.size_flags_horizontal=Control.SIZE_EXPAND_FILL;body.add_child(remaining)

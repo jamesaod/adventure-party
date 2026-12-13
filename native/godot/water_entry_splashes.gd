@@ -12,6 +12,8 @@ var particles:MultiMeshInstance3D
 var drops:Array=[]
 var sheets:Array=[]
 var feet:Dictionary={}
+var recent_foot_impacts:Dictionary={}
+var grounded_events:=0
 var bodies:Dictionary={}
 var body_events:=0
 var entry_events:=0
@@ -19,15 +21,21 @@ var exit_events:=0
 var sheet_view:MultiMeshInstance3D
 var rng:=RandomNumberGenerator.new()
 var level:=0.
+var vat:Node3D
+var impulses:Node
+func bind_water(material:ShaderMaterial)->void:
+ impulses=preload("res://water_impulses.gd").new();add_child(impulses);impulses.prepare(material,SCALE)
 func prepare(map:Dictionary,channel:Texture2D)->void:
  level=float(map.settings.level)
  rng.randomize()
+ vat=preload("res://water_vat_splashes.gd").new();add_child(vat);vat.prepare(channel,Field.field_bounds,level)
  particles=MultiMeshInstance3D.new()
  var mm:=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.use_custom_data=true
- mm.mesh=QuadMesh.new();mm.instance_count=LIMIT;mm.visible_instance_count=0
+ var droplet_mesh:=SphereMesh.new();droplet_mesh.radius=.5;droplet_mesh.height=1.8;droplet_mesh.radial_segments=8;droplet_mesh.rings=4
+ mm.mesh=droplet_mesh;mm.instance_count=LIMIT;mm.visible_instance_count=0
  particles.multimesh=mm;particles.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  particles.extra_cull_margin=2.
- var material:=ShaderMaterial.new();material.shader=preload("res://water_entry_splashes.gdshader")
+ var material:=ShaderMaterial.new();material.shader=preload("res://water_entry_splashes.gdshader");material.set_shader_parameter("refraction_enabled",true);material.set_shader_parameter("refraction_radius",Vector2(.0075,.0105))
  material.render_priority=1
  material.set_shader_parameter("channel",channel);material.set_shader_parameter("stream_bounds",Field.field_bounds)
  material.set_shader_parameter("water_level",level);material.set_shader_parameter("vertical_scale",SCALE)
@@ -64,9 +72,20 @@ func emit_step(contact:Dictionary)->void:
  var velocity:Vector3=contact.get("movement_velocity",Vector3.ZERO)
  var speed:float=Vector2(velocity.x,velocity.z).length()
  if speed<=.03*SCALE:return
- emit_impact(Vector3(contact.x,0,contact.z),speed,float(contact.length)*float(contact.width),velocity,STEP_LIMIT,false)
-func emit_impact(point:Vector3,speed:float,area:float,velocity:Vector3,budget:int=STEP_LIMIT,spray:bool=true)->int:
+ var point:=Vector3(contact.x,0,contact.z)
+ if emit_foot_impact(str(contact.id),point,speed,float(contact.length)*float(contact.width),velocity):grounded_events+=1
+func emit_foot_impact(id:String,point:Vector3,speed:float,area:float,velocity:Vector3)->bool:
+ if Field.sample(point.x,point.z).y<=.003:return false
+ var now:int=Time.get_ticks_msec()
+ if now-int(recent_foot_impacts.get(id,-100000))<220:return false
+ recent_foot_impacts[id]=now
+ emit_impact(point,speed,area,velocity)
+ return true
+func emit_impact(point:Vector3,speed:float,area:float,velocity:Vector3,budget:int=STEP_LIMIT,spray:bool=true,body:bool=false)->int:
  if speed<=.03*SCALE or budget<=0 or Field.sample(point.x,point.z).y<=.003:return 0
+ var at:=Vector3(point.x,surface(Vector2(point.x,point.z)),point.z)
+ if spray and impulses!=null:impulses.emit_at(at,clampf(speed/SCALE*.35,.25,1.5))
+ if spray and not body:vat.emit_at(at,velocity,area,Field.sample(point.x,point.z).y)
  # Game-tuned response in authored metres/second, not a full fluid solver.
  var size_scale:float=foot_scale(area)
  var motion_scale:float=sqrt(size_scale)
@@ -76,8 +95,9 @@ func emit_impact(point:Vector3,speed:float,area:float,velocity:Vector3,budget:in
  var radius:float=.13*size_scale
  var direction:Vector3=Vector3(velocity.x,0,velocity.z).normalized()
  if direction.length_squared()<.01:direction=Vector3.FORWARD
- if sheets.size()>=SHEET_LIMIT:sheets.pop_front()
- sheets.append({"p":Vector3(point.x,surface(Vector2(point.x,point.z)),point.z),"heading":atan2(direction.x,direction.z),"age":0.,"life":(.42+strength*.18)*motion_scale,"radius":radius,"height":(.045+strength*.12)*size_scale,"seed":rng.randf()})
+ if body:
+  if sheets.size()>=SHEET_LIMIT:sheets.pop_front()
+  sheets.append({"p":Vector3(point.x,surface(Vector2(point.x,point.z)),point.z),"heading":atan2(direction.x,direction.z),"age":0.,"life":(.42+strength*.18)*motion_scale,"radius":radius,"height":(.045+strength*.12)*size_scale,"seed":rng.randf()})
  for i in count:
   if drops.size()>=LIMIT:drops.pop_front()
   var angle:float=atan2(direction.z,direction.x)+rng.randf_range(-1.3,1.3)
@@ -132,7 +152,7 @@ func update_body(actor:Node3D,delta:float)->void:
   if state.sheets>=BODY_SHEET_LIMIT or state.drops>=BODY_DROP_LIMIT:continue
   var outward:Vector3=at-actor.global_position;outward.y=0.
   if outward.length_squared()>.0001:velocity.x=outward.normalized().x*absf(velocity.y);velocity.z=outward.normalized().z*absf(velocity.y)
-  var count:int=emit_impact(at,absf(velocity.y),samples[bone].area,velocity,mini(STEP_LIMIT,BODY_DROP_LIMIT-int(state.drops)))
+  var count:int=emit_impact(at,absf(velocity.y),samples[bone].area,velocity,mini(STEP_LIMIT,BODY_DROP_LIMIT-int(state.drops)),true,true)
   if count>0:
    state.drops+=count;state.sheets+=1;body_events+=1
  state.previous=samples
@@ -142,6 +162,14 @@ func update_body(actor:Node3D,delta:float)->void:
   state.done=true;state.previous.clear();state.hit.clear()
 # Sample cached posed foot boxes only for moving actors; no mesh readback.
 func update_actors(actors:Array,delta:float)->void:
+ var stamp:int=preload("res://combat_profiler.gd").start()
+ _profiled_update_actors(actors,delta)
+ preload("res://combat_profiler.gd").finish("Water / actor contacts",stamp)
+
+func _profiled_update_actors(actors:Array,delta:float)->void:
+ var now:int=Time.get_ticks_msec()
+ for id in recent_foot_impacts.keys():
+  if now-int(recent_foot_impacts[id])>2000:recent_foot_impacts.erase(id)
  var present_bodies:Dictionary={}
  for actor in actors:
   if not is_instance_valid(actor):continue
@@ -190,7 +218,7 @@ func track_foot(id:String,point:Vector3,area:float,delta:float)->void:
   state.under=true
   if velocity.y<-.015:
    entry_events+=1
-   emit_impact(crossing,speed,area,velocity)
+   emit_foot_impact(id,crossing,speed,area,velocity)
  elif wet and state.under and height>.003*size_scale:
   state.under=false
   if velocity.y>.015:
@@ -210,9 +238,15 @@ func emit_exit(point:Vector3,velocity:Vector3,area:float,strength:float)->void:
   if drops.size()>=LIMIT:drops.pop_front()
   var p:Vector3=point+Vector3(rng.randf_range(-radius,radius),.008,rng.randf_range(-radius,radius))
   var v:Vector3=velocity.limit_length(3.*sqrt(size_scale))*rng.randf_range(.3,.65)+Vector3(rng.randf_range(-.12,.12),0,rng.randf_range(-.12,.12))*sqrt(size_scale)
+  v.y=maxf(v.y,(.8+strength*.5)*SCALE*sqrt(size_scale))
   drops.append({"p":p,"v":v,"age":0.,"life":.9*sqrt(size_scale),"size":rng.randf_range(.007,.019)*pow(size_scale,.65)*(.65+.35*strength)})
  set_process(true);sync()
 func _process(delta:float)->void:
+ var stamp:int=preload("res://combat_profiler.gd").start()
+ _profiled_process(delta)
+ preload("res://combat_profiler.gd").finish("Water / splash simulation",stamp)
+
+func _profiled_process(delta:float)->void:
  for sheet in sheets:sheet.age+=delta
  sheets=sheets.filter(func(sheet):return sheet.age<sheet.life)
  for d in drops:
@@ -230,5 +264,5 @@ func sync()->void:
  particles.multimesh.visible_instance_count=drops.size()
  for i in drops.size():
   var d:Dictionary=drops[i]
-  particles.multimesh.set_instance_transform(i,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*d.size),d.p))
+  particles.multimesh.set_instance_transform(i,Transform3D((Basis(Quaternion(Vector3.UP,d.v.normalized())) if d.v.length_squared()>.000001 else Basis.IDENTITY).scaled(Vector3.ONE*d.size),d.p))
   particles.multimesh.set_instance_custom_data(i,Color(d.age/d.life,0,0,1))

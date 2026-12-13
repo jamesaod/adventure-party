@@ -14,8 +14,12 @@ var pending: Dictionary={}
 var last_result := ""
 var last_attack_outcome:Dictionary={}
 var ai_cost_cache:Dictionary={}
+var attack_log=preload("res://combat_attack_log.gd").new()
 
 func setup(snapshot: Dictionary,definitions: Dictionary) -> bool:
+	preload("res://encounter_config.gd").ensure_combat_seed(snapshot.config)
+	attack_log=preload("res://combat_attack_log.gd").new()
+	attack_log.setup(snapshot.config)
 	catalog=definitions
 	busy=false
 	pending={}
@@ -26,6 +30,7 @@ func setup(snapshot: Dictionary,definitions: Dictionary) -> bool:
 	turns=preload("res://turn_order.gd").new()
 	state=snapshot
 	field=JSON.parse_string(FileAccess.get_file_as_string("res://generated/old-tollhouse.json" if snapshot.config.map_id=="old-tollhouse" else "res://data/movement-field.json"))
+	if snapshot.config.map_id=="authored-field":field=snapshot.config.authored_map.duplicate(true)
 	if snapshot.config.map_id=="outdoor-field": field=preload("res://outdoor_field.gd").load_field()
 	random.seed=snapshot.config.seed
 	for unit in state.units:
@@ -63,6 +68,8 @@ func setup(snapshot: Dictionary,definitions: Dictionary) -> bool:
 	if not Rules.deploy(field,state.units): return false
 	if field.get("id")=="outdoor-field": preload("res://outdoor_field.gd").place_trees(field,state.units,int(snapshot.config.seed))
 	for unit in state.units: unit.facing=direction_toward(Vector2i(unit.x,unit.y),Vector2i.ZERO)
+	# Deployment/loadouts/HP retain the map stream; initiative and subsequent dice use their own seed.
+	random.seed=int(snapshot.config.combat_seed)
 	selected_id=turns.start_round(state.units,roll_die)
 	return true
 
@@ -244,6 +251,7 @@ func roll_physical_attack(actor:Dictionary,target:Dictionary,ranged:bool,origin:
 	var ac: float=target.combat.ac
 	if sector.dexterityBonusDenied: ac-=minf(0,target.combat.dexDefense)
 	if sector.shieldDenied: ac+=target.combat.shieldBonus
+	var unshielded_ac:=clampf(ac+float(target.combat.shieldBonus),-10,10)
 	ac=clampf(ac,-10,10)
 	var bonus: float=actor.combat.attackBonus+sector.rearAttackBonus
 	if ranged:
@@ -251,6 +259,11 @@ func roll_physical_attack(actor:Dictionary,target:Dictionary,ranged:bool,origin:
 		if actor.ammo<=0 or band.penalty==null or not Ranged.clear_line(field,origin,destination): return {}
 		bonus=actor.combat.ranged.hitBonus+sector.rearAttackBonus+band.penalty
 	var outcome = Physical.resolve_hit(roller.call(20),actor.combat.thaco-ac,bonus)
+	outcome.computedBonus=bonus
+	outcome.ranged=ranged
+	outcome.audit={"thaco":actor.combat.thaco,"baseAC":target.combat.ac,"effectiveAC":ac,"distance":Rules.distance(origin,destination),"sector":sector,"targetFacing":target.facing,"loadout":actor.get("loadout_label",""),"targetLoadout":target.get("loadout_label","")}
+	# Attribute a shield stop using independently clamped AC, without another roll.
+	outcome.shieldBlocked=not outcome.hit and int(outcome.rawRoll)!=1 and not sector.shieldDenied and float(target.combat.shieldBonus)>0 and float(outcome.modifiedRoll)>=float(actor.combat.thaco)-unshielded_ac
 	outcome.damage=0
 	if outcome.hit:
 		var weapon: Dictionary=actor.combat.ranged if ranged else actor.combat.weapon
@@ -259,11 +272,13 @@ func roll_physical_attack(actor:Dictionary,target:Dictionary,ranged:bool,origin:
 	return outcome
 
 func apply_physical_result(actor:Dictionary,target:Dictionary,outcome:Dictionary) -> Dictionary:
+	var hp_before:int=target.hp
 	if outcome.hit:
 		preload("res://ability_recovery.gd").damage(target,int(outcome.damage),str(outcome.get("damage_type","physical")))
 	outcome.killed=not target.alive
 	outcome.target_id=target.id
 	outcome.actor_id=actor.id
+	attack_log.record(actor,target,outcome,hp_before,turns.round_number)
 	last_attack_outcome=outcome.duplicate()
 	last_result="%s → %s: %s" % [actor.combat.name,target.combat.name,("%d damage%s" % [outcome.damage," — defeated" if outcome.killed else ""]) if outcome.hit else "miss"]
 	return outcome

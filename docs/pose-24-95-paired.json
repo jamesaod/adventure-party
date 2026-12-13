@@ -1,0 +1,17 @@
+[
+  {
+    "full_motion_idle_us": 19.6666666666667,
+    "previous_reduced_idle_us": 20.3916666666667,
+    "unit": "wood-elf-archer"
+  },
+  {
+    "full_motion_idle_us": 16.0,
+    "previous_reduced_idle_us": 41.0222222222222,
+    "unit": "orc-warrior"
+  },
+  {
+    "full_motion_idle_us": 23.6277777777778,
+    "previous_reduced_idle_us": 49.2916666666667,
+    "unit": "orc-warrior-flail"
+  }
+]

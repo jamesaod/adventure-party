@@ -127,3 +127,7 @@ assets/combat-units/
 /tools/tree-production/**/*.obj
 /tools/tree-production/**/*.mtl
 *.TMP
+
+# Local backup inventories and process caches
+/docs/BACKUP_PREFLIGHT_CURRENT.json
+/scripts/__pycache__/

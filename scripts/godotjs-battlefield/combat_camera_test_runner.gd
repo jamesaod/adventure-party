@@ -14,6 +14,22 @@ func run():
   if candidate.id!=id:other=candidate.id;break
  var a:Node3D=v.views[id];var b:Node3D=v.views[other]
  a.position=Vector3(-6,0,0);b.position=Vector3(6,0,0);a.visible=true;b.visible=true
+ # Ordinary turns must interpolate instead of immediately focusing the next unit.
+ c.manual();c.focus(a.position);c.active_id=id;v.controller.selected_id=other
+ var turn_start:Vector3=v.camera.position;var turn_zoom:float=v.camera.size
+ c.turn_changed()
+ if not check(c.framing and v.camera.position.distance_to(turn_start)<0.001,"Ordinary turn snapped on selection"):return
+ await get_tree().create_timer(0.2).timeout
+ var progress:float=c.center().x
+ if not check(progress>-6 and progress<6,"Ordinary turn lacks an intermediate position"):return
+ var turn_generation:int=c.generation;c.turn_changed()
+ if not check(c.generation==turn_generation,"Same-unit update restarted turn transition"):return
+ while c.framing:await get_tree().process_frame
+ if not check(c.center().distance_to(b.position)<0.001 and absf(v.camera.size-turn_zoom)<0.001,"Ordinary turn failed to arrive or changed zoom"):return
+ c.active_id=other;v.controller.selected_id=id;c.turn_changed()
+ await get_tree().process_frame;c.manual();var cancelled_position:Vector3=v.camera.position
+ await get_tree().create_timer(0.5).timeout
+ if not check(v.camera.position.is_equal_approx(cancelled_position),"Manual input did not cancel turn transition"):return
  var button=app.find_child("RangedFraming",true,false)
  if not check(button!=null and not button.disabled and c.enabled,"Toggle not live/default ON"):return
  for angle in [0.0,PI/3,PI*2/3]:
@@ -42,8 +58,22 @@ func run():
  a.set_action("move");a.position=Vector3(10,0,0);c.focus(Vector3.ZERO);c.sample_id=""
  c._process(1.0/60)
  if not check(absf(c.center().x-10*(1-exp(-12.0/60)))<0.0001,"Source follow integration differs"):return
+ # A manually controlled friendly must move the camera continuously, not jump at a margin.
+ v.ai.quick_units.clear();unit.team="friendly"
+ a.position=Vector3.ZERO;c.focus(Vector3.ZERO);c.sample_id=""
+ var previous_center:Vector3=c.center()
+ for frame in 180:
+  a.position.x+=.05
+  c._process(1.0/60)
+  var current_center:Vector3=c.center()
+  if not check(current_center.x>previous_center.x and current_center.x-previous_center.x<.051,"Manual follow stalled or snapped"):return
+  previous_center=current_center
+ if not check(a.position.x-c.center().x<.3,"Manual follow accumulated lag"):return
  var held:Vector3=v.camera.position;a.visible=false;c._process(1.0/60)
  if not check(v.camera.position==held,"Hidden actor moved camera"):return
  a.visible=true;a.set_action("idle");v.ai.quick_units.clear();c.set_process(true)
- print("COMBAT_CAMERA_PASS rotated fit, no repeat delay, next-actor zoom restore, HUD toggle, manual cancellation, source follow, hidden actor")
+ c.cancel()
+ await get_tree().process_frame
+ await get_tree().process_frame
+ print("COMBAT_CAMERA_PASS smooth ordinary turn, same-unit stability, turn cancellation, rotated fit, no repeat delay, next-actor zoom restore, HUD toggle, manual cancellation, source follow, continuous manual follow, hidden actor")
  get_tree().root.get_node("EvaluationShutdown").shutdown()

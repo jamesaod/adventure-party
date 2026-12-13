@@ -1,4 +1,10 @@
 extends Node3D
+var reaction_followup:=""
+var reaction_duration_override:=-1.0
+var reaction_auto_idle:=false
+var reaction_defense:=""
+var reaction_choices:Dictionary={}
+var reaction_random:=RandomNumberGenerator.new()
 var action_blend
 var turn_layer
 var workshop_preview:=false
@@ -44,6 +50,7 @@ static func matrix_from_array(values: Array) -> Transform3D:
 	return Transform3D(Basis(Vector3(values[0], values[1], values[2]), Vector3(values[4], values[5], values[6]), Vector3(values[8], values[9], values[10])), Vector3(values[12], values[13], values[14]))
 
 func setup(scene: PackedScene, metadata: Dictionary, phase: float, preview_only: bool = false) -> void:
+	reaction_random.randomize()
 	gait_phase=fposmod(phase,1.0)
 	definition = metadata.duplicate()
 	definition.assignments=metadata.assignments.duplicate()
@@ -153,6 +160,7 @@ func attack_slot() -> String:
 	return str(definition.combat.get("actionSlots",{}).get("attack","one-handed-swing"))
 
 func set_action(slot: String, phase: float = 0.0) -> void:
+	reaction_auto_idle=false;reaction_followup="";reaction_duration_override=-1.0
 	if action_blend!=null:action_blend.begin(slot)
 	if turn_layer!=null and slot in ["move","death"]:turn_layer.cancel()
 	assert(definition.assignments.has(slot) and player.has_animation(slot), "Missing assigned action " + slot)
@@ -178,6 +186,11 @@ func set_action(slot: String, phase: float = 0.0) -> void:
 	sample()
 
 func sample() -> void:
+	var stamp:int=preload("res://combat_profiler.gd").start()
+	_profiled_sample()
+	preload("res://combat_profiler.gd").finish("Models / pose + equipment",stamp)
+
+func _profiled_sample()->void:
 	if turn_layer!=null:turn_layer.restore()
 	if action_blend!=null:action_blend.restore()
 	var assignment: Dictionary = definition.assignments[action_aliases.get(action,action)]
@@ -189,22 +202,45 @@ func sample() -> void:
 	time = fposmod(time, span) if assignment.get("loop", false) else minf(time, span)
 	if action=="death" and not death_placement.is_empty():
 		var progress:=smoothstep(0.0,1.0,time/span)
-		position=death_placement.start.lerp(death_placement.end,progress)
-		quaternion=Quaternion.IDENTITY.slerp(death_placement.get("tilt",Quaternion.IDENTITY),progress)*Quaternion(Vector3.UP,death_placement.yaw+death_placement.angle*progress)
+		# Finish relocation while the actor is falling, before the prone recovery tail.
+		var relocation:=smoothstep(0.0,0.55,time/span)
+		position=death_placement.start.lerp(death_placement.end,relocation)
+		position.y=lerpf(death_placement.start.y,death_placement.end.y,progress)
+		quaternion=Quaternion.IDENTITY.slerp(death_placement.get("tilt",Quaternion.IDENTITY),progress)*Quaternion(Vector3.UP,death_placement.yaw+death_placement.angle*relocation)
 	model.position=model_base_position+global_basis.inverse()*Vector3.UP*death_lift*smoothstep(0.15,0.85,time/span) if action=="death" else model_base_position
+	var profile_details:bool=preload("res://combat_profiler.gd").enabled
+	var pose_stamp:int=Time.get_ticks_usec() if profile_details else 0
 	player.seek(begin + time, true)
+	if profile_details:preload("res://combat_profiler.gd").finish("Models / animation seek",pose_stamp)
+	pose_stamp=Time.get_ticks_usec() if profile_details else 0
 	if action_blend!=null:action_blend.apply()
 	if turn_layer!=null:turn_layer.apply()
+	if profile_details:preload("res://combat_profiler.gd").finish("Models / action + turn blends",pose_stamp)
+	pose_stamp=Time.get_ticks_usec() if profile_details else 0
 	skeleton.force_update_all_bone_transforms()
-	for mount in equipment.values():
-		mount.root.transform = model.global_transform.affine_inverse() * skeleton.global_transform * skeleton.get_bone_global_pose(mount.bone) * mount.fit
+	if profile_details:preload("res://combat_profiler.gd").finish("Models / bone transforms",pose_stamp)
+	pose_stamp=Time.get_ticks_usec() if profile_details else 0
+	if not equipment.is_empty():
+		var skeleton_to_model:Transform3D=model.global_transform.affine_inverse()*skeleton.global_transform
+		for mount in equipment.values():
+			mount.root.transform = skeleton_to_model * skeleton.get_bone_global_pose(mount.bone) * mount.fit
 
+	if profile_details:preload("res://combat_profiler.gd").finish("Models / equipment mounts",pose_stamp)
+	pose_stamp=Time.get_ticks_usec() if profile_details else 0
 	for flail in flails:flail.sample()
+	if profile_details:preload("res://combat_profiler.gd").finish("Models / flail presentation",pose_stamp)
 	settled_death=action=="death" and not death_placement.is_empty() and time>=span
 
 func _process(delta: float) -> void:
 	if not paused and not settled_death:
 		clock += delta
+		if reaction_auto_idle:
+			var reaction:Dictionary=definition.assignments[action]
+			var duration:float=reaction_duration_override if reaction_duration_override>=0 else (float(reaction.end)-float(reaction.start))/maxf(.01,float(reaction.get("speed",1)))
+			if clock>=duration:
+				var followup:String=reaction_followup
+				set_action(followup if not followup.is_empty() else "idle")
+				if not followup.is_empty():reaction_auto_idle=true;reaction_duration_override=.5
 		if action_blend!=null:action_blend.elapsed+=delta
 		sample()
 		sample_foot_plants()
@@ -219,6 +255,12 @@ func pose_signature() -> PackedFloat32Array:
 
 # Reuse the current animated skeleton; no second animation evaluation or mesh scan.
 func grass_contacts() -> Array:
+	var stamp:int=preload("res://combat_profiler.gd").start()
+	var result:Array=_profiled_grass_contacts()
+	preload("res://combat_profiler.gd").finish("Actors / contact shapes",stamp)
+	return result
+
+func _profiled_grass_contacts()->Array:
 	if not snow_body_shapes.is_empty() and (action=="death" or "prone" in action):return preload("res://grass_shape_contacts.gd").build(self)+preload("res://grass_shape_contacts.gd").equipment(self)
 	if not snow_foot_shapes.is_empty() and action!="death" and not "prone" in action:return preload("res://grass_shape_contacts.gd").build(self)+preload("res://grass_shape_contacts.gd").equipment(self)
 	var contacts: Array=preload("res://grass_shape_contacts.gd").equipment(self)
@@ -298,6 +340,11 @@ func apply_weapon(item: String) -> bool:
 	return true
 
 func sample_foot_plants() -> void:
+	var stamp:int=preload("res://combat_profiler.gd").start()
+	_profiled_sample_foot_plants()
+	preload("res://combat_profiler.gd").finish("Actors / foot plants",stamp)
+
+func _profiled_sample_foot_plants()->void:
 	if action!="move":foot_contacts.clear();return
 	var factor:float=float(definition.bindBounds.size[1])/float(definition.height)
 	for bone in foot_bones:
@@ -312,6 +359,13 @@ func sample_foot_plants() -> void:
 		if not old.is_empty() and clock>old.clock and clock-old.clock<=0.2 and raised and clearance<=0.025:
 			raised=false;foot_planted.emit(world)
 		foot_contacts[bone]={"clock":clock,"raised":raised}
+
+# Preserve foot calibration even when the empty snow field skips brush generation.
+func calibrate_snow_feet()->void:
+	if not is_instance_valid(skeleton) or action=="death" or "prone" in action:return
+	var inverse:Transform3D=model.global_transform.affine_inverse()*skeleton.global_transform
+	for bone in foot_bones:
+		foot_sole=minf(foot_sole,(inverse*skeleton.get_bone_global_pose(bone).origin).y)
 
 # Snow uses foot-only contacts and physical clearance, never grass pressure disks.
 func snow_contacts()->Array:

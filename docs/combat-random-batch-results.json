@@ -1,0 +1,10074 @@
+{
+  "capped": [],
+  "completed": 2000,
+  "duplicate_prefixes": 0,
+  "elapsed_seconds": 29.41,
+  "first_teams": {
+    "friendly": 567,
+    "hostile": 1433
+  },
+  "groups": {
+    "friendly_ranged": {
+      "attacks": 12442,
+      "expected": 4935.89999999995,
+      "hits": 4898,
+      "variance": 2815.93499999964
+    },
+    "hostile_melee": {
+      "attacks": 34294,
+      "expected": 17794.7000000008,
+      "hits": 17732,
+      "variance": 8508.72999999893
+    }
+  },
+  "histogram": [
+    2252,
+    2330,
+    2387,
+    2334,
+    2392,
+    2354,
+    2326,
+    2361,
+    2416,
+    2339,
+    2288,
+    2351,
+    2311,
+    2337,
+    2312,
+    2397,
+    2338,
+    2308,
+    2232,
+    2371
+  ],
+  "raw_histogram": [
+    50020,
+    49883,
+    50010,
+    49909,
+    49890,
+    50068,
+    49715,
+    49942,
+    50003,
+    50232,
+    50164,
+    49796,
+    49938,
+    49719,
+    50192,
+    49962,
+    50109,
+    50093,
+    50043,
+    50312
+  ],
+  "raw_seeds": 1000,
+  "seeds": [
+    {
+      "attacks": 23,
+      "rounds": 2,
+      "seed": 0
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 2
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 3
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 4
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 5
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 6
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 7
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 8
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 9
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 10
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 11
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 12
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 13
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 14
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 15
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 16
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 17
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 18
+    },
+    {
+      "attacks": 10,
+      "rounds": 1,
+      "seed": 19
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 20
+    },
+    {
+      "attacks": 40,
+      "rounds": 2,
+      "seed": 21
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 22
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 23
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 24
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 25
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 26
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 27
+    },
+    {
+      "attacks": 21,
+      "rounds": 2,
+      "seed": 28
+    },
+    {
+      "attacks": 34,
+      "rounds": 2,
+      "seed": 29
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 30
+    },
+    {
+      "attacks": 11,
+      "rounds": 1,
+      "seed": 31
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 32
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 33
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 34
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 35
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 36
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 37
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 38
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 39
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 40
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 41
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 42
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 43
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 44
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 45
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 46
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 47
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 48
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 49
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 50
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 51
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 52
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 53
+    },
+    {
+      "attacks": 11,
+      "rounds": 1,
+      "seed": 54
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 55
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 56
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 57
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 58
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 59
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 60
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 61
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 62
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 63
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 64
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 65
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 66
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 67
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 68
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 69
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 70
+    },
+    {
+      "attacks": 47,
+      "rounds": 2,
+      "seed": 71
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 72
+    },
+    {
+      "attacks": 36,
+      "rounds": 2,
+      "seed": 73
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 74
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 75
+    },
+    {
+      "attacks": 23,
+      "rounds": 2,
+      "seed": 76
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 77
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 78
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 79
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 80
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 81
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 82
+    },
+    {
+      "attacks": 12,
+      "rounds": 1,
+      "seed": 83
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 84
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 85
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 86
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 87
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 88
+    },
+    {
+      "attacks": 28,
+      "rounds": 1,
+      "seed": 89
+    },
+    {
+      "attacks": 41,
+      "rounds": 2,
+      "seed": 90
+    },
+    {
+      "attacks": 11,
+      "rounds": 1,
+      "seed": 91
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 92
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 93
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 94
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 95
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 96
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 97
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 98
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 99
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 100
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 101
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 102
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 103
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 104
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 105
+    },
+    {
+      "attacks": 40,
+      "rounds": 2,
+      "seed": 106
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 107
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 108
+    },
+    {
+      "attacks": 11,
+      "rounds": 1,
+      "seed": 109
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 110
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 111
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 112
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 113
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 114
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 115
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 116
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 117
+    },
+    {
+      "attacks": 34,
+      "rounds": 2,
+      "seed": 118
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 119
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 120
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 121
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 122
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 123
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 124
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 125
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 126
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 127
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 128
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 129
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 130
+    },
+    {
+      "attacks": 12,
+      "rounds": 1,
+      "seed": 131
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 132
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 133
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 134
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 135
+    },
+    {
+      "attacks": 35,
+      "rounds": 2,
+      "seed": 136
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 137
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 138
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 139
+    },
+    {
+      "attacks": 26,
+      "rounds": 1,
+      "seed": 140
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 141
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 142
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 143
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 144
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 145
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 146
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 147
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 148
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 149
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 150
+    },
+    {
+      "attacks": 26,
+      "rounds": 1,
+      "seed": 151
+    },
+    {
+      "attacks": 11,
+      "rounds": 1,
+      "seed": 152
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 153
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 154
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 155
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 156
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 157
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 158
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 159
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 160
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 161
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 162
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 163
+    },
+    {
+      "attacks": 41,
+      "rounds": 2,
+      "seed": 164
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 165
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 166
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 167
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 168
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 169
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 170
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 171
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 172
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 173
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 174
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 175
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 176
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 177
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 178
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 179
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 180
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 181
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 182
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 183
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 184
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 185
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 186
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 187
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 188
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 189
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 190
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 191
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 192
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 193
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 194
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 195
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 196
+    },
+    {
+      "attacks": 34,
+      "rounds": 2,
+      "seed": 197
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 198
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 199
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 200
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 201
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 202
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 203
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 204
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 205
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 206
+    },
+    {
+      "attacks": 22,
+      "rounds": 2,
+      "seed": 207
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 208
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 209
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 210
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 211
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 212
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 213
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 214
+    },
+    {
+      "attacks": 41,
+      "rounds": 2,
+      "seed": 215
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 216
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 217
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 218
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 219
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 220
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 221
+    },
+    {
+      "attacks": 21,
+      "rounds": 2,
+      "seed": 222
+    },
+    {
+      "attacks": 34,
+      "rounds": 2,
+      "seed": 223
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 224
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 225
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 226
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 227
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 228
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 229
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 230
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 231
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 232
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 233
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 234
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 235
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 236
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 237
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 238
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 239
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 240
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 241
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 242
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 243
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 244
+    },
+    {
+      "attacks": 12,
+      "rounds": 1,
+      "seed": 245
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 246
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 247
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 248
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 249
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 250
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 251
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 252
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 253
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 254
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 255
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 256
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 257
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 258
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 259
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 260
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 261
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 262
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 263
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 264
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 265
+    },
+    {
+      "attacks": 37,
+      "rounds": 2,
+      "seed": 266
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 267
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 268
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 269
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 270
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 271
+    },
+    {
+      "attacks": 34,
+      "rounds": 2,
+      "seed": 272
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 273
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 274
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 275
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 276
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 277
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 278
+    },
+    {
+      "attacks": 9,
+      "rounds": 1,
+      "seed": 279
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 280
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 281
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 282
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 283
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 284
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 285
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 286
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 287
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 288
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 289
+    },
+    {
+      "attacks": 38,
+      "rounds": 2,
+      "seed": 290
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 291
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 292
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 293
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 294
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 295
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 296
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 297
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 298
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 299
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 300
+    },
+    {
+      "attacks": 22,
+      "rounds": 2,
+      "seed": 301
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 302
+    },
+    {
+      "attacks": 9,
+      "rounds": 1,
+      "seed": 303
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 304
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 305
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 306
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 307
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 308
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 309
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 310
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 311
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 312
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 313
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 314
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 315
+    },
+    {
+      "attacks": 12,
+      "rounds": 1,
+      "seed": 316
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 317
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 318
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 319
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 320
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 321
+    },
+    {
+      "attacks": 9,
+      "rounds": 1,
+      "seed": 322
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 323
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 324
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 325
+    },
+    {
+      "attacks": 37,
+      "rounds": 2,
+      "seed": 326
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 327
+    },
+    {
+      "attacks": 34,
+      "rounds": 2,
+      "seed": 328
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 329
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 330
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 331
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 332
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 333
+    },
+    {
+      "attacks": 21,
+      "rounds": 2,
+      "seed": 334
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 335
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 336
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 337
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 338
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 339
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 340
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 341
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 342
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 343
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 344
+    },
+    {
+      "attacks": 34,
+      "rounds": 2,
+      "seed": 345
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 346
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 347
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 348
+    },
+    {
+      "attacks": 23,
+      "rounds": 2,
+      "seed": 349
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 350
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 351
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 352
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 353
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 354
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 355
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 356
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 357
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 358
+    },
+    {
+      "attacks": 12,
+      "rounds": 1,
+      "seed": 359
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 360
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 361
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 362
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 363
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 364
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 365
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 366
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 367
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 368
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 369
+    },
+    {
+      "attacks": 37,
+      "rounds": 2,
+      "seed": 370
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 371
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 372
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 373
+    },
+    {
+      "attacks": 34,
+      "rounds": 2,
+      "seed": 374
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 375
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 376
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 377
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 378
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 379
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 380
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 381
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 382
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 383
+    },
+    {
+      "attacks": 11,
+      "rounds": 1,
+      "seed": 384
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 385
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 386
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 387
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 388
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 389
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 390
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 391
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 392
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 393
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 394
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 395
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 396
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 397
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 398
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 399
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 400
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 401
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 402
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 403
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 404
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 405
+    },
+    {
+      "attacks": 9,
+      "rounds": 1,
+      "seed": 406
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 407
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 408
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 409
+    },
+    {
+      "attacks": 21,
+      "rounds": 2,
+      "seed": 410
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 411
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 412
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 413
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 414
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 415
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 416
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 417
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 418
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 419
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 420
+    },
+    {
+      "attacks": 41,
+      "rounds": 2,
+      "seed": 421
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 422
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 423
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 424
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 425
+    },
+    {
+      "attacks": 36,
+      "rounds": 2,
+      "seed": 426
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 427
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 428
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 429
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 430
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 431
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 432
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 433
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 434
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 435
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 436
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 437
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 438
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 439
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 440
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 441
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 442
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 443
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 444
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 445
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 446
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 447
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 448
+    },
+    {
+      "attacks": 34,
+      "rounds": 2,
+      "seed": 449
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 450
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 451
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 452
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 453
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 454
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 455
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 456
+    },
+    {
+      "attacks": 23,
+      "rounds": 2,
+      "seed": 457
+    },
+    {
+      "attacks": 41,
+      "rounds": 2,
+      "seed": 458
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 459
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 460
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 461
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 462
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 463
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 464
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 465
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 466
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 467
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 468
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 469
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 470
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 471
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 472
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 473
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 474
+    },
+    {
+      "attacks": 40,
+      "rounds": 2,
+      "seed": 475
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 476
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 477
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 478
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 479
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 480
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 481
+    },
+    {
+      "attacks": 36,
+      "rounds": 2,
+      "seed": 482
+    },
+    {
+      "attacks": 49,
+      "rounds": 3,
+      "seed": 483
+    },
+    {
+      "attacks": 12,
+      "rounds": 1,
+      "seed": 484
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 485
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 486
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 487
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 488
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 489
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 490
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 491
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 492
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 493
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 494
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 495
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 496
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 497
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 498
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 499
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 500
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 501
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 502
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 503
+    },
+    {
+      "attacks": 9,
+      "rounds": 1,
+      "seed": 504
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 505
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 506
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 507
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 508
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 509
+    },
+    {
+      "attacks": 22,
+      "rounds": 2,
+      "seed": 510
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 511
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 512
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 513
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 514
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 515
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 516
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 517
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 518
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 519
+    },
+    {
+      "attacks": 36,
+      "rounds": 2,
+      "seed": 520
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 521
+    },
+    {
+      "attacks": 21,
+      "rounds": 2,
+      "seed": 522
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 523
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 524
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 525
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 526
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 527
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 528
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 529
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 530
+    },
+    {
+      "attacks": 8,
+      "rounds": 1,
+      "seed": 531
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 532
+    },
+    {
+      "attacks": 41,
+      "rounds": 2,
+      "seed": 533
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 534
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 535
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 536
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 537
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 538
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 539
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 540
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 541
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 542
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 543
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 544
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 545
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 546
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 547
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 548
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 549
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 550
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 551
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 552
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 553
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 554
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 555
+    },
+    {
+      "attacks": 20,
+      "rounds": 2,
+      "seed": 556
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 557
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 558
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 559
+    },
+    {
+      "attacks": 37,
+      "rounds": 2,
+      "seed": 560
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 561
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 562
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 563
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 564
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 565
+    },
+    {
+      "attacks": 23,
+      "rounds": 2,
+      "seed": 566
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 567
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 568
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 569
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 570
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 571
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 572
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 573
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 574
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 575
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 576
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 577
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 578
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 579
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 580
+    },
+    {
+      "attacks": 35,
+      "rounds": 2,
+      "seed": 581
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 582
+    },
+    {
+      "attacks": 41,
+      "rounds": 2,
+      "seed": 583
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 584
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 585
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 586
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 587
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 588
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 589
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 590
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 591
+    },
+    {
+      "attacks": 37,
+      "rounds": 2,
+      "seed": 592
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 593
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 594
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 595
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 596
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 597
+    },
+    {
+      "attacks": 34,
+      "rounds": 2,
+      "seed": 598
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 599
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 600
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 601
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 602
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 603
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 604
+    },
+    {
+      "attacks": 23,
+      "rounds": 2,
+      "seed": 605
+    },
+    {
+      "attacks": 53,
+      "rounds": 3,
+      "seed": 606
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 607
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 608
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 609
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 610
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 611
+    },
+    {
+      "attacks": 37,
+      "rounds": 2,
+      "seed": 612
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 613
+    },
+    {
+      "attacks": 27,
+      "rounds": 1,
+      "seed": 614
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 615
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 616
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 617
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 618
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 619
+    },
+    {
+      "attacks": 38,
+      "rounds": 2,
+      "seed": 620
+    },
+    {
+      "attacks": 34,
+      "rounds": 2,
+      "seed": 621
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 622
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 623
+    },
+    {
+      "attacks": 37,
+      "rounds": 2,
+      "seed": 624
+    },
+    {
+      "attacks": 23,
+      "rounds": 2,
+      "seed": 625
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 626
+    },
+    {
+      "attacks": 34,
+      "rounds": 2,
+      "seed": 627
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 628
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 629
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 630
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 631
+    },
+    {
+      "attacks": 11,
+      "rounds": 1,
+      "seed": 632
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 633
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 634
+    },
+    {
+      "attacks": 55,
+      "rounds": 3,
+      "seed": 635
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 636
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 637
+    },
+    {
+      "attacks": 34,
+      "rounds": 2,
+      "seed": 638
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 639
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 640
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 641
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 642
+    },
+    {
+      "attacks": 10,
+      "rounds": 1,
+      "seed": 643
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 644
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 645
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 646
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 647
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 648
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 649
+    },
+    {
+      "attacks": 37,
+      "rounds": 2,
+      "seed": 650
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 651
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 652
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 653
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 654
+    },
+    {
+      "attacks": 34,
+      "rounds": 2,
+      "seed": 655
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 656
+    },
+    {
+      "attacks": 43,
+      "rounds": 2,
+      "seed": 657
+    },
+    {
+      "attacks": 36,
+      "rounds": 2,
+      "seed": 658
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 659
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 660
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 661
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 662
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 663
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 664
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 665
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 666
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 667
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 668
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 669
+    },
+    {
+      "attacks": 35,
+      "rounds": 2,
+      "seed": 670
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 671
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 672
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 673
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 674
+    },
+    {
+      "attacks": 43,
+      "rounds": 2,
+      "seed": 675
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 676
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 677
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 678
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 679
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 680
+    },
+    {
+      "attacks": 45,
+      "rounds": 2,
+      "seed": 681
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 682
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 683
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 684
+    },
+    {
+      "attacks": 39,
+      "rounds": 2,
+      "seed": 685
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 686
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 687
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 688
+    },
+    {
+      "attacks": 41,
+      "rounds": 2,
+      "seed": 689
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 690
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 691
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 692
+    },
+    {
+      "attacks": 36,
+      "rounds": 2,
+      "seed": 693
+    },
+    {
+      "attacks": 38,
+      "rounds": 2,
+      "seed": 694
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 695
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 696
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 697
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 698
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 699
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 700
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 701
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 702
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 703
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 704
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 705
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 706
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 707
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 708
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 709
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 710
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 711
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 712
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 713
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 714
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 715
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 716
+    },
+    {
+      "attacks": 36,
+      "rounds": 2,
+      "seed": 717
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 718
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 719
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 720
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 721
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 722
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 723
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 724
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 725
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 726
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 727
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 728
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 729
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 730
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 731
+    },
+    {
+      "attacks": 26,
+      "rounds": 1,
+      "seed": 732
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 733
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 734
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 735
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 736
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 737
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 738
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 739
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 740
+    },
+    {
+      "attacks": 34,
+      "rounds": 2,
+      "seed": 741
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 742
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 743
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 744
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 745
+    },
+    {
+      "attacks": 34,
+      "rounds": 2,
+      "seed": 746
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 747
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 748
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 749
+    },
+    {
+      "attacks": 22,
+      "rounds": 2,
+      "seed": 750
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 751
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 752
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 753
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 754
+    },
+    {
+      "attacks": 23,
+      "rounds": 2,
+      "seed": 755
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 756
+    },
+    {
+      "attacks": 11,
+      "rounds": 1,
+      "seed": 757
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 758
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 759
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 760
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 761
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 762
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 763
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 764
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 765
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 766
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 767
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 768
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 769
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 770
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 771
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 772
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 773
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 774
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 775
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 776
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 777
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 778
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 779
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 780
+    },
+    {
+      "attacks": 38,
+      "rounds": 2,
+      "seed": 781
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 782
+    },
+    {
+      "attacks": 10,
+      "rounds": 1,
+      "seed": 783
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 784
+    },
+    {
+      "attacks": 28,
+      "rounds": 1,
+      "seed": 785
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 786
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 787
+    },
+    {
+      "attacks": 35,
+      "rounds": 2,
+      "seed": 788
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 789
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 790
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 791
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 792
+    },
+    {
+      "attacks": 23,
+      "rounds": 2,
+      "seed": 793
+    },
+    {
+      "attacks": 27,
+      "rounds": 1,
+      "seed": 794
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 795
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 796
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 797
+    },
+    {
+      "attacks": 9,
+      "rounds": 1,
+      "seed": 798
+    },
+    {
+      "attacks": 39,
+      "rounds": 2,
+      "seed": 799
+    },
+    {
+      "attacks": 23,
+      "rounds": 2,
+      "seed": 800
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 801
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 802
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 803
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 804
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 805
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 806
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 807
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 808
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 809
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 810
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 811
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 812
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 813
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 814
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 815
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 816
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 817
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 818
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 819
+    },
+    {
+      "attacks": 39,
+      "rounds": 2,
+      "seed": 820
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 821
+    },
+    {
+      "attacks": 26,
+      "rounds": 1,
+      "seed": 822
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 823
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 824
+    },
+    {
+      "attacks": 42,
+      "rounds": 2,
+      "seed": 825
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 826
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 827
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 828
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 829
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 830
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 831
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 832
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 833
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 834
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 835
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 836
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 837
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 838
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 839
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 840
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 841
+    },
+    {
+      "attacks": 46,
+      "rounds": 2,
+      "seed": 842
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 843
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 844
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 845
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 846
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 847
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 848
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 849
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 850
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 851
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 852
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 853
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 854
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 855
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 856
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 857
+    },
+    {
+      "attacks": 34,
+      "rounds": 2,
+      "seed": 858
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 859
+    },
+    {
+      "attacks": 26,
+      "rounds": 1,
+      "seed": 860
+    },
+    {
+      "attacks": 9,
+      "rounds": 1,
+      "seed": 861
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 862
+    },
+    {
+      "attacks": 44,
+      "rounds": 2,
+      "seed": 863
+    },
+    {
+      "attacks": 41,
+      "rounds": 2,
+      "seed": 864
+    },
+    {
+      "attacks": 37,
+      "rounds": 2,
+      "seed": 865
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 866
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 867
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 868
+    },
+    {
+      "attacks": 36,
+      "rounds": 2,
+      "seed": 869
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 870
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 871
+    },
+    {
+      "attacks": 41,
+      "rounds": 3,
+      "seed": 872
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 873
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 874
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 875
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 876
+    },
+    {
+      "attacks": 21,
+      "rounds": 2,
+      "seed": 877
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 878
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 879
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 880
+    },
+    {
+      "attacks": 38,
+      "rounds": 2,
+      "seed": 881
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 882
+    },
+    {
+      "attacks": 37,
+      "rounds": 2,
+      "seed": 883
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 884
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 885
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 886
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 887
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 888
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 889
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 890
+    },
+    {
+      "attacks": 35,
+      "rounds": 2,
+      "seed": 891
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 892
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 893
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 894
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 895
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 896
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 897
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 898
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 899
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 900
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 901
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 902
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 903
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 904
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 905
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 906
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 907
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 908
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 909
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 910
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 911
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 912
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 913
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 914
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 915
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 916
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 917
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 918
+    },
+    {
+      "attacks": 37,
+      "rounds": 2,
+      "seed": 919
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 920
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 921
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 922
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 923
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 924
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 925
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 926
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 927
+    },
+    {
+      "attacks": 35,
+      "rounds": 2,
+      "seed": 928
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 929
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 930
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 931
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 932
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 933
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 934
+    },
+    {
+      "attacks": 39,
+      "rounds": 2,
+      "seed": 935
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 936
+    },
+    {
+      "attacks": 11,
+      "rounds": 1,
+      "seed": 937
+    },
+    {
+      "attacks": 39,
+      "rounds": 2,
+      "seed": 938
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 939
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 940
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 941
+    },
+    {
+      "attacks": 41,
+      "rounds": 2,
+      "seed": 942
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 943
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 944
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 945
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 946
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 947
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 948
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 949
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 950
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 951
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 952
+    },
+    {
+      "attacks": 9,
+      "rounds": 1,
+      "seed": 953
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 954
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 955
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 956
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 957
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 958
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 959
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 960
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 961
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 962
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 963
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 964
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 965
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 966
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 967
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 968
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 969
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 970
+    },
+    {
+      "attacks": 39,
+      "rounds": 2,
+      "seed": 971
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 972
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 973
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 974
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 975
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 976
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 977
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 978
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 979
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 980
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 981
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 982
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 983
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 984
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 985
+    },
+    {
+      "attacks": 11,
+      "rounds": 1,
+      "seed": 986
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 987
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 988
+    },
+    {
+      "attacks": 21,
+      "rounds": 2,
+      "seed": 989
+    },
+    {
+      "attacks": 42,
+      "rounds": 3,
+      "seed": 990
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 991
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 992
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 993
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 994
+    },
+    {
+      "attacks": 34,
+      "rounds": 2,
+      "seed": 995
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 996
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 997
+    },
+    {
+      "attacks": 50,
+      "rounds": 3,
+      "seed": 998
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 999
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 1000
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1001
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 1002
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 1003
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1004
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1005
+    },
+    {
+      "attacks": 26,
+      "rounds": 1,
+      "seed": 1006
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 1007
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1008
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1009
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1010
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1011
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1012
+    },
+    {
+      "attacks": 22,
+      "rounds": 2,
+      "seed": 1013
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1014
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 1015
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1016
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1017
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1018
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 1019
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1020
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 1021
+    },
+    {
+      "attacks": 47,
+      "rounds": 2,
+      "seed": 1022
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1023
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1024
+    },
+    {
+      "attacks": 27,
+      "rounds": 1,
+      "seed": 1025
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 1026
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1027
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 1028
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1029
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1030
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 1031
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1032
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1033
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 1034
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1035
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1036
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1037
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1038
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1039
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1040
+    },
+    {
+      "attacks": 35,
+      "rounds": 2,
+      "seed": 1041
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 1042
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1043
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1044
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 1045
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 1046
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 1047
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1048
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1049
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1050
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1051
+    },
+    {
+      "attacks": 22,
+      "rounds": 2,
+      "seed": 1052
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1053
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1054
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1055
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1056
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 1057
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1058
+    },
+    {
+      "attacks": 8,
+      "rounds": 1,
+      "seed": 1059
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1060
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 1061
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1062
+    },
+    {
+      "attacks": 35,
+      "rounds": 2,
+      "seed": 1063
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 1064
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1065
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 1066
+    },
+    {
+      "attacks": 12,
+      "rounds": 1,
+      "seed": 1067
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 1068
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1069
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1070
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1071
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1072
+    },
+    {
+      "attacks": 9,
+      "rounds": 1,
+      "seed": 1073
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 1074
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1075
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 1076
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1077
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1078
+    },
+    {
+      "attacks": 40,
+      "rounds": 2,
+      "seed": 1079
+    },
+    {
+      "attacks": 35,
+      "rounds": 2,
+      "seed": 1080
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1081
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1082
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1083
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1084
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1085
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1086
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1087
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1088
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1089
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1090
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 1091
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1092
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 1093
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1094
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1095
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1096
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1097
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 1098
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1099
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 1100
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1101
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1102
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1103
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1104
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1105
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1106
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1107
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1108
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1109
+    },
+    {
+      "attacks": 11,
+      "rounds": 1,
+      "seed": 1110
+    },
+    {
+      "attacks": 42,
+      "rounds": 2,
+      "seed": 1111
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 1112
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1113
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 1114
+    },
+    {
+      "attacks": 37,
+      "rounds": 2,
+      "seed": 1115
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 1116
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1117
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1118
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1119
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1120
+    },
+    {
+      "attacks": 12,
+      "rounds": 1,
+      "seed": 1121
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1122
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1123
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1124
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1125
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1126
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1127
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1128
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 1129
+    },
+    {
+      "attacks": 23,
+      "rounds": 2,
+      "seed": 1130
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 1131
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1132
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 1133
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 1134
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 1135
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1136
+    },
+    {
+      "attacks": 39,
+      "rounds": 2,
+      "seed": 1137
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1138
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1139
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 1140
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 1141
+    },
+    {
+      "attacks": 34,
+      "rounds": 2,
+      "seed": 1142
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1143
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 1144
+    },
+    {
+      "attacks": 37,
+      "rounds": 2,
+      "seed": 1145
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1146
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1147
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 1148
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1149
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 1150
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1151
+    },
+    {
+      "attacks": 46,
+      "rounds": 2,
+      "seed": 1152
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 1153
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 1154
+    },
+    {
+      "attacks": 35,
+      "rounds": 2,
+      "seed": 1155
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1156
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1157
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1158
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1159
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 1160
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 1161
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1162
+    },
+    {
+      "attacks": 11,
+      "rounds": 1,
+      "seed": 1163
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1164
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1165
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1166
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1167
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1168
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1169
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1170
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1171
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 1172
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1173
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1174
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1175
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 1176
+    },
+    {
+      "attacks": 27,
+      "rounds": 1,
+      "seed": 1177
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 1178
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 1179
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1180
+    },
+    {
+      "attacks": 34,
+      "rounds": 2,
+      "seed": 1181
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 1182
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1183
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1184
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1185
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 1186
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 1187
+    },
+    {
+      "attacks": 35,
+      "rounds": 2,
+      "seed": 1188
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1189
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1190
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1191
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1192
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 1193
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 1194
+    },
+    {
+      "attacks": 12,
+      "rounds": 1,
+      "seed": 1195
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1196
+    },
+    {
+      "attacks": 34,
+      "rounds": 2,
+      "seed": 1197
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1198
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1199
+    },
+    {
+      "attacks": 41,
+      "rounds": 2,
+      "seed": 1200
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1201
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1202
+    },
+    {
+      "attacks": 36,
+      "rounds": 2,
+      "seed": 1203
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1204
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1205
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1206
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1207
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 1208
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1209
+    },
+    {
+      "attacks": 27,
+      "rounds": 1,
+      "seed": 1210
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 1211
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1212
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 1213
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1214
+    },
+    {
+      "attacks": 35,
+      "rounds": 2,
+      "seed": 1215
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 1216
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 1217
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1218
+    },
+    {
+      "attacks": 10,
+      "rounds": 1,
+      "seed": 1219
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1220
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1221
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1222
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 1223
+    },
+    {
+      "attacks": 11,
+      "rounds": 1,
+      "seed": 1224
+    },
+    {
+      "attacks": 22,
+      "rounds": 2,
+      "seed": 1225
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1226
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1227
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 1228
+    },
+    {
+      "attacks": 22,
+      "rounds": 2,
+      "seed": 1229
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1230
+    },
+    {
+      "attacks": 40,
+      "rounds": 2,
+      "seed": 1231
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1232
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1233
+    },
+    {
+      "attacks": 39,
+      "rounds": 2,
+      "seed": 1234
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1235
+    },
+    {
+      "attacks": 23,
+      "rounds": 2,
+      "seed": 1236
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 1237
+    },
+    {
+      "attacks": 36,
+      "rounds": 2,
+      "seed": 1238
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 1239
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1240
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1241
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1242
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 1243
+    },
+    {
+      "attacks": 37,
+      "rounds": 2,
+      "seed": 1244
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1245
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 1246
+    },
+    {
+      "attacks": 10,
+      "rounds": 1,
+      "seed": 1247
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1248
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1249
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1250
+    },
+    {
+      "attacks": 35,
+      "rounds": 2,
+      "seed": 1251
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1252
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1253
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1254
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1255
+    },
+    {
+      "attacks": 12,
+      "rounds": 1,
+      "seed": 1256
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1257
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1258
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 1259
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1260
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1261
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 1262
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1263
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 1264
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1265
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 1266
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1267
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1268
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1269
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1270
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 1271
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1272
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 1273
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1274
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1275
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1276
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 1277
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1278
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1279
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 1280
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1281
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1282
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1283
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1284
+    },
+    {
+      "attacks": 9,
+      "rounds": 1,
+      "seed": 1285
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 1286
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1287
+    },
+    {
+      "attacks": 11,
+      "rounds": 1,
+      "seed": 1288
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 1289
+    },
+    {
+      "attacks": 38,
+      "rounds": 2,
+      "seed": 1290
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1291
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1292
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1293
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1294
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 1295
+    },
+    {
+      "attacks": 43,
+      "rounds": 2,
+      "seed": 1296
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1297
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1298
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1299
+    },
+    {
+      "attacks": 26,
+      "rounds": 1,
+      "seed": 1300
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1301
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1302
+    },
+    {
+      "attacks": 43,
+      "rounds": 2,
+      "seed": 1303
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 1304
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1305
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1306
+    },
+    {
+      "attacks": 35,
+      "rounds": 2,
+      "seed": 1307
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 1308
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1309
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1310
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1311
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1312
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1313
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1314
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1315
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 1316
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 1317
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1318
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1319
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 1320
+    },
+    {
+      "attacks": 38,
+      "rounds": 2,
+      "seed": 1321
+    },
+    {
+      "attacks": 38,
+      "rounds": 2,
+      "seed": 1322
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1323
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1324
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1325
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1326
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1327
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1328
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1329
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 1330
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1331
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 1332
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1333
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1334
+    },
+    {
+      "attacks": 23,
+      "rounds": 2,
+      "seed": 1335
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1336
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1337
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 1338
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1339
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 1340
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1341
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1342
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 1343
+    },
+    {
+      "attacks": 34,
+      "rounds": 2,
+      "seed": 1344
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1345
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 1346
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1347
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1348
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1349
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1350
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 1351
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1352
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 1353
+    },
+    {
+      "attacks": 38,
+      "rounds": 2,
+      "seed": 1354
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 1355
+    },
+    {
+      "attacks": 34,
+      "rounds": 2,
+      "seed": 1356
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1357
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1358
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1359
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 1360
+    },
+    {
+      "attacks": 36,
+      "rounds": 2,
+      "seed": 1361
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1362
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 1363
+    },
+    {
+      "attacks": 21,
+      "rounds": 2,
+      "seed": 1364
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1365
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1366
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1367
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1368
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1369
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 1370
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1371
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1372
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1373
+    },
+    {
+      "attacks": 35,
+      "rounds": 2,
+      "seed": 1374
+    },
+    {
+      "attacks": 51,
+      "rounds": 3,
+      "seed": 1375
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1376
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1377
+    },
+    {
+      "attacks": 39,
+      "rounds": 2,
+      "seed": 1378
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1379
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1380
+    },
+    {
+      "attacks": 26,
+      "rounds": 1,
+      "seed": 1381
+    },
+    {
+      "attacks": 34,
+      "rounds": 2,
+      "seed": 1382
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1383
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1384
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 1385
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 1386
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1387
+    },
+    {
+      "attacks": 23,
+      "rounds": 2,
+      "seed": 1388
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1389
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1390
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1391
+    },
+    {
+      "attacks": 12,
+      "rounds": 1,
+      "seed": 1392
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1393
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1394
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1395
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 1396
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 1397
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 1398
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1399
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1400
+    },
+    {
+      "attacks": 26,
+      "rounds": 1,
+      "seed": 1401
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 1402
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1403
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1404
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1405
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 1406
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1407
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1408
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1409
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1410
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1411
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1412
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1413
+    },
+    {
+      "attacks": 8,
+      "rounds": 1,
+      "seed": 1414
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1415
+    },
+    {
+      "attacks": 34,
+      "rounds": 2,
+      "seed": 1416
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 1417
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1418
+    },
+    {
+      "attacks": 39,
+      "rounds": 2,
+      "seed": 1419
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1420
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1421
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1422
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1423
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1424
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 1425
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 1426
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 1427
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1428
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1429
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 1430
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1431
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 1432
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1433
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1434
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1435
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1436
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 1437
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1438
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1439
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1440
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1441
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 1442
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1443
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1444
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1445
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 1446
+    },
+    {
+      "attacks": 21,
+      "rounds": 2,
+      "seed": 1447
+    },
+    {
+      "attacks": 9,
+      "rounds": 1,
+      "seed": 1448
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 1449
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 1450
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1451
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1452
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1453
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1454
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1455
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 1456
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1457
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1458
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 1459
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1460
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1461
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 1462
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1463
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1464
+    },
+    {
+      "attacks": 12,
+      "rounds": 1,
+      "seed": 1465
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 1466
+    },
+    {
+      "attacks": 37,
+      "rounds": 2,
+      "seed": 1467
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1468
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1469
+    },
+    {
+      "attacks": 39,
+      "rounds": 2,
+      "seed": 1470
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1471
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1472
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1473
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1474
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1475
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 1476
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 1477
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 1478
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 1479
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1480
+    },
+    {
+      "attacks": 23,
+      "rounds": 2,
+      "seed": 1481
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1482
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 1483
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1484
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1485
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1486
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1487
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 1488
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1489
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1490
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1491
+    },
+    {
+      "attacks": 12,
+      "rounds": 1,
+      "seed": 1492
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1493
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1494
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1495
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 1496
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 1497
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 1498
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1499
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 1500
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1501
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1502
+    },
+    {
+      "attacks": 35,
+      "rounds": 2,
+      "seed": 1503
+    },
+    {
+      "attacks": 12,
+      "rounds": 1,
+      "seed": 1504
+    },
+    {
+      "attacks": 38,
+      "rounds": 2,
+      "seed": 1505
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1506
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1507
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1508
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 1509
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1510
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1511
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1512
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1513
+    },
+    {
+      "attacks": 11,
+      "rounds": 1,
+      "seed": 1514
+    },
+    {
+      "attacks": 10,
+      "rounds": 1,
+      "seed": 1515
+    },
+    {
+      "attacks": 35,
+      "rounds": 2,
+      "seed": 1516
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 1517
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1518
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 1519
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1520
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1521
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1522
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1523
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1524
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 1525
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1526
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 1527
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1528
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1529
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1530
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1531
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1532
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1533
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1534
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1535
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1536
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 1537
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1538
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1539
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1540
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 1541
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1542
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1543
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 1544
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1545
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1546
+    },
+    {
+      "attacks": 38,
+      "rounds": 2,
+      "seed": 1547
+    },
+    {
+      "attacks": 11,
+      "rounds": 1,
+      "seed": 1548
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1549
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 1550
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1551
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1552
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 1553
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 1554
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1555
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 1556
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1557
+    },
+    {
+      "attacks": 34,
+      "rounds": 2,
+      "seed": 1558
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1559
+    },
+    {
+      "attacks": 22,
+      "rounds": 2,
+      "seed": 1560
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1561
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 1562
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 1563
+    },
+    {
+      "attacks": 43,
+      "rounds": 2,
+      "seed": 1564
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1565
+    },
+    {
+      "attacks": 39,
+      "rounds": 2,
+      "seed": 1566
+    },
+    {
+      "attacks": 43,
+      "rounds": 2,
+      "seed": 1567
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 1568
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1569
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1570
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 1571
+    },
+    {
+      "attacks": 26,
+      "rounds": 1,
+      "seed": 1572
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1573
+    },
+    {
+      "attacks": 37,
+      "rounds": 2,
+      "seed": 1574
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1575
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 1576
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1577
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1578
+    },
+    {
+      "attacks": 37,
+      "rounds": 2,
+      "seed": 1579
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1580
+    },
+    {
+      "attacks": 35,
+      "rounds": 2,
+      "seed": 1581
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1582
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1583
+    },
+    {
+      "attacks": 10,
+      "rounds": 1,
+      "seed": 1584
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1585
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1586
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1587
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1588
+    },
+    {
+      "attacks": 12,
+      "rounds": 1,
+      "seed": 1589
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 1590
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1591
+    },
+    {
+      "attacks": 35,
+      "rounds": 2,
+      "seed": 1592
+    },
+    {
+      "attacks": 23,
+      "rounds": 2,
+      "seed": 1593
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1594
+    },
+    {
+      "attacks": 41,
+      "rounds": 2,
+      "seed": 1595
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1596
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 1597
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1598
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1599
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1600
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1601
+    },
+    {
+      "attacks": 37,
+      "rounds": 2,
+      "seed": 1602
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1603
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1604
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 1605
+    },
+    {
+      "attacks": 9,
+      "rounds": 1,
+      "seed": 1606
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1607
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1608
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1609
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1610
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 1611
+    },
+    {
+      "attacks": 43,
+      "rounds": 2,
+      "seed": 1612
+    },
+    {
+      "attacks": 36,
+      "rounds": 2,
+      "seed": 1613
+    },
+    {
+      "attacks": 12,
+      "rounds": 1,
+      "seed": 1614
+    },
+    {
+      "attacks": 26,
+      "rounds": 1,
+      "seed": 1615
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 1616
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1617
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1618
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1619
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1620
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1621
+    },
+    {
+      "attacks": 11,
+      "rounds": 1,
+      "seed": 1622
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1623
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1624
+    },
+    {
+      "attacks": 36,
+      "rounds": 2,
+      "seed": 1625
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 1626
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1627
+    },
+    {
+      "attacks": 37,
+      "rounds": 2,
+      "seed": 1628
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1629
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1630
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1631
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1632
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1633
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1634
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 1635
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1636
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1637
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1638
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1639
+    },
+    {
+      "attacks": 34,
+      "rounds": 2,
+      "seed": 1640
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1641
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 1642
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1643
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1644
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1645
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1646
+    },
+    {
+      "attacks": 27,
+      "rounds": 1,
+      "seed": 1647
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 1648
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1649
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1650
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 1651
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 1652
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 1653
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1654
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1655
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1656
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 1657
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 1658
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1659
+    },
+    {
+      "attacks": 22,
+      "rounds": 2,
+      "seed": 1660
+    },
+    {
+      "attacks": 12,
+      "rounds": 1,
+      "seed": 1661
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1662
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1663
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1664
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 1665
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 1666
+    },
+    {
+      "attacks": 11,
+      "rounds": 1,
+      "seed": 1667
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1668
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1669
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1670
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1671
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1672
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1673
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 1674
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1675
+    },
+    {
+      "attacks": 12,
+      "rounds": 1,
+      "seed": 1676
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1677
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1678
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1679
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1680
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 1681
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 1682
+    },
+    {
+      "attacks": 27,
+      "rounds": 1,
+      "seed": 1683
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1684
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 1685
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 1686
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1687
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1688
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1689
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 1690
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1691
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1692
+    },
+    {
+      "attacks": 23,
+      "rounds": 2,
+      "seed": 1693
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1694
+    },
+    {
+      "attacks": 21,
+      "rounds": 2,
+      "seed": 1695
+    },
+    {
+      "attacks": 23,
+      "rounds": 2,
+      "seed": 1696
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1697
+    },
+    {
+      "attacks": 9,
+      "rounds": 1,
+      "seed": 1698
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1699
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1700
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1701
+    },
+    {
+      "attacks": 26,
+      "rounds": 1,
+      "seed": 1702
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1703
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 1704
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 1705
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1706
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1707
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1708
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 1709
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1710
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 1711
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1712
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1713
+    },
+    {
+      "attacks": 23,
+      "rounds": 2,
+      "seed": 1714
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1715
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 1716
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1717
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1718
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1719
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1720
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1721
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1722
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1723
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1724
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1725
+    },
+    {
+      "attacks": 35,
+      "rounds": 2,
+      "seed": 1726
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1727
+    },
+    {
+      "attacks": 36,
+      "rounds": 2,
+      "seed": 1728
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1729
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 1730
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1731
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1732
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 1733
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1734
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 1735
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1736
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1737
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1738
+    },
+    {
+      "attacks": 37,
+      "rounds": 2,
+      "seed": 1739
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1740
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1741
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 1742
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1743
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1744
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1745
+    },
+    {
+      "attacks": 11,
+      "rounds": 1,
+      "seed": 1746
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 1747
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1748
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1749
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1750
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 1751
+    },
+    {
+      "attacks": 22,
+      "rounds": 2,
+      "seed": 1752
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1753
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1754
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1755
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1756
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 1757
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1758
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1759
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1760
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 1761
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 1762
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 1763
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1764
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 1765
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 1766
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1767
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1768
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1769
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1770
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1771
+    },
+    {
+      "attacks": 35,
+      "rounds": 2,
+      "seed": 1772
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 1773
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1774
+    },
+    {
+      "attacks": 43,
+      "rounds": 2,
+      "seed": 1775
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 1776
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 1777
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1778
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 1779
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1780
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1781
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1782
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1783
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1784
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 1785
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 1786
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1787
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1788
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 1789
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 1790
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1791
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1792
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 1793
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 1794
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 1795
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 1796
+    },
+    {
+      "attacks": 34,
+      "rounds": 2,
+      "seed": 1797
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1798
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 1799
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1800
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 1801
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1802
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1803
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1804
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1805
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1806
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1807
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1808
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 1809
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 1810
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1811
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1812
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 1813
+    },
+    {
+      "attacks": 23,
+      "rounds": 2,
+      "seed": 1814
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1815
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1816
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1817
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 1818
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1819
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1820
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1821
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1822
+    },
+    {
+      "attacks": 38,
+      "rounds": 2,
+      "seed": 1823
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 1824
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1825
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1826
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1827
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 1828
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 1829
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1830
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1831
+    },
+    {
+      "attacks": 35,
+      "rounds": 2,
+      "seed": 1832
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 1833
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1834
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1835
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 1836
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1837
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1838
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1839
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1840
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 1841
+    },
+    {
+      "attacks": 48,
+      "rounds": 3,
+      "seed": 1842
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 1843
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1844
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1845
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 1846
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 1847
+    },
+    {
+      "attacks": 36,
+      "rounds": 2,
+      "seed": 1848
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1849
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1850
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1851
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 1852
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 1853
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1854
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1855
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 1856
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1857
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1858
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 1859
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1860
+    },
+    {
+      "attacks": 12,
+      "rounds": 1,
+      "seed": 1861
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1862
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1863
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1864
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1865
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1866
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 1867
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1868
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 1869
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 1870
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1871
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1872
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 1873
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1874
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1875
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1876
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1877
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1878
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1879
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 1880
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1881
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1882
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1883
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1884
+    },
+    {
+      "attacks": 8,
+      "rounds": 1,
+      "seed": 1885
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1886
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1887
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 1888
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1889
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1890
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1891
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1892
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 1893
+    },
+    {
+      "attacks": 22,
+      "rounds": 2,
+      "seed": 1894
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1895
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 1896
+    },
+    {
+      "attacks": 14,
+      "rounds": 1,
+      "seed": 1897
+    },
+    {
+      "attacks": 23,
+      "rounds": 2,
+      "seed": 1898
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1899
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1900
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1901
+    },
+    {
+      "attacks": 32,
+      "rounds": 2,
+      "seed": 1902
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 1903
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1904
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1905
+    },
+    {
+      "attacks": 27,
+      "rounds": 1,
+      "seed": 1906
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 1907
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1908
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1909
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1910
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 1911
+    },
+    {
+      "attacks": 34,
+      "rounds": 2,
+      "seed": 1912
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 1913
+    },
+    {
+      "attacks": 40,
+      "rounds": 2,
+      "seed": 1914
+    },
+    {
+      "attacks": 22,
+      "rounds": 2,
+      "seed": 1915
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1916
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1917
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 1918
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1919
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1920
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1921
+    },
+    {
+      "attacks": 42,
+      "rounds": 2,
+      "seed": 1922
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1923
+    },
+    {
+      "attacks": 12,
+      "rounds": 1,
+      "seed": 1924
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1925
+    },
+    {
+      "attacks": 37,
+      "rounds": 2,
+      "seed": 1926
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1927
+    },
+    {
+      "attacks": 8,
+      "rounds": 1,
+      "seed": 1928
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1929
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1930
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1931
+    },
+    {
+      "attacks": 31,
+      "rounds": 2,
+      "seed": 1932
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1933
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1934
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1935
+    },
+    {
+      "attacks": 41,
+      "rounds": 2,
+      "seed": 1936
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 1937
+    },
+    {
+      "attacks": 36,
+      "rounds": 2,
+      "seed": 1938
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1939
+    },
+    {
+      "attacks": 37,
+      "rounds": 2,
+      "seed": 1940
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1941
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 1942
+    },
+    {
+      "attacks": 30,
+      "rounds": 2,
+      "seed": 1943
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1944
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1945
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 1946
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1947
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1948
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1949
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 1950
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 1951
+    },
+    {
+      "attacks": 37,
+      "rounds": 2,
+      "seed": 1952
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 1953
+    },
+    {
+      "attacks": 19,
+      "rounds": 1,
+      "seed": 1954
+    },
+    {
+      "attacks": 24,
+      "rounds": 1,
+      "seed": 1955
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1956
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1957
+    },
+    {
+      "attacks": 38,
+      "rounds": 2,
+      "seed": 1958
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1959
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1960
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1961
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1962
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 1963
+    },
+    {
+      "attacks": 28,
+      "rounds": 2,
+      "seed": 1964
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1965
+    },
+    {
+      "attacks": 37,
+      "rounds": 2,
+      "seed": 1966
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1967
+    },
+    {
+      "attacks": 26,
+      "rounds": 2,
+      "seed": 1968
+    },
+    {
+      "attacks": 27,
+      "rounds": 2,
+      "seed": 1969
+    },
+    {
+      "attacks": 25,
+      "rounds": 1,
+      "seed": 1970
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1971
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 1972
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1973
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1974
+    },
+    {
+      "attacks": 23,
+      "rounds": 1,
+      "seed": 1975
+    },
+    {
+      "attacks": 16,
+      "rounds": 1,
+      "seed": 1976
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1977
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1978
+    },
+    {
+      "attacks": 34,
+      "rounds": 2,
+      "seed": 1979
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1980
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1981
+    },
+    {
+      "attacks": 20,
+      "rounds": 1,
+      "seed": 1982
+    },
+    {
+      "attacks": 24,
+      "rounds": 2,
+      "seed": 1983
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 1984
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1985
+    },
+    {
+      "attacks": 21,
+      "rounds": 1,
+      "seed": 1986
+    },
+    {
+      "attacks": 13,
+      "rounds": 1,
+      "seed": 1987
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1988
+    },
+    {
+      "attacks": 15,
+      "rounds": 1,
+      "seed": 1989
+    },
+    {
+      "attacks": 38,
+      "rounds": 2,
+      "seed": 1990
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1991
+    },
+    {
+      "attacks": 29,
+      "rounds": 2,
+      "seed": 1992
+    },
+    {
+      "attacks": 33,
+      "rounds": 2,
+      "seed": 1993
+    },
+    {
+      "attacks": 22,
+      "rounds": 1,
+      "seed": 1994
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1995
+    },
+    {
+      "attacks": 17,
+      "rounds": 1,
+      "seed": 1996
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1997
+    },
+    {
+      "attacks": 18,
+      "rounds": 1,
+      "seed": 1998
+    },
+    {
+      "attacks": 25,
+      "rounds": 2,
+      "seed": 1999
+    }
+  ],
+  "wins": {
+    "[\"hostile\"]": 2000
+  }
+}

@@ -1,3 +1,12 @@
+## Approved Godot 4.7.2 promotion — 2026-12-09
+
+The user accepted the isolated 4.7.2 trial and requested it as the main version with the old version retained. Main development now pins the custom engine at `C:/Users/james/Tools/GodotJS-upgrade-4.7.2/godot`. The normal project, main user-data profile and standalone game paths remain under GodotJS-development. This section supersedes the older engine-location guidance below.
+
+Previous game, generated project, user profile and changed build/source files are preserved at `C:/Users/james/Tools/GodotJS-backup-4.6.1-2026-12-09`. Run its `dist/AdventureParty.exe` to open the previous packaged version. The original 4.6.1 engine remains at GodotJS-evaluation/build/godot. Keep the backup executable and PCK together. The backup profile is a snapshot; launching the old package uses the ordinary main profile, so restore profile data only deliberately.
+
+The new engine combines official 4.7.2 source (ed1daf0bf001b61586d9930840f2f1394092c079), our existing GodotJS module, worker/editor fixes and actor TAA patch. `godotjs-4.7-compatibility.patch` records the module API adaptations. The lock verifies new engine binaries and this patch while retaining existing helper and old-engine pins. `build-patched-engine.ps1` targets the new source and retains its prepared JS runtime with skip_js_runtime=yes. Rebuilds require explicit review and updating the binary hashes; never bypass verification.
+
+Maintained game fixes: supply the exact 4-byte pack_masks push constant; normalize mixed indentation in combat_hud/outdoor_view; correct SceneTree calls in the camera fixture; point actor TAA source validation at the new engine. No trial files are copied wholesale over current source. The isolated trial passed seven selected runtime gates plus packaged water smoke; user visual acceptance was given on 2026-12-09. This does not establish performance improvements or validate all third-party asset packs.
 # Main development: GodotJS (DEV-JS-19.1)
 
 GodotJS is the default development path as of 2026-12-02. This is a local Windows
@@ -126,7 +135,7 @@ Visual acceptance remains with the user.
 
 ## DEV-JS-14 snow contacts and target turns
 
-Target turns follow the shortest arc over 0.08–0.45 seconds before attack windup.
+Target turns follow the shortest arc over 0.08â€“0.45 seconds before attack windup.
 Guard and simultaneous leaving attacks use the same presentation path; budgets
 and release offsets are unchanged. Contact times use a monotonic clock across
 animation changes, preserving the original browser pivot/sweep interpolation.
@@ -258,7 +267,7 @@ Fresh example only: approximately doubled curve scale and tripled blade half-wid
 
 ### DEV-JS-23.2 - physical 18-inch grass calibration
 
-RenderScale.AUTHORED_TO_WORLD is 1.5/3.048, so 0.4572 m (18 inches) is 0.225 world units. Compute normalizes each blade's seven-segment Bezier apex to this target with 15% individual and 5% growth-field variation (roughly 15–21 inches). This corrects the oversized DEV23.1 blades; width is reduced to match. Candidate retention is now 100% rather than 32% for shorter-blade coverage. LOD uses calibrated 0.225 height. Fresh example button resets GrassHeight to 100%, so an earlier slider setting does not silently rescale the calibration. Wind remains horizontal curve deformation and does not change the apex height. Coarse geometry/morph may slightly reduce the apex.
+RenderScale.AUTHORED_TO_WORLD is 1.5/3.048, so 0.4572 m (18 inches) is 0.225 world units. Compute normalizes each blade's seven-segment Bezier apex to this target with 15% individual and 5% growth-field variation (roughly 15â€“21 inches). This corrects the oversized DEV23.1 blades; width is reduced to match. Candidate retention is now 100% rather than 32% for shorter-blade coverage. LOD uses calibrated 0.225 height. Fresh example button resets GrassHeight to 100%, so an earlier slider setting does not silently rescale the calibration. Wind remains horizontal curve deformation and does not change the apex height. Coarse geometry/morph may slightly reduce the apex.
 
 Actual battlefield fixture passed generation (292205 visible), offscreen culling, coarse view and original restoration. RTX3070 median 10.567 ms (~95 FPS), versus previous 10.793 ms; bounded patch, AI/VSync disabled, whole-frame timing, not full-map performance. Existing lighting unchanged.
 
@@ -310,7 +319,7 @@ Final validation: all four pinned development camera/snow/combat gates passed; D
 
 ### DEV-JS-24.4 - gradual canopy colour and softened patch noise
 
-User accepted individual blades (5 per clump), low detail, simplified shadows and requested removal of leopard-like mottling in favor of darker tree surroundings fading out beneath the canopy. Reduced correlated density modulation .7 to .12, autumn height modulation .45 to .08, and moved palette variation to broad low-amplitude noise. Autumn review grass now uses a closer muted green pair. Narrowed per-instance brightness spread. Ground turf/soil coverage no longer thresholded into high-contrast spots; retained subtle grain, reduced straw/litter contrast. Existing tree-position-based woodland weights darken ground and plants by up to22%, fading toward canopy edges. This is baked habitat colour, complementary to actual dynamic shadows, not a new shadow pass or per-frame tree query. Existing canopy influence uses the established1.2–4.5 world-unit radius approximation, not exact leaf silhouettes. Geometry/detail/shadow options retained.
+User accepted individual blades (5 per clump), low detail, simplified shadows and requested removal of leopard-like mottling in favor of darker tree surroundings fading out beneath the canopy. Reduced correlated density modulation .7 to .12, autumn height modulation .45 to .08, and moved palette variation to broad low-amplitude noise. Autumn review grass now uses a closer muted green pair. Narrowed per-instance brightness spread. Ground turf/soil coverage no longer thresholded into high-contrast spots; retained subtle grain, reduced straw/litter contrast. Existing tree-position-based woodland weights darken ground and plants by up to22%, fading toward canopy edges. This is baked habitat colour, complementary to actual dynamic shadows, not a new shadow pass or per-frame tree query. Existing canopy influence uses the established1.2â€“4.5 world-unit radius approximation, not exact leaf silhouettes. Geometry/detail/shadow options retained.
 
 Visual fixture uses the user's five-individual-blade/low/simplified settings; normalized shared weights and restoration passed. New population1289451 vs1289853, effectively unchanged; placement rerolls deterministically due to softer density acceptance. No FPS claim while the user's packaged game runs concurrently. Captures: grass chat outputs/canopy-gradient-wide.png and canopy-gradient-close.png. Packaging pending game closure.
 Final: camera, both snow parity suites and combat gates passed. User closed game; DEV-JS-24.4 packaged successfully without export warnings/errors.
@@ -323,16 +332,16 @@ Extended time_controls_test.gd validates small noon movement (<1% direct energy 
 DEV-JS-24.5 delivery: all camera/snow/combat regression gates passed. After user confirmed game closure, packaging completed successfully without export warnings/errors.
 
 
-### DEV-JS-24.6 — original authored orc/elf AI
+### DEV-JS-24.6 â€” original authored orc/elf AI
 
 Restores source-derived target memory, equipment selection, elven medium-range bow tactics and target ranking, safe weighted pursuit, and panic/paid escape state. Preserves saved morale (orc 11, elf 13). No invented generic casualty morale trigger: the browser only implements the Kobold group trigger. Spell/caster and area-hazard behaviors remain the next migration step. See [NATIVE_AUTHORED_AI.md](NATIVE_AUTHORED_AI.md) for source precedence, engine adaptations and tests. Rendering remains the DEV-JS-24.5 configuration.
 
 DEV-JS-24.6 verification: original-function route and saved-data comparisons, twelve seeded battles, runtime Quick Command cancellation/equipment checks, and all camera/snow/combat timing gates passed. Export completed without warnings/errors. The packaged executable passed `--authored-ai-test`. No local Workshop active overrides were present; saved drafts remain unchanged.
 
 
-### DEV-JS-24.7 — retained snow history and occupied cuts
+### DEV-JS-24.7 â€” retained snow history and occupied cuts
 
-Manual depth previously multiplied a scalar by CURRENT canopy exposure in both CPU sampling and the shader. Removing a tree therefore revealed snow that had never been deposited there. Manual additions now update a persistent R32F GPU field under the exposure at edit time; CPU contacts use matching immutable exposure snapshots. The existing RGB grain coats and source deposit algorithm remain untouched. Clear resets both fields. The extra GPU field is 64 MiB at 4096²; exposure history retains 16 MiB per distinct canopy state edited until clear (consecutive edits in the same state share one snapshot). Main-thread controls schedule compute, without a per-texel loop. Tree shelter cache now recognizes tree identity, transform and visibility changes as well as seasons. Canopy recomputation remains asynchronous.
+Manual depth previously multiplied a scalar by CURRENT canopy exposure in both CPU sampling and the shader. Removing a tree therefore revealed snow that had never been deposited there. Manual additions now update a persistent R32F GPU field under the exposure at edit time; CPU contacts use matching immutable exposure snapshots. The existing RGB grain coats and source deposit algorithm remain untouched. Clear resets both fields. The extra GPU field is 64 MiB at 4096Â²; exposure history retains 16 MiB per distinct canopy state edited until clear (consecutive edits in the same state share one snapshot). Main-thread controls schedule compute, without a per-texel loop. Tree shelter cache now recognizes tree identity, transform and visibility changes as well as seasons. Canopy recomputation remains asynchronous.
 
 Browser corpse depressions resist refill independently of bounded footsteps. Native articulated contacts had instead shared the fading footstep history. Current occupied body shapes now reapply their height-aware cuts after refill, with cached pixels/weights; swept historical marks still fade normally. Stationary feet again follow the browser idle-stamp rule, avoiding repeated stamps that evict older tracks. Clear releases occupancy state. Native articulated geometry remains an adaptation of the browser final-pose triangle mechanism, not identical geometry.
 
@@ -362,7 +371,7 @@ Preserves the 24.8 authoritative RGB coats and deposition-time shelter rule. No 
 
 Large embedded-worker deposit jobs now compose the native CPU mirror using JavaScript typed arrays. The request includes the current native RGBA snapshot; original worker RGB patches merge with that snapshot's foot/body alpha. The reply contains the updated CPU mirror and matching sparse GPU patch. Small jobs retain the existing sparse path. This replaces the GDScript per-changed-texel copy for jobs of at least65,536 grains. It trades additional CPU buffer transfer (64MiB each direction at4096-square, plus sparse patch) for lower interpreted-loop cost; it adds no persistent GPU field. Batches consume up to524,288 earned grains instead of131,072, bounded per job; fractional/unprocessed credit remains queued. External Node helper retains its existing transfer path and passed parity after the shared encoder change.
 
-Measured isolated full-field depth encoding improved from690–1,070ms to265–311ms for the sampled edit sequences. Initial live testing showed encoder-only optimization was insufficient: the120-second edit stress still peaked above23million queued grains and failed the15-second drain limit. The final bulk-mirror/batch implementation passed120seconds of100% snowfall, moving contacts and repeated +/- controls: peak2.412million pending grains, caught up during continued input by about80seconds, final drain0.908seconds. Input handler max0.954ms, actual mouse test(two frames) max25.442ms; frame median7.325ms,p9510.092ms,p9931.588ms,max41.423ms. These are measurements on this machine, not a cross-hardware guarantee or instant visual-update claim. Transient backlog still occurs during the heavy edit phase. Full CPU/GPU RGBA equality and clean worker teardown passed.
+Measured isolated full-field depth encoding improved from690â€“1,070ms to265â€“311ms for the sampled edit sequences. Initial live testing showed encoder-only optimization was insufficient: the120-second edit stress still peaked above23million queued grains and failed the15-second drain limit. The final bulk-mirror/batch implementation passed120seconds of100% snowfall, moving contacts and repeated +/- controls: peak2.412million pending grains, caught up during continued input by about80seconds, final drain0.908seconds. Input handler max0.954ms, actual mouse test(two frames) max25.442ms; frame median7.325ms,p9510.092ms,p9931.588ms,max41.423ms. These are measurements on this machine, not a cross-hardware guarantee or instant visual-update claim. Transient backlog still occurs during the heavy edit phase. Full CPU/GPU RGBA equality and clean worker teardown passed.
 
 Separate control test: three queued edits visibly applied in547ms (previous1,116ms), input handling0.372ms. Active-work frame median7.925ms,p9511.271ms. Diagnostics now distinguish encoder time, depth round-trip time and bulk mirror bytes; the near-zero GDScript mirror assignment time does not include the JS calculation/transfer. Development script launcher now forwards test user arguments, including sustained duration.
 
@@ -384,7 +393,7 @@ snow_shadow_test.gd checks production settings, blue ambient ordering, night att
 DEV-JS-24.10 validation and delivery: all strict camera/snow/source-parity/shelter/combat gates passed. Final linear-tint live check retained1,852 GPU track texels with exact CPU alpha agreement and53 occupied contacts through snowfall; walking capture inspected for increased blue contrast. Daylight controls passed again in isolation (the earlier overlapping diagnostic run encountered only a debugger-port collision). Packaged successfully without export warnings/errors. No snowfall, accumulation, shelter, displacement, worker scheduling or track geometry changes in this revision. User appearance acceptance remains pending.
 
 
-## DEV-JS-24.11 — local walking corners
+## DEV-JS-24.11 â€” local walking corners
 
 Walking retains the original browser cubic construction, arc-length sampling,
 turn rate, gait and tactical step commits. Previously a water segment or rejected
@@ -401,7 +410,7 @@ camera/snow/timing regression gates. The movement fixture now supplies the comba
 intelligence data required by the existing authored-AI observer.
 
 
-## DEV-JS-24.12 — setup pause, outlines and persistent cuts
+## DEV-JS-24.12 â€” setup pause, outlines and persistent cuts
 
 The Enter Combat Test UI now launches environment setup. Weather, snow and camera
 remain active; manual combat and AI wait for SPACE START COMBAT. The same control
@@ -428,7 +437,7 @@ source deposit and brush fixtures, snow shelter/body/GPU regression, camera and
 combat timing gates. User visual review remains necessary for moving-edge halos.
 
 
-## DEV-JS-24.13 — GPU-SNOW-01 authority trial (not promoted)
+## DEV-JS-24.13 â€” GPU-SNOW-01 authority trial (not promoted)
 
 Normal launch and the external helper remain CPU/V8-authoritative. Use
 `Launch Adventure Party GPU Snow Trial.cmd` or `node scripts/run-godot.mjs gpu-trial`
@@ -479,7 +488,7 @@ latency. A new tail strategy must preserve the coat rules and be tested before
 promoting GPU authority. No rendering fidelity settings were lowered.
 
 
-## DEV-JS-24.14 — uniform baseline snow trial (not promoted)
+## DEV-JS-24.14 â€” uniform baseline snow trial (not promoted)
 
 Launch `Launch Adventure Party Snow Baseline Trial.cmd`, or
 `node scripts/run-godot.mjs baseline-trial`. The packaged alternative is
@@ -533,7 +542,7 @@ removes the ordered accumulation backlog but is slower overall than CPU/V8 and
 has not yet delivered sparse-memory savings.
 
 
-## DEV-JS-24.15 — World Snow Gauge and snowfall controls
+## DEV-JS-24.15 â€” World Snow Gauge and snowfall controls
 
 The baseline trial overlays a mouse-transparent World Snow Gauge at the lower
 right of the battlefield viewport. It reports committed open-ground depth in
@@ -541,7 +550,7 @@ inches, an 18-inch depth bar, and the intensity-scaled rate (or PAUSED). It is n
 a map average: local shelter/track history still applies. Preparing and clear
 states are explicit. Normal CPU/V8 scenes do not display a fictitious baseline.
 
-Snow slider range is now 0–300%; rain, cloud and wind ranges remain unchanged.
+Snow slider range is now 0â€“300%; rain, cloud and wind ranges remain unchanged.
 At 300%, baseline snowfall is 0.3 inches per 10 seconds. Visual snow's base rate
 is tripled to 10,500 flakes/second, scaling to 31,500 at 300%. Particle capacity
 is 98,304 to accommodate the existing maximum lifetime at that rate. The GPU
@@ -563,7 +572,7 @@ The running dist package is intentionally unchanged. Package tool now accepts
 guard for the actual output directory.
 
 
-## DEV-JS-24.16 — independent snow surface detail and darker disturbances
+## DEV-JS-24.16 â€” independent snow surface detail and darker disturbances
 
 Grass-hidden validation corrected the earlier diagnosis: the visible straw-like
 pattern was primarily the ground grass albedo leaking through incomplete snow
@@ -593,7 +602,7 @@ simulation mechanism was introduced. DEV-JS-24.16 is packaged separately in
 C:/Users/james/Tools/GodotJS-development/dist-24.16 for non-disruptive review.
 
 
-## DEV-JS-24.17 — snowfall appearance comparison
+## DEV-JS-24.17 â€” snowfall appearance comparison
 
 Environment controls offer Original, Gentle, Steady (default), and Wind-driven.
 Shader-only seeded size, opacity, elliptical rotation/tumble and smooth drift
@@ -611,7 +620,7 @@ locks its camera; measured RGB sums 2.624/0.090. It also uses orderly JS shutdow
 Review packaged separately in dist-24.17; prior executable remains available.
 
 
-## DEV-JS-24.18 — camera-fitted 4096 directional shadows
+## DEV-JS-24.18 â€” camera-fitted 4096 directional shadows
 
 Pinned renderer inspection corrected the earlier max-distance diagnosis: Godot
 ignores directional shadow_max_distance for orthographic cameras. Cascades use
@@ -633,11 +642,11 @@ last two clamp to current gameplay maximum 17.2875. Near/far changed from
 stair steps markedly reduced close up, visible coverage retained wide.
 Two sequential timing runs were variable: first medians original/fitted
 11.91/11.73 ms close, 13.46/13.23 medium, 25.41/25.59 wide. Repeat wide samples
-varied 24–27 ms; no isolated shadow GPU timing or reliable speedup claim.
+varied 24â€“27 ms; no isolated shadow GPU timing or reliable speedup claim.
 Packaged separately in dist-24.18; previous build retained for comparison.
 
 
-## DEV-JS-24.19 — track lighting/refinement and separate pushing validation
+## DEV-JS-24.19 â€” track lighting/refinement and separate pushing validation
 
 Removed fixed blue footprint albedo multiplication and extra 50% darkening in
 both native and actual GodotJS ground shaders. Tracks now use world-scaled
@@ -670,7 +679,7 @@ Baseline regression passed rate, 4200-track retention, shelter history, refill,
 water, saturation, melt and clear. Package separately in dist-24.19 for review.
 
 
-## DEV-JS-24.20 — further close-up faceting refinement
+## DEV-JS-24.20 â€” further close-up faceting refinement
 
 Fixed authored terrain subdivision increases from 16 to 24, preserving original
 clipped floor topology and old 8/16 assets. Source generator accepts/defaults 24;
@@ -695,7 +704,7 @@ idle stability and airborne exclusion. snow_baseline_test passed accumulation,
 Separate comparison package: dist-24.20; previous dist-24.19 remains available.
 
 
-## DEV-JS-24.21 — bounded wandering and independent gait phases
+## DEV-JS-24.21 â€” bounded wandering and independent gait phases
 
 Walk presentation adds correlated Gaussian lateral offsets (innovation sigma
 0.055 hex spacing, correlation 0.75, clamped +/-0.14 spacing), with original
@@ -724,7 +733,7 @@ burst (two tween updates in one rendered frame, measured .264 radians).
 Movement callbacks now share a per-frame turn budget. Both straight snow
 and mixed wet/dry live elf/orc tests pass after this correction.
 
-## DEV-JS-24.22 — fresh bare-tree snow cap trial
+## DEV-JS-24.22 â€” fresh bare-tree snow cap trial
 
 Opt-in --snow-baseline-trial --bare-tree-snow-trial. Select Winter: first tree
 is focused automatically. Existing woody mesh is untouched. New cap mesh
@@ -745,7 +754,7 @@ Latest 120-frame comparison medians off/on 14.505/14.596 ms; p95
 14.945/15.282 ms on local RTX 3070. This single-tree sample is not a forest
 performance claim. Export passed. User visual acceptance pending.
 
-## DEV-JS-24.23 — upper-face forest snow and latched F2
+## DEV-JS-24.23 â€” upper-face forest snow and latched F2
 
 F2 toggles the existing timing overlay; release/auto-repeat do not undo it.
 Bare-tree trial now covers all 40 Winter trees, with shared cached cap meshes.
@@ -770,7 +779,7 @@ off median24.071/23.643 ms; on23.781/23.947 ms. Difference is within run
 variability; no claim of a measurable speedup. Close-up screenshot reviewed.
 Separate dist-24.23 export passed; prior builds retained. User visual QA pending.
 
-## DEV-JS-24.24 — east-bank deployment and moonlight
+## DEV-JS-24.24 â€” east-bank deployment and moonlight
 
 Outdoor hostile deployment anchor moves from axial (2,0) to (8,0); hostile
 candidates must have world X>=6. Both teams reject sampled stream depth >.001
@@ -793,7 +802,7 @@ Predawn/postdusk ambient and cloud moon attenuation pass. Live reference-mode
 restoration and teardown pass; daytime/twilight/midnight screenshots captured
 and midnight inspected. Separate local package dist-24.24.
 
-## DEV-JS-24.25 — tree snow available in ordinary launches
+## DEV-JS-24.25 â€” tree snow available in ordinary launches
 
 Removed bare-tree trial argument requirement: all Winter trees create caps.
 Branch depth now works outside the baseline GPU trial: a separate branch
@@ -813,7 +822,7 @@ all40 trees, per-cap depths0/3/6/12 inches, clear, natural snowfall, pause,
 Summer/Winter lifetime, upper-only faces and F2 latch pass. Separate package
 dist-24.25; no performance conclusion from this run (GPU load variable).
 
-## DEV-JS-24.26 — preserve snow on planar upper branch faces
+## DEV-JS-24.26 â€” preserve snow on planar upper branch faces
 
 Confirmed running user build24.25 with both snow flags. Curvature inference
 was discarding faces with no finite radius:3030 of7828 eligible upward faces
@@ -827,7 +836,7 @@ test passed and close-up inspected. Rendering shape remains subject to user
 review; local width is approximate, not authored branch metadata.
 Separate package dist-24.26 retains previous builds.
 
-## DEV-JS-24.27 — heavy snowfall presentation
+## DEV-JS-24.27 â€” heavy snowfall presentation
 
 Heavy (default appearance) and Blizzard choices added alongside four existing
 styles. New single MultiMesh16384 GPU-animated quads in a camera-centered,
@@ -849,7 +858,7 @@ steady vs29.5ms heavy, later transient95-103ms then29ms. Not a reliable isolated
 benchmark. Fixed16384-quads budget retained, older modes available. Separate
 package dist-24.27 exported, previous versions retained.
 
-## DEV-JS-24.28 — rejected snow presentation removed from runtime
+## DEV-JS-24.28 â€” rejected snow presentation removed from runtime
 
 User rejected heavy/blizzard effects and unconvincing branch caps. Restored
 four snowfall appearance choices, Steady default. Heavy layer no longer
@@ -860,7 +869,7 @@ F2 latch unchanged. Snow rollback test verifies four options/default, no
 caps/fog, visible earlier flakes, baseline accumulation and teardown: PASS.
 Separate dist-24.28 package; tree-snow work deferred.
 
-## DEV-JS-24.29 / 24.30 — isolated branch research comparisons
+## DEV-JS-24.29 / 24.30 â€” isolated branch research comparisons
 
 24.29's rounded capsule prototype was rejected as tube-like and not promoted.
 24.30 adds the opt-in --snow-methods comparison and a dedicated launcher. Four
@@ -871,7 +880,7 @@ and Reynolds persistent GPU surface map. Common continuous branch/fork fixture;
 normal game and ground snow remain unchanged. Source geometry/material assets are
 preserved. Visual acceptance and forest deployment remain pending.
 
-## DEV-JS-24.31 — selectable object snow integration (validation in progress)
+## DEV-JS-24.31 â€” selectable object snow integration (validation in progress)
 
 One Object snow selector in Environment Setup, not separate launchers. Method 2
 is the Fearing surface redistribution and method 3 the Hinks/Museth local
@@ -934,7 +943,7 @@ Validation completed for DEV-JS-24.31:
 Packaged ordinary-entry smoke (no baseline flag): two battle entry/exit cycles,
 all40 snow meshes and both selections passed; workers started2/stopped2/active0.
 
-## DEV-JS-24.32 — restore the accepted default and capture December 4 work
+## DEV-JS-24.32 â€” restore the accepted default and capture December 4 work
 
 User-designated baseline: C:/Users/james/Tools/GodotJS-development/dist-24.28.
 A direct PCK directory/hash audit against24.31 found no removed entries. Movement,
@@ -967,7 +976,7 @@ User verification and repo push remain pending.
 User accepted DEV-JS-24.32 on December 4 and explicitly designated it the main candidate. Candidate integration includes the exact 653-file pending set verified by SHA256 against the archived checkpoint. No baseline files were deleted. The native candidate is the primary development build; the browser site remains a preserved migration reference.
 
 
-## DEV-JS-24.33 — tree-snow refinement review (December 4)
+## DEV-JS-24.33 â€” tree-snow refinement review (December 4)
 
 Separate local review build; DEV-JS-24.32 remains the accepted main candidate.
 No change to original tree geometry, ground snow authority/shaders, shelter
@@ -1000,7 +1009,7 @@ Validation: dedicated contour/support and sustained volumetric-deposition tests
 pass. Ground baseline regression passes rate, shelter history, 4,200 old-track
 retention, local refill, water history and clearing. Movement variation passes.
 All 40 trees pass switching without dose reset, season rebind, clear and 300%
-active snowfall (0.3001 inches in ten seconds). Close-view medians 7.19–7.40 ms.
+active snowfall (0.3001 inches in ten seconds). Close-view medians 7.19â€“7.40 ms.
 Final wide-view, package and visual-review results follow below.
 
 Final DEV-JS-24.33 validation:
@@ -1010,7 +1019,7 @@ Final DEV-JS-24.33 validation:
   approximately .0044 world-unit cubed; growth continues between later doses.
   This is solver-retained volume, not a claim about exact reconstructed volume.
 - RTX3070, 1280x720: zoom30 hidden/Fearing/Hinks medians39.13/39.54/40.42ms;
-  zoom80 medians41.09/42.70/42.84ms. Close view7.19–7.40ms. Hardware-local results.
+  zoom80 medians41.09/42.70/42.84ms. Close view7.19â€“7.40ms. Hardware-local results.
 - First depth load26.13ms; first method switch27.11ms. Internal captures inspected
   at .01/1/3/12 inches and gameplay/close/extreme-close zoom. Large early stretched
   clusters are absent in inspected views; small volumetric scallops remain.
@@ -1024,20 +1033,20 @@ Final DEV-JS-24.33 validation:
   pending. No remote publication or change to accepted dist-24.32.
 
 
-## DEV-JS-24.34 — mixed fir/maple forest
+## DEV-JS-24.34 â€” mixed fir/maple forest
 
 Restores all five authored fir variants at ten existing forest sites, with both selectable alpha-aware snow methods and winter evergreen shelter. Ground snow, tracks, movement and accepted maple snow resources preserved. Separate review package; see [fir integration and checks](FIR_SNOW_DEV_JS_24_34.md).
 
 
-## DEV-JS-24.35 — tree snow growth and hover help
+## DEV-JS-24.35 â€” tree snow growth and hover help
 
 Corrects restricted snow support/reconstruction and continued accumulation for both selectable methods on firs and bare maples. Removes native hover helper text while preserving control labels and Workshop workflow. Separate review build; ground/movement/shelter code preserved. See [implementation adaptations and validation](TREE_SNOW_GROWTH_DEV_JS_24_35.md).
 
-## DEV-JS-24.41 — fir placement deferred
+## DEV-JS-24.41 â€” fir placement deferred
 
 Removed the ten fir sites from the active battlefield, leaving 30 existing maples in their original positions and variants. Placement data is filtered before collision and canopy consumers; original source sites and all fir assets remain intact. Retained trees carry their original source indices so seasonal models and object-snow shapes stay matched. The object snow regression passed with 30 non-evergreen trees, method switching, accumulation history and active snowfall. Separate test package: dist-24.41.
 
-## DEV-JS-24.47 — standalone MOB Graph Editor
+## DEV-JS-24.47 â€” standalone MOB Graph Editor
 
 Separate title-screen link and Launch MOB Graph Editor.cmd, with its own graph
 canvas, node inspector and preview dock. The rejected integrated graph has been
@@ -1045,7 +1054,7 @@ removed; the original Workshop remains unchanged. See docs/NATIVE_MOB_WORKSHOP.m
 Local package: C:/Users/james/Tools/GodotJS-development/dist-24.47/AdventureParty.exe.
 Accepted combat, snow and movement code is unchanged; this is not publication.
 
-## DEV-JS-24.48 — standalone equipment and sequence tools
+## DEV-JS-24.48 â€” standalone equipment and sequence tools
 
 The graph editor adds live equipment handles/numeric fitting, original hand and
 quiver adapters, reusable calibration, and the original trim/bow-sequence timeline
@@ -1054,7 +1063,7 @@ NATIVE_MOB_WORKSHOP.md for controls, scope and isolated regression entry points.
 Review package: C:/Users/james/Tools/GodotJS-development/dist-24.48/AdventureParty.exe.
 No combat, snow, movement or original Workshop UI changes; no remote publication.
 
-## DEV-JS-24.49 — standalone inventory and loadouts
+## DEV-JS-24.49 â€” standalone inventory and loadouts
 
 Adds dedicated graph inspectors for always-carried inventory, armor/ammunition,
 notes, optional weighted loadouts, original hand validation and non-mutating
@@ -1090,6 +1099,288 @@ C:/Users/james/Tools/GodotJS-development/dist-24.54/Launch MOB Graph Editor.cmd.
 ## Combat AA and gauge change (2026-12-06)
 User-selected replacement for the earlier TAA/gauge baseline: combat now uses 4x MSAA initially with TAA off. The MSAA button beside combat view controls toggles 2x/4x live and retains the choice across encounters within the process. Root-project TAA is also disabled. Independent outline silhouette MSAA remains 4x. The World Snow Gauge UI and its HUD update hook are removed; snow simulation and weather controls remain. --combat-msaa-test validates both modes, label, no TAA, session preference and gauge absence.
 
-The combat MSAA toggle now cycles 2x → 4x → 8x → 2x. Default remains 4x; session preference and disabled TAA are preserved.
+The combat MSAA toggle now cycles 2x â†’ 4x â†’ 8x â†’ 2x. Default remains 4x; session preference and disabled TAA are preserved.
 
 Tree placement (6 December 2026): uniform 12% probability across eligible interior hexes, with a three-hex boundary setback. Stream/root clearance and deployment clearings remain. Fixed seed keeps encounters reproducible. Focused tree_distribution_test.gd passes with 226 trees; four quadrants contain 66/50/75/35 trees. Distribution follows available dry area, not a border density gradient.
+
+## DEV-JS-24.77 - combined water effects
+
+User-authorized main-game integration of the current test-rig VAT splash, refractive large droplets, white fine spray and circular surface waves. One shared 3.5 MiB VAT pair, fixed effect pools, actual foot crossings. Forty-actor presentation and water regression checks passed. See [WATER_VAT.md](WATER_VAT.md) for source provenance, limits and validation. Local only; published release unchanged.
+
+## DEV-JS-24.78 - water operation corrections
+
+Wet grounded footsteps now use VAT/waves instead of the old crescent, with per-foot duplicate rejection. Refraction size thresholds now match the actual game droplets. Existing wave rendering/expansion verified by image differences; no palette or wave-appearance tuning retained. Normal desktop package rebuilt. See WATER_VAT.md.
+
+7 December 2026: reduced interior tree probability from 12% to 4% at user request (one-third density). Seed, species, boundary setback and water/deployment exclusions are unchanged.
+7 December 2026: Rain and water-hit arrows now feed the existing circular normal-wave shader instead of the legacy ring/drop pool. Rain uses 0.30 wave scale / 0.35 strength; arrows use 0.55 / 0.85. All circular wave centers drift with stream velocity sampled at impact, remaining circular; shoreline checks stop centers crossing onto dry ground. Short 1.65-second lifetime permits cached velocity rather than a path search every frame. Still 24 shader slots, at most 16 rain pulses; rain samples up to 10 impacts/second to let waves expand before replacement. Rain evicts rain only, while movement/arrows preferentially replace rain. Mud remains independently advected and below the surface. rain_arrow_waves_test.gd passed actual encounter routing, sizes, drift, rain scheduling, dry rejection, capacity/priority and expiry.
+7 December rain visibility correction: the previous 0.30-size/0.35-strength rain pulses were too subtle and their budget was spread across offscreen water. Rain now uses 0.85 size/1.1 strength (arrow size 1.1), cached camera-visible wet sites, and a restrained crest highlight derived from the existing wave gradient. Visible-site cache updates on camera transform/zoom/viewport or basin-level bucket changes, retaining flooded low-area support. Still 24 total / 16 rain slots and 10 rain impacts per second. Normal-combat-zoom render test and inspected capture confirm visible ripples; no change to mud or shoreline fringe.
+7 December follow-up: user correctly distinguished working unit waves from absent rain. Earlier manual-emission tests did not prove weather-control integration. rain_controls_test.gd now changes the actual WeatherRAIN slider and awaits natural frame processing: 25%, 100% both generated waves, 0% stopped generation and expired them. The initial wall-clock-count assertion was too strict under shader compilation/frame stalls; generation and expiry are the tested guarantees. Rain-wave scheduling now scales linearly with slider intensity rather than quadratically. Removed the artificial gradient-magnitude color and opacity bands. Compared the actual standalone water-splash-lab/water.gdshader: restored its constant roughness 0.24/specular 0.65 with normal-driven waves. The stream retains its transparent material, bed coloration and fringe, so this is not a claim of pixel-identical opaque lab appearance. Previous-session absence was not independently reproduced.
+
+## DEV-JS-24.79 â€” shared water sampling optimization (7 December 2026)
+
+The bilinear sampler computes its four clamped neighbour indices once for both channels. Interpolation order, edge handling and field values are unchanged. The dedicated water_sample_optimization_test.gd compares against the original implementation at 20,036 deterministic random/boundary coordinates: exact Vector2 equality throughout. Five 20,036-query batches measured original 15.241â€“16.040 ms versus optimized 6.258â€“6.766 ms (median 15.437 â†’ 6.283 ms, approximately 59% less sampler CPU time). This is a sampler microbenchmark, not overall FPS. Rain WeatherRAIN control integration passed natural 25%, 100% and 0% processing, including cessation/expiry.
+
+A frustum-plane reuse experiment was slower and reverted; no rain appearance or visibility changes were retained. Before-images and integration logs are in .local/optimization-20261207. Local development only; published release unchanged.
+7 December: Cloudiness was editable but its effect was overwritten by fixed reference lighting. The cloud slider now releases that override and unchecks MeadowLighting, matching the time-of-day control. cloudiness_controls_test.gd exercises actual slider events, reduced direct sun, clear-sky restoration and idle reuse. Spatial cloud masks are a proposal only, not implemented by this control fix.
+
+DEV-JS-24.79 final checks: movement gate passed 291 legal cells/costs/routes/outcomes, three deployment rosters and hex picking round trips. Pinned-toolchain desktop export passed without export errors. Original water_effects.gd restored byte-for-byte (SHA-256 verified).
+7 December: Integrated the approved large-scale procedural cloud model. Cloudiness controls spatial coverage and Wind controls shadow drift across terrain, units, trees and water. Shared cached transmission modifies sunlight only. Clear sky restores original materials; no native dithered cloud caster is retained. See docs/NATIVE_CLOUD_SHADOWS.md for material adaptation, cache budgets, verification and limitations.
+
+7 December: Shared two-scale traveling grass gusts replace periodic field-wide swaying across original/cards/blades/shell/fresh/restored paths. Persistent trails unchanged. Rendered field, actual wind controls and all-shader/trail checks passed. See docs/GRASS_TRAVELING_WIND.md.
+
+7 December: Traveling grass wind reverted after user reported approximately 3 FPS. Previous formulas restored; no gust texture sampling remains. Added independent Cloud Opacity (0â€“100%, default 100%) alongside Cloudiness. Opacity blends cached cloud transmission toward clear sunlight without rebuilding density/mask or changing coverage; diffuse sky response uses coverage times opacity.
+
+7 December: F3 toggles the weather/environment menu; Escape closes it. Includes new cached Cloud Sharpness slider (50% original, lower softer, higher sharper). All environment controls moved; combat controls remain in sidebar. Keyboard, rendered cloud endpoints, opacity/coverage independence and cache reuse checks passed.
+
+7 December: Removed all sidebar settings buttons. Stats, sound, ranged framing and MSAA are inside F3; rotation buttons removed in favor of [ left / ] right. Real input tests cover rotation direction, ignored key-repeat, menu isolation and settings ancestry.
+
+7 December: Cloud opacity now controls local optical density; sharpness controls density-boundary width during cached integration. Removed finished-mask fading and the blur/contrast viewport. Higher sharpness uses finer integration to limit layer artifacts; zero additional per-frame scene texture reads. Prior grass wind rollback and F3/bracket controls retained.
+
+DEV-JS-24.80: Optional F3 TAA + ACTOR CLEANUP comparison; MSAA remains default and unchecking restores it. Same-version isolated godot_taa binaries add masked TAA history rejection; original engine binaries retained. See docs/ACTOR_TAA_CLEANUP.md for patch, timing and validation.
+
+DEV-JS-24.81: F3 native-resolution FSR 2.2 AA comparison, mutually exclusive with ordinary TAA/actor cleanup and MSAA. DLAA explicitly unavailable pending compatible engine backport; it is not implemented. See docs/NATIVE_AA_SELECTION.md.
+
+DEV-JS-24.82 (7 December 2026): User-selected 8x MSAA initial default, retaining 2x/4x/8x cycling and per-process sample preference. F3 is a 304x380 logical-pixel translucent panel over the battlefield with Weather/Snow/View/More tabs and no full-screen darkening. Uses one alpha-blended panel, no blur or additional scene render pass. Main title and encounter setup now use bounded centered 600x390 / 820x590 panels, reduced text and row spacing, and retained roster scrolling. Layout captures inspected; compact_menus_test.gd passes panel bounds, four tabs, transparency, small-window placement and 8x default. environment_controls_test.gd passes F3/Escape and bracket/input isolation. Previous executable retained. Local only; published release unchanged.
+
+
+DEV-JS-24.83 (7 December 2026): Combat defenses and reaction variants integrated with Workshop. Compatible biped drafts receive missing Kevin reaction assignments once on open/import/save; existing assignments and intentional removals are preserved. Animation node exposes hit/bow/casting damage, dodge, shield and five weapon-parry families with hold/impact slots. Combat raises eligible frontal defenses during windup, plays shield impact only when shield AC prevented the hit, uses cosmetic close-miss melee parries, selects nonrepeating damage variants, and overlaps recovery with existing result holds. Fatal hits retain death priority. No additional rolls or defense bonuses. Legacy active exports without new clips skip unavailable actions. Shield-blocked arrows attach to the shield within the existing embedded-arrow cap. Source and Workshop checks cover orc, elf and giant default retargeting; runtime checks cover clip availability, variation, recovery, shield AC boundary, incapacitation, death priority and graph removal/undo/save/reopen. User visual QA remains outstanding. Local only; published release unchanged.
+
+DEV-JS-24.83 delivery verification: dist-combat-reactions-01/AdventureParty.exe exported without errors. Packaged --reactions-test passed with exit 0; live quick_timing_test passed with reaction clips imported; Workshop RPC list/open/edit/save/preview/activate/export/import/stale-revision checks passed. Shared browser dependency graph R238C511 verified. Pinned native toolchain verified. Previous dist-compact-menus-01 retained.
+
+DEV-JS-24.84: Manual player movement previously waited for a screen-margin crossing and instantly focused the actor. Removed that branch; manual and automated movement now share continuous exponential actor-position follow. Packaged camera regression checks 180 successive manual movement samples for continuous bounded steps and bounded lag, plus existing rotated framing, zoom restoration, manual cancellation and hidden-actor checks. Export and packaged test passed, exit 0 and empty stderr. Test teardown now cancels and drains outstanding camera animation before freeing the scene. Delivered dist-smooth-player-camera-01; previous builds retained.
+
+DEV-JS-24.85: Defense rhythm revised at user request. Melee chooses shield/parry with equal probability when both usable; otherwise the available defense. Ranged defense begins only during the final 0.20 seconds of flight, turning toward the shooter and raising the shield; short flights cap turn duration to remaining time. Shield defense uses shield impact in melee and shield-attributed ranged contacts, otherwise returns to idle; no dodge/body-hit reaction from shield hold. Fatal hits retain death priority and damage/AC/rolls stay authoritative. Body contact points follow their sampled bone and shield contacts follow the shield during the late turn, retaining original flight duration. Existing Workshop assignments and smooth manual camera follow retained. Source defense and timing regressions pass.
+
+DEV-JS-24.86: Orc shield defenses prepare before the attack animation, allowing the 0.18-second raise blend plus at least 0.75 seconds ready before contact. This adds preparation time rather than slowing projectiles. Existing melee shield/parry probability remains. Shield impact returns to shield-hold for 0.5 seconds, or a ranged miss maintains shield-hold for 0.5 seconds, then blends idle. Reaction result holds include that recovery; death and other explicit actions interrupt it. New actor-local followup state resets on every action. Previous executables retained.
+
+DEV-JS-24.87: Removed the separate 0.93-second pre-attack orc shield pause. Normal attacks schedule defenses within windup plus estimated flight, aiming at a 0.75-second lead for shielded orcs (0.20 otherwise); short attacks begin as early as available without extending arrow flight. Guard attacks use the same windup scheduling. The 0.5-second post-impact shield hold remains. Orc combat idle samples interpolate translations/scales and quaternion rotations halfway from a cached clip-start reference before existing transition/turn layers. Clip speed, other actions, other species and Workshop authored previews are unchanged. Live attack timing gate passed; exported build dist-orc-idle-timing-01 retains earlier builds.
+
+DEV-JS-24.88: F3 > More > Attack Log opens selectable read-only text with Refresh and Copy All. Records resolved physical attacks once at impact, raw d20/computed bonus/target, damage and actual HP change, range/facing/AC/loadouts, per-attacker hit counts and expected hit totals. Retains latest 2000 rows in memory and full per-encounter plain-text history under user://combat-logs; no RNG or rules changes. Natural-roll expected rates retain the computed bonus. Source 1440-case audit plus ranged preparation/duplicate/count/file checks passed. Exported selectable-text and clipboard round-trip test passed, exit 0 and empty stderr; Windows clipboard CRLF normalized by test. Test setup/finish calls moved outside assertions so release builds execute them. Delivered dist-attack-roll-log-01; previous builds retained.
+
+DEV-JS-24.89: New encounters resolve an independent 31-bit combat seed from OS cryptographic entropy without modifying the setup draft. Map seed still controls deployment, trees, loadouts and initial HP; combat RNG switches before initiative and subsequent combat rolls. Setup labels Map seed and adds optional Replay combat seed (off by default). Attack log records both seeds, roster and replay prerequisites: same build/data and action order. Explicit combat seeds including zero are validated and preserved. Source test verifies fresh seeds, unchanged map/deployment/HP/loadouts, exact 100-roll replay, draft immutability and log seed. 1440-case attack audit and exported selectable-log/clipboard test passed; packaged test exit 0, empty stderr. Delivered dist-combat-seed-01; previous executable retained.
+
+DEV-JS-24.89 randomness batch (7 December): combat_random_batch.gd completed 2,000 scripted six-elf/eighteen-orc encounters with combat seeds 0â€“1999, map seed 8276; 46,736 actual resolved attacks. Scripted positioning/target selection cycles range and facing and bypasses AI pathfinding/rendering; this is not an outdoor AI balance or presentation benchmark. Elf ranged 4,898/12,442 (39.367%; expected 39.671%); orc melee 17,732/34,294 (51.706%; expected 51.889%). Observed d20 mean 10.4863, uniformity chi-square 17.3567 (19 df). Every attack checked independent hit arithmetic, HP loss, repeated preparation consuming no new RNG, impact consuming no extra RNG, and duplicate-impact exclusion. Independent 1,000 fresh seeds x 1,000 raw d20 rolls: mean 10.50667, face counts 49,715â€“50,312, chi-square 9.73928 (19 df), all million replayed values identical, no duplicate 12-roll prefixes. First actor friendly 567/2,000, hostile 1,433/2,000; unequal roster and stable-ID exact tie-break mean not a 50/50 expectation. All encounters completed without cap; zero script errors. Raw results in docs/combat-random-batch-results.json. No gameplay change or new executable required.
+
+DEV-JS-24.90: Corpse horizontal relocation and yaw now use smoothstep over the first 55% of the selected death clip, instead of continuing through its prone tail. Vertical root settling, slope tilt and model support lift retain their gradual existing curves. Shared actor path scales timing with clip duration/speed for all creatures. Final placement reservations and collision avoidance unchanged. Exported --corpse-settle-test passed 20 live elf/orc samples at 0/55/70/90/100%, checking no initial snap and stable horizontal/yaw endpoint; exit 0, empty stderr. Direct SceneTree source test was blocked by combat_hud preload resolution, so acceptance used the exported game runner. Delivered dist-early-corpse-settle-01; user visual QA pending.
+
+DEV-JS-24.91: F2 detailed diagnostics adds opt-in inclusive CPU scopes for pose/equipment, actor contacts, foot plants, outdoor updates, grass masks, mud, splash contacts/simulation, water/rain, waves, sediment, clouds/material updates, snow, outline sync, camera, battlefield and synchronous AI planning. Scopes aggregate all actors over 120 frames; report includes mean, max and calls/frame, ranked top 16 visible and all captured scopes copied. Added p50/p95/max, slowest sampled frame, all existing subviewport GPU/CPU measurements, shadow draws, cumulative pipeline compilations, snow job/mirror/apply/upload statistics, explicit unavailable CPU allocation counter in release. Ctrl+C while F2 open copies timings, resources and snow diagnostics; instrumentation collection and viewport timing disabled on close. Layout inspected at 2560x1440 window with 1897x1214 battlefield. CPU rows are inclusive and overlap; GPU viewport averages use refresh intervals, main timing averages use 120 frames, engine monitors have their own cadence. No fabricated per-tree/model GPU pass cost: exact object GPU parity needs deeper rendering instrumentation. Godot timing reference: https://docs.godotengine.org/en/stable/classes/class_renderingserver.html#class-renderingserver-method-viewport-set-measure-render-time . Browser comparison source js/combat-performance.mjs. Existing effects and 8x default unchanged.
+
+24.91 benchmark: 6 elves/18 orcs, AI paused/idle animation running, RTX 3070, default outdoor view, VSync disabled, 60 warmup and 120 measured frames per comparison. Stable run in docs/performance-detail-24-91.json: baseline GPU 24.37 ms/frame median, frame 25.65 ms; grass hidden GPU 18.58 ms; trees hidden 24.02 ms; actors hidden 24.12 ms; animations paused 24.58 ms; 2x MSAA 18.56 ms; restored baseline 24.68 ms. Thus grass rendering and 8x sampling dominate the tested differences (not additive isolated pass timings). CPU grass mask 4.27â€“4.36 ms inclusive of actor contacts 2.02â€“2.12 ms; poses/equipment 1.40â€“1.47 ms; snow main 0.56 ms; outline sync 0.20 ms. Grass contact rasterizer compares animated contact records every frame, clears/rasterizes changed live footprints and uploads the full 1024-square packed image; good next CPU optimization target. Dry idle view does not characterize active rain/snow/combat spikes. An initial run lost its viewport mid-test and was discarded; runner now rejects missing viewports and isolates test input. No rendering quality/settings changed in delivery.
+
+24.91 delivery validation: final exported --performance-detail-test passed, exit 0 and empty stderr, including report content, Ctrl+C clipboard dispatch, profiling-off state, baseline restoration and clean shutdown. Earlier screenshot inspected and header encoding corrected. Delivered dist-performance-detail-01; previous builds retained.
+
+DEV-JS-24.92: Grass contacts reuse exact per-contact raster brushes and form a max-coverage union before touching live-channel pixels; only changed live pixels are written and texture upload is skipped when final RGBA8 bytes are unchanged. Persistent G/BA history accumulation, direction, tile ownership, thresholds, contact strength and update cadence retained. No positional quantization or throttling. Analytic eight-corner box projection avoids temporary corner/projection loops. Outdoor equipment/shape rejection uses a conservative ground ceiling (zero flat land, contour MAX_RISE + both sine amplitudes when enabled); wear/stream depressions only lower ground. Other ground samplers retain detailed checks. Entire high equipment meshes skip their eight sections; low tips/shields/corpses retain detailed contact. Initial sparse-raster-only pass did not show a meaningful speedup; the broad-phase equipment rejection supplies the main saving.
+
+24.92 validation: grass_contact_optimization_test passed 180 byte-identical reference-mask frames (overlap, giant-sized contacts, moving/fallen/lifted/removed actors and persistent tiles) plus 2,000 old/new shape projections within 0.0001 world units. Existing foot/corpse contact regression passed. Final packaged profile passed 432 live idle/move/death shape comparisons including equipment, and grass-trails rendering/shader gate passed with 10 persistent tiles after actor removal. Packaged runs exit 0 with empty stderr. Final 24-actor optimized grass-contact mean 3.10 ms initial / 2.83 ms repeat versus prior 24.91 approximately 4.3 ms; earlier 24.92 run 2.83â€“2.87 ms. Contact shapes fell from approximately 2.0 ms to 0.72â€“0.87 ms. Same-shape old-mask comparison approximately 2.97 ms shows raster union alone is a small/noisy saving. CPU improvement approximately 28â€“35% in this idle scene, not an FPS guarantee in GPU-limited views. Profile saved docs/grass-contact-24-92-profile.json. Delivered dist-grass-contact-optimized-01; no rendering quality or persistent-trail fade change.
+
+
+DEV-JS-24.93: Grass GPU optimization preserves density, meshes, draw distance, MSAA 8x, lighting, flattening and persistent trails. Untouched trail pixels skip inverse-transform bend work; outdoor grass wind uses the exact orthogonal yaw/axis-scale inverse rather than a general matrix inverse. Snow-free grass skips snow texture/press/coat work only while the GPU snow owner can prove its field empty. Initialization/full clear establishes emptiness; positive depth or snowfall invalidates it; partial melt conservatively retains the full snow path. Fallback owners use the full path. No snow readback or quality reduction added. Original shaders retained as GPU test references.
+
+24.93 validation: Final exported --grass-gpu-test passed on RTX 3070 at 1897x1214, 721,372 grass instances, fixed scene/wind and 8x MSAA, 90 warmup plus 120 sampled frames per stage. Whole-battlefield GPU medians: original 25.109 ms, optimized 23.915 ms, restored original 25.155 ms (approximately 1.2 ms / 4.8% reduction; not an isolated grass-pass measurement). Snow plus persistent trails: original 24.511 ms, optimized 24.116 ms. Original/optimized dry captures match at 99.99657% of pixels; remaining differences are tiny floating-point blade-edge differences. Snow/trail captures are pixel-identical. Runtime checks pass initial empty, added depth, partial melt, full clear and renewed snowfall transitions. Packaged --grass-trails-test passes with 10 persistent tiles after actor removal; both final runs exit 0 with empty stderr and clean worker shutdown. Results saved in grass-gpu-24-93-profile.json and grass-gpu-image-comparison.json. Delivered dist-grass-gpu-01; prior builds retained, published release unchanged.
+
+
+DEV-JS-24.94: Grass contact upload now crops to the growing bounds of all disturbed texels, with a two-texel filtering border and outward 32-texel alignment to avoid reallocating for every moving foot. Pixel resolution and the CPU history remain unchanged; no trail expiry, distance limit, density/geometry/MSAA change or contact throttling. A shared shader UV transform maps the same original world texels into the cropped texture for every grass variant. Bounds never shrink during the encounter and can expand to the original full map; full-map uploads bypass the region copy. F2 exposes contact-upload CPU cost separately, nested inside contact-mask cost. Existing 24.93 grass GPU optimizations retained.
+
+24.94 investigation: Skipping unnecessary actor unions, brush interior arithmetic and bypassing ImageTexture resource notifications did not yield meaningful improvement; these experiments were reverted. Native render-thread RGBA8 submission also retained approximately 1.1 ms upload cost and was reverted. The actual winning change is reducing unchanged empty texture area transferred, retaining standard ImageTexture updates and lifetime handling. Original 24.93 mask retained as reference.
+
+24.94 validation: Final 24-actor animated comparison (6 elves/18 orcs) measured contact-mask CPU 2.034 ms initial / 1.941 ms repeat versus old full-map upload 2.934 ms, approximately 31-34% lower. Cropped upload CPU 0.035-0.037 ms versus previous full upload approximately 1.1 ms. An earlier unaligned crop run measured 1.81-1.84 ms versus 2.99 ms. These are CPU scope measurements, not FPS or GPU-pass improvements; savings depend on disturbed bounds and diminish as history spreads across the map. Final 432 live idle/move/death contact comparisons pass. 180 mask frames remain byte-identical to the original algorithm, including giants, overlap, lifted/removed actors and retained trails; 2,000 shape projections pass. Added all-four-map-edge expansion and retained-history checks pass. GPU texture readback matches the cropped CPU bytes exactly. Full versus cropped trail renders are pixel-identical (256x64 crop in that fixture), with 10 persistent tiles after actor removal; all grass variants compile. Final exported tests exit 0, empty stderr, clean worker shutdown. Profile saved grass-contact-24-94-profile.json. Delivered dist-contact-unions-01/AdventureParty.exe; old builds retained, no publication.
+
+
+DEV-JS-24.95: At the user's request, restored original full-motion orc idle and removed the entire runtime 50% amplitude loop and reference-pose cache. A baked restrained idle is deferred in USER_FOLLOW_UPS.md, not implemented. Equipment mounts reuse one skeleton-to-model transform per sample; unarmed actors skip it. F2 now separates animation seek, action/turn blending, bone transforms, mount updates and flail presentation, with detail timers inactive outside profiling. No animation decimation, phase synchronization or changes to clips, attack timing or blending. Earlier typed-amplitude and constant-channel experiments were superseded by this final user-directed removal.
+
+24.95 validation: Final paired sampling (40 warmup, 360 measured alternating calls) versus the previous reduced-motion implementation: orc 41.022 to 16.000 microseconds; flail orc 49.292 to 23.628; elf 20.392 versus 19.667. These compare deliberately different idle amplitudes, not a claim of identical old/reduced-motion output. Against full-motion reference sampling, 574 samples across all assigned animations in the three bundled units match bone signatures and equipment transforms exactly. Existing action-blend tests pass 12 cases; turn-leg tests pass 140 cases covering upper-body/root/clock/socket preservation and cancellation. Exported tests exit 0 with empty stderr and clean worker shutdown. Profiles saved pose-24-95-profile.json and pose-24-95-paired.json. Delivered dist-pose-optimized-01/AdventureParty.exe; old builds retained, published release unchanged.
+
+
+## DEV-JS-24.96 — snow ownership and inactive work
+
+Default baseline snow no longer creates the unused legacy 4096-square RGBA8 field and bank (128 MiB raw texture storage). A transparent placeholder serves shader bindings until the selected owner initializes. Legacy comparison mode retains its own resources. The public snow texture follows the active owner.
+
+The baseline owner publishes a conservative empty-state result after render work completes. Only a proven-empty, idle field with no snowfall or pending edits skips contact brush generation and submission. Foot-joint calibration remains active so later snowfall preserves footprint clearance. Existing snow and persistent trails remain active when snowfall stops; partial melt does not falsely declare the field empty. Full clear permits sleep; depth edits and snowfall wake it. No snow resolution, shader, accumulation rate, contact shape, or history retention changes.
+
+Validation: pinned toolchain verified; baseline GPU regression passed rate, coverage, shelter history, 4,200-track retention, local refill, saturation, water history, melt and clear. Packaged --snow-ownership-test passed single ownership, dry sleep, depth wake, partial melt, clear sleep and snowfall wake; worker shutdown active=0, no stderr errors. Export and diff whitespace checks passed. Runtime frame-time improvement has not been quantified; visual QA remains with the user.
+
+Build: `C:/Users/james/Tools/GodotJS-development/dist-snow-ownership-01/AdventureParty.exe`.
+
+
+## DEV-JS-24.97 — smooth ordinary turn camera
+
+Ordinary changes of selected combatant now use the existing 0.45-second quintic-eased camera animation instead of immediate focus. Current zoom is retained; ranged-shot restoration still restores saved zoom, and repeated actions by the same actor do not restart framing. Manual input cancels the transition. Movement's idle-settle wait (blend duration times three) is unchanged.
+
+Packaged camera regression passed intermediate turn positions, final arrival, unchanged ordinary zoom, same-unit stability, manual turn cancellation, rotated ranged framing, zoom cap/restoration, continuous manual movement follow and hidden actors. Export and diff whitespace checks passed; no test stderr errors, worker shutdown active=0. Visual QA remains with the user.
+
+Build: `C:/Users/james/Tools/GodotJS-development/dist-camera-turns-01/AdventureParty.exe`.
+
+
+## Repeated-actor animation evaluation — after DEV-JS-24.97
+
+Added --repeated-pose-test with 24 orc actors and independent phases, measuring idle, move and one-handed-swing. Warm controlled CPU pose/equipment sampling was approximately 0.47–0.49 ms per 24-actor batch in the baseline. This is not a full rendered combat benchmark and excludes active action/turn blending, grass contacts and rendering.
+
+Tested best-case exact shared-pose sampling at identical clip times: sample one AnimationPlayer, capture local position/rotation/scale, apply through the existing GDScript pose writer to the other 23 skeletons. Paired alternating-order sampling costs were native 187.9/187.54/205.26 microseconds versus shared capture/copy 718.87/722.12/718.77 microseconds for idle/move/swing. Exact global-bone parity checks passed. This specific shared-pose implementation is 3.5–3.9 times slower for the measured sampling stage, so it was NOT integrated into actor runtime. No quantized times, synchronized actors, animation decimation or fidelity changes were introduced. Clips/model resources already share immutable source data. Native/GPU pose sharing remains a separate future option, not disproved by this GDScript experiment.
+
+Export, test stderr and diff checks passed; worker shutdown active=0. Existing DEV-JS-24.97 remains the gameplay build. Evaluation-only package: `C:/Users/james/Tools/GodotJS-development/dist-repeated-pose-evaluation-01`. Numeric paired results: `docs/repeated-pose-evaluation.json`. The flail text-key observation was not changed in this pass; ordinary orcs in this fixture do not exercise active flail presentation.
+
+
+## DEV-JS-24.98 — AI search queue and route construction
+
+The non-archer AI search uses a binary min-heap instead of sorting its full frontier on every expansion. Comparator order remains priority (when applicable), cost, movement steps, then insertion order. Both AI search branches retain immutable parent records and reconstruct only the chosen route, instead of copying the entire path for every candidate. Archer frontier selection remains unchanged to preserve its existing equal-cost swap ordering. Limits, water sampling, creature-height thresholds, occupancy, reaction costs and tactical scores are unchanged. No navigation cache survives a decision.
+
+A separate reachable-cell parent/rejection experiment measured slower and was reverted; movement_rules.gd behavior is unchanged. Old search references remain for reproducible parity tests.
+
+Validation: 40 seeded maps with water, blocked cells, occupied cells and three creature heights; 160 exact AI route comparisons across archer/non-archer and goal/scoring searches. Alternating-order cold-per-search edge-cache timings: original 1,778,082 us, optimized 1,564,519 us (~12.0% reduction across the fixture batch, not whole-frame FPS). The movement gate passed 291 exact legal-cell/cost/path outcomes plus deployment/picking checks. Authored archer, water-cost, reaction-detour, unreachable, targeting, memory, equipment, budgets, panic/escape and exact route execution tests passed in source and packaged executable. Full AI gate completed 12 seeded battles with legal commands, trapped and out-of-ammo checks. Export and whitespace checks passed; packaged test exited 0 with empty stderr.
+
+Build: `C:/Users/james/Tools/GodotJS-development/dist-pathfinding-01/AdventureParty.exe`.
+
+
+## DEV-JS-24.99 — empty outline passes and weather benchmark
+
+Outline sync now tracks whether any eligible source mesh contributes a silhouette. When none remain, hide the composite and render each viewport once before its automatic UPDATE_DISABLED transition. This clears stale silhouette pixels for the optional TAA cleanup consumer. A contributing mesh restores UPDATE_ALWAYS immediately. Living actors and falling deaths needed by TAA remain eligible; settled deaths retain previous exclusion. Existing mask shaders, MSAA, sizes, shared skeletons and active per-frame rendering are unchanged. This deliberately does not use approximate animated bounds or offscreen origin tests: offscreen but scene-visible actors still keep the passes active. Empty-pass suspension is a bounded saving, not an across-the-board combat improvement.
+
+Packaged lifecycle test passed clear-to-transparent, both viewports sleeping, compositor hidden, wake, byte-identical paused silhouette after hide/show, falling-body cleanup and settled-death exclusion. Packaged visibility test passed 699 blue occlusion pixels behind registered cover and zero with no cover, plus shared skin/skeleton and corpse checks. Source SceneTree visibility launch hit the existing app/HUD preload limitation; stopped only its test processes and used the packaged Node runner successfully. Both packaged tests exited 0 with empty stderr; workers shut down active=0. Export and diff whitespace checks passed.
+
+24 actors (6 elves/18 orcs), default MSAA8, idle animations, same scene: dry frame median 24.755 ms / p95 25.158, world GPU median 23.694; rain 25.014 / 26.056, GPU 24.013; accumulated snow plus snowfall 23.496 / 24.423, GPU 22.315. These are scene-state measurements, not isolated weather shader costs; snow changes visible coverage and rain leaves wetness. Repeat dry-world GPU 23.885 versus grass-hidden diagnostic 18.484 (~5.4 ms difference). Grass contact mask remains the largest CPU scope (~1.9 ms), pose/equipment ~0.84–0.88 ms; CPU scopes overlap and should not be summed. Empty sleeping frame median 24.261 versus forced-continuous empty reference 24.593 (~0.33 ms descriptive single-run difference; reference disables sync, so this is not a clean total CPU A/B). World GPU timings exclude separate outline viewports. Raw results are in docs/outline-performance-24-99.json. No grass density or visual quality reduction was shipped.
+
+Build: `C:/Users/james/Tools/GodotJS-development/dist-outline-idle-01/AdventureParty.exe`.
+
+
+## DEV-JS-24.100 — direct grass stamp union
+
+Grass contact processing no longer creates a per-actor pixel coverage dictionary on every frame. It determines the existing stamp eligibility first, then merges eligible contact coverage directly into the final pending stamp dictionary. Strict maximum and first-actor tie behavior are preserved. Live flattening remains recomputed each frame; no contact throttling, quantization, trail fade, density or shader changes. Bounds are merged into the growing upload region only for newly encountered brushes; previously cached brushes already contributed those bounds. The initial conditional-intermediate-map experiment was inconclusive and was replaced by this direct union.
+
+24-actor live profile: contact-mask inclusive CPU 1.7799 ms optimized, 1.9039 ms previous implementation, 1.8132 ms optimized repeat (~5–7% reduction in this run). Actor shape generation varies slightly across samples; this is a modest measured CPU improvement, not an isolated GPU or whole-frame speedup. Immediately previous implementation preserved in grass_contact_mask_24_99_reference.gd; raw scopes in docs/grass-contact-24-100-profile.json.
+
+Validation: 180 byte-identical contact/history frames including overlapping, giant-scale, moving, falling, raised and removed actors; 2,000 contact shape projections; 432 live idle/move/death geometry comparisons including weapons/shields. Packaged GPU upload bytes passed and cropped/full-map grass rendering comparison had 0 changed pixels; 10 persistent history tiles retained. Both packaged tests exited 0 with empty stderr, worker shutdown active=0. Export and whitespace checks passed. GPU grass rendering remains a separate optimization target; its appearance is unchanged here.
+
+Build: `C:/Users/james/Tools/GodotJS-development/dist-grass-stamping-01/AdventureParty.exe`.
+
+
+## DEV-JS-24.101 — finer grass culling and early suppression
+
+Default full-density original grass now groups unchanged instances into 4-world-unit rather than 8-world-unit MultiMeshes. Instance transforms, custom colors, total count (721,372 in the fixture), mesh, draw distance and 0.8 deformation culling margin are unchanged. The fixture has 361 batches instead of 100; Godot can cull smaller portions outside the view. Non-original trial profiles keep 8-unit batches so their existing per-chunk LOD subsets remain unchanged. Shadow flags are unchanged (grass already does not cast, still receives lighting/shadows). No manual camera-origin rejection was introduced.
+
+The original grass shader collapses all vertices of a clump to a degenerate point when its shared root clearance exceeds the existing 0.95 suppression threshold, instead of discarding its fragments. Surviving clumps retain the same wind, snow and persistent bending calculations. This removes fragment discard and avoids wind/snow work for wholly suppressed clumps. Isolated shader comparison saved approximately 0.04–0.10 ms in dry/trampled/snow cases and 0.30 ms with the entire test field suppressed; dry/trampled/snow images were byte-identical, full suppression differed by one channel at one byte level.
+
+Corrected chunk benchmark preserves the same 0.8 deformation margin in both layouts (an initial no-margin candidate was not promoted). Final paired world-GPU medians on RTX 3070, 1897x1214, fixed animation/wind time: default 14.448→13.429 ms, rotated 12.815→11.709, zoomed 8.636→8.382, max-height/max-wind zoomed 9.245→9.011. Coarse repeats were stable. Render-thread CPU medians increased approximately 0.01–0.04 ms with more batches. These are controlled scene comparisons, not whole-game FPS promises or additive shader/chunk savings.
+
+Final chunk image comparisons: default 50 changed channels, max delta 1/255; rotated 13 channels, max 4/255; zoomed 30 channels max 1/255; tall/wind 1,194 channels max 1/255 out of ~9.2 million channels. Rebatching changes draw order; no density reduction or visible shape substitution. GPU mask upload checks and persistent-trail render checks passed with zero crop/full-map image differences and 10 history tiles. Snow state transitions passed in the shader fixture. Packaged tests exited 0 with empty stderr and drained workers. Export and whitespace checks passed. Raw data: docs/grass-gpu-24-101-evaluation.json and docs/grass-gpu-24-101-final.json.
+
+Build: `C:/Users/james/Tools/GodotJS-development/dist-grass-gpu-04/AdventureParty.exe`.
+
+
+## DEV-JS-24.102 — remove grass flattening at user request
+
+Removed the live grass contact-map allocation, per-frame actor contact gathering/rasterization/upload, and teardown ownership from outdoor_view. Removed contact texture sampling, live flattening, persistent grass bend/darkening and clearance suppression from all six selectable grass shaders. Legacy contact algorithms/reference fixtures remain as inactive historical tools; their old trail-render/profile runners no longer describe production. Trial constructors receive null for their retired optional contact texture input. Grass density, finer chunking, height controls, wind and snow response remain intact. Grass no longer bends under units, equipment or corpses and no longer retains passage trails, as authorized by the user's removal request. Snow and mud use the separate snow-contact path and are untouched.
+
+Packaged --grass-removal-test passed: no Grass / contact or Actors / contact shapes scopes, 721,372 unchanged grass instances, separate snow contacts and depth accumulation, all alternate grass shader variants rendered. 24-actor scene frame median 22.666 ms / world GPU 21.709 ms (single run, not paired attribution). No removal-test stderr errors. Mud test passed its sparse allocation, bank/bed, 20-minute persistence, unchanged-upload, toggle and animated-feet checks before failing the pre-existing final visual contrast assertion; reproduced the same failure in unmodified DEV-JS-24.101 dist-grass-gpu-04. Do not claim the entire mud visual gate passed. Export and whitespace checks passed.
+
+Build: `C:/Users/james/Tools/GodotJS-development/dist-no-grass-flattening-01/AdventureParty.exe`.
+
+
+## Detailed feature CPU/GPU comparison — DEV-JS-24.102
+
+User requested feature attribution, not just weather totals. Added --feature-cost-test, a benchmark-only harness: 24 idle units, fixed camera, MSAA8, 1897x1214, RTX3070. Explicitly exits meadow/reference lighting and asserts cloud material activation after each weather change. The earlier weather CPU benchmark started with meadow_reference=true and bypassed cloud shadows; its cloudy/rain/snow interpretation was incomplete. Updated that harness to disable reference lighting and delivered corrected feature charts instead. No gameplay settings were changed.
+
+CPU: 240 frames per condition with existing inclusive profiler scopes (nested model breakdown remains separate). GPU: frozen warmed scene, 25 settling frames and 60 samples per feature removal, baseline before/after, estimate = mean baseline median minus disabled median. Selected direct outline viewports reported separately; inactive cached viewport timings not used as recurring costs. Features overlap and deltas cannot be summed. Negative/small results are interactions or inconclusive, not free rendering. This does not isolate snow compute, render-thread CPU, cold shader/cloud bakes, or active battle/AI bursts.
+
+Major results: model pose/equipment CPU ~0.83–0.90 ms/frame; active snow main-thread CPU ~0.85 ms; outline sync ~0.18–0.21 ms. GPU 8xMSAA versus off ~8.98–9.32 ms; grass ~4.21–4.69 ms; sun shadows ~1.88–2.29 ms; cloud shading ~0.46–0.64 ms. Scope is this camera/scene, not a universal feature cost.
+
+Artifacts: docs/feature-performance-24-102.html, cpu-features-24-102.png, gpu-features-24-102.png, cpu-animation-24-102.png, corresponding CSVs and feature-costs-24-102-raw.json. Packaged benchmark exited 0 with empty stderr and worker active=0. Charts inspected for legibility. Original two-pass weather summary retained as historical evidence and superseded by the corrected cloud-active measurements.
+
+
+## DEV-JS-24.103 — centered Escape menu and Video Settings
+
+Escape opens a centered translucent menu with Video Settings and Return to Main Menu; Escape closes either menu page. Back returns from settings to the two-item menu. Return now goes to the title screen rather than encounter setup. Existing information popups and F3 close first when open. The menu blocks battlefield keyboard/mouse input while visuals and combat continue, and restores the view input flags on close.
+
+Moved existing AA controls out of F3 into Video Settings; MSAA now cycles 8x -> Off -> 2x -> 4x -> 8x, preserving 8x default and existing TAA-cleanup/FSR exclusivity. DLAA remains explicitly unavailable. Added directional sun/moon shadows toggle that survives lighting refreshes and four shadow-atlas detail choices (1024/2048/4096/8192, existing 4096 default; preserve configured depth precision). Moved water/grass/tree rendering toggles from diagnostics into settings. These visibility toggles do not change tactical terrain or water movement rules. Weather remains F3. Shadow detail and MSAA choice persist in-process; other encounter settings retain their existing reset behavior.
+
+Pinned toolchain verified; package export and whitespace checks passed. Packaged --video-menu-test passed Escape open/close and input restoration, AA Off/2x/4x/8x, shadow toggle across lighting refresh, all detail choices, grass off/on, Back and main-menu return. Empty test stderr; workers drained active=0. Captured and inspected both menu pages. No gameplay-performance improvement claimed.
+
+Build: C:/Users/james/Tools/GodotJS-development/dist-video-menu-01/AdventureParty.exe.
+
+
+## DEV-JS-24.104 — repair corrupted menu punctuation
+
+Replaced six UTF-8/Windows-1252 mojibake strings in app.gd and encounter_config.gd with ASCII separators: engine footer, Combat Test button, two map choices, unit-count status and count-range validation. Explicit UTF-8 writes preserve CRLF. Source scan of native/integration GDScript, scenes and JS found no remaining matching mojibake markers. No rendering or gameplay changes.
+
+Build: C:/Users/james/Tools/GodotJS-development/dist-menu-text-01/AdventureParty.exe.
+
+
+## DEV-JS-24.105 — optional video experiments
+
+Added Graphics/Experiments tabs. Defaults remain original: optional display-pixel sizing removes the old minimum rendering floor; FSR Native/Quality/Balanced/Performance uses 100/67/59/50 percent internal scale, restoring MSAA on Off; VRS offers conservative outer-region or full 2x2 shading with hardware detection. VRS maps are created only on selection. Pinned RD capability value 2 is used because SUPPORTS_ATTACHMENT_VRS is not exposed by name to GDScript.
+
+Tree LOD original/automatic/aggressive selection uses 34 separately baked meshes with 199 levels. Original seasonal assets untouched, material overrides preserved, outline-cover mesh links updated, snow rebound, season changes reapply selected LOD. Unsupported assets stay original. Baker: tree_lod_bake.gd; assets: generated/tree_lod/index.json. No runtime simplification. Headless editor bake completed with editor shutdown resource/scan warnings; exported runtime test had empty stderr.
+
+Async compute is explicitly unavailable: no safe runtime switch exists for scheduling the current effects on overlapping queues. It is not implemented by this change. DLSS remains unimplemented, as documented separately.
+
+Packaged video-menu-test uses explicit checks rather than assertions compiled out in release. Passed viewport restoration, FSR scales and AA restoration, VRS capability/toggles (supported on RTX3070), 68 tree instances switching/restoring, menu input/navigation/main-menu return. Exit0, empty stderr, worker active0. Experiment-tab screenshot inspected. No measured performance-gain claim; these are reversible comparison controls.
+
+Build: C:/Users/james/Tools/GodotJS-development/dist-video-experiments-01/AdventureParty.exe.
+
+
+## DEV-JS-24.106 — normal-mapped grass comparison
+
+Esc > Video Settings > Experiments adds Original geometry / Normal-mapped texture only / Texture + existing blades, plus texture scale and normal relief sliders. Reuses matching Grass_03 color/normal assets from assets/textures/grass-cethiel-set-1, a stylized broad-plant ground-cover appearance. Copies live in ground_trials/textured-grass-*.png; explicit mipmap generation, anisotropic sampling and normal-map import. No new generated artwork, parallax ray marching, displacement, or additional grass geometry. Texture-only hides grass geometry children while keeping twig scatter. Original mode restores geometry and disables material branch. Hybrid keeps all existing blades; it is not a reduced-density optimization.
+
+Both native terrain shader and GodotJS packaging override updated. Mapping uses world-ground coordinates and a tangent frame; relief fades at coarse screen footprints. Existing wear/water masks exclude the stream/bank, and existing snow composition attenuates normal relief. Mud material duplicates synchronize parameters. Underlying water/movement rules are unchanged. Normal mapping does not create upright silhouettes or true volume. Existing defaults remain original.
+
+Packaged explicit release checks pass: actual terrain shader exposes the normal sampler, texture-only hides blade geometry, hybrid and original restore it; other video experiments still pass. Exit0, empty stderr, workers active0. Inspected a real 2x-MSAA textured-grass capture. Initial capture exposed a separate packaged shader override; fixed and rerun. No quantitative performance or temporal-shimmer claim; visual QA remains with user.
+
+Build: C:/Users/james/Tools/GodotJS-development/dist-textured-grass-01/AdventureParty.exe.
+
+
+## Rock Column Lab 01 - standalone elevation experiment
+
+Imported the supplied closed 3,000-triangle rocky column into experiments/rock-column-lab. Uses continuous granite-surface-v1 and existing grass-short-v1 on upward surfaces. Interactive hex placement, height, removal, undo, layout save/load and merged/unmerged comparison. Small overlap accommodates rough edges; CSG unions are baked only on edits, temporary nodes freed, twelve-layout cache. Different-height exposed cliffs remain. Height scales the source vertically. No production terrain/elevation/navigation changes.
+
+Pinned toolchain and exported explicit geometry/cache tests pass, including six neighbor directions and restored geometry after removal. Inspected actual screenshot. Example 36,000 input -> 25,398 rendered triangles. See lab README for limits. Executable: C:/Users/james/Tools/GodotJS-development/dist-rock-column-lab-01/RockColumnLab.exe.
+
+
+## Rock Column Lab 02 - crevice shading and pointed-streak correction
+
+Added 0-100% crevice darkness slider (default60), original-UV baked ambient occlusion/concavity RG texture, and edit-only merged-mesh concavity in vertex red. Slider only updates a uniform. CSG unweighted normal smoothing reproduced pointed streaks even on plain gray geometry; corner-angle weighting removes triangulation bias without changing positions. Grass coverage now uses geometric face slope. Source-space AO is reused under vertical scale; new seam shading is curvature-based, not ray-traced AO.
+
+Pinned toolchain verified. Exported explicit tests pass: triangulation-invariant corner normals, unchanged positions within float precision, slider zero/80% and no geometry rebuild, existing six-direction unions, height/removal/disconnected/caching. Exported close-up and off/on captures inspected. Original Lab01 retained; production remains24.106. Build: C:/Users/james/Tools/GodotJS-development/dist-rock-column-lab-02/RockColumnLab.exe.
+
+
+## Rock Terrain Lab 03 - two-hex ramps
+
+Standalone rig now includes supplied ramp (4,548 exported triangles), six-way orientation, two-cell occupancy/replacement/removal, shared material controls, own baked crevices, mixed CSG surfaces and layout v2 save/load with v1 support. Example joins ramp to platform. Original source preserved; length calibrated to lab grid, width retained, rise scaled. Closed source verified. Corrected JSON version validation discovered by mixed layout test. Geometry finishing now retains surface materials. No production change.
+
+Pinned engine and exported explicit tests pass, including six orientations, volume/rise, second-cell removal, mixed unions/materials, save/load and prior normal/column regressions. Inspected actual capture. Build: C:/Users/james/Tools/GodotJS-development/dist-rock-terrain-lab-03/RockColumnLab.exe. Source archived with local SHA256 verification; cloud sync unverified.
+
+
+## Rock Terrain Lab 04 - exact one-level procedural ramps
+
+Added 3/4/5/6-hex ramps rising exactly one metre from selectable start level. Platforms/ramp caps share a procedural hex height field and exact shared edges; flat procedural platforms replace uneven imported rims in this test only. All original models/builds retained. Automatic world grass tops, granite sides, edit-baked vertex concavity and geometric texture projection. Omit hidden sides directly; clip partially exposed cross-slope walls. No CSG or per-frame rebuild in this mode. Entire ramp footprint previews, replaces/removes, undoes and saves in separate v3 layout file; legacy saved layouts untouched.
+
+Pinned engine verified. Exported tests pass72 combinations across all lengths/directions and bases0/1/3, with actual mesh ray heights at endpoints and upper joins, shared edges, closed volume and hidden-face reduction. Save/load, final-cell removal and cache checks pass for each length. Inspected exported 3/6 captures. Build: C:/Users/james/Tools/GodotJS-development/dist-rock-terrain-lab-04/RockColumnLab.exe. Production remains24.106; no gameplay elevation/navigation changes.
+
+
+## Rock Terrain Lab 05 - restored rocky side geometry
+
+Original column FBX side profiles drive subdivided exposed walls, boundary-constrained inward relief (max0.17m), repeated metre-high courses; tops/endpoints unchanged. This is a sampled sculpt adaptation, not exact original topology/overhangs. Explicit UV2 cap mask prevents grass on side ledges. Detail generated only on edits; cached. Bake script and source checksum recorded. Exported72 core cases plus4 detailed endpoint/detail cases pass, save/load/cache intact. Final capture inspected. Build: C:/Users/james/Tools/GodotJS-development/dist-rock-terrain-lab-05/RockColumnLab.exe. Earlier builds preserved; no production change.
+
+
+## Original Rock Lab06 - restart with actual original geometry
+
+Replaced failed procedural/profile reconstruction with original column.glb instances, translated and vertically overlapped without deformation. Boolean union + sloped/horizontal intersection retains original exposed surfaces and adds grass caps. Length3/4/5/6, one-level rise, upper-platform overlap trimmed flush. Exact cap plane normals fix jagged dark lighting patches; flat diagnostic showed continuous geometry. CSG only on edits, cache retained. Original assets and previous builds unchanged.
+
+Exported9-layout endpoint/rotation/raised/cache/save tests pass. Independent BVH proof on exported4-hex example:18,331 rock triangle centroids, max distance0.0932mm from original assembled source, zero above0.1mm. Final render inspected. Build: C:/Users/james/Tools/GodotJS-development/dist-original-rock-lab-06/RockColumnLab.exe. No production combat change.
+
+
+## Original Rock Lab07 - placement and shadows
+
+Click-time ray picking replaces stale hover position. Column tool clamps minimum level1 while ramps allow0. Shadow flag was already enabled; adjusted sun direction/bias/range and added default-on Terrain shadows control. Fixed grass checkbox value wiring. Geometry unchanged. Exported actual mouse-event tests pass for column/ramp placement, removal, UI exclusion and resized window, plus shadow pixel comparison and9 original mesh tests. Inspected visible cast shadow. Build: C:/Users/james/Tools/GodotJS-development/dist-original-rock-lab-07/RockColumnLab.exe.
+
+
+## 2026-12-08 - Standalone Rock Path Lab 08
+
+Path-drawn ramps now cut assembled original rocky columns with a smooth continuous surface, rising one elevation over 2-24 adjacent hexes. Grass caps, flat endpoint landings, original side geometry proof and edit caching retained. Separate pan/orbit/edit controls, cursor-centered wheel zoom, draft/commit/back/cancel and v4 path persistence. Exported interaction/geometry checks and independent original-surface proof pass. See experiments/rock-column-lab/README.md. Build: C:/Users/james/Tools/GodotJS-development/dist-rock-path-lab-08/RockColumnLab.exe. No combat integration.
+
+
+Promotion verification (2026-12-09): regenerated main-project import and all seven selected runtime gates passed. Normal package command succeeded; the actual main executable reported Godot 4.7.2 and passed all five packaged water markers with zero active workers on shutdown. Logs: C:/Users/james/Tools/GodotJS-upgrade-4.7.2/promotion-validation. Previous EXE/PCK hashes verified before replacement; backup/package-hashes.json records them.
+
+
+## 2026-12-12 - Integrated map editor
+Map Editor is a main-menu view in the combat application. Canonical code and assets: native/godot/world_maps. Build integration: scripts/godotjs-battlefield. Tools/battlefield remains generated output. Water is tab4. Test in Combat bakes the authored world and uses existing combat session, actors and HUD; Return to Editor preserves undo and unsaved edits. Ramp and advanced gameplay integration remains deferred. Original texture import settings are preserved, including mipmaps. Packaged integration and menu tests passed.
+Backup policy: docs/ASSET_ARCHIVE.md December1 current policy and docs/BACKUP_POLICY.md; scripts/backup_incremental.py only. No timestamped full snapshots.

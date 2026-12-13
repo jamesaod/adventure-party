@@ -1,3 +1,4 @@
+import {isReactionSlot} from '../js/reaction-animation-slots.mjs';
 import {nativeLoadoutDrafts} from './native-loadouts.mjs';
 // Editable native Workshop library. Originals and immutable revisions are separate
 // from derived Godot assets. No writes to the browser catalog or published packages.
@@ -55,7 +56,7 @@ export async function importNativeArchive({library,zip,id}){
 }
 export function nativeWorkshopLimitations(draft){
  const notes=['Original weapon choice, target memory, elven bow positioning and targeting are connected. Spell/caster and area-hazard decisions await their effects migration.','Saved morale and panic/escape state are connected. The original browser has no automatic casualty morale trigger for these orc/elf units; its group check is Kobold-specific.'];
- if(Object.entries(draft.assignments||{}).some(([slot,a])=>slot!=='death'&&a.length>1))notes.push('Non-death actions use the first resolved assignment, matching the original selector.');
+ if(Object.entries(draft.assignments||{}).some(([slot,a])=>slot!=='death'&&!isReactionSlot(slot)&&a.length>1))notes.push('Non-death actions use the first resolved assignment, matching the original selector.');
  if(draft.raceId==='elf')notes.push('Elf bow and sword bonuses are supported; sleep/charm resistance awaits the spell migration.');
  return notes;
 }
@@ -87,7 +88,7 @@ export async function compileNativeProject({repo,library,id,preview=false,previe
   const generation=project.revision.slice(0,16)+'-'+randomUUID();
   const out=path.join(project.directory,'generated',generation);
   const manifest=await buildNativeUnits({repo,out,preview,units:[{id,pack:project.pack,modelBytes:project.bytes}]});
-  const warnings=Object.entries(project.pack.draft.assignments||{}).filter(([slot,a])=>slot!=='death'&&Array.isArray(a)&&a.length>1).map(([slot,a])=>`${slot}: native preview currently selects the first of ${a.length} assignments; all authored alternatives remain in the editable project`);
+  const warnings=Object.entries(project.pack.draft.assignments||{}).filter(([slot,a])=>slot!=='death'&&!isReactionSlot(slot)&&Array.isArray(a)&&a.length>1).map(([slot,a])=>`${slot}: native preview currently selects the first of ${a.length} assignments; all authored alternatives remain in the editable project`);
   const result={id,revision:project.revision,generation,preview,manifest:path.join(out,'manifest.json'),warnings};
   await atomic(path.join(project.directory,preview?'preview.json':'generated.json'),json(result));
   return {...result,definition:manifest.units[0]};

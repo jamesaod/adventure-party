@@ -1,0 +1,186 @@
+[
+  {
+    "id": "fir-01",
+    "label": "Fir 01",
+    "path": "res://generated/firs/fir-01/tree.gltf",
+    "scale": 0.4921259842519685,
+    "species": "fir",
+    "season": "Summer"
+  },
+  {
+    "id": "fir-02",
+    "label": "Fir 02",
+    "path": "res://generated/firs/fir-02/tree.gltf",
+    "scale": 0.4921259842519685,
+    "species": "fir",
+    "season": "Summer"
+  },
+  {
+    "id": "fir-03",
+    "label": "Fir 03",
+    "path": "res://generated/firs/fir-03/tree.gltf",
+    "scale": 0.4921259842519685,
+    "species": "fir",
+    "season": "Summer"
+  },
+  {
+    "id": "fir-04",
+    "label": "Fir 04",
+    "path": "res://generated/firs/fir-04/tree.gltf",
+    "scale": 0.4921259842519685,
+    "species": "fir",
+    "season": "Summer"
+  },
+  {
+    "id": "fir-05",
+    "label": "Fir 05",
+    "path": "res://generated/firs/fir-05/tree.gltf",
+    "scale": 0.4921259842519685,
+    "species": "fir",
+    "season": "Summer"
+  },
+  {
+    "id": "oak-summer",
+    "label": "White Oak / Summer",
+    "path": "res://generated/outdoor/oak/tree.gltf",
+    "scale": 0.00482142857142857,
+    "species": "oak",
+    "season": "Summer"
+  },
+  {
+    "id": "oak-fall",
+    "label": "White Oak / Fall",
+    "path": "res://generated/outdoor/oak/fall/tree.gltf",
+    "scale": 0.00482142857142857,
+    "species": "oak",
+    "season": "Fall"
+  },
+  {
+    "id": "oak-winter",
+    "label": "White Oak / Winter",
+    "path": "res://generated/outdoor/oak/winter/tree.gltf",
+    "scale": 0.00482142857142857,
+    "species": "oak",
+    "season": "Winter"
+  },
+  {
+    "id": "maple-summer",
+    "label": "Sugar Maple / Summer",
+    "path": "res://generated/outdoor/maple/tree.gltf",
+    "scale": 0.00482142857142857,
+    "species": "maple",
+    "season": "Summer"
+  },
+  {
+    "id": "maple-fall",
+    "label": "Sugar Maple / Fall",
+    "path": "res://generated/outdoor/maple/fall/tree.gltf",
+    "scale": 0.00482142857142857,
+    "species": "maple",
+    "season": "Fall"
+  },
+  {
+    "id": "maple-winter",
+    "label": "Sugar Maple / Winter",
+    "path": "res://generated/outdoor/maple/winter/tree.gltf",
+    "scale": 0.00482142857142857,
+    "species": "maple",
+    "season": "Winter"
+  },
+  {
+    "id": "maple-broad-summer",
+    "label": "Sugar Maple \u2014 Broad / Summer",
+    "path": "res://generated/outdoor/maple-broad/tree.gltf",
+    "scale": 0.00482142857142857,
+    "species": "maple-broad",
+    "season": "Summer"
+  },
+  {
+    "id": "maple-broad-fall",
+    "label": "Sugar Maple \u2014 Broad / Fall",
+    "path": "res://generated/outdoor/maple-broad/fall/tree.gltf",
+    "scale": 0.00482142857142857,
+    "species": "maple-broad",
+    "season": "Fall"
+  },
+  {
+    "id": "maple-broad-winter",
+    "label": "Sugar Maple \u2014 Broad / Winter",
+    "path": "res://generated/outdoor/maple-broad/winter/tree.gltf",
+    "scale": 0.00482142857142857,
+    "species": "maple-broad",
+    "season": "Winter"
+  },
+  {
+    "id": "maple-tall-summer",
+    "label": "Sugar Maple \u2014 Tall / Summer",
+    "path": "res://generated/outdoor/maple-tall/tree.gltf",
+    "scale": 0.00482142857142857,
+    "species": "maple-tall",
+    "season": "Summer"
+  },
+  {
+    "id": "maple-tall-fall",
+    "label": "Sugar Maple \u2014 Tall / Fall",
+    "path": "res://generated/outdoor/maple-tall/fall/tree.gltf",
+    "scale": 0.00482142857142857,
+    "species": "maple-tall",
+    "season": "Fall"
+  },
+  {
+    "id": "maple-tall-winter",
+    "label": "Sugar Maple \u2014 Tall / Winter",
+    "path": "res://generated/outdoor/maple-tall/winter/tree.gltf",
+    "scale": 0.00482142857142857,
+    "species": "maple-tall",
+    "season": "Winter"
+  },
+  {
+    "id": "beech-summer",
+    "label": "American Beech / Summer",
+    "path": "res://generated/outdoor/beech/tree.gltf",
+    "scale": 0.00482142857142857,
+    "species": "beech",
+    "season": "Summer"
+  },
+  {
+    "id": "beech-fall",
+    "label": "American Beech / Fall",
+    "path": "res://generated/outdoor/beech/fall/tree.gltf",
+    "scale": 0.00482142857142857,
+    "species": "beech",
+    "season": "Fall"
+  },
+  {
+    "id": "beech-winter",
+    "label": "American Beech / Winter",
+    "path": "res://generated/outdoor/beech/winter/tree.gltf",
+    "scale": 0.00482142857142857,
+    "species": "beech",
+    "season": "Winter"
+  },
+  {
+    "id": "birch-summer",
+    "label": "Sweet Birch / Summer",
+    "path": "res://generated/outdoor/birch/tree.gltf",
+    "scale": 0.00482142857142857,
+    "species": "birch",
+    "season": "Summer"
+  },
+  {
+    "id": "birch-fall",
+    "label": "Sweet Birch / Fall",
+    "path": "res://generated/outdoor/birch/fall/tree.gltf",
+    "scale": 0.00482142857142857,
+    "species": "birch",
+    "season": "Fall"
+  },
+  {
+    "id": "birch-winter",
+    "label": "Sweet Birch / Winter",
+    "path": "res://generated/outdoor/birch/winter/tree.gltf",
+    "scale": 0.00482142857142857,
+    "species": "birch",
+    "season": "Winter"
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "case": "REPEATED_POSE_SHARING idle",
+    "results": {
+      "actors": 24,
+      "native_us": 187.9,
+      "shared_capture_copy_us": 718.866666666667
+    }
+  },
+  {
+    "case": "REPEATED_POSE_SHARING move",
+    "results": {
+      "actors": 24,
+      "native_us": 187.541666666667,
+      "shared_capture_copy_us": 722.116666666667
+    }
+  },
+  {
+    "case": "REPEATED_POSE_SHARING one-handed-swing",
+    "results": {
+      "actors": 24,
+      "native_us": 205.258333333333,
+      "shared_capture_copy_us": 718.766666666667
+    }
+  }
+]

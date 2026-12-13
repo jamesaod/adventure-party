@@ -5,13 +5,14 @@ uniform sampler2D silhouettes : filter_linear;
 uniform sampler2D cover_depth : filter_nearest;
 uniform vec2 pixels=vec2(1.0);
 void vertex(){POSITION=vec4(VERTEX.xy,1.0,1.0);}
+vec4 outline_sample(vec2 uv){vec4 p=texture(silhouettes,uv);if(p.b>.4&&p.b<.6)p.a=0.;return p;}
 void fragment(){
- vec2 uv=SCREEN_UV;vec4 center=texture(silhouettes,uv);
+ vec2 uv=SCREEN_UV;vec4 center=outline_sample(uv);
  float coverage=0.0;vec4 edge=vec4(0.0);
 
  // Original silhouette dilation: twelve directions, half a screen pixel.
  for(int i=0;i<12;i++){
-  float a=float(i)*0.5235987756;vec4 p=texture(silhouettes,uv+vec2(cos(a),sin(a))*pixels);
+  float a=float(i)*0.5235987756;vec4 p=outline_sample(uv+vec2(cos(a),sin(a))*pixels);
   if(p.a>coverage){coverage=p.a;edge=p;}
  }
  float ring=max(0.0,coverage-center.a);
@@ -20,6 +21,7 @@ void fragment(){
  vec4 reference=edge;
  for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){
   vec4 p=texelFetch(silhouettes,clamp(ivec2(uv*size)+ivec2(x,y),ivec2(0),ivec2(size)-ivec2(1)),0);
+  if(p.b>.4&&p.b<.6)p.a=0.;
   if(p.a>reference.a)reference=p;
  }
  vec3 encoded=reference.rgb;

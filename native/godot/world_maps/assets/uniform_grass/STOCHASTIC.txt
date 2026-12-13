@@ -1,0 +1,6 @@
+Uniform - stochastic (style 7) uses unchanged Uniform Grass assets; luminance flattening disabled.
+Three offset samples on a continuous UV triangular lattice with fourth-power normalized barycentric weights. TextureGrad preserves original UV derivatives for mip selection. Offset-only sampling avoids rotating tangent normals. Color, normal, height, roughness and AO share transforms and weights; CPU grass exclusion matches the height sampling for trails and banks. Broad terrain UVs span hex boundaries. No random reseeding per frame.
+The polynomial hash stays within exact float32 integer range (maximum 16773131) and is mirrored on CPU. Narrow overlaps limit contrast loss; this is not histogram-preserving stochastic texturing and residual local direction may remain.
+Additional sampling costs GPU time; see reference/uniform-stochastic-validation-final.log for the matched test. Source textures, combat lighting, stream water and rock materials remain unchanged.
+
+Matched ground-only test, 120 frames per mode: regular median 11.535 ms, p95 11.989 ms; stochastic median 14.531 ms, p95 16.485 ms. Camera size 8, existing combat lighting, grid hidden. Single run, not a full gameplay benchmark.

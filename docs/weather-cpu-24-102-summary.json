@@ -1,0 +1,22 @@
+[
+  {
+    "condition": "Normal",
+    "mean_ms": 1.501361666666665,
+    "frames": 600
+  },
+  {
+    "condition": "Rain",
+    "mean_ms": 1.532266666666665,
+    "frames": 600
+  },
+  {
+    "condition": "Snow",
+    "mean_ms": 2.287358333333335,
+    "frames": 600
+  },
+  {
+    "condition": "Cloudy",
+    "mean_ms": 1.486435000000005,
+    "frames": 600
+  }
+]

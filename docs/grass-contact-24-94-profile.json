@@ -1,0 +1,299 @@
+[
+  {
+    "label": "optimized",
+    "scopes": [
+      {
+        "calls": 0.999999999999999,
+        "label": "Outdoor update (inclusive)",
+        "max": 2.579,
+        "ms": 2.082
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Grass / contact mask",
+        "max": 2.533,
+        "ms": 2.034425
+      },
+      {
+        "calls": 23.9999999999999,
+        "label": "Models / pose + equipment",
+        "max": 2.138,
+        "ms": 1.46719166666667
+      },
+      {
+        "calls": 23.9999999999999,
+        "label": "Actors / contact shapes",
+        "max": 1.008,
+        "ms": 0.792116666666667
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Snow / main thread",
+        "max": 1.984,
+        "ms": 0.53005
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Units / outline sync",
+        "max": 0.403,
+        "ms": 0.209408333333333
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Water / effects + rain",
+        "max": 0.17,
+        "ms": 0.0481333333333333
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Grass / contact upload",
+        "max": 0.052,
+        "ms": 0.0366083333333333
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Camera / follow",
+        "max": 0.038,
+        "ms": 0.027375
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Battlefield / update",
+        "max": 0.042,
+        "ms": 0.022
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Rain / screen effects",
+        "max": 0.034,
+        "ms": 0.0217333333333333
+      },
+      {
+        "calls": 23.9999999999999,
+        "label": "Actors / foot plants",
+        "max": 0.026,
+        "ms": 0.0143
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Mud / footprint deformation",
+        "max": 0.096,
+        "ms": 0.013025
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Water / actor contacts",
+        "max": 0.093,
+        "ms": 0.0113
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Clouds / mask update",
+        "max": 0.079,
+        "ms": 0.011125
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Clouds / material updates",
+        "max": 0.005,
+        "ms": 0.00300833333333333
+      }
+    ]
+  },
+  {
+    "label": "reference_mask_same_shapes",
+    "scopes": [
+      {
+        "calls": 0.999999999999999,
+        "label": "Outdoor update (inclusive)",
+        "max": 3.582,
+        "ms": 2.97871666666667
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Grass / contact mask",
+        "max": 3.537,
+        "ms": 2.93345
+      },
+      {
+        "calls": 23.9999999999999,
+        "label": "Models / pose + equipment",
+        "max": 2.034,
+        "ms": 1.35675
+      },
+      {
+        "calls": 23.9999999999999,
+        "label": "Actors / contact shapes",
+        "max": 1.002,
+        "ms": 0.726850000000001
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Snow / main thread",
+        "max": 1.548,
+        "ms": 0.530475
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Units / outline sync",
+        "max": 0.314,
+        "ms": 0.19105
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Water / effects + rain",
+        "max": 0.08,
+        "ms": 0.0433666666666667
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Camera / follow",
+        "max": 0.039,
+        "ms": 0.024575
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Rain / screen effects",
+        "max": 0.044,
+        "ms": 0.0197583333333333
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Battlefield / update",
+        "max": 0.039,
+        "ms": 0.017525
+      },
+      {
+        "calls": 23.9999999999999,
+        "label": "Actors / foot plants",
+        "max": 0.021,
+        "ms": 0.014175
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Mud / footprint deformation",
+        "max": 0.097,
+        "ms": 0.0135833333333333
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Water / actor contacts",
+        "max": 0.023,
+        "ms": 0.010475
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Clouds / mask update",
+        "max": 0.017,
+        "ms": 0.00896666666666667
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Clouds / material updates",
+        "max": 0.005,
+        "ms": 0.00260833333333333
+      }
+    ]
+  },
+  {
+    "label": "optimized_repeat",
+    "scopes": [
+      {
+        "calls": 0.999999999999999,
+        "label": "Outdoor update (inclusive)",
+        "max": 2.825,
+        "ms": 1.98345833333333
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Grass / contact mask",
+        "max": 2.786,
+        "ms": 1.94109166666667
+      },
+      {
+        "calls": 23.9999999999999,
+        "label": "Models / pose + equipment",
+        "max": 2.612,
+        "ms": 1.33110833333333
+      },
+      {
+        "calls": 23.9999999999999,
+        "label": "Actors / contact shapes",
+        "max": 1.074,
+        "ms": 0.721
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Snow / main thread",
+        "max": 2.373,
+        "ms": 0.537
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Units / outline sync",
+        "max": 0.416,
+        "ms": 0.185475
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Water / effects + rain",
+        "max": 0.163,
+        "ms": 0.0423666666666666
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Grass / contact upload",
+        "max": 0.053,
+        "ms": 0.0352166666666667
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Camera / follow",
+        "max": 0.05,
+        "ms": 0.02365
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Rain / screen effects",
+        "max": 0.037,
+        "ms": 0.0190916666666667
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Battlefield / update",
+        "max": 0.039,
+        "ms": 0.0189583333333333
+      },
+      {
+        "calls": 23.9999999999999,
+        "label": "Actors / foot plants",
+        "max": 0.03,
+        "ms": 0.0138333333333333
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Mud / footprint deformation",
+        "max": 0.101,
+        "ms": 0.0131333333333333
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Water / actor contacts",
+        "max": 0.02,
+        "ms": 0.00988333333333334
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Clouds / mask update",
+        "max": 0.021,
+        "ms": 0.008825
+      },
+      {
+        "calls": 0.999999999999999,
+        "label": "Clouds / material updates",
+        "max": 0.004,
+        "ms": 0.00264166666666666
+      }
+    ]
+  }
+]

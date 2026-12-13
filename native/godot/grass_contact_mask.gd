@@ -9,10 +9,27 @@ var image:=Image.create(SIZE,SIZE,false,Image.FORMAT_RGBA8)
 var texture:ImageTexture
 var previous:Array=[]
 var revision:=0
+var upload_rect:=Rect2i()
+var texture_rect:=Rect2i(0,0,SIZE,SIZE)
 var tiles:Dictionary={}
 var actors_previous:Dictionary={}
+var brush_cache:Dictionary={}
+var live_pixels:Dictionary={}
+# Exact per-contact brushes; no quantized positions, throttling, or trail decay.
+func brush(contact:Vector4)->Dictionary:
+ if brush_cache.has(contact):return brush_cache[contact]
+ var pixels:Dictionary={}
+ var rect:=bounds(contact)
+ var center:=Vector2(contact.x+SPAN*.5,contact.y+SPAN*.5)*SIZE/SPAN
+ var radius:float=maxf(.001,contact.z*SIZE/SPAN)
+ for y in range(rect.position.y,rect.end.y):
+  for x in range(rect.position.x,rect.end.x):
+   var c:float=(1.-smoothstep(.8,1.,maxf(0.,Vector2(x+.5,y+.5).distance_to(center)-.5)/radius))*contact.w
+   if c>0.:pixels[y*SIZE+x]=c
+ return pixels
 func _init()->void:
  image.fill(Color(0,0,.5,.5));texture=ImageTexture.create_from_image(image)
+ set_upload_mapping()
 func bounds(record:Vector4)->Rect2i:
  var center:=Vector2(record.x+SPAN*.5,record.y+SPAN*.5)*SIZE/SPAN
  var radius:float=record.z*SIZE/SPAN
@@ -24,7 +41,13 @@ func coverage(record:Vector4,x:int,y:int)->float:
  var radius:float=maxf(.001,record.z*SIZE/SPAN)
  return (1.-smoothstep(.8,1.,maxf(0.,Vector2(x+.5,y+.5).distance_to(center)-.5)/radius))*record.w
 func update_actors(actors:Array)->void:
+ var stamp:int=preload("res://combat_profiler.gd").start()
+ _profiled_update_actors(actors)
+ preload("res://combat_profiler.gd").finish("Grass / contact mask",stamp)
+
+func _profiled_update_actors(actors:Array)->void:
  var records:Array=[];var pending:Dictionary={};var present:Dictionary={}
+ var next_brushes:Dictionary={};var next_live:Dictionary={}
  for actor in actors:
   if not is_instance_valid(actor):continue
   var contacts:Array=actor.grass_contacts()
@@ -38,37 +61,46 @@ func update_actors(actors:Array)->void:
   var fallen:bool=actor.action=="death" or "prone" in actor.action
   var changed:bool=old.is_empty() or contacts!=old.get("contacts",[])
   var stamp:bool=changed and (old.is_empty() or offset.length()>=width*.6 or (not contacts.is_empty() and old.get("contacts",[]).is_empty()) or fallen)
+  var direction:=Vector2.ZERO
   if stamp:
-   var direction:Vector2=offset.normalized()
+   direction=offset.normalized()
    if direction.length_squared()<.01:
     var forward:Vector3=-actor.global_transform.basis.z
     direction=Vector2(forward.x,forward.z).normalized()
-   for contact in contacts:
-    var rect:Rect2i=bounds(contact)
-    for y in range(rect.position.y,rect.end.y):
-     for x in range(rect.position.x,rect.end.x):
-      var c:float=coverage(contact,x,y)
-      if c<.1:continue
-      var key:int=y*SIZE+x
-      # Union overlapping foot/body brushes before accumulating a single visit.
-      if not pending.has(key) or c>pending[key].strength:
-       pending[key]={"strength":c,"direction":direction,"fallen":fallen}
+  for contact in contacts:
+   var pixels:Dictionary=next_brushes.get(contact,{})
+   if not next_brushes.has(contact):
+    if not brush_cache.has(contact):
+     var rect:=bounds(contact)
+     if rect.has_area():upload_rect=upload_rect.merge(rect) if upload_rect.has_area() else rect
+    pixels=brush(contact);next_brushes[contact]=pixels
+   for key in pixels:
+    var c:float=pixels[key]
+    if c>float(next_live.get(key,0.)):next_live[key]=c
+    # Max-union directly into pending stamps; ties still favor the first actor.
+    if stamp and c>=.1 and (not pending.has(key) or c>pending[key].strength):
+     pending[key]={"strength":c,"direction":direction,"fallen":fallen}
+  if stamp:
    actors_previous[id]={"position":position,"contacts":contacts}
   elif contacts.is_empty():actors_previous[id]={"position":position,"contacts":[]}
  for id in actors_previous.keys():
   if not present.has(id):actors_previous.erase(id)
+ brush_cache=next_brushes
  if records==previous and pending.is_empty():return
- # Clear only former live footprints, preserving the history channels.
- for record in previous:
-  var rect:Rect2i=bounds(record)
-  for y in range(rect.position.y,rect.end.y):
-   for x in range(rect.position.x,rect.end.x):
-    var pixel:=image.get_pixel(x,y);pixel.r=0.;image.set_pixel(x,y,pixel)
- for record in records:
-  var rect:Rect2i=bounds(record)
-  for y in range(rect.position.y,rect.end.y):
-   for x in range(rect.position.x,rect.end.x):
-    var pixel:=image.get_pixel(x,y);pixel.r=maxf(pixel.r,coverage(record,x,y));image.set_pixel(x,y,pixel)
+ var changed_pixels:=false
+ # Update the union once, preserving all persistent channels and overlapping actors.
+ for key in live_pixels:
+  if next_live.has(key):continue
+  var x:int=key%SIZE;var y:int=key/SIZE
+  var pixel:=image.get_pixel(x,y)
+  if pixel.r!=0.:pixel.r=0.;image.set_pixel(x,y,pixel);changed_pixels=true
+ for key in next_live:
+  if live_pixels.get(key,-1.)==next_live[key]:continue
+  var x:int=key%SIZE;var y:int=key/SIZE
+  var old_pixel:=image.get_pixel(x,y);var pixel:=old_pixel;pixel.r=next_live[key]
+  image.set_pixel(x,y,pixel)
+  if image.get_pixel(x,y)!=old_pixel:changed_pixels=true
+ live_pixels=next_live
  for key in pending:
   var x:int=key%SIZE;var y:int=key/SIZE
   var tile_key:=Vector2i(x/TILE,y/TILE)
@@ -81,5 +113,21 @@ func update_actors(actors:Array)->void:
   var dir:Vector2=visit.direction
   var value:=Color(compression,dir.x*.5+.5,dir.y*.5+.5)
   tile.set_pixel(x%TILE,y%TILE,value)
-  var pixel:=image.get_pixel(x,y);pixel.g=value.r;pixel.b=value.g;pixel.a=value.b;image.set_pixel(x,y,pixel)
- previous=records;texture.update(image);revision+=1
+  var old_pixel:=image.get_pixel(x,y);var pixel:=old_pixel;pixel.g=value.r;pixel.b=value.g;pixel.a=value.b;image.set_pixel(x,y,pixel)
+  if image.get_pixel(x,y)!=old_pixel:changed_pixels=true
+ previous=records
+ if changed_pixels:
+  var upload_stamp:int=preload("res://combat_profiler.gd").start()
+  # Preserve texel resolution, all history, and a neutral filtering border. Grow only.
+  var padded:=upload_rect.grow(2)
+  var lo:=Vector2i(floori(float(padded.position.x)/TILE)*TILE,floori(float(padded.position.y)/TILE)*TILE)
+  var hi:=Vector2i(ceili(float(padded.end.x)/TILE)*TILE,ceili(float(padded.end.y)/TILE)*TILE)
+  var region:=Rect2i(lo,hi-lo).intersection(Rect2i(0,0,SIZE,SIZE))
+  var data:Image=image if region==Rect2i(0,0,SIZE,SIZE) else image.get_region(region)
+  if region!=texture_rect:
+   texture.set_image(data);texture_rect=region;set_upload_mapping()
+  else:texture.update(data)
+  revision+=1
+  preload("res://combat_profiler.gd").finish("Grass / contact upload",upload_stamp)
+func set_upload_mapping()->void:
+ RenderingServer.global_shader_parameter_set("grass_contact_region",Vector4(float(texture_rect.position.x)/SIZE,float(texture_rect.position.y)/SIZE,float(texture_rect.size.x)/SIZE,float(texture_rect.size.y)/SIZE))

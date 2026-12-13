@@ -1,0 +1,22 @@
+[
+  {
+    "changed_pixels_percent": 0.00343037085348495,
+    "maximum": 14,
+    "mean_byte_difference": 0.0000796077624226466,
+    "pair": [
+      "original",
+      "optimized"
+    ],
+    "pixels_over_8_percent": 0.000260534495201389
+  },
+  {
+    "changed_pixels_percent": 0.0,
+    "maximum": 0,
+    "mean_byte_difference": 0.0,
+    "pair": [
+      "snow_trails_original",
+      "snow_trails_optimized"
+    ],
+    "pixels_over_8_percent": 0.0
+  }
+]

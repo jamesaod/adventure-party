@@ -91,9 +91,9 @@ func run():
  if not check(splash.drops.is_empty(),"Splash failed to expire"):return
  if not check(splash.emit_impact(Vector3(63,0,63),1.,.1,Vector3.ZERO)==0,"Dry bank sprayed"):return
  # Real movement signal, with speed taken from actor displacement.
- var moving_contact={"x":site.x,"z":site.y,"length":.3,"width":.14,"movement_velocity":Vector3(.8,0,.2)}
+ var moving_contact={"id":"packaged-wet-foot","x":site.x,"z":site.y,"length":.3,"width":.14,"movement_velocity":Vector3(.8,0,.2)}
  view.outdoor_view.mud_footprints.water_step.emit(moving_contact)
- if not check(not splash.sheets.is_empty(),"Moving foot contact failed to displace surface"):return
+ if not check(not splash.vat.active.is_empty() and splash.sheets.is_empty() and not splash.impulses.events.is_empty(),"Wet step did not emit VAT/waves or retained legacy crescent"):return
  splash._process(5.)
  moving_contact.movement_velocity=Vector3.ZERO
  view.outdoor_view.mud_footprints.water_step.emit(moving_contact)
@@ -134,29 +134,34 @@ func run():
  if not check(splash.bodies.is_empty(),"Removed actor retained body tracking"):return
  splash._process(10.)
  print("BODY_WATER_PASS animated death, prone crossing, settled suppression, budgets, cleanup")
+ # Use a fresh walker; the synthetic corpse has been manually moved through unrelated poses.
+ var walk_metadata:Dictionary=corpse.definition
+ var walk_scene=preload("res://workshop_assets.gd").load_scene(walk_metadata.asset_root+walk_metadata.id+".glb",walk_metadata.generatedSha256) if walk_metadata.has("asset_root") else load("res://generated/"+str(walk_metadata.id)+".glb")
+ corpse=load("res://actor.gd").new();view.add_child(corpse);corpse.setup(walk_scene,walk_metadata,0.)
  corpse.death_placement.clear();corpse.position=Vector3(site.x,field.elevation(site.x,site.y),site.y)
  corpse.set_action("move")
  var footsteps=view.outdoor_view.mud_footprints
  footsteps.set_enabled(false)
+ splash.vat.active.clear();splash.vat.sync();splash.drops.clear()
+ var walking_vat_before:int=splash.vat.emitted
  var moving_peak:=0
  for i in 90:
   corpse.position.z+=.008
   corpse.position.y=field.elevation(corpse.position.x,corpse.position.z)
-  corpse.clock+=1./60.;corpse.sample()
+  corpse._process(1./60.)
   footsteps.update_actors([corpse],1./60.)
   splash.update_actors([corpse],1./60.)
-  moving_peak=maxi(moving_peak,splash.sheets.size())
+  moving_peak=maxi(moving_peak,splash.drops.size())
   splash._process(1./60.)
  if not check(splash.sheets.size()<=splash.SHEET_LIMIT,"Sheet pool exceeded capacity"):return
  view.camera.size=12.
- if splash.sheets.is_empty():splash.emit_step({"x":corpse.position.x,"z":corpse.position.z,"length":.25,"width":.12,"movement_velocity":Vector3(0,0,1.)})
  splash._process(.06)
  for i in 3:await get_tree().process_frame
  await RenderingServer.frame_post_draw
  view.camera.get_viewport().get_texture().get_image().save_png("user://movement-water-sheet.png")
  splash._process(5.)
  if not check(splash.sheets.is_empty() and splash.sheet_view.multimesh.visible_instance_count==0,"Sheet expiry failed"):return
- if not check(moving_peak>0,"Animated walking produced no spray with mud toggle off"):return
+ if not check(moving_peak>0 and splash.vat.emitted>walking_vat_before and splash.sheets.is_empty(),"Animated walking lost wet-step effects or retained crescent with mud toggle off"):return
  footsteps.set_enabled(true)
  splash.feet.clear();splash.drops.clear();splash.sheets.clear()
  var above:Vector3=impact+Vector3.UP*.04
@@ -193,13 +198,12 @@ func run():
  if not check(splash.drops.is_empty() and splash.sheets.is_empty(),"Crossing effects failed cleanup"):return
  splash.drops.clear();splash.sheets.clear();splash.rng.seed=31
  var normal_count:int=splash.emit_impact(impact,1.5,.04,Vector3(0,0,1.5))
- var normal_radius:float=splash.sheets[-1].radius
- var normal_height:float=splash.sheets[-1].height
+ var normal_scale:float=splash.vat.active[-1].transform.basis.x.length()
  var normal_drop_size:float=splash.drops[0].size
  splash.drops.clear();splash.rng.seed=31
  var giant_count:int=splash.emit_impact(impact,3.,.64,Vector3(0,0,3.))
  if not check(normal_count>=24 and giant_count>normal_count,"Droplet density did not increase with size"):return
- if not check(is_equal_approx(splash.sheets[-1].radius/normal_radius,4.) and is_equal_approx(splash.sheets[-1].height/normal_height,4.) and splash.drops[0].size>normal_drop_size,"Sheet/spray size did not follow foot size"):return
+ if not check(splash.sheets.is_empty() and splash.vat.active[-1].transform.basis.x.length()>normal_scale and is_equal_approx(splash.foot_scale(.64)/splash.foot_scale(.04),4.) and splash.drops[0].size>normal_drop_size,"VAT/spray size did not follow foot size or retained crescent"):return
  splash.drops.clear();splash.emit_exit(impact+Vector3.UP*.1,Vector3.UP,.04,1.)
  var normal_exit:int=splash.drops.size()
  splash.drops.clear();splash.emit_exit(impact+Vector3.UP*.1,Vector3.UP,.64,1.)

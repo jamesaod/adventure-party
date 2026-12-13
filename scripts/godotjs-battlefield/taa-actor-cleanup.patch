@@ -1,0 +1,118 @@
+diff --git a/servers/rendering/renderer_rd/effects/taa.cpp b/servers/rendering/renderer_rd/effects/taa.cpp
+index 84bb43a..ccbd217 100644
+--- a/servers/rendering/renderer_rd/effects/taa.cpp
++++ b/servers/rendering/renderer_rd/effects/taa.cpp
+@@ -47,7 +47,7 @@ TAA::~TAA() {
+ 	taa_shader.version_free(shader_version);
+ }
+ 
+-void TAA::resolve(RID p_frame, RID p_temp, RID p_depth, RID p_velocity, RID p_prev_velocity, RID p_history, Size2 p_resolution, float p_z_near, float p_z_far) {
++void TAA::resolve(RID p_frame, RID p_temp, RID p_depth, RID p_velocity, RID p_prev_velocity, RID p_history, RID p_cleanup, Size2 p_resolution, float p_z_near, float p_z_far) {
+ 	UniformSetCacheRD *uniform_set_cache = UniformSetCacheRD::get_singleton();
+ 	ERR_FAIL_NULL(uniform_set_cache);
+ 	MaterialStorage *material_storage = MaterialStorage::get_singleton();
+@@ -67,6 +67,7 @@ void TAA::resolve(RID p_frame, RID p_temp, RID p_depth, RID p_velocity, RID p_pr
+ 	memset(&push_constant, 0, sizeof(TAAResolvePushConstant));
+ 	push_constant.resolution_width = p_resolution.width;
+ 	push_constant.resolution_height = p_resolution.height;
++	push_constant.cleanup_enabled = p_cleanup.is_valid() ? 1 : 0;
+ 	push_constant.disocclusion_threshold = 2.5f; // If velocity changes by less than this amount of texels we can retain the accumulation buffer.
+ 	push_constant.variance_dynamic = CLAMP(base_variance * variance_scale, base_variance_min, base_variance_max); // Variance dynamically scales based on resolution
+ 
+@@ -79,8 +80,9 @@ void TAA::resolve(RID p_frame, RID p_temp, RID p_depth, RID p_velocity, RID p_pr
+ 	RD::Uniform u_prev_velocity(RD::UNIFORM_TYPE_IMAGE, 3, { p_prev_velocity });
+ 	RD::Uniform u_history(RD::UNIFORM_TYPE_SAMPLER_WITH_TEXTURE, 4, { default_sampler, p_history });
+ 	RD::Uniform u_frame_dest(RD::UNIFORM_TYPE_IMAGE, 5, { p_temp });
++	RD::Uniform u_cleanup(RD::UNIFORM_TYPE_SAMPLER_WITH_TEXTURE, 6, { default_sampler, p_cleanup.is_valid() ? p_cleanup : p_depth });
+ 
+-	RD::get_singleton()->compute_list_bind_uniform_set(compute_list, uniform_set_cache->get_cache(shader, 0, u_frame_source, u_depth, u_velocity, u_prev_velocity, u_history, u_frame_dest), 0);
++	RD::get_singleton()->compute_list_bind_uniform_set(compute_list, uniform_set_cache->get_cache(shader, 0, u_frame_source, u_depth, u_velocity, u_prev_velocity, u_history, u_frame_dest, u_cleanup), 0);
+ 	RD::get_singleton()->compute_list_set_push_constant(compute_list, &push_constant, sizeof(TAAResolvePushConstant));
+ 	RD::get_singleton()->compute_list_dispatch_threads(compute_list, p_resolution.width, p_resolution.height, 1);
+ 	RD::get_singleton()->compute_list_end();
+@@ -117,7 +119,8 @@ void TAA::process(Ref<RenderSceneBuffersRD> p_render_buffers, RD::DataFormat p_f
+ 		if (!just_allocated) {
+ 			RID depth_texture = p_render_buffers->get_depth_texture(v);
+ 			RID taa_temp = p_render_buffers->get_texture_slice(SNAME("taa"), SNAME("temp"), v, 0);
+-			resolve(internal_texture, taa_temp, depth_texture, velocity_buffer, taa_prev_velocity, taa_history, Size2(internal_size.x, internal_size.y), p_z_near, p_z_far);
++			RID cleanup = p_render_buffers->has_texture(SNAME("actor_taa"), SNAME("mask")) ? p_render_buffers->get_texture_slice(SNAME("actor_taa"), SNAME("mask"), v, 0) : RID();
++			resolve(internal_texture, taa_temp, depth_texture, velocity_buffer, taa_prev_velocity, taa_history, cleanup, Size2(internal_size.x, internal_size.y), p_z_near, p_z_far);
+ 			copy_effects->copy_to_rect(taa_temp, internal_texture, Rect2(0, 0, internal_size.x, internal_size.y));
+ 		}
+ 
+diff --git a/servers/rendering/renderer_rd/effects/taa.h b/servers/rendering/renderer_rd/effects/taa.h
+index 06075c6..3773735 100644
+--- a/servers/rendering/renderer_rd/effects/taa.h
++++ b/servers/rendering/renderer_rd/effects/taa.h
+@@ -48,13 +48,15 @@ private:
+ 		float resolution_height;
+ 		float disocclusion_threshold;
+ 		float variance_dynamic;
++		uint32_t cleanup_enabled;
++		uint32_t padding[3];
+ 	};
+ 
+ 	TaaResolveShaderRD taa_shader;
+ 	RID shader_version;
+ 	RID pipeline;
+ 
+-	void resolve(RID p_frame, RID p_temp, RID p_depth, RID p_velocity, RID p_prev_velocity, RID p_history, Size2 p_resolution, float p_z_near, float p_z_far);
++	void resolve(RID p_frame, RID p_temp, RID p_depth, RID p_velocity, RID p_prev_velocity, RID p_history, RID p_cleanup, Size2 p_resolution, float p_z_near, float p_z_far);
+ };
+ 
+ } // namespace RendererRD
+diff --git a/servers/rendering/renderer_rd/shaders/effects/taa_resolve.glsl b/servers/rendering/renderer_rd/shaders/effects/taa_resolve.glsl
+index 94bc126..5c71a36 100644
+--- a/servers/rendering/renderer_rd/shaders/effects/taa_resolve.glsl
++++ b/servers/rendering/renderer_rd/shaders/effects/taa_resolve.glsl
+@@ -50,10 +50,16 @@ layout(rg16f, set = 0, binding = 3) uniform restrict readonly image2D last_veloc
+ layout(set = 0, binding = 4) uniform sampler2D history_buffer;
+ layout(rgba16f, set = 0, binding = 5) uniform restrict writeonly image2D output_buffer;
+ 
++layout(set = 0, binding = 6) uniform sampler2D actor_cleanup;
++
+ layout(push_constant, std430) uniform Params {
+ 	vec2 resolution;
+ 	float disocclusion_threshold; // 0.1 / max(params.resolution.x, params.resolution.y)
+ 	float variance_dynamic;
++	uint cleanup_enabled;
++	uint padding0;
++	uint padding1;
++	uint padding2;
+ }
+ params;
+ 
+@@ -357,6 +363,11 @@ vec3 temporal_antialiasing(uvec2 pos_group_top_left, uvec2 pos_group, uvec2 pos_
+ 		diff = diff * diff;
+ 		blend_factor = mix(0.0, blend_factor, diff);
+ 
++		// Reject actor history AFTER luminance weighting, which otherwise weakens rejection.
++		if (params.cleanup_enabled != 0u) {
++			blend_factor = max(blend_factor, texelFetch(actor_cleanup, ivec2(pos_screen), 0).r);
++		}
++
+ 		// Lerp/blend
+ 		color_resolved = mix(color_history, color_input, blend_factor);
+ 
+diff --git a/platform/windows/SCsub b/platform/windows/SCsub
+index aefb048..0f9c244 100644
+--- a/platform/windows/SCsub
++++ b/platform/windows/SCsub
+@@ -89,7 +89,7 @@ if env["library_type"] == "static_library":
+ elif env["library_type"] == "shared_library":
+     prog = env.add_shared_library("#bin/godot", sources, PROGSUFFIX=env["PROGSUFFIX"])
+ else:
+-    prog = env.add_program("#bin/godot", sources, PROGSUFFIX=env["PROGSUFFIX"])
++    prog = env.add_program("#bin/godot_taa", sources, PROGSUFFIX=env["PROGSUFFIX"])
+ arrange_program_clean(prog)
+ 
+ env.Depends(prog, "godot.manifest")
+@@ -114,7 +114,7 @@ if env["windows_subsystem"] == "gui":
+         env_wrap.Append(LINKFLAGS=["-Wl,--subsystem,console"])
+         env_wrap.Append(LIBS=["version"])
+ 
+-    prog_wrap = env_wrap.add_program("#bin/godot", common_win_wrap + res_wrap_obj, PROGSUFFIX=env["PROGSUFFIX_WRAP"])
++    prog_wrap = env_wrap.add_program("#bin/godot_taa", common_win_wrap + res_wrap_obj, PROGSUFFIX=env["PROGSUFFIX_WRAP"])
+     arrange_program_clean(prog_wrap)
+     env_wrap.Depends(prog_wrap, prog)
+     sources += common_win_wrap + res_wrap_obj

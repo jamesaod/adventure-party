@@ -19,20 +19,25 @@ static func append_shape(actor,bone:int,points:PackedVector3Array,result:Array)-
  var transform:Transform3D=actor.skeleton.global_transform*actor.skeleton.get_bone_global_pose(bone)
  append_box(actor,transform,points,result)
 static func append_box(actor,transform:Transform3D,points:PackedVector3Array,result:Array)->void:
- var world:PackedVector3Array=[];var sole:=INF
- for p in points:
-  var q:Vector3=transform*p;world.append(q);sole=minf(sole,q.y)
- # Choose the longest projected box edge, preserving the footprint's orientation.
- var along:=Vector2.RIGHT;var longest:=0.
- for axis in 3:
-  var v:Vector3=world[1<<axis]-world[0];var edge:=Vector2(v.x,v.z)
-  if edge.length_squared()>longest:longest=edge.length_squared();along=edge.normalized()
- var across:=Vector2(-along.y,along.x);var lo:=Vector2(INF,INF);var hi:=-lo
- for p in world:
-  var q:=Vector2(p.x,p.z);var local:=Vector2(q.dot(along),q.dot(across));lo=lo.min(local);hi=hi.max(local)
- var center:Vector2=along*(lo.x+hi.x)*.5+across*(lo.y+hi.y)*.5
- var ground:float=actor.ground_sampler.call(center.x,center.y) if actor.ground_sampler.is_valid() else actor.global_position.y
+ # All prepared contacts are eight-corner boxes in x/y/z loop order.
+ var origin:Vector3=transform*points[0]
+ var edges:Array[Vector3]=[transform.basis*(points[1]-points[0]),transform.basis*(points[2]-points[0]),transform.basis*(points[4]-points[0])]
+ var middle:Vector3=origin+(edges[0]+edges[1]+edges[2])*.5
+ var sole:float=middle.y-(absf(edges[0].y)+absf(edges[1].y)+absf(edges[2].y))*.5
  var scale:float=preload("res://render_scale.gd").AUTHORED_TO_WORLD
+ if actor.ground_sampler==preload("res://outdoor_field.gd").elevation and sole>preload("res://outdoor_field.gd").maximum_elevation()+.18*scale:return
+ var along:=Vector2.RIGHT;var longest:=0.
+ for edge3 in edges:
+  var edge:=Vector2(edge3.x,edge3.z)
+  if edge.length_squared()>longest:longest=edge.length_squared();along=edge.normalized()
+ var across:=Vector2(-along.y,along.x);var half:=Vector2.ZERO
+ for edge3 in edges:
+  var edge:=Vector2(edge3.x,edge3.z)
+  half+=Vector2(absf(edge.dot(along)),absf(edge.dot(across)))*.5
+ var center:=Vector2(middle.x,middle.z)
+ var projected:=Vector2(center.dot(along),center.dot(across))
+ var lo:=projected-half;var hi:=projected+half
+ var ground:float=actor.ground_sampler.call(center.x,center.y) if actor.ground_sampler.is_valid() else actor.global_position.y
  var strength:float=1.-smoothstep(.02,.18,maxf(0.,(sole-ground)/scale))
  if strength<=.01:return
  var width:float=maxf(.025*scale,hi.y-lo.y)
@@ -60,10 +65,21 @@ static func prepare_equipment(root:Node3D)->Array:
  return result
 static func equipment(actor)->Array:
  var result:Array=[]
+ var ceiling:=INF
+ if actor.ground_sampler==preload("res://outdoor_field.gd").elevation:ceiling=preload("res://outdoor_field.gd").maximum_elevation()+.18*preload("res://render_scale.gd").AUTHORED_TO_WORLD
+ var last_mesh:MeshInstance3D
+ var skip_mesh:=false
  for slot in actor.equipment:
   if slot not in ["main","shield","off"]:continue
   var root:Node3D=actor.equipment[slot].root
   if not is_instance_valid(root) or not root.is_visible_in_tree():continue
   for part in root.get_meta("grass_parts",[]):
-   if is_instance_valid(part.mesh) and part.mesh.is_visible_in_tree():append_box(actor,part.mesh.global_transform,part.points,result)
+   if not is_instance_valid(part.mesh) or not part.mesh.is_visible_in_tree():continue
+   if part.mesh!=last_mesh:
+    last_mesh=part.mesh
+    var box:AABB=last_mesh.mesh.get_aabb();var transform:Transform3D=last_mesh.global_transform
+    var center:Vector3=transform*box.get_center();var half:Vector3=box.size*.5
+    var low:float=center.y-absf(transform.basis.x.y)*half.x-absf(transform.basis.y.y)*half.y-absf(transform.basis.z.y)*half.z
+    skip_mesh=low>ceiling
+   if not skip_mesh:append_box(actor,part.mesh.global_transform,part.points,result)
  return result

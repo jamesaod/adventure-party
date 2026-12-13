@@ -1,0 +1,277 @@
+--- a/weaver/jsb_script.h
++++ b/weaver/jsb_script.h
+@@ -82,7 +82,7 @@
+     virtual ScriptInstance* instance_create(Object* p_this) override { return instance_construct(p_this, true); }
+ 
+     virtual PlaceHolderScriptInstance* placeholder_instance_create(Object* p_this) override;
+-    virtual bool instance_has(const Object* p_this) const override;
++    bool instance_has(const Object* p_this) const; // Godot 4.7 base helper is no longer virtual.
+ 
+     virtual bool has_source_code() const override { return !source_.is_empty(); }
+     virtual String get_source_code() const override { return source_; }
+--- a/weaver-editor/jsb_export_plugin.h
++++ b/weaver-editor/jsb_export_plugin.h
+@@ -19,7 +19,7 @@
+     virtual String get_name() const override;
+     virtual bool supports_platform(const Ref<EditorExportPlatform>& p_export_platform) const override;
+ 
+-    static const HashSet<String> get_ignored_paths() { return ignored_paths_; }
++    static const HashSet<String> get_ignored_paths() { return HashSet<String>(ignored_paths_); }
+ 
+ protected:
+     virtual void _export_begin(const HashSet<String>& p_features, bool p_debug, const String& p_path, int p_flags) override;
+--- a/bridge/jsb_editor_utility_funcs.cpp
++++ b/bridge/jsb_editor_utility_funcs.cpp
+@@ -1,4 +1,6 @@
+ #include "jsb_editor_utility_funcs.h"
++#include "core/object/gdtype.h"
++struct JSBCompatEnumInfo { List<StringName> constants; bool is_bitfield = false; };
+ #include "jsb_type_convert.h"
+ #include "jsb_environment.h"
+ #include "../internal/jsb_class_util.h"
+@@ -315,7 +317,7 @@
+             }
+         }
+ 
+-        void build_enum_info(v8::Isolate* isolate, const v8::Local<v8::Context>& context, const Variant::Type variant, const StringName &enum_name, const ClassDB::ClassInfo::EnumInfo& enum_info, const v8::Local<v8::Object>& object)
++        void build_enum_info(v8::Isolate* isolate, const v8::Local<v8::Context>& context, const Variant::Type variant, const StringName &enum_name, const JSBCompatEnumInfo& enum_info, const v8::Local<v8::Object>& object)
+         {
+             v8::Local<v8::Object> values_object = v8::Object::New(isolate);
+             int index = 0;
+@@ -330,7 +332,7 @@
+             set_field(isolate, context, object, JSB_GET_FIELD_NAME_PRESET(enum_info, is_bitfield));
+         }
+ 
+-        void build_enum_info(v8::Isolate* isolate, const v8::Local<v8::Context>& context, const ConstantHashMap& constants, const StringName &enum_name, const ClassDB::ClassInfo::EnumInfo& enum_info, const v8::Local<v8::Object>& object)
++        void build_enum_info(v8::Isolate* isolate, const v8::Local<v8::Context>& context, const ConstantHashMap& constants, const StringName &enum_name, const JSBCompatEnumInfo& enum_info, const v8::Local<v8::Object>& object)
+         {
+             v8::Local<v8::Object> values_object = v8::Object::New(isolate);
+             int index = 0;
+@@ -361,7 +363,7 @@
+             const ClassDB::ClassInfo& class_info = class_it->value;
+             set_field(isolate, context, class_info_obj, "name", internal::NamingUtil::get_class_name(class_name));
+             set_field(isolate, context, class_info_obj, "internal_name", class_name);
+-            set_field(isolate, context, class_info_obj, "super", internal::NamingUtil::get_class_name(class_info.inherits));
++            set_field(isolate, context, class_info_obj, "super", internal::NamingUtil::get_class_name(class_info.gdtype->get_super_type_name()));
+ 
+ #if JSB_EXCLUDE_GETSET_METHODS
+             HashSet<StringName> omitted_methods;
+@@ -482,14 +484,14 @@
+             // class: enums
+             {
+                 JSB_HANDLE_SCOPE(isolate);
+-                v8::Local<v8::Array> enums_obj = v8::Array::New(isolate, (int) class_info.enum_map.size());
++                v8::Local<v8::Array> enums_obj = v8::Array::New(isolate, (int) class_info.gdtype->get_enum_map(true).size());
+                 set_field(isolate, context, class_info_obj, "enums", enums_obj);
+                 int index = 0;
+-                const ConstantHashMap& constants = class_info.constant_map;
+-                for (const KeyValue<StringName, ClassDB::ClassInfo::EnumInfo>& pair : class_info.enum_map)
++                const ConstantHashMap& constants = class_info.gdtype->get_integer_constant_map(true);
++                for (const KeyValue<StringName, const GDType::EnumInfo *>& pair : class_info.gdtype->get_enum_map(true))
+                 {
+                     JSB_HANDLE_SCOPE(isolate);
+-                    const ClassDB::ClassInfo::EnumInfo& enum_info = pair.value;
++                    JSBCompatEnumInfo enum_info; enum_info.is_bitfield = pair.value->is_bitfield; for (const auto &entry : pair.value->values) enum_info.constants.push_back(entry.key);
+                     v8::Local<v8::Object> enum_info_obj = v8::Object::New(isolate);
+                     set_field(isolate, context, enum_info_obj, "name", internal::NamingUtil::get_enum_name(pair.key));
+                     build_enum_info(isolate, context, constants, pair.key, enum_info, enum_info_obj);
+@@ -501,10 +503,10 @@
+             {
+                 JSB_HANDLE_SCOPE(isolate);
+ 
+-                v8::Local<v8::Array> constants_obj = v8::Array::New(isolate, (int) class_info.constant_map.size());
++                v8::Local<v8::Array> constants_obj = v8::Array::New(isolate, (int) class_info.gdtype->get_integer_constant_map(true).size());
+                 set_field(isolate, context, class_info_obj, "constants", constants_obj);
+                 int index = 0;
+-                for (const KeyValue<StringName, int64_t>& pair : class_info.constant_map)
++                for (const KeyValue<StringName, int64_t>& pair : class_info.gdtype->get_integer_constant_map(true))
+                 {
+                     JSB_HANDLE_SCOPE(isolate);
+                     v8::Local<v8::Object> constant_info_obj = v8::Object::New(isolate);
+@@ -518,16 +520,16 @@
+             {
+                 JSB_HANDLE_SCOPE(isolate);
+ 
+-                v8::Local<v8::Array> signals_obj = v8::Array::New(isolate, (int) class_info.signal_map.size());
++                v8::Local<v8::Array> signals_obj = v8::Array::New(isolate, (int) class_info.gdtype->get_signal_map(true).size());
+                 set_field(isolate, context, class_info_obj, "signals", signals_obj);
+                 int index = 0;
+-                for (const KeyValue<StringName, MethodInfo>& pair : class_info.signal_map)
++                for (const KeyValue<StringName, const MethodInfo *>& pair : class_info.gdtype->get_signal_map(true))
+                 {
+                     JSB_HANDLE_SCOPE(isolate);
+                     v8::Local<v8::Object> signal_info_obj = v8::Object::New(isolate);
+                     set_field(isolate, context, signal_info_obj, "internal_name", pair.key);
+                     set_field(isolate, context, signal_info_obj, "name", internal::NamingUtil::get_member_name(pair.key));
+-                    build_signal_info(isolate, context, pair.value, signal_info_obj);
++                    build_signal_info(isolate, context, *pair.value, signal_info_obj);
+                     signals_obj->Set(context, index++, signal_info_obj).Check();
+                 }
+             }
+@@ -725,7 +727,7 @@
+                 JSB_HANDLE_SCOPE(isolate);
+                 List<StringName> enumerations;
+                 Variant::get_enumerations_for_enum(TYPE, enum_name, &enumerations);
+-                ClassDB::ClassInfo::EnumInfo enum_info;
++                JSBCompatEnumInfo enum_info;
+                 for (const StringName& enumeration : enumerations)
+                 {
+                     enum_info.constants.push_back(enumeration);
+@@ -840,7 +842,7 @@
+                 JSB_HANDLE_SCOPE(isolate);
+                 List<StringName> enumerations;
+                 Variant::get_enumerations_for_enum(TYPE, enum_name, &enumerations);
+-                ClassDB::ClassInfo::EnumInfo enum_info;
++                JSBCompatEnumInfo enum_info;
+                 for (const StringName& enumeration : enumerations)
+                 {
+                     enum_info.constants.push_back(enumeration);
+--- a/bridge/jsb_environment.cpp
++++ b/bridge/jsb_environment.cpp
+@@ -1,3 +1,4 @@
++#include "core/object/gdtype.h"
+ #include "jsb_environment.h"
+ 
+ #include "jsb_bridge_module_loader.h"
+@@ -1604,7 +1605,7 @@
+             return nullptr;
+         }
+ 
+-        String class_name = internal::NamingUtil::get_class_name(p_class_info->name);
++        String class_name = internal::NamingUtil::get_class_name(p_class_info->gdtype->get_name());
+ 
+         if (const NativeClassID* it = godot_classes_index_.getptr(class_name))
+         {
+--- a/bridge/jsb_object_bindings.cpp
++++ b/bridge/jsb_object_bindings.cpp
+@@ -1,3 +1,4 @@
++#include "core/object/gdtype.h"
+ #include "jsb_object_bindings.h"
+ #include "jsb_transpiler.h"
+ #include "jsb_type_convert.h"
+@@ -24,9 +25,9 @@
+ 
+         jsb_check(p_class_info);
+ 
+-        String class_name = internal::NamingUtil::get_class_name(p_class_info->name);
++        String class_name = internal::NamingUtil::get_class_name(p_class_info->gdtype->get_name());
+         const NativeClassID class_id = p_env->add_native_class(NativeClassType::GodotObject, class_name);
+-        JSB_LOG(VeryVerbose, "expose godot type %s(%d) as %s", p_class_info->name, class_id, class_name);
++        JSB_LOG(VeryVerbose, "expose godot type %s(%d) as %s", p_class_info->gdtype->get_name(), class_id, class_name);
+ 
+         // construct type template
+         {
+@@ -34,7 +35,7 @@
+             impl::ClassBuilder class_builder = ObjectTemplate::create(p_env, class_id);
+ 
+             //NOTE all singleton object will overwrite the class itself in 'godot' module, so we need make all things defined on PrototypeTemplate.
+-            const bool is_singleton_class = Engine::get_singleton()->has_singleton(p_class_info->name);
++            const bool is_singleton_class = Engine::get_singleton()->has_singleton(p_class_info->gdtype->get_name());
+             auto static_builder = is_singleton_class ? class_builder.Instance() : class_builder.Static();
+ 
+ #if JSB_EXCLUDE_GETSET_METHODS
+@@ -95,14 +96,14 @@
+                 }
+             }
+ 
+-             if (p_class_info->name == jsb_string_name(Object))
++             if (p_class_info->gdtype->get_name() == jsb_string_name(Object))
+              {
+                  // class: special methods
+                  class_builder.Instance().Method(jsb_literal(free), _godot_object_free);
+              }
+ 
+              // class: signals
+-             for (const KeyValue<StringName, MethodInfo>& pair : p_class_info->signal_map)
++             for (const KeyValue<StringName, const MethodInfo *>& pair : p_class_info->gdtype->get_signal_map(true))
+              {
+                  v8::HandleScope handle_scope_for_signal(isolate);
+                  String signal_name = internal::NamingUtil::get_member_name(pair.key);
+@@ -113,15 +114,16 @@
+              HashSet<StringName> enum_consts;
+ 
+              // class: enum (nested in class)
+-             for (const KeyValue<StringName, ClassDB::ClassInfo::EnumInfo>& pair : p_class_info->enum_map)
++             for (const KeyValue<StringName, const GDType::EnumInfo *>& pair : p_class_info->gdtype->get_enum_map(true))
+              {
+                  v8::HandleScope handle_scope_for_enum(isolate);
+                  impl::ClassBuilder::EnumDeclaration enumeration = static_builder.Enum(internal::NamingUtil::get_enum_name(pair.key));
+-                 for (const StringName& enum_value_name : pair.value.constants)
++                 for (const auto& enum_entry : pair.value->values)
+                  {
++                     const StringName &enum_value_name = enum_entry.key;
+                      const String& js_enum_name = internal::NamingUtil::get_enum_value_name(enum_value_name);
+                      jsb_not_implemented(js_enum_name.contains("."), "hierarchically nested definition is currently not supported");
+-                     const auto& const_it = p_class_info->constant_map.find(enum_value_name);
++                     const auto& const_it = p_class_info->gdtype->get_integer_constant_map(true).find(enum_value_name);
+                      jsb_check(const_it);
+                      enumeration.Value(js_enum_name, const_it->value);
+                      enum_consts.insert(enum_value_name);
+@@ -129,7 +131,7 @@
+              }
+ 
+              // class: constants
+-             for (const KeyValue<StringName, int64_t>& pair : p_class_info->constant_map)
++             for (const KeyValue<StringName, int64_t>& pair : p_class_info->gdtype->get_integer_constant_map(true))
+              {
+                  if (enum_consts.has(pair.key)) continue;
+                  const String& js_const_name = (String) internal::NamingUtil::get_constant_name(pair.key);
+@@ -148,7 +150,7 @@
+                 // It's safe to expect that the base class is fully built,
+                 // because single inheritance is used in Godot (which means a reflect_bind class will only be accessed until it's fully built).
+                 class_builder.Inherit(super_class_info->clazz);
+-                JSB_LOG(VeryVerbose, "%s (%d) extends %s (%d)", p_class_info->name, class_id, p_class_info->inherits_ptr->name, super_class_id);
++                JSB_LOG(VeryVerbose, "%s (%d) extends %s (%d)", p_class_info->gdtype->get_name(), class_id, p_class_info->inherits_ptr->gdtype->get_name(), super_class_id);
+             }
+ 
+             // preparation for return
+@@ -157,8 +159,8 @@
+ 
+                 class_info->clazz = class_builder.Build();
+                 jsb_check(!class_info->clazz.IsEmpty());
+-                jsb_check(class_info->name == internal::NamingUtil::get_class_name(p_class_info->name));
+-                JSB_LOG(VeryVerbose, "build class info %s (%d) exposed as %s, addr: %s", p_class_info->name, class_id, class_info->name, class_info.ptr());
++                jsb_check(class_info->name == internal::NamingUtil::get_class_name(p_class_info->gdtype->get_name()));
++                JSB_LOG(VeryVerbose, "build class info %s (%d) exposed as %s, addr: %s", p_class_info->gdtype->get_name(), class_id, class_info->name, class_info.ptr());
+                 if (r_class_id) *r_class_id = class_id;
+                 return class_info;
+             }
+--- a/weaver-editor/jsb_editor_helper.cpp
++++ b/weaver-editor/jsb_editor_helper.cpp
+@@ -159,7 +159,7 @@
+ 
+             if (animation_mixer)
+             {
+-                List<StringName> library_names;
++                LocalVector<StringName> library_names;
+                 animation_mixer->get_animation_library_list(&library_names);
+ 
+                 Dictionary animation_libraries_object_literal;
+@@ -173,7 +173,7 @@
+ 
+                     Array animation_names_union_array;
+ 
+-                    List<StringName> animation_names;
++                    LocalVector<StringName> animation_names;
+                     library->get_animation_list(&animation_names);
+ 
+                     for (const StringName& animation_name : animation_names)
+--- a/weaver-editor/jsb_editor_plugin.cpp
++++ b/weaver-editor/jsb_editor_plugin.cpp
+@@ -1,3 +1,5 @@
++#include "scene/main/scene_tree.h"
++#include "servers/display/display_server.h"
+ #include "jsb_editor_plugin.h"
+ #include "jsb_docked_panel.h"
+ #include "jsb_export_plugin.h"
+--- a/SCsub
++++ b/SCsub
+@@ -460,6 +460,8 @@
+             pass
+ 
+ env_jsb = env_modules.Clone()
++if env["platform"] == "windows":
++    env_jsb.Append(CXXFLAGS=["/std:c++20"])
+ module_obj = []
+ 
+ print(f"godot engine: {version_info['major']}.{version_info['minor']}")

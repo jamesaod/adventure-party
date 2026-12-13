@@ -1,15 +1,15 @@
 // Main development entry. Browser source and the legacy engine remain preserved.
 import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {spawnSync} from 'node:child_process';
-import {verifyToolchain,toolsRoot,developmentProject} from './godotjs-battlefield/development.mjs';
+import {verifyToolchain,toolsRoot,developmentProject,developmentEngine} from './godotjs-battlefield/development.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const config=JSON.parse(fs.readFileSync(path.join(root,'.local/godot.json'))),mode=process.argv[2]||'play';
 function run(exe,args,options={}){const result=spawnSync(exe,args,{cwd:root,stdio:'inherit',windowsHide:true,...options});if(result.error)throw result.error;if(result.status!==0)throw Error('Command failed: '+exe+' ('+result.status+')');return result;}
 if(mode==='legacy'){run(process.execPath,['scripts/run-godot-legacy.mjs',...process.argv.slice(3)]);process.exit(0);}
 const lock=verifyToolchain();
 if(config.backend!=='godotjs'||path.resolve(config.project)!==path.resolve(developmentProject))throw Error('Development configuration mismatch');
-if(path.resolve(config.executable)!==path.resolve(toolsRoot+'/build/godot/bin/godot.windows.editor.x86_64.console.exe'))throw Error('Use the pinned engine executable');
+if(path.resolve(config.executable)!==path.resolve(developmentEngine('editor',true)))throw Error('Use the pinned engine executable');
 if(!['play','graph','baseline-trial','gpu-trial','editor','fallback','prepare','verify','package','test','test-gpu','script','assets'].includes(mode))throw Error('Use play, editor, fallback, prepare, verify, package, test, test-gpu, script <resource>, assets, or legacy <mode>');
-console.log('DEV-JS-24.75 | Godot '+lock.godot+' / GodotJS '+lock.godotJS+' | '+config.project);
+console.log('DEV-JS-24.106 | Godot '+lock.godot+' / GodotJS '+lock.godotJS+' | '+config.project);
 if(mode==='verify')process.exit(0);
 if(mode==='assets'){run(process.execPath,['scripts/build-godot-assets.mjs']);run(process.execPath,['scripts/godotjs-battlefield/prepare.mjs','--development']);process.exit(0);}
 if(mode==='package'){run(process.execPath,['scripts/godotjs-battlefield/package.mjs','--development']);process.exit(0);}

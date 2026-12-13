@@ -121,9 +121,9 @@ func assign(key:String,data:Dictionary):
  for entry in editor.document.clips:
   if entry.id==id:clip=entry;break
  if not clip.is_empty():
-  var assignment:Dictionary={"clipId":id,"start":0,"end":clip.duration,"speed":1,"loop":key!="death","mode":"animation"}
+  var assignment:Dictionary={"clipId":id,"start":0,"end":clip.duration,"speed":1,"loop":key.ends_with("-hold") if preload("res://mob_graph_animations.gd").is_reaction(key) else key!="death","mode":"animation"}
   if key=="bow":assignment.bowTiming={"draw":float(clip.duration)*.25,"release":float(clip.duration)*.65}
-  var assignments:Array=editor.document.assignments.get(key,[]).duplicate(true) if key=="death" else []
+  var assignments:Array=editor.document.assignments.get(key,[]).duplicate(true) if key=="death" or preload("res://mob_graph_animations.gd").is_reaction(key) else []
   assignments.append(assignment);editor.epoch+=1;editor.edit_value(["assignments",key],assignments);editor.render_graph();editor.play_assignment(assignment)
   editor.status.text="Assigned "+str(clip.name)+" · "+key
  importing=false

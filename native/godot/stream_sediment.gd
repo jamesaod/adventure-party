@@ -65,6 +65,11 @@ func emit_body_outline(contacts:Array)->int:
  if emitted>0:set_process(true);sync()
  return emitted
 func _process(delta:float)->void:
+ var stamp:int=preload("res://combat_profiler.gd").start()
+ _profiled_process(delta)
+ preload("res://combat_profiler.gd").finish("Water / sediment",stamp)
+
+func _profiled_process(delta:float)->void:
  for id in falls.keys():
   var fall:Dictionary=falls[id];fall.age+=delta
   var actor=fall.actor.get_ref()

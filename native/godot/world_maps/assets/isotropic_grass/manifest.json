@@ -1,0 +1,11 @@
+{
+  "name": "Isotropic Grass",
+  "sha256": {
+    "albedo": "2e2e38b6921ff69478c4124cf08b1647c3819d91bd1a66bdeafdb13904e56a84",
+    "normal": "39302731624ccc3f12ca5393110aec5e366f55b3d0a7b155222d843f003ea90e",
+    "roughness": "c4ed19c16e0bb22989741067fcca5541995477a0cdfd874f9ef99b0e35889cff",
+    "height": "814c7137441626ab64f767bd5d29049d47dcb7c6eaa21571cb3604633623dbd8",
+    "ao": "fe1cc5e53b8a3973d7d3fda46d7db758b69f6407c274f9cf50cccbda10d41cf8"
+  },
+  "note": "Original supplied maps, same scale and matte settings as Clover Field and Uniform Grass."
+}

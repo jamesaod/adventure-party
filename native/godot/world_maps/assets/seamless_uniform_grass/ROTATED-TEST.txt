@@ -1,0 +1,4 @@
+Style 9: Seamless - rotated. Uses the unchanged seamless albedo and neutral surface maps, same UV scale and lighting as style 8.
+Three continuous triangular-lattice samples with stable random offsets and quarter-turn rotations. Samples use transformed explicit gradients for mip filtering. Tangent normal XY values use inverse UV rotation before interpolation and normalization. All maps use matching sample coordinates and weights.
+Color uses approximate variance preservation around the measured linear RGB mean: mean + (weighted color - mean) / sqrt(sum(weights squared)), clamped to 0..1. This limits contrast loss; it is not full histogram preservation and does not guarantee absence of visible patch patterns. Luminance flattening disabled.
+Current height map is constant 0.5, so CPU trail/bank masking agrees regardless of rotation. A future nonconstant map requires extending the CPU rotated-height sampler before enabling it for this style.

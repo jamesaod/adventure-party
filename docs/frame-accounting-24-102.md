@@ -1,0 +1,15 @@
+# Combat frame accounting â€” DEV-JS-24.102
+
+Measured 24 units (6 elf archers, 18 orcs), combat seed 549102, RTX 3070, 1897x1214, default reference lighting, MSAA 8x, vsync disabled. Warmup followed by 5 seconds idle and 60 seconds automated combat. This is a dry scene; cloud-active weather remains covered by the separate feature report.
+
+Baseline: 202 idle frames, median 24.688 ms, maximum 29.268 ms. 2,422 combat frames, median 24.463 ms, p95 25.718 ms, mean 25.112 ms, maximum 423.383 ms. Six combat frames exceeded 60 ms. Averages obscure noticeable turn-related stalls.
+
+Native GPU profiling identifies depth pre-pass (~9.5â€“10 ms) and opaque rendering (~10â€“10.5 ms) as the dominant recurring passes. Typical viewport GPU time is ~23â€“25 ms. GPU pass timings are delayed and cannot be paired exactly with a particular CPU frame. MSAA resolve timing alone is not total MSAA cost: multisampled rendering also affects the main passes. The earlier controlled feature-removal study estimated ~9 ms for 8x MSAA versus disabled; that delta is not additive with grass/shadow removal estimates.
+
+Added opt-in Movement / curve preparation and Movement / curve clearance scopes, then repeated the same encounter. A 313.093 ms frame contained AI decision 174.669 ms, curve preparation 124.387 ms, and clearance 8.049 ms. GPU reported 23.036 ms. Another 286.279 ms frame contained AI 144.686 ms, preparation 127.105 ms, and clearance 8.600 ms. The repeated capture peaked at 429.645 ms: AI 199.950 ms, preparation 214.132 ms, clearance 8.922 ms, pose/equipment 1.514 ms, reported GPU 22.035 ms. These synchronous operations explain the large stalls; pose/equipment was only ~1â€“1.5 ms in them.
+
+Code inspection: walk_presentation.clear samples a 25-by-9 sweep and repeatedly calls blocked and step_cost for the same rounded cells. Preparation retries curves with progressively weaker rounding, repeating those checks. A call-local cell/edge result cache is a promising next fix: preserve the sample positions, curve outputs and water restrictions, and discard the cache before game state can change. AI search remains a separate substantial synchronous cost, requiring its own profiling/optimization or bounded scheduling.
+
+Frame interval uses successive process_frame timestamps. before_draw includes callbacks, deferred work and rendering synchronization; it is not a pure CPU busy counter. The end-of-Node-process probe excludes deferred AI in some frames, so it must not substitute for before_draw or whole-frame measurements. Nested CPU scopes overlap. No performance fix or visual-quality change is claimed by this diagnostic pass.
+
+Both packaged captures exited 0 and completed recording. The scoped capture reported an ObjectDB instances leaked at exit warning after recording; evaluation workers drained (active=0). This shutdown warning remains unresolved. Diagnostic package: C:/Users/james/Tools/GodotJS-development/dist-frame-accounting-scoped. Production gameplay build remains dist-no-grass-flattening-01. Raw data: frame-accounting-24-102-baseline.json and frame-accounting-24-102-scoped.json; summary: frame-accounting-24-102-summary.json.

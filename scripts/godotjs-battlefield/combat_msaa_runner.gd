@@ -5,7 +5,7 @@ func check(value:bool,message:String)->bool:
  return value
 func run():
  var app=load("res://app.tscn").instantiate();add_child(app);await get_tree().process_frame
- var expected:int=Viewport.MSAA_4X
+ var expected:int=Viewport.MSAA_8X
  for cycle in 2:
   app.launch_encounter();app.preview.ai_enabled=false
   while not app.preview.ready_for_test:await get_tree().process_frame

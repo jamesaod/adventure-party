@@ -1,0 +1,23 @@
+{
+	"daylight_sha256": "b6843e65c1244286adab497d3ceb0462297462e9ea31e6be3254c1afb7b77d78",
+	"engine": {
+		"build": "custom_build",
+		"hash": "ed1daf0bf001b61586d9930840f2f1394092c079",
+		"hex": 263938,
+		"major": 4,
+		"minor": 7,
+		"patch": 2,
+		"status": "stable",
+		"string": "4.7.2-stable (custom_build)",
+		"timestamp": 1786929518
+	},
+	"hud_sha256": "12ece5d8187c3d95c1a42808f553247ace12778f1c6b4dc674ee63a7fe90eb80",
+	"mode": "Default fixed-reference / clear summer noon",
+	"msaa": "8x, combat_hud.msaa_preference",
+	"rendering_calls": [
+		"RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM)",
+		"RenderingServer.directional_shadow_atlas_set_size(4096,false)"
+	],
+	"source_project": "C:/Users/james/Tools/GodotJS-development/battlefield/",
+	"taa": false
+}

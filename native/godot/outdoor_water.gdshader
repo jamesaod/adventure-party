@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 #include "res://water_foam.gdshaderinc"
+#include "res://water_impulses.gdshaderinc"
 uniform vec4 stream_bounds=vec4(-64.0,-64.0,128.0,128.0);
 uniform sampler2D channel : filter_linear, repeat_disable;
 uniform sampler2D shore_map : filter_linear, repeat_disable;
@@ -14,7 +15,7 @@ uniform float fringe_strength=0.37;
 uniform float fringe_opacity : hint_range(0.0,1.0)=0.50;
 varying vec2 ground_position;
 varying vec3 surface_world;
-// The accepted browser surface disables waves. Only shoreline bands animate.
+// Preserve base geometry; local foot pulses perturb only the surface normal.
 void vertex(){
  ground_position=VERTEX.xz;
  vec2 s=texture(channel,(VERTEX.xz-stream_bounds.xy)/stream_bounds.zw).rg;
@@ -40,9 +41,12 @@ void fragment(){
  float contact_distance=texture(contact_map,(ground_position+64.0)/128.0).r*0.25;
  if(contact_distance<0.20)distance_to_shore=min(distance_to_shore,contact_distance*1.25);
  float fringe=water_foam(ground_position,distance_to_shore,TIME,flow_speed,fringe_strength)*pool;
+ vec2 gradient=impulse_gradient(surface_world.xz)*pool;
+ vec3 wave_normal=normalize(vec3(-gradient.x,1.0,-gradient.y));
+ NORMAL=normalize((VIEW_MATRIX*vec4(wave_normal,0.0)).xyz);
  vec3 view_direction=normalize(CAMERA_POSITION_WORLD-surface_world);
- float fresnel=0.02+0.98*pow(1.0-clamp(dot(vec3(0.0,1.0,0.0),view_direction),0.0,1.0),5.0);
- vec3 reflected=reflect(-view_direction,vec3(0.0,1.0,0.0));
+ float fresnel=0.02+0.98*pow(1.0-clamp(dot(wave_normal,view_direction),0.0,1.0),5.0);
+ vec3 reflected=reflect(-view_direction,wave_normal);
  vec3 sky=mix(vec3(0.34,0.38,0.40),vec3(0.15,0.25,0.36),clamp(reflected.y,0.0,1.0));
  float reflection=pool*mix(0.10,0.28,smoothstep(0.02,0.75,water))*clamp(0.5+fresnel*3.0,0.5,1.0);
  color=mix(color,sky,reflection);
@@ -53,10 +57,8 @@ void fragment(){
  float base_alpha=pool*mix(0.10,0.45,smoothstep(0.02,0.75,water));
  float combined_alpha=base_alpha+(1.0-base_alpha)*foam_alpha;
  ALBEDO=(pow(max(color,vec3(0.0)),vec3(2.2))*base_alpha*(1.0-foam_alpha)+pow(fringe_color,vec3(2.2))*foam_alpha)/max(0.0001,combined_alpha);
- // Constant surface normal: no prototype sine waves or terrain-normal rippling.
- ROUGHNESS=0.85; SPECULAR=0.05;
+ // Match the simulator: constant material response, waves change normals only.
+ ROUGHNESS=0.24;METALLIC=0.0;SPECULAR=0.65;
  // Surface reflection is separate from the unit's 40%-minimum depth tint.
  ALPHA=combined_alpha;
 }
-
-

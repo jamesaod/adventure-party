@@ -1,0 +1,1 @@
+User-supplied Seamless Uniform Grass Fixed albedo copied unchanged. Ordinary tiling; stochastic and luminance flattening disabled. Original scale and combat lighting retained. Only albedo supplied: neutral normal, height, AO maps and matte 0.95 roughness are placeholders, not authored PBR detail. Earlier texture sets retained.

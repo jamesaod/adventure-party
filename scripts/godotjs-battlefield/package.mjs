@@ -1,6 +1,6 @@
 import {packageWorkshop} from '../package-native-workshop.mjs';
 import fs from 'node:fs';
-import {developmentRoot,developmentProject,verifyToolchain} from './development.mjs';
+import {developmentRoot,developmentProject,verifyToolchain,developmentEngine,engineRoot} from './development.mjs';
 const development=process.argv.includes('--development');
 if(development)verifyToolchain();
 import path from 'node:path';
@@ -22,7 +22,9 @@ function run(exe,args){const r=spawnSync(exe,args,{stdio:'inherit',cwd:repo});if
 run(process.execPath,[here+'/prepare.mjs',...(development?['--development']:[])]);
 fs.mkdirSync(dist+'/fallback',{recursive:true});
 const node=root+'/templates/node/node-v24.23.0-win-x64';
-fs.copyFileSync(node+'/node.exe',dist+'/fallback/node.exe');fs.copyFileSync(node+'/LICENSE',dist+'/fallback/NODE-LICENSE.txt');
+fs.copyFileSync(node+'/node.exe',dist+'/fallback/node.exe');
+// The integrated map editor uses the same bundled Node runtime for stream generation.
+fs.copyFileSync(node+'/node.exe',dist+'/node.exe');fs.copyFileSync(node+'/LICENSE',dist+'/NODE-LICENSE.txt');fs.copyFileSync(node+'/LICENSE',dist+'/fallback/NODE-LICENSE.txt');
 run(root+'/package/esbuild.exe',[repo+'/scripts/snow-v8-helper.mjs','--bundle','--platform=node','--format=esm','--outfile='+dist+'/fallback/snow-v8-helper.mjs']);
 const contourTrial=process.argv.includes('--gentle-terrain');
 if(contourTrial&&(!development||outputIndex<0))throw Error('Terrain trial requires a separate development output directory');
@@ -31,16 +33,16 @@ const originalProject=fs.readFileSync(projectFile,'utf8');
 let exported;
 try{
  if(contourTrial)fs.writeFileSync(projectFile,originalProject+'\n[terrain_trial]\ngentle_contours=true\n');
- exported=spawnSync(root+'/build/godot/bin/godot.windows.editor.x86_64.exe',['--headless','--path',development?developmentProject:root+'/battlefield','--export-release',development?'Windows GodotJS Development':'Windows GodotJS Evaluation',path.join(dist,development?'AdventureParty.exe':'GodotJS-Evaluation.exe')],{cwd:repo,encoding:'utf8',windowsHide:true,maxBuffer:32*1024*1024});
+ exported=spawnSync(development?developmentEngine():root+'/build/godot/bin/godot.windows.editor.x86_64.exe',['--headless','--path',development?developmentProject:root+'/battlefield','--export-release',development?'Windows GodotJS Development':'Windows GodotJS Evaluation',path.join(dist,development?'AdventureParty.exe':'GodotJS-Evaluation.exe')],{cwd:repo,encoding:'utf8',windowsHide:true,maxBuffer:32*1024*1024});
 }finally{if(contourTrial)fs.writeFileSync(projectFile,originalProject);}
 const exportLog=(exported.stdout||'')+(exported.stderr||'');
 fs.writeFileSync(dist+'/export.log',exportLog);
 if(exported.error||exported.status!==0||/ERROR:|SCRIPT ERROR|WARNING:|Uncaught Error|CrashHandlerException/.test(exportLog))throw Error('Godot export failed; see '+dist+'/export.log');
 console.log('Godot export passed without errors; log: '+dist+'/export.log');
-fs.copyFileSync(root+'/build/godot/bin/godot.windows.template_release.x86_64.console.exe',dist+(development?'/AdventureParty.console.exe':'/GodotJS-Evaluation.console.exe'));
+fs.copyFileSync(development?developmentEngine('template_release',true):root+'/build/godot/bin/godot.windows.template_release.x86_64.console.exe',dist+(development?'/AdventureParty.console.exe':'/GodotJS-Evaluation.console.exe'));
 fs.writeFileSync(dist+'/Launch External Helper.cmd','@echo off\r\nstart "" "%~dp0GodotJS-Evaluation.exe" -- --snow-node-comparison\r\n');
-fs.copyFileSync(root+'/build/godot/LICENSE.txt',dist+'/GODOT-LICENSE.txt');
-fs.copyFileSync(root+'/build/godot/modules/GodotJS/LICENSE',dist+'/GODOTJS-LICENSE.txt');
+fs.copyFileSync((development?engineRoot:root+'/build/godot')+'/LICENSE.txt',dist+'/GODOT-LICENSE.txt');
+fs.copyFileSync((development?engineRoot:root+'/build/godot')+'/modules/GodotJS/LICENSE',dist+'/GODOTJS-LICENSE.txt');
 if(development){const f=dist+'/Launch External Helper.cmd';fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace('GodotJS-Evaluation.exe','AdventureParty.exe'));}
 if(development)fs.writeFileSync(dist+'/Launch GPU Snow Trial.cmd','@echo off\r\nstart "" "%~dp0AdventureParty.exe" -- --snow-gpu-authority-trial\r\n');
 packageWorkshop(repo,dist+'/workshop');
@@ -55,3 +57,4 @@ if(development)fs.writeFileSync(dist+'/Launch Branch Fork Snow Test.cmd','@echo 
 if(development)fs.writeFileSync(dist+'/Launch Four Snow Methods.cmd','@echo off\r\nstart "" "%~dp0AdventureParty.exe" -- --snow-baseline-trial --snow-methods\r\n');
 
 if(development)fs.writeFileSync(dist+'/Launch MOB Graph Editor.cmd','@echo off\r\nstart "" "%~dp0AdventureParty.exe" -- --mob-graph\r\n');
+

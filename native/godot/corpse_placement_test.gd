@@ -33,6 +33,15 @@ func run() -> void:
  var reservation=view.corpse_reservations.duplicate(true)
  view.begin_death(actor);assert(view.corpse_reservations==reservation)
  assert(actor.position.distance_to(start)<0.0001)
+ var clip:Dictionary=actor.definition.assignments[actor.action_aliases.get("death","death")]
+ var duration:float=(float(clip.end)-float(clip.start))/float(clip.get("speed",1.0))
+ for fraction in [0.55,0.7,0.9,1.0]:
+  actor.clock=duration*fraction;actor.sample()
+  var endpoint:Vector3=actor.death_placement.end
+  assert(Vector2(actor.position.x,actor.position.z).distance_to(Vector2(endpoint.x,endpoint.z))<0.0001,"Corpse slides during prone tail")
+  var tilt:Quaternion=Quaternion.IDENTITY.slerp(actor.death_placement.get("tilt",Quaternion.IDENTITY),smoothstep(0.,1.,fraction))
+  var expected:Quaternion=tilt*Quaternion(Vector3.UP,actor.death_placement.yaw+actor.death_placement.angle)
+  assert(actor.quaternion.angle_to(expected)<0.001,"Corpse yaw continues during prone tail")
  actor.clock=100;actor.sample()
  assert(actor.position.distance_to(actor.death_placement.end)<0.0001)
  assert(Vector2i(unit.x,unit.y)==cell and neighbor.position==neighbor_start)

@@ -65,6 +65,11 @@ func update_audio(delta:float)->void:
   if active and not player.playing:player.play()
   elif not active and player.volume_linear<=0.00001:player.stop()
 func _process(delta:float)->void:
+ var stamp:int=preload("res://combat_profiler.gd").start()
+ _profiled_process(delta)
+ preload("res://combat_profiler.gd").finish("Rain / screen effects",stamp)
+
+func _profiled_process(delta:float)->void:
  update_audio(delta)
  if intensity<=0 and wind<=0:
   if visible:hide()

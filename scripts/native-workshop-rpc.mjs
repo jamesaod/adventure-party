@@ -1,3 +1,4 @@
+import {populateReactionDefaults} from './native-reaction-defaults.mjs';
 import {setWeaponCatalog,prepareSetEquipment} from './native-workshop-set-equipment.mjs';
 import {createHandPose} from '../js/mob-workshop-hand-pose.mjs';
 import {baselineFit,applyHandCalibration,captureHandCalibration,THREE as FitTHREE} from './native-workshop-fits.mjs';
@@ -36,6 +37,7 @@ function editedPack(p,r){
 }
 async function save(r){
  const p=await current(r),pack=editedPack(p,r);
+ await populateReactionDefaults({repo,bytes:p.bytes,draft:pack.draft});
  await saveNativeProject(r.library,r.id,pack,p.bytes,{expectedRevision:r.revision});return openNativeProject(r.library,r.id);
 }
 export async function request(r){
@@ -130,7 +132,9 @@ export async function request(r){
  }
  if(r.op==='open'){
   if(!await exists(path.join(r.library,r.id,'head.json')))await importNativeRepository({repo,library:r.library,id:r.id});
-  return lite(await current(r));
+  let p=await current(r);
+  if(!r.published&&await populateReactionDefaults({repo,bytes:p.bytes,draft:p.pack.draft})){await saveNativeProject(r.library,r.id,p.pack,p.bytes,{expectedRevision:p.revision});p=await current(r);}
+  return lite(p);
  }
  if(r.op==='bow-sequence'){
   const p=await save(r),pack=structuredClone(p.pack),d=pack.draft,recipe=structuredClone(r.recipe);
@@ -186,6 +190,7 @@ export async function request(r){
   if(archive.draft.publishedSource?.id&&archive.draft.publishedSource.id!==id)throw Error('Use the archive stable ID, then Save copy if a new identity is wanted');
   let expected=null;if(await exists(path.join(r.library,id,'head.json'))){if(!r.replace)throw Error('ID exists: enable Replace saved project to import over it');expected=(await openNativeProject(r.library,id)).revision;}
   const pack={schema:'adventure-party.workshop-unit',version:1,id,name:archive.draft.name,draft:archive.draft,model:{file:`assets/workshop-units/${id}/${archive.hash}.${archive.extension}`,sha256:archive.hash},mob:{encounterEnabled:true,revision:1}};
+  await populateReactionDefaults({repo,bytes:archive.bytes,draft:pack.draft});
   await saveNativeProject(r.library,id,pack,archive.bytes,{expectedRevision:expected,original:archive.source});return {...lite(await openNativeProject(r.library,id)),id};
  }
  if(r.op==='clone'){
@@ -209,12 +214,13 @@ export async function request(r){
    if(!Number.isFinite(height)||height<=0)throw Error('The model has no visible geometry.');
    const previous=await save(r),replacement=structuredClone(previous.pack),target=replacement.draft;
    // Original installModel(..., restore=false) reset contract. Authored identity stays.
-   target.model=d.model;target.modelUpAxis='Y';target.clips=d.clips;target.assignments={};
+   target.model=d.model;target.modelUpAxis='Y';target.clips=d.clips;target.assignments={};delete target.reactionDefaultsVersion;
+   await populateReactionDefaults({repo,bytes,draft:target});
    target.checks.ground=false;target.checks.equipment=false;target.equipment.grips={};target.equipment.fitsByItem={};target.equipment.fitStoreVersion=1;
    delete target.equipment.handCalibrations;delete target.equipment.primaryHandPose;
    replacement.model=pack.model;
    await saveNativeProject(r.library,id,replacement,bytes,{expectedRevision:previous.revision,original:bytes});
-  }else await saveNativeProject(r.library,id,pack,bytes,{original:r.sourceOriginal?await fs.readFile(r.sourceOriginal):bytes});
+  }else {await populateReactionDefaults({repo,bytes,draft:pack.draft});await saveNativeProject(r.library,id,pack,bytes,{original:r.sourceOriginal?await fs.readFile(r.sourceOriginal):bytes});}
   return lite(await openNativeProject(r.library,r.id));
  }
  if(r.op==='animation'){

@@ -255,7 +255,9 @@ func refresh_quiver(visit:bool):
  quiver_view=preload("res://workshop_quiver.gd").new();editor.world.add_child(quiver_view);quiver_view.setup(result,editor.actor)
  if visit:editor.clock=maxf(0,(float(result.pickup)-float(preview_assignment.start))/float(preview_assignment.speed));editor.playing=false
 func show_assignment(path:Array):
- var a:Dictionary=editor.value_at(path)
+ var value=editor.value_at(path)
+ if not value is Dictionary:return
+ var a:Dictionary=value
  for i in editor.document.clips.size():
   if editor.document.clips[i].id==a.clipId:show_animation(i,path);return
 func show_animation(index:int,path:Array):

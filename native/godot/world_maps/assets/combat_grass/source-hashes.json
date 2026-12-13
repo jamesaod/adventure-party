@@ -1,0 +1,9 @@
+{
+  "source": "C:\\Users\\james\\Tools\\GodotJS-development\\battlefield",
+  "sha256": {
+    "grass-short-v1.png": "120e46a40b78b065a112735885fd449c018ae20e8de39b9805af38c6a3e8d6f9",
+    "dirt-path-v1.png": "29e7dcd09e8323f1ba38f6900234a3bba8904800d450b7361f5e56e4d08a1702",
+    "grass.json": "e25a88d76372f91483a6ccc8172f7ebc3f1a2d06ea756392e4f0a0398a9bad2b",
+    "grass-instances.bin": "bd033c8e471c52b25514b26e88044682b52a73ed647d34fe6ae0c022725deea3"
+  }
+}

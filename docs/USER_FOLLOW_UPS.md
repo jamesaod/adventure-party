@@ -85,3 +85,7 @@ Persistent notes requested by James. Add new requested follow-ups here; retain c
 - [x] **Godot combat presentation parity — 2026-12-01:** Restore original ordinary corpse landing/brief settling, blood splatter, normal and obscured-unit outlines, and attached-handle flexible flail settling. Trace production source rather than substituting the ragdoll lab. Arrow trails and Ctrl+Q completed in G050; ordinary presentation work completed in G051–G052.
 
 - G051 progress (2026-12-01): ordinary corpse landing/spacing and smoothed death translation/yaw restored and source-fixture tested. G052 completes ordinary terrain-slope support, blood, attached-handle flail settling and normal/occluded outlines. Additional skeletal relaxation belongs to the source giant-only path and remains with that separate unit-family migration. See native/godot/README.md.
+
+- 7 December 2026: User requested DLAA and FSR Native AA selection. Native FSR 2.2 comparison added in DEV-JS-24.81; DLAA remains unimplemented and requires a compatible renderer/Streamline backport. See NATIVE_AA_SELECTION.md. Do not treat the disabled DLAA entry as completion.
+
+- [ ] **Orc restrained idle rebake — 7 December 2026:** User chose to restore original full-motion idle now and remove per-frame 50% amplitude processing because of its CPU cost. Revisit baking a restrained idle clip later if desired; preserve source animations. Do not reintroduce runtime attenuation or bake a replacement until requested.

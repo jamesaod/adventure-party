@@ -27,6 +27,26 @@ file_logging/log_path="user://logs/godot.log"
 
 [shader_globals]
 
+sgt_legacy_renderer={"type":"int","value":0}
+sgt_player_position={"type":"vec3","value":Vector3(1000000,1000000,1000000)}
+sgt_player_mov={"type":"vec3","value":Vector3(0,0,0)}
+sgt_wind_direction={"type":"vec3","value":Vector3(1,0,0)}
+sgt_wind_movement={"type":"vec3","value":Vector3(0,0,0)}
+sgt_wind_strength={"type":"float","value":0.15}
+sgt_wind_turbulence={"type":"float","value":1.0}
+sgt_normal_displacement={"type":"sampler2D","value":"res://addons/simplegrasstextured/images/normal.png"}
+sgt_motion_texture={"type":"sampler2D","value":"res://addons/simplegrasstextured/images/motion.png"}
+sgt_wind_pattern={"type":"sampler2D","value":"res://addons/simplegrasstextured/images/wind_pattern.png"}
+
+
+
+
+
+grass_contact_region={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 1)
+}
+
 weather_wind={
 "type": "float",
 "value": 0.0
@@ -65,6 +85,7 @@ snow_constraints={
 }
 
 
+grass_snow_empty={"type":"bool","value":false}
 snow_baseline_trial={"type":"bool","value":false}
 snow_uniform_baseline={"type":"float","value":0.0}
 snow_local_history={"type":"sampler2D","value":""}

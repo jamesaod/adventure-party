@@ -1,5 +1,14 @@
 extends "res://snow_gpu_authority_owner.gd"
 var elapsed:=0.0
+# Main-thread mirror, published only after render-thread work completes.
+var known_empty:=false
+func initialized()->void:
+ known_empty=true
+ super.initialized()
+func finished(value:Dictionary)->void:
+ known_empty=value.get("known_empty",false)
+ super.finished(value)
+func can_sleep()->bool:return ready and not busy and known_empty
 func prepare(k)->void:
  gpu=preload("res://snow_baseline_gpu.gd").new()
  super.prepare(k)
@@ -12,6 +21,7 @@ func initialize(k)->void:
  RenderingServer.global_shader_parameter_set("snow_constraints",gpu.constraint_texture)
  RenderingServer.global_shader_parameter_set("snow_local_history",gpu.local_texture)
  RenderingServer.global_shader_parameter_set("snow_uniform_baseline",0.)
+ RenderingServer.global_shader_parameter_set("grass_snow_empty",true)
  RenderingServer.global_shader_parameter_set("snow_baseline_trial",true)
  call_deferred("initialized")
 func submit(earned:float,commands:Array,contacts:Array,trees:Array,water_value:float)->void:
@@ -38,7 +48,9 @@ func run_baseline(earned:float,commands:Array,contacts:Array,trees:Array,water_v
   for contact in held.values():gpu.brush(Vector2(contact.x,contact.z),contact.angle,contact.length*.5,contact.width*.5,contact.clearance)
  gpu.refresh()
  RenderingServer.global_shader_parameter_set("snow_uniform_baseline",gpu.baseline)
- call_deferred("finished",{"authority":"BASELINE TRIAL","baseline_inches":minf(.4572,gpu.baseline)/.0254,"snow_seconds":elapsed,"gpu_enqueue_ms":(Time.get_ticks_usec()-began)/1000.,"pending_grains":0.,"upload_bytes":0})
+ RenderingServer.global_shader_parameter_set("grass_snow_empty",gpu.known_empty)
+ call_deferred("finished",{"known_empty":gpu.known_empty,"authority":"BASELINE TRIAL","baseline_inches":minf(.4572,gpu.baseline)/.0254,"snow_seconds":elapsed,"gpu_enqueue_ms":(Time.get_ticks_usec()-began)/1000.,"pending_grains":0.,"upload_bytes":0})
 func release()->void:
+ RenderingServer.global_shader_parameter_set("grass_snow_empty",false)
  RenderingServer.global_shader_parameter_set("snow_baseline_trial",false)
  gpu.release();bank.release()

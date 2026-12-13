@@ -1,0 +1,9 @@
+{
+  "reachable_maps": 40,
+  "exact_search_comparisons": 160,
+  "old_search_us": 1778082,
+  "new_search_us": 1564519,
+  "seeded_completed_battles": 12,
+  "movement_gate_cells": 291,
+  "timing_scope": "Controlled search fixture batch, not whole-frame rendering"
+}

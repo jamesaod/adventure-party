@@ -75,12 +75,17 @@ func turn_changed()->void:
   var size:float=saved.size;saved.clear()
   animate(actor.position if can_focus else center(),size,0.45)
  elif saved.is_empty() and can_focus:
-  cancel();focus(actor.position)
+  animate(actor.position,view.camera.size,0.45)
 func impact(target:Node3D,hit:bool)->void:
  if enabled or not target.visible:return
  var screen:Vector2=view.camera.unproject_position(target.position)
  if not hit or not view.get_viewport().get_visible_rect().has_point(screen):focus(target.position)
 func _process(dt:float)->void:
+ var stamp:int=preload("res://combat_profiler.gd").start()
+ _profiled_process(dt)
+ preload("res://combat_profiler.gd").finish("Camera / follow",stamp)
+
+func _profiled_process(dt:float)->void:
  if is_instance_valid(view) and is_instance_valid(view.camera):view.camera.size=clamp_zoom(view.camera.size)
  if is_instance_valid(view) and view.ready_for_test and is_instance_valid(view.outdoor_view):
   if not shadow_fit.initialized:shadow_fit.prepare(view.outdoor_view)
@@ -91,13 +96,7 @@ func _process(dt:float)->void:
  var actor:Node3D=view.views.get(unit.id)
  if not is_instance_valid(actor) or not actor.visible or actor.action!="move":sample_id="";return
  var target:Vector3=actor.position;target.y=0
- if unit.team=="friendly" and not view.ai.quick_units.has(unit.id):
-  var rect:Rect2=view.get_viewport().get_visible_rect();var point:Vector2=view.camera.unproject_position(target)
-  var pixels:float=rect.size.y/view.camera.size
-  if view.camera.keep_aspect==Camera3D.KEEP_WIDTH:pixels=rect.size.x/view.camera.size
-  var margin:=Vector2(minf(rect.size.x*0.45,4*1.5*pixels),minf(rect.size.y*0.45,4*1.5*sqrt(3.0)/2*pixels))
-  if not Rect2(rect.position+margin,rect.size-margin*2).has_point(point):focus(target)
-  return
+ # Manual and automated movement share continuous actor-position follow.
  dt=clampf(dt,0.000001,0.1)
  var prior:Vector3=previous if sample_id==unit.id else target
  var velocity:Vector3=(target-prior)/dt;var decay:=exp(-12*dt)

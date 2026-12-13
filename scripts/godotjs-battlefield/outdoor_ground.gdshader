@@ -10,6 +10,11 @@ uniform vec4 stream_bounds=vec4(-64.0,-64.0,128.0,128.0);
 uniform sampler2D channel : filter_linear, repeat_disable;
 uniform sampler2D wear_map : filter_linear, repeat_disable;
 uniform int profile=0;
+uniform bool textured_grass=false;
+uniform sampler2D textured_grass_color : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D textured_grass_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float textured_grass_scale=3.0;
+uniform float textured_grass_relief=0.8;
 uniform float rain_wetness=0.0;
 uniform float basin_water=0.0;
 uniform sampler2D field_color : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -50,6 +55,10 @@ uniform float track_normal_test=0.0;
 uniform bool source_snow_projection=true;
 void vertex(){
  ground_position=VERTEX.xz;
+ if(textured_grass){
+  TANGENT=normalize(vec3(1.0,-NORMAL.x/max(NORMAL.y,0.01),0.0));
+  BINORMAL=normalize(cross(TANGENT,NORMAL));
+ }
  if(mud_patch)VERTEX.y+=mud_height((VERTEX.xz-mud_origin)/4.0);
 vec3 view_up=(VIEW_MATRIX*vec4(0.0,1.0,0.0,0.0)).xyz;
  float snow_scale=source_snow_projection?(35.0/3.5)*(1.5/64.0)/max(0.01,length(view_up.xy)):0.4921259843;
@@ -85,6 +94,15 @@ void fragment(){
   NORMAL_MAP=mix(n,vec3(0.5,0.5,1.0),wear);
   NORMAL_MAP_DEPTH=0.65;
   ROUGHNESS=mix(mix(texture(field_roughness,field_uv).r,texture(litter_roughness,litter_uv).r,cover),0.95,wear);
+ }
+ if(textured_grass){
+  vec2 grass_uv=ground_position/max(textured_grass_scale,0.25);
+  float grass_cover=(1.0-wear)*(1.0-pool);
+  ALBEDO=mix(ALBEDO,texture(textured_grass_color,grass_uv).rgb,grass_cover);
+  NORMAL_MAP=mix(vec3(0.5,0.5,1.0),texture(textured_grass_normal,grass_uv).rgb,grass_cover);
+  float distant=1.0-smoothstep(0.015,0.06,max(fwidth(grass_uv.x),fwidth(grass_uv.y)));
+  NORMAL_MAP_DEPTH=textured_grass_relief*distant;
+  ROUGHNESS=mix(ROUGHNESS,0.95,grass_cover);
  }
  if(hex_trial){
   // Reuse the existing bare-patch soil, world UV scale and wet response.

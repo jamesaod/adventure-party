@@ -4,6 +4,8 @@ const SIZE=4096
 const LIMIT=98304
 const FLAKES_PER_SECOND=10500
 var gpu_trial:RefCounted
+var uses_gpu_authority:=false
+var uses_baseline:=false
 var gpu_flake_credit:=0.0
 var gpu_rng:=RandomNumberGenerator.new()
 var thread:=Thread.new()
@@ -30,8 +32,8 @@ func set_snowfall_style(value:int)->void:
  snowfall_style=clampi(value,0,3)
  if is_instance_valid(flakes):flakes.material_override.set_shader_parameter("snowfall_style",snowfall_style)
 
-var texture:Texture2DRD
-var gpu_field=preload("res://snow_gpu_field.gd").new()
+var texture:Texture2D
+var gpu_field:RefCounted
 var flakes:MultiMeshInstance3D
 var cursor:=0
 var clock:=0.0
@@ -50,11 +52,16 @@ var kernel=preload("res://snow_kernel.gd").new()
 func prepare(field:Dictionary)->void:
  setup_started=Time.get_ticks_usec()
  add_to_group("native_snow")
- gpu_field.prepare(SIZE);texture=gpu_field.texture
- RenderingServer.global_shader_parameter_set("ground_snow",texture)
- RenderingServer.global_shader_parameter_set("snow_track_bank",gpu_field.bank.texture)
+ uses_baseline=preload("res://snow_backend.gd").baseline_enabled()
+ uses_gpu_authority=uses_baseline or OS.get_cmdline_user_args().has("--snow-gpu-authority-trial")
  var blank:=Image.create(1,1,false,Image.FORMAT_RGBA8);blank.fill(Color(0,0,0,0))
  constraint_texture=ImageTexture.create_from_image(blank)
+ texture=constraint_texture
+ if not uses_gpu_authority:
+  gpu_field=preload("res://snow_gpu_field.gd").new()
+  gpu_field.prepare(SIZE);texture=gpu_field.texture
+ RenderingServer.global_shader_parameter_set("ground_snow",texture)
+ RenderingServer.global_shader_parameter_set("snow_track_bank",constraint_texture if gpu_field==null else gpu_field.bank.texture)
  RenderingServer.global_shader_parameter_set("snow_constraints",constraint_texture)
  flakes=MultiMeshInstance3D.new();var mm:=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.use_custom_data=true
  var quad:=QuadMesh.new();quad.size=Vector2(0.025,0.025);mm.mesh=quad;mm.instance_count=LIMIT;mm.visible_instance_count=0;flakes.multimesh=mm
@@ -62,7 +69,7 @@ func prepare(field:Dictionary)->void:
  var grid:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://generated/outdoor/snow-grid.json"))
  var b:Array=grid.bounds
  var bounds:=Vector4(b[0],b[1],b[2],b[3])
- gpu_field.bank.extent=Vector2(bounds.z,bounds.w)
+ if gpu_field!=null:gpu_field.bank.extent=Vector2(bounds.z,bounds.w)
  RenderingServer.global_shader_parameter_set("snow_bounds",bounds)
  var r:Dictionary=field.render_bounds
  var config:Dictionary={"size":SIZE,"bounds":bounds,"rect":Rect2(r.left,r.top,r.right-r.left,r.bottom-r.top),"trees":tree_shelters(),"brushes":JSON.parse_string(FileAccess.get_file_as_string("res://generated/outdoor/snow-brushes.json"))}
@@ -126,10 +133,16 @@ func command(kind:String,value:Variant=null)->void:
   depth_offset=0.0
   branch_snow_metres=0.0
   epoch+=1;earned_snow=0;commands.clear();contact_queue.clear();cursor=0;flakes.multimesh.visible_instance_count=0
-  gpu_field.apply(PackedInt32Array(),true)
-  gpu_field.refresh_bank(PackedInt32Array(),true)
+  if gpu_field!=null:
+   gpu_field.apply(PackedInt32Array(),true)
+   gpu_field.refresh_bank(PackedInt32Array(),true)
  commands.append({"type":kind,"value":value})
 func _process(delta:float)->void:
+ var stamp:int=preload("res://combat_profiler.gd").start()
+ _profiled_process(delta)
+ preload("res://combat_profiler.gd").finish("Snow / main thread",stamp)
+
+func _profiled_process(delta:float)->void:
  if ready_field and not paused and gpu_trial==null:
   branch_snow_metres=minf(.4572,branch_snow_metres+minf(delta,.25)*intensity*.000254)
  if gpu_trial!=null:
@@ -142,8 +155,8 @@ func _process(delta:float)->void:
   busy=false
   if not ready_field:setup_ms=(Time.get_ticks_usec()-setup_started)/1000.0;setup_cached=answer.get("setup_cached",false)
   ready_field=true
-  if OS.get_cmdline_user_args().has("--snow-gpu-authority-trial") or preload("res://snow_backend.gd").baseline_enabled():
-   gpu_trial=preload("res://snow_baseline_owner.gd").new() if preload("res://snow_backend.gd").baseline_enabled() else preload("res://snow_gpu_authority_owner.gd").new();gpu_trial.prepare(kernel)
+  if uses_gpu_authority:
+   gpu_trial=preload("res://snow_baseline_owner.gd").new() if uses_baseline else preload("res://snow_gpu_authority_owner.gd").new();gpu_trial.prepare(kernel)
    last_stats={"authority":"GPU TRIAL","eligible":kernel.missing_counts[2],"first_missing":kernel.missing_counts[0],"pending_grains":0.0}
    ready_field=false;return
   # Limits are independent of clear epochs; keep initialization masks even if a clear was clicked.
@@ -187,7 +200,7 @@ func _exit_tree()->void:
  RenderingServer.global_shader_parameter_set("snow_constraints",null)
  RenderingServer.global_shader_parameter_set("ground_snow",null)
  RenderingServer.global_shader_parameter_set("snow_track_bank",null)
- gpu_field.dispose()
+ if gpu_field!=null:gpu_field.dispose()
  if gpu_trial!=null:gpu_trial.dispose()
  RenderingServer.global_shader_parameter_set("snow_clock",0.0)
 
@@ -223,7 +236,18 @@ func process_gpu_trial(delta:float)->void:
  if not paused:earned_snow+=(delta if preload("res://snow_backend.gd").baseline_enabled() else minf(.25,delta))*intensity/60.;clock+=delta
  RenderingServer.global_shader_parameter_set("snow_clock",clock)
  if not ready_field:return
+ texture=gpu_trial.gpu.texture
  flakes.visible=show_flakes
+ # Only the baseline owner can prove that no retained local snow exists.
+ if uses_baseline and gpu_trial.can_sleep() and earned_snow<=0. and commands.is_empty():
+  var battlefield=get_parent().get_parent()
+  if battlefield.get("views")!=null:
+   for actor in battlefield.views.values():actor.calibrate_snow_feet()
+  contact_queue.clear();credit=0.
+  last_stats.merge(gpu_trial.stats,true)
+  last_stats["inactive_sleep"]=true
+  return
+ last_stats["inactive_sleep"]=false
  if not paused and show_flakes:
   gpu_flake_credit+=delta*FLAKES_PER_SECOND*intensity
   var count:=mini(2048,floori(gpu_flake_credit));gpu_flake_credit-=count

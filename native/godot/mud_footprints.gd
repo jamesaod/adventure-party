@@ -79,6 +79,11 @@ func flush()->void:
  for tile in tiles.values():
   if tile.dirty:tile.texture.update(tile.image);tile.dirty=false;uploads+=1
 func update_actors(actors:Array,delta:float)->void:
+ var stamp:int=preload("res://combat_profiler.gd").start()
+ _profiled_update_actors(actors,delta)
+ preload("res://combat_profiler.gd").finish("Mud / footprint deformation",stamp)
+
+func _profiled_update_actors(actors:Array,delta:float)->void:
  elapsed+=delta;sync_elapsed+=delta
  if sync_elapsed>=.25:sync_elapsed=0.;sync_materials()
  if elapsed<.05:return

@@ -1,0 +1,527 @@
+[
+  {
+    "cloud_bakes": 0,
+    "condition": "Normal",
+    "cpu_scopes_ms": {
+      "Actors / foot plants": 0.0133666666666667,
+      "Battlefield / update": 0.0160333333333333,
+      "Camera / follow": 0.0237791666666667,
+      "Clouds / mask update": 0.00872083333333333,
+      "Clouds / material updates": 0.00244999999999999,
+      "Models / action + turn blends": 0.018425,
+      "Models / animation seek": 0.342495833333334,
+      "Models / bone transforms": 0.150495833333333,
+      "Models / equipment mounts": 0.0562250000000001,
+      "Models / flail presentation": 0.151683333333333,
+      "Models / pose + equipment": 0.838995833333334,
+      "Mud / footprint deformation": 0.0120708333333334,
+      "Outdoor update (inclusive)": 0.0396166666666667,
+      "Rain / screen effects": 0.0192791666666667,
+      "Snow / main thread": 0.0371708333333334,
+      "Units / outline sync": 0.185895833333333,
+      "Water / actor contacts": 0.0117416666666667,
+      "Water / effects + rain": 0.0447708333333333
+    },
+    "gpu": [
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.0989999994635582,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 22.7660007476807,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.187000006437302,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.180000007152557,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "baseline",
+        "world_gpu_ms": 22.7660007476807
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.0979999974370003,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 18.5739994049072,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.187000006437302,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.180000007152557,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "Grass off",
+        "world_gpu_ms": 18.5739994049072
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.108999997377396,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 22.5930004119873,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.0410000011324883,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.19200000166893,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "Trees off",
+        "world_gpu_ms": 22.5930004119873
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.0989999994635582,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 22.3649997711182,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.0430000014603138,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.194000005722046,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "Units + equipment off",
+        "world_gpu_ms": 22.3649997711182
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.0989999994635582,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 22.4249992370605,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.187000006437302,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.180000007152557,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "Water + surface effects off",
+        "world_gpu_ms": 22.4249992370605
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.0989999994635582,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 20.8120002746582,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.187000006437302,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.180000007152557,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "Sun shadows off",
+        "world_gpu_ms": 20.8120002746582
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.0989999994635582,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 13.8109998703003,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.187000006437302,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.180000007152557,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "MSAA 8x off",
+        "world_gpu_ms": 13.8109998703003
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.108999997377396,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 22.8110008239746,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.19200000166893,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.195999994874001,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "baseline repeat",
+        "world_gpu_ms": 22.8110008239746
+      }
+    ]
+  },
+  {
+    "cloud_bakes": 1,
+    "condition": "Rain",
+    "cpu_scopes_ms": {
+      "Actors / foot plants": 0.0130541666666667,
+      "Battlefield / update": 0.0161291666666666,
+      "Camera / follow": 0.0230875,
+      "Clouds / mask update": 0.011875,
+      "Clouds / material updates": 0.0453208333333332,
+      "Models / action + turn blends": 0.0184791666666667,
+      "Models / animation seek": 0.3409875,
+      "Models / bone transforms": 0.148775,
+      "Models / equipment mounts": 0.0574708333333333,
+      "Models / flail presentation": 0.144825,
+      "Models / pose + equipment": 0.830170833333334,
+      "Mud / footprint deformation": 0.0114291666666667,
+      "Outdoor update (inclusive)": 0.038575,
+      "Rain / screen effects": 0.0195125,
+      "Snow / main thread": 0.03755,
+      "Units / outline sync": 0.182633333333333,
+      "Water / actor contacts": 0.0116958333333333,
+      "Water / circular waves": 0.0489291666666667,
+      "Water / effects + rain": 0.0551625000000001
+    },
+    "gpu": [
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.123999997973442,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 23.2040004730225,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.19200000166893,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.180000007152557,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "baseline",
+        "world_gpu_ms": 23.2040004730225
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.122000001370907,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 18.8990001678467,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.193000003695488,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.180999994277954,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "Grass off",
+        "world_gpu_ms": 18.8990001678467
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.123000003397465,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 23.117000579834,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.0469999983906746,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.180000007152557,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "Trees off",
+        "world_gpu_ms": 23.117000579834
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.123999997973442,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 23.4120006561279,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.0469999983906746,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.181999996304512,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "Units + equipment off",
+        "world_gpu_ms": 23.4120006561279
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.125,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 22.8899993896484,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.19200000166893,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.180000007152557,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "Water + surface effects off",
+        "world_gpu_ms": 22.8899993896484
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.123999997973442,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 21.3299999237061,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.19200000166893,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.180000007152557,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "Sun shadows off",
+        "world_gpu_ms": 21.3299999237061
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.13400000333786,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 13.8870000839233,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.190999999642372,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.194999992847443,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "MSAA 8x off",
+        "world_gpu_ms": 13.8870000839233
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.140000000596046,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 22.7490005493164,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.193000003695488,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.196999996900558,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "Cloud shading off",
+        "world_gpu_ms": 22.7490005493164
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.123000003397465,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 23.2169990539551,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.193000003695488,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.190999999642372,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "baseline repeat",
+        "world_gpu_ms": 23.2169990539551
+      }
+    ]
+  },
+  {
+    "cloud_bakes": 1,
+    "condition": "Snow",
+    "cpu_scopes_ms": {
+      "Actors / foot plants": 0.0139666666666667,
+      "Battlefield / update": 0.0201416666666667,
+      "Camera / follow": 0.0277666666666667,
+      "Clouds / mask update": 0.0141666666666667,
+      "Clouds / material updates": 0.0463124999999998,
+      "Models / action + turn blends": 0.0199291666666667,
+      "Models / animation seek": 0.377304166666667,
+      "Models / bone transforms": 0.152491666666667,
+      "Models / equipment mounts": 0.067525,
+      "Models / flail presentation": 0.1556625,
+      "Models / pose + equipment": 0.903466666666667,
+      "Mud / footprint deformation": 0.0126916666666667,
+      "Outdoor update (inclusive)": 0.0442708333333333,
+      "Rain / screen effects": 0.0221041666666667,
+      "Snow / main thread": 0.853925,
+      "Units / outline sync": 0.209554166666667,
+      "Water / actor contacts": 0.012,
+      "Water / effects + rain": 0.0521666666666667
+    },
+    "gpu": [
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.0879999995231628,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 23.7320003509521,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.187000006437302,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.180999994277954,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "baseline",
+        "world_gpu_ms": 23.7320003509521
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.0829999968409538,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 18.9680004119873,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.187000006437302,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.180000007152557,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "Grass off",
+        "world_gpu_ms": 18.9680004119873
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.0839999988675117,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 23.4990005493164,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.0469999983906746,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.180999994277954,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "Trees off",
+        "world_gpu_ms": 23.4990005493164
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.0879999995231628,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 23.5639991760254,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.0469999983906746,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.180999994277954,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "Units + equipment off",
+        "world_gpu_ms": 23.5639991760254
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.0879999995231628,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 23.2390003204346,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.19200000166893,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.180000007152557,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "Water + surface effects off",
+        "world_gpu_ms": 23.2390003204346
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.0879999995231628,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 21.7059993743896,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.19200000166893,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.180000007152557,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "Sun shadows off",
+        "world_gpu_ms": 21.7059993743896
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.090999998152256,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 14.5579996109009,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.19200000166893,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.179000005125999,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "MSAA 8x off",
+        "world_gpu_ms": 14.5579996109009
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.0900000035762787,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 23.1480007171631,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.190999999642372,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.180000007152557,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "Cloud shading off",
+        "world_gpu_ms": 23.1480007171631
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.0879999995231628,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 23.5750007629395,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.19200000166893,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.180999994277954,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "baseline repeat",
+        "world_gpu_ms": 23.5750007629395
+      }
+    ]
+  },
+  {
+    "cloud_bakes": 1,
+    "condition": "Cloudy",
+    "cpu_scopes_ms": {
+      "Actors / foot plants": 0.013425,
+      "Battlefield / update": 0.0162833333333333,
+      "Camera / follow": 0.0229833333333334,
+      "Clouds / mask update": 0.0114291666666667,
+      "Clouds / material updates": 0.0452791666666666,
+      "Models / action + turn blends": 0.0185875,
+      "Models / animation seek": 0.345079166666667,
+      "Models / bone transforms": 0.149758333333333,
+      "Models / equipment mounts": 0.0571,
+      "Models / flail presentation": 0.148229166666667,
+      "Models / pose + equipment": 0.841616666666667,
+      "Mud / footprint deformation": 0.0113,
+      "Outdoor update (inclusive)": 0.0390083333333333,
+      "Rain / screen effects": 0.01925,
+      "Snow / main thread": 0.0383708333333333,
+      "Units / outline sync": 0.1873875,
+      "Water / actor contacts": 0.0118083333333333,
+      "Water / effects + rain": 0.0452541666666667
+    },
+    "gpu": [
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.0939999967813492,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 23.3770008087158,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.194000005722046,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.181999996304512,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "baseline",
+        "world_gpu_ms": 23.3770008087158
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.0930000022053719,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 18.8279991149902,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.193000003695488,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.181999996304512,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "Grass off",
+        "world_gpu_ms": 18.8279991149902
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.0930000022053719,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 23.2070007324219,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.046000000089407,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.180999994277954,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "Trees off",
+        "world_gpu_ms": 23.2070007324219
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.0939999967813492,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 22.8579998016357,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.046000000089407,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.179000005125999,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "Units + equipment off",
+        "world_gpu_ms": 22.8579998016357
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.0939999967813492,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 22.7530002593994,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.190999999642372,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.181999996304512,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "Water + surface effects off",
+        "world_gpu_ms": 22.7530002593994
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.0939999967813492,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 20.9699993133545,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.19200000166893,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.181999996304512,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "Sun shadows off",
+        "world_gpu_ms": 20.9699993133545
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.0970000028610229,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 14.1190004348755,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.19200000166893,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.180999994277954,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "MSAA 8x off",
+        "world_gpu_ms": 14.1190004348755
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.0989999994635582,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 22.6200008392334,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.19200000166893,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.181999996304512,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "Cloud shading off",
+        "world_gpu_ms": 22.6200008392334
+      },
+      {
+        "gpu_viewports_ms": {
+          "/root": 0.0939999967813492,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@AcceptDialog@206": 0.0,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39": 23.136999130249,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/OutlineCoverViewport": 0.193000003695488,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/@Node3D@752/UnitSilhouetteViewport": 0.181999996304512,
+          "/root/AdventureParty/UI/@Control@17/@Control@23/@MarginContainer@25/@VBoxContainer@26/@HBoxContainer@34/@PanelContainer@35/@VBoxContainer@36/@Control@37/@SubViewportContainer@38/@SubViewport@39/@Node3D@207/Daylight/@Node3D@213/@SubViewport@214": 0.0
+        },
+        "label": "baseline repeat",
+        "world_gpu_ms": 23.136999130249
+      }
+    ]
+  }
+]

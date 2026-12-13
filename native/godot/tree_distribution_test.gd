@@ -3,7 +3,7 @@ func _initialize():
 	var Field=load("res://outdoor_field.gd")
 	var Rules=load("res://movement_rules.gd")
 	var field=Field.load_field()
-	assert(field.trees.size()>100 and field.trees.size()<300)
+	assert(field.trees.size()>40 and field.trees.size()<110)
 	var quarters=[0,0,0,0]
 	for tree in field.trees:
 		assert(tree.border_depth>=3)
@@ -12,7 +12,7 @@ func _initialize():
 		assert(field.blocked.has(Rules.key(cell)))
 		for anchor in [Vector2i(-8,0),Vector2i(8,0),Vector2i(2,0)]:assert(Rules.distance(cell,anchor)>=5)
 		quarters[(1 if tree.x>0 else 0)+(2 if tree.z>0 else 0)]+=1
-	for count in quarters:assert(count>15)
+	for count in quarters:assert(count>5)
 	var before=JSON.stringify(field.trees)
 	Field.place_trees(field,[],8276)
 	assert(before==JSON.stringify(field.trees))

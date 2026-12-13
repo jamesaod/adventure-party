@@ -1,0 +1,66 @@
+[
+  {
+    "condition": "Normal",
+    "mean_ms": 1.5292,
+    "median_ms": 1.511,
+    "p95_ms": 2.006,
+    "repeat": 0,
+    "samples": 300
+  },
+  {
+    "condition": "Rain",
+    "mean_ms": 1.58274333333333,
+    "median_ms": 1.527,
+    "p95_ms": 2.109,
+    "repeat": 0,
+    "samples": 300
+  },
+  {
+    "condition": "Snow",
+    "mean_ms": 2.28749666666667,
+    "median_ms": 1.98,
+    "p95_ms": 3.827,
+    "repeat": 0,
+    "samples": 300
+  },
+  {
+    "condition": "Cloudy",
+    "mean_ms": 1.45076666666667,
+    "median_ms": 1.401,
+    "p95_ms": 1.937,
+    "repeat": 0,
+    "samples": 300
+  },
+  {
+    "condition": "Cloudy",
+    "mean_ms": 1.52210333333334,
+    "median_ms": 1.492,
+    "p95_ms": 2.059,
+    "repeat": 1,
+    "samples": 300
+  },
+  {
+    "condition": "Snow",
+    "mean_ms": 2.28722,
+    "median_ms": 1.998,
+    "p95_ms": 3.835,
+    "repeat": 1,
+    "samples": 300
+  },
+  {
+    "condition": "Rain",
+    "mean_ms": 1.48179,
+    "median_ms": 1.448,
+    "p95_ms": 1.91,
+    "repeat": 1,
+    "samples": 300
+  },
+  {
+    "condition": "Normal",
+    "mean_ms": 1.47352333333333,
+    "median_ms": 1.438,
+    "p95_ms": 1.971,
+    "repeat": 1,
+    "samples": 300
+  }
+]

@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+const dir=new URL('../experiments/cloud-shadow-lab/',import.meta.url);fs.mkdirSync(dir,{recursive:true});
+const N=64,seed=73471;
+const fract=x=>x-Math.floor(x),lerp=(a,b,t)=>a+(b-a)*t,fade=t=>t*t*t*(t*(t*6-15)+10),wrap=(x,n)=>(x%n+n)%n;
+function hash(x,y,z,s=0){let h=Math.imul(x,0x8da6b343)^Math.imul(y,0xd8163841)^Math.imul(z,0xcb1ab31f)^Math.imul(seed+s,0x165667b1);h=Math.imul(h^(h>>>16),0x7feb352d);h=Math.imul(h^(h>>>15),0x846ca68b);return ((h^(h>>>16))>>>0)/4294967296;}
+const gradients=[[1,1,0],[-1,1,0],[1,-1,0],[-1,-1,0],[1,0,1],[-1,0,1],[1,0,-1],[-1,0,-1],[0,1,1],[0,-1,1],[0,1,-1],[0,-1,-1]];
+function perlin(x,y,z,n){x*=n;y*=n;z*=n;const ix=Math.floor(x),iy=Math.floor(y),iz=Math.floor(z),a=fract(x),b=fract(y),c=fract(z);let sum=0;for(let k=0;k<2;k++)for(let j=0;j<2;j++)for(let i=0;i<2;i++){const g=gradients[Math.floor(hash(wrap(ix+i,n),wrap(iy+j,n),wrap(iz+k,n))*12)];sum+=(g[0]*(a-i)+g[1]*(b-j)+g[2]*(c-k))*(i?fade(a):1-fade(a))*(j?fade(b):1-fade(b))*(k?fade(c):1-fade(c));}return Math.max(0,Math.min(1,.5+sum*.65));}
+function worley(x,y,z,n){x*=n;y*=n;z*=n;let best=9;const ix=Math.floor(x),iy=Math.floor(y),iz=Math.floor(z);for(let k=-1;k<=1;k++)for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const a=ix+i,b=iy+j,c=iz+k,xx=wrap(a,n),yy=wrap(b,n),zz=wrap(c,n);const dx=a+hash(xx,yy,zz,11)-x,dy=b+hash(xx,yy,zz,37)-y,dz=c+hash(xx,yy,zz,71)-z;best=Math.min(best,dx*dx+dy*dy+dz*dz);}return Math.max(0,1-Math.sqrt(best));}
+for(let axis=0;axis<3;axis++){let sum=0;for(let i=0;i<10000;i++){let a=[i%31,Math.floor(i/31)%29,Math.floor(i/899)];let b=[...a];b[axis]++;sum+=(hash(...a)-.5)*(hash(...b)-.5)*12;}if(Math.abs(sum/10000)>.08)throw Error('Correlated spatial hash axis '+axis);console.log('HASH_AXIS_CORRELATION',axis,sum/10000);}
+const bytes=Buffer.alloc(N*N*N*3);for(let z=0;z<N;z++)for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=(x+.5)/N,v=(y+.5)/N,w=(z+.5)/N;const p=.65*perlin(u,v,w,4)+.35*perlin(u,v,w,8),cell=worley(u,v,w,5),detail=.65*worley(u,v,w,12)+.35*worley(u,v,w,24);const k=((z*N+y)*N+x)*3;bytes[k]=Math.round(255*(.58*p+.42*cell));bytes[k+1]=Math.round(255*detail);bytes[k+2]=Math.round(255*(.7*perlin(u,0,w,2)+.3*perlin(u,0,w,4)));}
+for(const f of [perlin,worley])if(Math.abs(f(.17,.28,.39,4)-f(1.17,.28,1.39,4))>1e-9)throw Error('Noise is not periodic');
+fs.writeFileSync(new URL('density.bin',dir),bytes);fs.writeFileSync(new URL('density.json',dir),JSON.stringify({resolution:N,seed,channels:['Perlin-Worley base','Worley erosion','large-scale weather'],sha256:crypto.createHash('sha256').update(bytes).digest('hex'),bytes:bytes.length},null,2));console.log('CLOUD_VOLUME_PASS periodic gradient Perlin and Worley;',bytes.length,'bytes');

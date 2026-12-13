@@ -1,0 +1,234 @@
+[
+  {
+    "run": "dist-grass-gpu-02",
+    "type": "GRASS_GPU",
+    "result": {
+      "gpu_p50": 23.1389999389648,
+      "gpu_p95": 23.3419990539551,
+      "label": "original"
+    }
+  },
+  {
+    "run": "dist-grass-gpu-02",
+    "type": "GRASS_GPU",
+    "result": {
+      "gpu_p50": 23.0690002441406,
+      "gpu_p95": 23.5820007324219,
+      "label": "optimized"
+    }
+  },
+  {
+    "run": "dist-grass-gpu-02",
+    "type": "GRASS_GPU_IMAGE",
+    "result": {
+      "changed_channels": 0,
+      "label": "optimized",
+      "max_delta": 0,
+      "mean_channel_delta": 0.0
+    }
+  },
+  {
+    "run": "dist-grass-gpu-02",
+    "type": "GRASS_GPU",
+    "result": {
+      "gpu_p50": 23.1380004882812,
+      "gpu_p95": 23.2350006103516,
+      "label": "original_repeat"
+    }
+  },
+  {
+    "run": "dist-grass-gpu-02",
+    "type": "GRASS_GPU",
+    "result": {
+      "gpu_p50": 22.9740009307861,
+      "gpu_p95": 23.0149993896484,
+      "label": "trails_original"
+    }
+  },
+  {
+    "run": "dist-grass-gpu-02",
+    "type": "GRASS_GPU",
+    "result": {
+      "gpu_p50": 22.8700008392334,
+      "gpu_p95": 22.9209995269775,
+      "label": "trails_optimized"
+    }
+  },
+  {
+    "run": "dist-grass-gpu-02",
+    "type": "GRASS_GPU_IMAGE",
+    "result": {
+      "changed_channels": 0,
+      "label": "trails_optimized",
+      "max_delta": 0,
+      "mean_channel_delta": 0.0
+    }
+  },
+  {
+    "run": "dist-grass-gpu-02",
+    "type": "GRASS_GPU",
+    "result": {
+      "gpu_p50": 21.3610000610352,
+      "gpu_p95": 21.4409999847412,
+      "label": "flattened_original"
+    }
+  },
+  {
+    "run": "dist-grass-gpu-02",
+    "type": "GRASS_GPU",
+    "result": {
+      "gpu_p50": 21.0639991760254,
+      "gpu_p95": 21.1149997711182,
+      "label": "flattened_optimized"
+    }
+  },
+  {
+    "run": "dist-grass-gpu-02",
+    "type": "GRASS_GPU_IMAGE",
+    "result": {
+      "changed_channels": 1,
+      "label": "flattened_optimized",
+      "max_delta": 1,
+      "mean_channel_delta": 1.08556039667245e-07
+    }
+  },
+  {
+    "run": "dist-grass-gpu-02",
+    "type": "GRASS_GPU",
+    "result": {
+      "gpu_p50": 23.1770000457764,
+      "gpu_p95": 23.2229995727539,
+      "label": "snow_trails_original"
+    }
+  },
+  {
+    "run": "dist-grass-gpu-02",
+    "type": "GRASS_GPU",
+    "result": {
+      "gpu_p50": 23.1380004882812,
+      "gpu_p95": 23.4650001525879,
+      "label": "snow_trails_optimized"
+    }
+  },
+  {
+    "run": "dist-grass-gpu-02",
+    "type": "GRASS_GPU_IMAGE",
+    "result": {
+      "changed_channels": 0,
+      "label": "snow_trails_optimized",
+      "max_delta": 0,
+      "mean_channel_delta": 0.0
+    }
+  },
+  {
+    "run": "dist-grass-gpu-03",
+    "type": "GRASS_GPU",
+    "result": {
+      "gpu_p50": 14.3889999389648,
+      "gpu_p95": 14.7580003738403,
+      "label": "default_original"
+    }
+  },
+  {
+    "run": "dist-grass-gpu-03",
+    "type": "GRASS_GPU",
+    "result": {
+      "gpu_p50": 13.3739995956421,
+      "gpu_p95": 13.451000213623,
+      "label": "default_optimized"
+    }
+  },
+  {
+    "run": "dist-grass-gpu-03",
+    "type": "GRASS_GPU_IMAGE",
+    "result": {
+      "changed_channels": 0,
+      "label": "default_optimized",
+      "max_delta": 0,
+      "mean_channel_delta": 0.0
+    }
+  },
+  {
+    "run": "dist-grass-gpu-03",
+    "type": "GRASS_GPU",
+    "result": {
+      "gpu_p50": 14.4429998397827,
+      "gpu_p95": 14.5170001983643,
+      "label": "default_original_repeat"
+    }
+  },
+  {
+    "run": "dist-grass-gpu-03",
+    "type": "GRASS_GPU",
+    "result": {
+      "gpu_p50": 12.8149995803833,
+      "gpu_p95": 12.8439998626709,
+      "label": "rotated_original"
+    }
+  },
+  {
+    "run": "dist-grass-gpu-03",
+    "type": "GRASS_GPU",
+    "result": {
+      "gpu_p50": 11.7119998931885,
+      "gpu_p95": 11.7919998168945,
+      "label": "rotated_optimized"
+    }
+  },
+  {
+    "run": "dist-grass-gpu-03",
+    "type": "GRASS_GPU_IMAGE",
+    "result": {
+      "changed_channels": 65,
+      "label": "rotated_optimized",
+      "max_delta": 1,
+      "mean_channel_delta": 7.05614257837095e-06
+    }
+  },
+  {
+    "run": "dist-grass-gpu-03",
+    "type": "GRASS_GPU",
+    "result": {
+      "gpu_p50": 12.8199996948242,
+      "gpu_p95": 12.923999786377,
+      "label": "rotated_original_repeat"
+    }
+  },
+  {
+    "run": "dist-grass-gpu-03",
+    "type": "GRASS_GPU",
+    "result": {
+      "gpu_p50": 8.63099956512451,
+      "gpu_p95": 8.66499996185303,
+      "label": "zoomed_original"
+    }
+  },
+  {
+    "run": "dist-grass-gpu-03",
+    "type": "GRASS_GPU",
+    "result": {
+      "gpu_p50": 8.37399959564209,
+      "gpu_p95": 8.42099952697754,
+      "label": "zoomed_optimized"
+    }
+  },
+  {
+    "run": "dist-grass-gpu-03",
+    "type": "GRASS_GPU_IMAGE",
+    "result": {
+      "changed_channels": 33,
+      "label": "zoomed_optimized",
+      "max_delta": 1,
+      "mean_channel_delta": 3.5823493090191e-06
+    }
+  },
+  {
+    "run": "dist-grass-gpu-03",
+    "type": "GRASS_GPU",
+    "result": {
+      "gpu_p50": 8.58199977874756,
+      "gpu_p95": 8.65100002288818,
+      "label": "zoomed_original_repeat"
+    }
+  }
+]

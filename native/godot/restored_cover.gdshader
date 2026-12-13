@@ -1,19 +1,16 @@
 shader_type spatial;
-varying float trail_pressure;
-#include "res://grass_trail.gdshaderinc"
 render_mode cull_disabled, diffuse_burley;
 uniform bool freeze_wind=false;
 uniform float grass_height=1.0;
-uniform sampler2D unit_clearance : filter_linear, repeat_disable;
 #include "res://snow_surface.gdshaderinc"
 varying vec2 ground_root;
 uniform float wind = 0.16;
 varying vec3 tint;
 void vertex() {
     ground_root=MODEL_MATRIX[3].xz;
-    vec4 trail=texture(unit_clearance,(ground_root+64.0)/128.0);float clear=trail.r;trail_pressure=trail.g;
-    VERTEX.y*=grass_height*(1.0-clear);
-    VERTEX=grass_trail_bend(VERTEX,MODEL_MATRIX,trail);
+
+    VERTEX.y*=grass_height;
+
     float clock=freeze_wind?0.0:TIME;
     vec3 world = (MODEL_MATRIX * vec4(VERTEX,1.0)).xyz / 0.4921259843;
     float h = max(VERTEX.y,0.0);
@@ -42,6 +39,6 @@ void fragment() {
     if (tag > 4.5) color = vec3(0.66,0.41,0.025)*ribs;
     ALBEDO = mix(color,vec3(0.78,0.83,0.88),snow_cover_at(ground_root)*0.85);
     BACKLIGHT = color*0.6;
-    ALBEDO*=1.0-trail_pressure*.22;ROUGHNESS = mix(0.6,0.83,edge);
+    ROUGHNESS = mix(0.6,0.83,edge);
     SPECULAR = 0.3;
 }

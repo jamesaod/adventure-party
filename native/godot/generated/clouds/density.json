@@ -1,0 +1,11 @@
+{
+  "resolution": 64,
+  "seed": 73471,
+  "channels": [
+    "Perlin-Worley base",
+    "Worley erosion",
+    "large-scale weather"
+  ],
+  "sha256": "6354cd9b405df5bf4f478e879be4920bfa8f3ac26afa669bbca393c547aef562",
+  "bytes": 786432
+}

@@ -1,0 +1,8 @@
+Integration validation, 2026-12-12:
+- Packaged acceptance test PASS, exit 0; no script errors or leaked-resource shutdown warnings.
+- Existing combat video/menu regression test PASS.
+- Water tab, streams/trails/trees, bake cache, exact document transfer, combat deployment, undo preservation, and interrupted generation resumption verified.
+- Prior imported-tree duplication leak fixed by baking mesh instances directly.
+- Exported-script/import remaps now participate in cache invalidation; stale pre-integration bakes are not reused.
+- Promoted AdventureParty.exe/PCK and bundled stream Node runtime into dist; old editor shortcuts redirected.
+- Ramps and advanced terrain/water/vegetation gameplay remain deferred as requested.

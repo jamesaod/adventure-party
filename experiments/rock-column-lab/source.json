@@ -1,0 +1,8 @@
+{
+  "source": "H:\\Downloads\\Meshy_AI_Single_Hex_Stone_Tile_3k_20261208_generate_remesh_tri.fbx",
+  "sha256": "42e3d991456cf34e374bc208cdaf2a8e2ac052f7cb75d8c4d010f60c1d7245fe",
+  "triangles": 3000,
+  "nonManifoldEdges": 0,
+  "normalization": "Bottom at 0; top at 1 meter. Original XY proportions retained.",
+  "sourceHeight": 1.0477429032325745
+}

@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[sub_resource type="Environment" id="Environment_8vldm"]
+background_mode = 1
+background_color = Color(0.1254902, 0.17254902, 0.19607843, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.78039217, 0.8352941, 0.8745098, 1)
+ambient_light_energy = 0.36
+tonemap_mode = 2
+ssao_enabled = true
+ssao_radius = 0.65
+ssao_intensity = 1.5
+ssao_power = 1.3
+
+[node name="CombatLighting" type="Node3D" unique_id=425258760]
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=875269902]
+transform = Transform3D(0.81915206, 0.45198438, -0.35312894, 0, 0.6156615, 0.7880107, 0.57357645, -0.6455006, 0.5043204, 0, 0, 0)
+light_energy = 1.7
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 0.25
+directional_shadow_fade_start = 1.0
+directional_shadow_max_distance = 80.0
+
+[node name="Moon" type="DirectionalLight3D" parent="." unique_id=1473129266]
+transform = Transform3D(0.81915206, -0.45198435, 0.35312897, 0, -0.61566156, -0.78801066, 0.57357645, 0.64550054, -0.50432044, 0, 0, 0)
+light_color = Color(0.7254902, 0.7921569, 1, 1)
+light_energy = 0.0
+shadow_bias = 0.03
+shadow_normal_bias = 0.25
+directional_shadow_fade_start = 1.0
+directional_shadow_max_distance = 80.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=962771874]
+environment = SubResource("Environment_8vldm")

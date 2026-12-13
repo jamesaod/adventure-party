@@ -1,0 +1,61 @@
+{
+  "source_lab": "C:\\Users\\james\\Documents\\Codex\\water-splash-lab",
+  "source_blend": "bake/splash-source.blend",
+  "asset": "Exact original running-actor lab splash, not the five experimental v2 variants",
+  "hashes": {
+    "splash-position.bin": {
+      "original_sha256": "b4e527f467d0f6a826d5eca1d4d0e686f2f2b7da7e150381ae638db3cc1e2d26",
+      "runtime_sha256": "57c0ad358e7a407fcaf841bdda8f116b01ecb6f2aea18dacd5a45dadb5f55f1a"
+    },
+    "splash-normal.bin": {
+      "original_sha256": "bfb847d6718f7c6737d70de97389b796ff48a3d1de9e8100c205ad388ba302c1",
+      "runtime_sha256": "23e7f5afa568809ff17565c3224e5b95639df3075f7810b98b793e942ef34e89"
+    }
+  },
+  "notes": "Half-float conversion only. No topology or timing changes. Source archive retained outside repository.",
+  "archive": "C:\\Users\\james\\Proton Drive\\james.demacek\\My files\\Adventure Party Asset Archive\\Current Source Assets\\water-splash-vat\\game-combination-20261206",
+  "source_files": [
+    {
+      "path": "bake/splash-source.blend",
+      "sha256": "c0e18145868fc8acd19eafd3053009d4aee580c81707f36910c5c0fb25a46ff2",
+      "bytes": 103010
+    },
+    {
+      "path": "bake_splash.py",
+      "sha256": "93c89282c63f5293e680300a028c733061bc016e18ca7a5f53ed9b33bbe26c69",
+      "bytes": 2570
+    },
+    {
+      "path": "export_splash.py",
+      "sha256": "6ac803cf01116ef94e701cf53e3ab2835ac4c04bd68e38e671700fe6f6714576",
+      "bytes": 4062
+    },
+    {
+      "path": "assets/foot-path.json",
+      "sha256": "42b46b5bc8dea5e60d9b2f78e86430b7fdaace714337054e964bc1f83bc79510",
+      "bytes": 18122
+    },
+    {
+      "path": "assets/splash.json",
+      "sha256": "b2234d76b906bb56267e22bf462bf885797828e65aa3f7a935c6eb1ab1c73f78",
+      "bytes": 651
+    },
+    {
+      "path": "assets/splash-position.bin",
+      "sha256": "b4e527f467d0f6a826d5eca1d4d0e686f2f2b7da7e150381ae638db3cc1e2d26",
+      "bytes": 3670016
+    },
+    {
+      "path": "assets/splash-normal.bin",
+      "sha256": "bfb847d6718f7c6737d70de97389b796ff48a3d1de9e8100c205ad388ba302c1",
+      "bytes": 3670016
+    },
+    {
+      "path": "integrate_current_combination.py",
+      "sha256": "d917a93ec9f5ae9f39870847ae87d14d67cc1be19cc42c977b36fdf8c37669ab",
+      "bytes": 6059
+    }
+  ],
+  "archive_sha256_verified": true,
+  "cloud_sync_verified": false
+}

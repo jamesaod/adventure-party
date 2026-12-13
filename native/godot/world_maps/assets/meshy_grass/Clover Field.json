@@ -1,0 +1,14 @@
+{
+  "name": "Clover Field",
+  "maps_sha256": {
+    "albedo": "1539fe81b1e64917f28c855c4651c834e29b950a52ea2f1b6aafbbf3de332238",
+    "normal": "95244ef60bca76d996b8e7b616b5b08a544b2ed1bd343008969240708b5614a9",
+    "roughness": "8d961fd0e10cb6c22d977a1d1bd5a8d7a7131ad2ae7f2d7317967f5bb3c8f177",
+    "height": "49777274d34f5d776098794e152f364f4830be819e961ec0604bb3eacb02cdef",
+    "ao": "12a684c94ea76c2c4943f61ad34d42565a9a6d6a9ba2f9fbf0ab7c2a77489995"
+  },
+  "uv_repeat": 2,
+  "normal_strength": 1,
+  "roughness_floor": 0.85,
+  "specular": 0.08
+}

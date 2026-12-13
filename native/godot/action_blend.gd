@@ -26,7 +26,7 @@ func begin(slot:String)->void:
  if old==slot or slot=="death" or old=="death":
   restore();source.clear();return
  source=pose();elapsed=0.
- duration=.16 if slot=="move" or slot.ends_with("-move") else (IDLE_DURATION if slot=="idle" or slot.ends_with("-idle") else .10)
+ duration=.18 if actor.definition.get("reactionVariants",{}).values().any(func(keys):return slot in keys) else .16 if slot=="move" or slot.ends_with("-move") else (IDLE_DURATION if slot=="idle" or slot.ends_with("-idle") else .10)
 func apply()->void:
  if source.is_empty():return
  if elapsed>=duration:source.clear();return

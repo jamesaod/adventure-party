@@ -14,6 +14,22 @@ func run():
   if candidate.id!=id:other=candidate.id;break
  var a:Node3D=v.views[id];var b:Node3D=v.views[other]
  a.position=Vector3(-6,0,0);b.position=Vector3(6,0,0);a.visible=true;b.visible=true
+ # Ordinary turns must interpolate instead of immediately focusing the next unit.
+ c.manual();c.focus(a.position);c.active_id=id;v.controller.selected_id=other
+ var turn_start:Vector3=v.camera.position;var turn_zoom:float=v.camera.size
+ c.turn_changed()
+ if not check(c.framing and v.camera.position.distance_to(turn_start)<0.001,"Ordinary turn snapped on selection"):return
+ await create_timer(0.2).timeout
+ var progress:float=c.center().x
+ if not check(progress>-6 and progress<6,"Ordinary turn lacks an intermediate position"):return
+ var turn_generation:int=c.generation;c.turn_changed()
+ if not check(c.generation==turn_generation,"Same-unit update restarted turn transition"):return
+ while c.framing:await process_frame
+ if not check(c.center().distance_to(b.position)<0.001 and absf(v.camera.size-turn_zoom)<0.001,"Ordinary turn failed to arrive or changed zoom"):return
+ c.active_id=other;v.controller.selected_id=id;c.turn_changed()
+ await process_frame;c.manual();var cancelled_position:Vector3=v.camera.position
+ await create_timer(0.5).timeout
+ if not check(v.camera.position.is_equal_approx(cancelled_position),"Manual input did not cancel turn transition"):return
  var button=app.find_child("RangedFraming",true,false)
  if not check(button!=null and not button.disabled and c.enabled,"Toggle not live/default ON"):return
  for angle in [0.0,PI/3,PI*2/3]:
@@ -45,5 +61,5 @@ func run():
  var held:Vector3=v.camera.position;a.visible=false;c._process(1.0/60)
  if not check(v.camera.position==held,"Hidden actor moved camera"):return
  a.visible=true;a.set_action("idle");v.ai.quick_units.clear();c.set_process(true)
- print("COMBAT_CAMERA_PASS rotated fit, no repeat delay, next-actor zoom restore, HUD toggle, manual cancellation, source follow, hidden actor")
+ print("COMBAT_CAMERA_PASS smooth ordinary turn, same-unit stability, turn cancellation, rotated fit, no repeat delay, next-actor zoom restore, HUD toggle, manual cancellation, source follow, hidden actor")
  root.get_node("EvaluationShutdown").shutdown()

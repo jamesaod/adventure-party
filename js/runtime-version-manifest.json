@@ -1,5 +1,5 @@
 {
-  "version": "4524610e0baa21a9e100",
+  "version": "3770c1e324b1a7383711",
   "files": [
     "assets/vendor/rapier/rapier-0.17.3.mjs",
     "assets/vendor/rapier/rapier.mjs",
@@ -435,6 +435,7 @@
     "js/rain-field-cover.mjs",
     "js/rain-mud-lab.mjs",
     "js/rain-mud-sim.mjs",
+    "js/reaction-animation-slots.mjs",
     "js/reference-weapon-fit.mjs",
     "js/repository-fbx-animations.mjs",
     "js/repository-mob-frame.mjs",

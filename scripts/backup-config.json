@@ -1,0 +1,150 @@
+{
+  "policy": "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\docs\\BACKUP_POLICY.md",
+  "policy_sha256": "c80a88961d95d830a2b6648e454dcc91dbc4a1b3069494c9f2e83db8a1ba4e82",
+  "archive": "C:\\Users\\james\\Proton Drive\\james.demacek\\My files\\Adventure Party Asset Archive",
+  "git_repository": "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo",
+  "sources": [
+    {
+      "source": "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo",
+      "kind": "git",
+      "destination": "Full Repo Backups/adventure-party-20261122-110700/repo",
+      "additional_files": [
+        "scripts/backup_incremental.py",
+        "scripts/backup-config.json",
+        "docs/BACKUP_POLICY.md",
+        "docs/BACKUP_SAFEGUARDS_VALIDATION.txt",
+        "docs/retired-backup-scripts/backup-push-current.cjs.retired.txt",
+        "docs/retired-backup-scripts/backup-push-mirror.cjs.retired.txt",
+        "docs/retired-backup-scripts/backup-push.cjs.retired.txt"
+      ]
+    },
+    {
+      "source": "C:\\Users\\james\\Tools\\GodotJS-development\\battlefield",
+      "kind": "tree",
+      "destination": "Current Source Assets/GodotJS-development/battlefield",
+      "exclude_dirs": [
+        ".godot",
+        ".git",
+        "__pycache__"
+      ],
+      "exclude_suffixes": [
+        ".log",
+        ".tmp"
+      ]
+    },
+    {
+      "source": "C:\\Users\\james\\Tools\\GodotJS-development\\dist",
+      "kind": "files",
+      "destination": "Development Checkpoints/Current Integrated Game",
+      "files": [
+        "AdventureParty.exe",
+        "AdventureParty.pck",
+        "node.exe",
+        "GODOT-LICENSE.txt",
+        "GODOTJS-LICENSE.txt"
+      ]
+    },
+    {
+      "source": "C:\\Users\\james\\Tools\\GodotJS-upgrade-4.7.2\\godot\\bin",
+      "kind": "files",
+      "destination": "Current Source Assets/GodotJS-development/runtime",
+      "files": [
+        "godot_taa.windows.editor.x86_64.exe",
+        "godot_taa.windows.editor.x86_64.console.exe",
+        "godot_taa.windows.template_release.x86_64.exe"
+      ]
+    },
+    {
+      "source": "C:\\Users\\james\\AppData\\Roaming\\AdventureParty-GodotJS-Development\\workshop-library",
+      "kind": "tree",
+      "destination": "Current Source Assets/GodotJS-development/user-data/workshop-library",
+      "exclude_dirs": [
+        ".godot",
+        "__pycache__"
+      ],
+      "exclude_suffixes": [
+        ".log",
+        ".tmp"
+      ]
+    },
+    {
+      "source": "C:\\Users\\james\\AppData\\Roaming\\AdventureParty-GodotJS-Development\\workshop-converted-models",
+      "kind": "tree",
+      "destination": "Current Source Assets/GodotJS-development/user-data/workshop-converted-models",
+      "exclude_dirs": [
+        ".godot",
+        "__pycache__"
+      ],
+      "exclude_suffixes": [
+        ".log",
+        ".tmp"
+      ]
+    },
+    {
+      "source": "C:\\Users\\james\\AppData\\Roaming\\AdventureParty-GodotJS-Development\\workshop-requests",
+      "kind": "tree",
+      "destination": "Current Source Assets/GodotJS-development/user-data/workshop-requests",
+      "exclude_dirs": [
+        ".godot",
+        "__pycache__"
+      ],
+      "exclude_suffixes": [
+        ".log",
+        ".tmp"
+      ]
+    },
+    {
+      "source": "C:\\Users\\james\\OneDrive\\Documents\\ChatGPT\\_Adventure Party Development_",
+      "kind": "files",
+      "files": [
+        "AdventureParty_Fir_01.fbx",
+        "AdventureParty_Fir_01.spm",
+        "AdventureParty_Fir_01.stgmat",
+        "AdventureParty_Fir_01_Color.png",
+        "AdventureParty_Fir_01_Normal.png",
+        "AdventureParty_Fir_01_SS.png",
+        "AdventureParty_Fir_02.fbx",
+        "AdventureParty_Fir_02.spm",
+        "AdventureParty_Fir_02.stgmat",
+        "AdventureParty_Fir_02_Color.png",
+        "AdventureParty_Fir_02_Normal.png",
+        "AdventureParty_Fir_02_SS.png",
+        "AdventureParty_Fir_03.fbx",
+        "AdventureParty_Fir_03.spm",
+        "AdventureParty_Fir_03.stgmat",
+        "AdventureParty_Fir_03_Color.png",
+        "AdventureParty_Fir_03_Normal.png",
+        "AdventureParty_Fir_03_SS.png",
+        "AdventureParty_Fir_04.fbx",
+        "AdventureParty_Fir_04.spm",
+        "AdventureParty_Fir_04.stgmat",
+        "AdventureParty_Fir_04_Color.png",
+        "AdventureParty_Fir_04_Normal.png",
+        "AdventureParty_Fir_04_SS.png",
+        "AdventureParty_Fir_05.fbx",
+        "AdventureParty_Fir_05.spm",
+        "AdventureParty_Fir_05.stgmat",
+        "AdventureParty_Fir_05_Color.png",
+        "AdventureParty_Fir_05_Normal.png",
+        "AdventureParty_Fir_05_SS.png"
+      ],
+      "destination": "Current Source Assets/tree-authoring"
+    },
+    {
+      "source": "C:\\Users\\james\\OneDrive\\Documents\\ChatGPT\\_Adventure Party Development_\\audio",
+      "kind": "tree",
+      "destination": "Current Source Assets/project-audio",
+      "exclude_dirs": [],
+      "exclude_suffixes": []
+    }
+  ],
+  "bundle": "Full Repo Backups/adventure-party-20261122-110700/repository-history-current.bundle",
+  "receipt": "Full Repo Backups/adventure-party-20261122-110700/current-incremental-receipt.json",
+  "audit": "Full Repo Backups/adventure-party-20261122-110700/backup-audit.jsonl",
+  "governing_policies": [
+    {
+      "path": "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\docs\\ASSET_ARCHIVE.md",
+      "sha256": "d73c5f55e9569cd4f80de42fe55b5ed48b5b2494b668781d72642b9258b40bb4"
+    }
+  ]
+}

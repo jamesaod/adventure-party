@@ -16,11 +16,17 @@ var drop_view: MultiMeshInstance3D
 var channel: Texture2D
 var rng:=RandomNumberGenerator.new()
 var elapsed:=0.0
+var circular_waves:Node
 var emissions:=0
 var rain_intensity:=0.0
 var basin_water:=0.0
 var rain_credit:=0.0
 var rain_points: Array[Vector2]=[]
+var visible_rain_points:Array[Vector2]=[]
+var rain_camera_transform:=Transform3D()
+var rain_camera_size:=-1.
+var rain_basin_bucket:=-1
+var rain_viewport_size:=Vector2.ZERO
 var active_last:=false
 func prepare(texture: Texture2D) -> void:
  channel=texture; rng.seed=8276
@@ -69,7 +75,7 @@ func update_contact_materials(record: Dictionary,actor: Node3D) -> void:
  record.wet=wet
  for surface in record.surfaces:
   var mesh=surface.mesh.get_ref()
-  if is_instance_valid(mesh):mesh.set_surface_override_material(surface.surface,surface.wet if wet else surface.dry)
+  if is_instance_valid(mesh):mesh.set_surface_override_material(surface.surface,preload("res://cloud_materials.gd").resolve(surface.wet if wet else surface.dry))
 func water_hit(point: Vector3) -> Variant:
  var s:=Field.sample(point.x,point.z)
  if s.y<=0.002:
@@ -87,6 +93,9 @@ func emit_at(point: Vector3,kind: String="foot") -> bool:
  var hit=water_hit(point)
  if hit==null:return false
  emissions+=1
+ if kind in ["rain","arrow"] and is_instance_valid(circular_waves):
+  circular_waves.emit_at(hit,1.1 if kind=="rain" else .85,kind)
+  return true
  if kind=="idle":add_ring(hit,1.6,0.48,0.35);return true
  if kind=="impact":
   for i in 3:add_ring(hit,1.35+i*0.22,1.35+i*0.5,0.95-i*0.18)
@@ -126,13 +135,37 @@ func track_actors() -> void:
     record.idle_at=elapsed+rng.randf_range(2.2,4.2)
   else:record.distance=0.0
   record.position=p
+func update_rain_sites()->void:
+ var camera:=get_viewport().get_camera_3d()
+ if camera==null:
+  visible_rain_points=rain_points
+  return
+ var viewport_size:=get_viewport().get_visible_rect().size
+ var basin_bucket:=int(basin_water*100.)
+ if camera.global_transform==rain_camera_transform and camera.size==rain_camera_size and viewport_size==rain_viewport_size and basin_bucket==rain_basin_bucket:return
+ rain_camera_transform=camera.global_transform;rain_camera_size=camera.size;rain_viewport_size=viewport_size;rain_basin_bucket=basin_bucket
+ visible_rain_points.clear()
+ var candidates:Array[Vector2]=rain_points
+ if basin_water>.002:
+  candidates=[]
+  for z in range(-36,35,2):
+   for x in range(-36,35,2):candidates.append(Vector2(x,z))
+ for point in candidates:
+  var hit=water_hit(Vector3(point.x,0.,point.y))
+  if hit!=null and camera.is_position_in_frustum(hit):visible_rain_points.append(point)
 func _process(delta: float) -> void:
+ var stamp:int=preload("res://combat_profiler.gd").start()
+ _profiled_process(delta)
+ preload("res://combat_profiler.gd").finish("Water / effects + rain",stamp)
+
+func _profiled_process(delta: float)->void:
  var dt:=minf(delta,0.1);elapsed+=dt;track_actors();contact_mask.update()
- rain_credit=minf(8,rain_credit+dt*80*rain_intensity*rain_intensity)
- while rain_credit>=1 and not rain_points.is_empty():
+ if rain_intensity>0.:update_rain_sites()
+ rain_credit=minf(8,rain_credit+dt*(10.*rain_intensity if is_instance_valid(circular_waves) else 80.*rain_intensity*rain_intensity))
+ while rain_credit>=1 and not visible_rain_points.is_empty():
   rain_credit-=1
   for attempt in 8:
-   var p:=rain_points[rng.randi_range(0,rain_points.size()-1)] if basin_water<=0.002 else Vector2(rng.randf_range(-36,35),rng.randf_range(-36,35))
+   var p:=visible_rain_points[rng.randi_range(0,visible_rain_points.size()-1)]
    if emit_at(Vector3(p.x+rng.randf_range(-1,1),0,p.y+rng.randf_range(-1,1)),"rain"):break
  if rings.is_empty() and drops.is_empty() and not active_last:return
  for ring in rings:ring.age+=dt
@@ -217,4 +250,4 @@ func wet_material(original: Material) -> Material:
 func tint_projectile(mesh: MeshInstance3D) -> void:
  for surface in mesh.mesh.get_surface_count():
   var original=mesh.mesh.surface_get_material(surface)
-  if original is StandardMaterial3D:mesh.set_surface_override_material(surface,wet_material(original))
+  if original is StandardMaterial3D:mesh.set_surface_override_material(surface,preload("res://cloud_materials.gd").resolve(wet_material(original)))

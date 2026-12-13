@@ -1,3 +1,5 @@
+import {populateReactionDefaults} from './native-reaction-defaults.mjs';
+import {REACTION_SLOTS} from '../js/reaction-animation-slots.mjs';
 import {nativeLoadoutDrafts} from './native-loadouts.mjs';
 import {correctHandClip} from './workshop-hand-animation.mjs';
 import fs from 'node:fs';
@@ -37,6 +39,7 @@ for(const spec of units){
  const input=spec.modelBytes?Buffer.from(spec.modelBytes):fs.readFileSync(path.join(repo,pack.model.file));
  if(hash(input)!==pack.model.sha256)throw Error('Source hash mismatch');
  if(input.length<28||input.toString('ascii',0,4)!=='glTF'||input.readUInt32LE(4)!==2)throw Error('Native Workshop conversion currently requires GLB 2; preserve FBX source for a future adapter');
+ if(!preview)await populateReactionDefaults({repo,bytes:input,draft:pack.draft});
  const jsonLength=input.readUInt32LE(12),gltf=JSON.parse(input.subarray(20,20+jsonLength));
  const binHeader=20+jsonLength,original=input.subarray(binHeader+8,binHeader+8+input.readUInt32LE(binHeader));
  const chunks=[original];let length=original.length;
@@ -82,6 +85,11 @@ for(const spec of units){
   for(const slot of ['idle','move'])requests.set(variant.actions[slot],variant.combat.actionSlots[slot]);
   requests.set(variant.combat.actionSlots.attack,variant.combat.actionSlots.attack);
  }
+ const reactionVariants={};
+ for(const [slot] of REACTION_SLOTS){
+  const list=pack.draft.assignments[slot]||[];
+  reactionVariants[slot]=list.map((assignment,i)=>{const key=i?slot+'__variant_'+i:slot;requests.set(key,assignment);return key;});
+ }
  const deathVariants=resolveAssignment(pack.draft,'death').assignments.map((assignment,i)=>{
   const key='death__variant_'+i;requests.set(key,assignment);return key;
  });
@@ -121,7 +129,7 @@ for(const spec of units){
  }
  gltf.buffers=[{byteLength:length}];gltf.asset.generator='Elemental Plane Engine / Godot Workshop bridge G062';
  let json=Buffer.from(JSON.stringify(gltf));json=Buffer.concat([json,Buffer.alloc((4-json.length%4)%4,32)]);const bin=Buffer.concat(chunks);const header=Buffer.alloc(20);header.write('glTF');header.writeUInt32LE(2,4);header.writeUInt32LE(28+json.length+bin.length,8);header.writeUInt32LE(json.length,12);header.writeUInt32LE(0x4e4f534a,16);const bh=Buffer.alloc(8);bh.writeUInt32LE(bin.length);bh.writeUInt32LE(0x004e4942,4);const result=Buffer.concat([header,json,bh,bin]);fs.writeFileSync(path.join(out,id+'.glb'),result);
- manifest.units.push({id,combat,weaponVariants:variants,name:pack.name,modelAppearance:pack.draft.modelAppearance,height:pack.draft.height,movement:pack.draft.stats.move,modelUpAxis:pack.draft.modelUpAxis||'Y',source:pack.model,deathVariants,packagePath,packageSha256:hash(raw),generatedSha256:hash(result),assignments,references,equipment:equipment.descriptors,equipmentReferences,bindBounds:{min:bindBounds.min.toArray(),size:bindBounds.getSize(new THREE.Vector3()).toArray()},sourceEquipment:pack.draft.equipment,triangles:gltf.meshes.reduce((sum,m)=>sum+m.primitives.reduce((n,p)=>n+gltf.accessors[p.indices??p.attributes.POSITION].count/3,0),0)});
+ manifest.units.push({id,combat,weaponVariants:variants,name:pack.name,modelAppearance:pack.draft.modelAppearance,height:pack.draft.height,movement:pack.draft.stats.move,reactionVariants,modelUpAxis:pack.draft.modelUpAxis||'Y',source:pack.model,deathVariants,packagePath,packageSha256:hash(raw),generatedSha256:hash(result),assignments,references,equipment:equipment.descriptors,equipmentReferences,bindBounds:{min:bindBounds.min.toArray(),size:bindBounds.getSize(new THREE.Vector3()).toArray()},sourceEquipment:pack.draft.equipment,triangles:gltf.meshes.reduce((sum,m)=>sum+m.primitives.reduce((n,p)=>n+gltf.accessors[p.indices??p.attributes.POSITION].count/3,0),0)});
  equipment.dispose();for(const prepared of liveVariants)prepared.dispose();
  if(!preview&&!spec.main){
   const parent=manifest.units.at(-1);parent.loadouts=[];

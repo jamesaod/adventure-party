@@ -1,3 +1,9 @@
+- Main engine (2026-12-09): User accepted and promoted custom Godot 4.7.2/GodotJS. Keep the 4.6.1 backup at C:/Users/james/Tools/GodotJS-backup-4.6.1-2026-12-09 and original engine intact. Use the pinned developmentEngine configuration; see docs/GODOTJS_DEVELOPMENT.md for build, compatibility and rollback details.
+
+# NON-NEGOTIABLE: NO ONESPACE
+
+User instruction (7 December 2026): Nothing is built in OneSpace. Do not use OneSpace, content from OneSpace, or OneSpace/Space/Page tools for this project. Work in the active local repository and local build directories. Do not open, create, read, or edit a Space or Page as part of project work. This is separate from the existing no-OneDrive storage rule.
+
 - Main candidate (2026-12-04): User verified DEV-JS-24.32 and designated it the main candidate. Ordinary launch must use snow_backend.gd baseline selection and the World Snow Gauge. Preserve the dist-24.28 movement/snow core and current selectable tree snow. See docs/GODOTJS_DEVELOPMENT.md. Browser work remains a preserved migration reference.
 
 - Main development (2026-12-03): GodotJS DEV-JS-24 is now the default. Earlier meadow integration was removed at user request. DEV-JS-24 adds an opt-in bounded restoration of the four-habitat lab with shared transition weights; see docs/GODOTJS_DEVELOPMENT.md. Original grass remains the default. DEV-JS-23 adds an opt-in FRESH GPU GRASS EXAMPLE built from new compute and vertex shaders, not the rejected meadow or ribbons; see docs/GODOTJS_DEVELOPMENT.md. an opt-in HEX TRANSITIONS TEST uses curved ribbons with shared ground/coverage masks (see docs/GODOTJS_DEVELOPMENT.md); retain imported reference lighting, shadows, tone mapping, AO, Forward+ and TAA. See docs/MEADOW_CLUMPS_DEV_JS_20.md for the rollback. Read docs/GODOTJS_DEVELOPMENT.md. Use scripts/run-godot.mjs and Launch Adventure Party.cmd; source remains native/godot plus scripts/godotjs-battlefield integration. Tools/GodotJS-development/battlefield is generated output, not an editing target. Preserve original browser source/assets, .local/godot-legacy.json, external helper and JS-EVAL-11 rollback. Verify pinned toolchain hashes; do not silently upgrade engines or disable fidelity gates. Local development promotion is not publication.
@@ -265,3 +271,10 @@ Rev 246: experimental Outdoor / sky floor uses generated short grass in explorat
 
 
 - Migration fidelity (2026-12-01): Inspect the existing source implementation before porting a feature. Preserve its actual algorithms and behavior rather than silently substituting a visual approximation. Document necessary engine adaptations and distinguish them from verified source parity. User explicitly requested this process.
+
+
+- Cliff/terrain geometry workflow (2026-12-09, explicit user correction): For lower polygon geometry, return to the procedural generation/rendering method and generate low-poly forms directly. Do not simplify/decimate a previously detailed or displaced mesh unless James explicitly requests that approach in advance. Disposable test rigs stay local; no Proton backups unless explicitly requested.
+
+
+# Backup policy precedence correction — 2026-12-12
+The backup bullets dated November 22 above are superseded where they require version accumulation. Read docs/ASSET_ARCHIVE.md (Current policy, December 1) and docs/BACKUP_POLICY.md before every backup/push. The sole supported entry point is scripts/backup_incremental.py; default is read-only preflight. No new timestamped full backups.

@@ -1,0 +1,9 @@
+{
+  "source": "C:\\Users\\james\\OneDrive\\Documents\\Meshy\\Projects\\project_4dd0fb04-8053-4477-ae31-8cfc0c1af12d\\hex-ramp-2hex.fbx",
+  "sha256": "f4bff4e2764ff123335dbc8e7d80b651dc0389ed98e8dd3ea2e6ef63c3623505",
+  "triangles": 4548,
+  "nonManifoldEdges": 0,
+  "normalization": "Bottom at 0; top at 1 meter. Length fitted to two adjacent lab hexes; width retained; uphill is +X.",
+  "sourceHeight": 1.0321587920188904,
+  "polygons": 3781
+}

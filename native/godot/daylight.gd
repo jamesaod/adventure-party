@@ -6,8 +6,12 @@ var game_environment:Environment
 var lab_environment:Environment
 var hour:=12.0
 var cloud_cover:=0.0
+var cloud_opacity:=1.0
+var cloud_sharpness:=0.5
+var cloud_shadows:Node3D
 var season:="Summer"
 var revision:=0
+var video_shadows:=true
 var sun:=DirectionalLight3D.new()
 var moon:=DirectionalLight3D.new()
 var world:=WorldEnvironment.new()
@@ -22,7 +26,7 @@ func _ready()->void:
  moon.shadow_blur=1.;moon.directional_shadow_fade_start=1.
  moon.shadow_normal_bias=.25;moon.shadow_bias=.03;moon.light_angular_distance=0.
  moon.directional_shadow_max_distance=80.
- sun.name="Sun";sun.shadow_enabled=true;sun.shadow_blur=1.0;sun.directional_shadow_fade_start=1.0
+ sun.name="Sun";sun.shadow_enabled=video_shadows;sun.shadow_blur=1.0;sun.directional_shadow_fade_start=1.0
  sun.directional_shadow_max_distance=80;sun.shadow_normal_bias=0.25;sun.shadow_bias=0.03;sun.light_angular_distance=0.0
  # Fixed PCF filtering avoids the noisy contact-hardening penumbra on snow.
  RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM)
@@ -45,6 +49,7 @@ func _ready()->void:
  # Direct sunlight is supplied by the light, not a large painted solar halo.
  sky_material.sun_angle_max=0.5
  apply()
+ cloud_shadows=preload("res://cloud_shadows.gd").new();add_child(cloud_shadows);cloud_shadows.prepare(self)
 
 static func evaluate(time:float,clouds:float,season_name:String)->Dictionary:
  var h:=fposmod(time,24.0);var c:=clampf(clouds,0.0,1.0)
@@ -70,6 +75,13 @@ func set_conditions(time:float,clouds:float,season_name:String=season)->void:
  hour=h;cloud_cover=c;season=season_name
  if is_node_ready():apply()
 
+func set_cloud_opacity(value:float)->void:
+ if not is_finite(value):return
+ var next:=clampf(value,0.,1.)
+ if is_equal_approx(next,cloud_opacity):return
+ cloud_opacity=next
+ if is_node_ready():apply()
+
 func apply()->void:
  last_state=evaluate(hour,cloud_cover,season);revision+=1
  var s:=last_state
@@ -77,15 +89,15 @@ func apply()->void:
  var noon=evaluate(12.0,0.0,"Summer")
  sun.rotation_degrees=Vector3(-s.elevation*52.0/noon.elevation,s.azimuth-35.0,0)
  sun.light_color=Color(1.0,0.52,0.27).lerp(Color.WHITE,s.warmth)
- sun.light_energy=1.7*s.direct/noon.direct
+ sun.light_energy=1.7*(evaluate(hour,0.,season).direct if cloud_shadows!=null and sun.global_basis.z.y>.12 else s.direct)/noon.direct
  game_environment.ambient_light_energy=0.36*s.diffuse/noon.diffuse
  game_environment.ambient_light_color=Color("465574").lerp(Color("c7d5df"),s.daylight)
  game_environment.background_color=Color("080d18").lerp(Color("202c32"),s.daylight)
- sun.shadow_enabled=s.direct>0.001
+ sun.shadow_enabled=video_shadows and sun.light_energy>0.001
  # Exactly antipodal light direction, deliberately ignoring orbital phase.
  moon.basis=sun.basis*Basis(Vector3.RIGHT,PI)
  moon.light_energy=.055*s.moon
- moon.shadow_enabled=moon.light_energy>.001
+ moon.shadow_enabled=video_shadows and moon.light_energy>.001
  game_environment.ambient_light_energy+=.012*s.moon
  var night:=Color(0.025,0.035,0.065)
  var top:=Color(0.65,0.76,0.93).lerp(Color(0.78,0.8,0.84),s.clouds)
@@ -122,7 +134,7 @@ func apply_meadow_reference()->void:
  moon.light_energy=0.;moon.shadow_enabled=false
  world.environment=lab_environment
  sun.rotation_degrees=Vector3(-52,-35,0)
- sun.light_color=Color.WHITE;sun.light_energy=1.7;sun.shadow_enabled=true
+ sun.light_color=Color.WHITE;sun.light_energy=1.7;sun.shadow_enabled=video_shadows
 
 func configure_meadow_ao(environment:Environment)->void:
  environment.ssao_enabled=true

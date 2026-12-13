@@ -111,7 +111,7 @@ void main(){uint i=gl_GlobalInvocationID.x+gl_WorkGroupID.y*32768u*256u;if(i>=p.
  for binding in 6:
   var u:=RDUniform.new();u.binding=binding;u.uniform_type=RenderingDevice.UNIFORM_TYPE_STORAGE_BUFFER;u.add_id(buffers[binding]);list.append(u)
  var set_id:=rd.uniform_set_create(list,sh,0);var dispatch_id:=rd.compute_list_begin();rd.compute_list_bind_compute_pipeline(dispatch_id,pipe);rd.compute_list_bind_uniform_set(dispatch_id,set_id,0)
- rd.compute_list_set_push_constant(dispatch_id,PackedInt32Array([n*n,0,0,0]).to_byte_array(),16)
+ rd.compute_list_set_push_constant(dispatch_id,PackedInt32Array([n*n]).to_byte_array(),4)
  var groups:=ceili(float(n*n)/256);rd.compute_list_dispatch(dispatch_id,mini(groups,32768),ceili(float(groups)/32768),1);rd.compute_list_end()
  flush()
  rd.free_rid(set_id);rd.free_rid(pipe);rd.free_rid(sh)

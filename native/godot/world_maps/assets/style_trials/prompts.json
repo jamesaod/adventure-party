@@ -1,0 +1,38 @@
+[
+  {
+    "style": "painted",
+    "material": "grass",
+    "prompt": "Use case: stylized-concept. Asset type: seamless repeating square albedo texture for an isometric game terrain material. Short meadow grass ground surface: muted natural green, tiny grouped blade strokes, subtle sparse dry blades. No stones, dirt patches, flowers, tall tufts or large mottled clouds. Classic hand-painted fantasy illustration textures: natural muted colors, carefully blended traditional brushwork, restrained fine detail, convincing material character. Fill the entire square with the material. Orthographic straight-on surface, uniform diffuse illumination, no directional cast shadows, no specular highlights, no baked ambient occlusion, no perspective, no scene, text, border, vignette or labels. Opposite edges must tile seamlessly. Medium-low contrast, readable at game distance. This is one grass material tile, not a texture sheet.",
+    "path": "C:\\Users\\james\\.codex\\generated_images\\01a24b80-6d1f-75b3-a5cf-fb5d2902b78a\\exec-aebb7a05-367a-4dcb-8b69-b7736f132bcc.png"
+  },
+  {
+    "style": "painted",
+    "material": "soil",
+    "prompt": "Use case: stylized-concept. Asset type: seamless repeating square albedo texture for an isometric game terrain material. Fine brown earth surface: restrained warm brown, subtle small grain and faint irregular clods. No grass, leaves, stones or large cracks. Classic hand-painted fantasy illustration textures: natural muted colors, carefully blended traditional brushwork, restrained fine detail, convincing material character. Fill the entire square with the material. Orthographic straight-on surface, uniform diffuse illumination, no directional cast shadows, no specular highlights, no baked ambient occlusion, no perspective, no scene, text, border, vignette or labels. Opposite edges must tile seamlessly. Medium-low contrast, readable at game distance. This is one soil material tile, not a texture sheet.",
+    "path": "C:\\Users\\james\\.codex\\generated_images\\01a24b80-6d1f-75b3-a5cf-fb5d2902b78a\\exec-cd8f9d07-c108-47b4-bb9c-62a513022080.png"
+  },
+  {
+    "style": "painted",
+    "material": "rock",
+    "prompt": "Use case: stylized-concept. Asset type: seamless repeating square albedo texture for an isometric game terrain material. Continuous bare gray-brown cliff stone surface: subtle mineral streaks and small angular irregular fracture markings. No grass, moss, dirt, isolated boulders, rubble piles or masonry. Classic hand-painted fantasy illustration textures: natural muted colors, carefully blended traditional brushwork, restrained fine detail, convincing material character. Fill the entire square with the material. Orthographic straight-on surface, uniform diffuse illumination, no directional cast shadows, no specular highlights, no baked ambient occlusion, no perspective, no scene, text, border, vignette or labels. Opposite edges must tile seamlessly. Medium-low contrast, readable at game distance. This is one rock material tile, not a texture sheet.",
+    "path": "C:\\Users\\james\\.codex\\generated_images\\01a24b80-6d1f-75b3-a5cf-fb5d2902b78a\\exec-aaf30cde-56fd-496e-b0e4-3cb59dc4d321.png"
+  },
+  {
+    "style": "cel",
+    "material": "grass",
+    "prompt": "Use case: stylized-concept. Asset type: seamless repeating square albedo texture for an isometric game terrain material. Short meadow grass ground surface: muted natural green, tiny grouped blade strokes, subtle sparse dry blades. No stones, dirt patches, flowers, tall tufts or large mottled clouds. Cartoon cel-shaded texture art: clean grouped shapes, a restrained palette of 3-4 flat color values, crisp simple edges, minimal fine noise, no heavy black outlines. Fill the entire square with the material. Orthographic straight-on surface, uniform diffuse illumination, no directional cast shadows, no specular highlights, no baked ambient occlusion, no perspective, no scene, text, border, vignette or labels. Opposite edges must tile seamlessly. Medium-low contrast, readable at game distance. This is one grass material tile, not a texture sheet.",
+    "path": "C:\\Users\\james\\.codex\\generated_images\\01a24b80-6d1f-75b3-a5cf-fb5d2902b78a\\exec-728e766f-1cd0-4a09-8c01-76cec9f1bf4b.png"
+  },
+  {
+    "style": "cel",
+    "material": "soil",
+    "prompt": "Use case: stylized-concept. Asset type: seamless repeating square albedo texture for an isometric game terrain material. Fine brown earth surface: restrained warm brown, subtle small grain and faint irregular clods. No grass, leaves, stones or large cracks. Cartoon cel-shaded texture art: clean grouped shapes, a restrained palette of 3-4 flat color values, crisp simple edges, minimal fine noise, no heavy black outlines. Fill the entire square with the material. Orthographic straight-on surface, uniform diffuse illumination, no directional cast shadows, no specular highlights, no baked ambient occlusion, no perspective, no scene, text, border, vignette or labels. Opposite edges must tile seamlessly. Medium-low contrast, readable at game distance. This is one soil material tile, not a texture sheet.",
+    "path": "C:\\Users\\james\\.codex\\generated_images\\01a24b80-6d1f-75b3-a5cf-fb5d2902b78a\\exec-cac51d66-310b-4313-a130-0e5a0b5b3e1d.png"
+  },
+  {
+    "style": "cel",
+    "material": "rock",
+    "prompt": "Use case: stylized-concept. Asset type: seamless repeating square albedo texture for an isometric game terrain material. Continuous bare gray-brown cliff stone surface: subtle mineral streaks and small angular irregular fracture markings. No grass, moss, dirt, isolated boulders, rubble piles or masonry. Cartoon cel-shaded texture art: clean grouped shapes, a restrained palette of 3-4 flat color values, crisp simple edges, minimal fine noise, no heavy black outlines. Fill the entire square with the material. Orthographic straight-on surface, uniform diffuse illumination, no directional cast shadows, no specular highlights, no baked ambient occlusion, no perspective, no scene, text, border, vignette or labels. Opposite edges must tile seamlessly. Medium-low contrast, readable at game distance. This is one rock material tile, not a texture sheet.",
+    "path": "C:\\Users\\james\\.codex\\generated_images\\01a24b80-6d1f-75b3-a5cf-fb5d2902b78a\\exec-c79ddeee-150f-4f9f-9da1-e4f3369964aa.png"
+  }
+]

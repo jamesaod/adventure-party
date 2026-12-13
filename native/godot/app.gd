@@ -7,6 +7,9 @@ var draft := Config.defaults()
 var session: Dictionary = {}
 var screen: Control
 var screen_id := ""
+var map_editor_view:Node3D
+var editor_test_active=false
+var editor_test_previous_draft:Dictionary={}
 var preview: Node3D
 var rows: VBoxContainer
 var status: Label
@@ -25,6 +28,8 @@ func _ready() -> void:
 	if "--flow-test" in OS.get_cmdline_user_args(): call_deferred("flow_test")
 
 func new_screen(id: String, heading: String) -> VBoxContainer:
+	if is_instance_valid(map_editor_view) and map_editor_view.get_parent():
+		map_editor_view.get_parent().remove_child(map_editor_view)
 	if is_instance_valid(preview):
 		preview.process_mode = Node.PROCESS_MODE_DISABLED
 		preview.queue_free()
@@ -36,7 +41,7 @@ func new_screen(id: String, heading: String) -> VBoxContainer:
 	screen = Control.new()
 	var menu_theme := Theme.new()
 	menu_theme.default_font=load("res://fonts/press-start-2p.ttf")
-	menu_theme.default_font_size=12
+	menu_theme.default_font_size=10
 	screen.theme=menu_theme
 	screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -49,21 +54,27 @@ func new_screen(id: String, heading: String) -> VBoxContainer:
 	var margin := MarginContainer.new()
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for edge in ["left", "right", "top", "bottom"]: margin.add_theme_constant_override("margin_" + edge, 36)
-	screen.add_child(margin)
+	for edge in ["left", "right", "top", "bottom"]: margin.add_theme_constant_override("margin_" + edge, 16)
+	var menu_panel:=PanelContainer.new();menu_panel.name="MenuPanel";screen.add_child(menu_panel)
+	var fit_panel:=func():
+		var available:=screen.size-Vector2(32,32)
+		menu_panel.size=Vector2(minf(820 if id=="setup" else 600,available.x),minf(590 if id=="setup" else 390,available.y))
+		menu_panel.position=(screen.size-menu_panel.size)*.5
+	screen.resized.connect(fit_panel);fit_panel.call()
+	menu_panel.add_child(margin)
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_theme_constant_override("separation", 16)
+	box.add_theme_constant_override("separation", 8)
 	margin.add_child(box)
-	text(box, "ELEMENTAL PLANE ENGINE • LOCAL G062", 16, Color("73dce0"))
-	text(box, heading, 24 if id == "encounter" else 38, Color("f3d477"))
+	text(box, "ELEMENTAL PLANE ENGINE | LOCAL G062", 16, Color("73dce0"))
+	text(box, heading, 20 if id == "encounter" else 24, Color("f3d477"))
 	return box
 
-func text(parent: Node, value: String, size := 20, color := Color.WHITE) -> Label:
+func text(parent: Node, value: String, size := 12, color := Color.WHITE) -> Label:
 	var label := Label.new()
 	label.text = value
 	if parent is VBoxContainer: label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_font_size_override("font_size", mini(size,14) if screen_id in ["title","setup"] and size<24 else size)
 	label.add_theme_color_override("font_color", color)
 	parent.add_child(label)
 	return label
@@ -71,7 +82,7 @@ func text(parent: Node, value: String, size := 20, color := Color.WHITE) -> Labe
 func button(parent: Node, title: String, callback: Callable) -> Button:
 	var item := Button.new()
 	item.text = title
-	item.custom_minimum_size = Vector2(180, 44)
+	item.custom_minimum_size = Vector2(120, 28)
 	item.pressed.connect(callback)
 	parent.add_child(item)
 	return item
@@ -82,7 +93,8 @@ func show_title() -> void:
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(spacer)
-	play_button = button(box, "Combat Test — Set Up Encounter", show_setup)
+	play_button = button(box, "Combat Test - Set Up Encounter", show_setup)
+	button(box, "Map Editor", show_map_editor)
 	button(box, "MOB Workshop", show_workshop)
 	button(box, "MOB Graph Editor", show_mob_graph)
 	if has_node("/root/WindowMode"):
@@ -96,27 +108,39 @@ func show_setup() -> void:
 	text(box, "Choose your party and enemy forces. Friendly units are manual; Hostile units use AI.")
 	var maps := OptionButton.new()
 	maps.add_item("Validation field")
-	maps.add_item("Old Tollhouse — closed-door encounter")
-	maps.add_item("Outdoor stream — terrain, water, grass and trees")
+	maps.add_item("Old Tollhouse - closed-door encounter")
+	maps.add_item("Outdoor stream - terrain, water, grass and trees")
 	maps.select(2 if draft.map_id=="outdoor-field" else (1 if draft.map_id=="old-tollhouse" else 0))
 	box.add_child(maps)
 	maps.item_selected.connect(func(index): draft.map_id=["validation-field","old-tollhouse","outdoor-field"][index])
 	text(box, "Tollhouse: production floor, walls and sight rules; doors remain closed. Lighting and spells pending.", 13)
 	var seed_row := HBoxContainer.new()
 	box.add_child(seed_row)
-	text(seed_row, "Encounter seed", 18)
+	text(seed_row, "Map seed", 18)
 	var seed := SpinBox.new()
 	seed.max_value = 2147483647
 	seed.value = draft.seed
-	seed.custom_minimum_size.x = 200
+	seed.custom_minimum_size.x = 150
 	seed_row.add_child(seed)
 	seed.value_changed.connect(func(value): draft.seed = int(value))
+	var replay:=CheckButton.new();replay.text="Replay combat seed";seed_row.add_child(replay)
+	var combat_seed:=SpinBox.new();combat_seed.name="CombatSeed";combat_seed.max_value=2147483647;combat_seed.custom_minimum_size.x=150
+	combat_seed.value=int(draft.get("combat_seed",0));combat_seed.editable=draft.has("combat_seed");replay.button_pressed=combat_seed.editable;seed_row.add_child(combat_seed)
+	combat_seed.tooltip_text="Leave replay off for fresh rolls each encounter. Enable and paste the combat seed from an attack log to replay."
+	replay.toggled.connect(func(enabled):
+		combat_seed.editable=enabled
+		if enabled:draft.combat_seed=int(combat_seed.value)
+		else:draft.erase("combat_seed")
+		validate_setup())
+	combat_seed.value_changed.connect(func(value):
+		if replay.button_pressed:draft.combat_seed=int(value)
+		validate_setup())
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(scroll)
 	rows = VBoxContainer.new()
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rows.add_theme_constant_override("separation", 10)
+	rows.add_theme_constant_override("separation", 6)
 	scroll.add_child(rows)
 	row_controls.clear()
 	for group in draft.groups: add_row(group)
@@ -134,10 +158,11 @@ func show_setup() -> void:
 
 func add_row(group: Dictionary) -> void:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
+	row.add_theme_constant_override("separation", 6)
 	rows.add_child(row)
 	var unit := OptionButton.new()
-	unit.custom_minimum_size = Vector2(320, 44)
+	unit.custom_minimum_size = Vector2(260, 28)
+	unit.fit_to_longest_item=false;unit.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	for id in catalog:
 		unit.add_item(catalog[id].name)
 		unit.set_item_metadata(unit.item_count - 1, id)
@@ -148,14 +173,14 @@ func add_row(group: Dictionary) -> void:
 	team.add_item("Friendly")
 	team.add_item("Hostile")
 	team.select(0 if group.team == "friendly" else 1)
-	team.custom_minimum_size.x = 180
+	team.custom_minimum_size.x = 110
 	row.add_child(team)
 	team.item_selected.connect(func(index): group.team = "friendly" if index == 0 else "hostile"; validate_setup())
 	var count := SpinBox.new()
 	count.min_value = 1
 	count.max_value = Config.MAX_UNITS
 	count.value = group.count
-	count.custom_minimum_size.x = 110
+	count.custom_minimum_size.x = 80
 	row.add_child(count)
 	count.value_changed.connect(func(value): group.count = int(value); validate_setup())
 	button(row, "Remove", func():
@@ -173,7 +198,7 @@ func validate_setup() -> void:
 	var error := Config.validate(draft, catalog)
 	var total := 0
 	for group in draft.groups: total += group.count
-	status.text = error if not error.is_empty() else "%d units ready • maximum %d for this test" % [total, Config.MAX_UNITS]
+	status.text = error if not error.is_empty() else "%d units ready | maximum %d for this test" % [total, Config.MAX_UNITS]
 	start_button.disabled = not error.is_empty()
 
 func launch_encounter(environment_setup:bool=false) -> void:
@@ -183,12 +208,13 @@ func launch_encounter(environment_setup:bool=false) -> void:
 	for child in screen.get_children(): screen.remove_child(child); child.queue_free()
 	var hud := preload("res://combat_hud.gd").new()
 	screen.add_child(hud)
-	hud.return_requested.connect(show_setup)
+	hud.return_requested.connect(return_from_map_test if editor_test_active else show_title)
 	preview=Preview.new()
 	preview.combat_started=not environment_setup
 	preview.ai_enabled=not "--flow-test" in OS.get_cmdline_user_args()
 	hud.world.add_child(preview)
 	hud.bind(preview)
+	if editor_test_active:hud.return_button.text="Return to Editor"
 	preview.prepare(session,catalog)
 func send_battlefield_click(event: InputEventMouseButton) -> void:
 	var hud: Control=screen.get_child(0)
@@ -423,3 +449,34 @@ func load_workshop_overrides() -> void:
 		if not active is Dictionary or not active.has("manifest"):continue
 		var loaded:=preload("res://workshop_assets.gd").open_generation(active.manifest)
 		if not loaded.is_empty():catalog[loaded.definition.id]=loaded.definition
+
+func show_map_editor()->void:
+	new_screen("map-editor","MAP EDITOR")
+	for child in screen.get_children():child.queue_free()
+	if not is_instance_valid(map_editor_view):
+		map_editor_view=load("res://world_maps/editor.tscn").instantiate()
+		map_editor_view.return_requested.connect(show_title)
+		map_editor_view.test_combat_requested.connect(test_authored_map)
+	add_child(map_editor_view)
+	# Leaving the view cancels its workers; resume unfinished work on return.
+	if not map_editor_view.pending.is_empty() and not map_editor_view.build_thread:
+		map_editor_view.queue_all()
+	if map_editor_view.streams.busy and not map_editor_view.streams.thread:
+		map_editor_view.streams.request(map_editor_view.streams.desired,map_editor_view.streams.commit)
+	if map_editor_view.trails.busy and not map_editor_view.trails.thread:map_editor_view.trails.request()
+	map_editor_view.camera.current=true
+	DisplayServer.window_set_title("Adventure Party - Map Editor")
+
+func test_authored_map(package:Dictionary)->void:
+	if package.has("error"):return
+	editor_test_previous_draft=draft.duplicate(true)
+	draft=draft.duplicate(true);draft.map_id="authored-field";draft.authored_map=package.field.duplicate(true)
+	editor_test_active=true
+	launch_encounter()
+
+func return_from_map_test()->void:
+	editor_test_active=false;draft=editor_test_previous_draft.duplicate(true)
+	show_map_editor()
+
+func _exit_tree():
+	if is_instance_valid(map_editor_view) and not map_editor_view.get_parent():map_editor_view.free()
