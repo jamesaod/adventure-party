@@ -3,7 +3,7 @@ func _initialize():call_deferred("run")
 func run():
  var editor=preload("res://workshop_layout.gd").new();root.add_child(editor)
  while editor.client.busy:await process_frame
- editor.client.library=ProjectSettings.globalize_path("user://workshop-selection-test-"+str(Time.get_ticks_usec()))
+ if not editor.client.use_temporary_library():return
  var result:Dictionary=await editor.service_request({"op":"open","id":"orc-warrior"})
  editor.accept(result);await editor.perform("preview");editor.show_stage(1)
  var original:Dictionary=editor.fits.main.duplicate(true)
@@ -20,7 +20,10 @@ func run():
    push_error("Selector did not update attachment: "+str(pair));quit(1);return
  if JSON.stringify(editor.fits.main)!=JSON.stringify(original):push_error("Switching lost original saved fit");quit(1);return
  while editor.hand_client.busy or editor.client.busy:await process_frame
+ var workspace:String=editor.client.library.get_base_dir()
+ if not DirAccess.dir_exists_absolute(workspace):push_error("Missing temporary workspace");quit(1);return
  editor.free();await process_frame
+ if DirAccess.dir_exists_absolute(workspace):push_error("Test library survived editor teardown");quit(1);return
  print("PASS equipment selector signals: independent weapons, remove each hand, restore original fit and immediate preview")
  quit()
 

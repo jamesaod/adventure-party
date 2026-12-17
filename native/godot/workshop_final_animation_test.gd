@@ -3,7 +3,7 @@ func _initialize():call_deferred("run")
 func run():
  var editor=preload("res://workshop_layout.gd").new();root.add_child(editor)
  while editor.client.busy:await process_frame
- editor.client.library=ProjectSettings.globalize_path("user://workshop-final-animation-"+str(Time.get_ticks_usec()))
+ if not editor.client.use_temporary_library():return
  var opened:Dictionary=await editor.service_request({"op":"open","id":"wood-elf-archer"});editor.accept(opened)
  await editor.change_equipment("main","longbow-1")
  var key:=""

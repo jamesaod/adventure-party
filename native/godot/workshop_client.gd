@@ -2,6 +2,18 @@ extends Node
 var busy:=false
 var pid:=-1
 var library:=ProjectSettings.globalize_path("user://workshop-library")
+# The test client owns a private workspace. Its DirAccess releases the library,
+# sibling import/round-trip folders and layout files when the client is freed.
+var _test_workspace:DirAccess
+func use_temporary_library()->bool:
+ _test_workspace=DirAccess.create_temp("adventure-party-workshop")
+ if _test_workspace==null:
+  push_error("Could not create isolated Workshop test directory")
+  get_tree().quit(1)
+  return false
+ library=_test_workspace.get_current_dir().path_join("library")
+ return true
+
 func request(operation:Dictionary)->Dictionary:
  if busy:return {"ok":false,"error":"Workshop is busy"}
  busy=true

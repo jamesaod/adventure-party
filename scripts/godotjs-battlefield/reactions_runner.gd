@@ -93,7 +93,7 @@ func run():
  check(not clamped.hit and not clamped.shieldBlocked,"shield cannot change AC already beyond cap")
  var editor=load("res://mob_graph_editor.gd").new();add_child(editor)
  while editor.client.busy:await get_tree().process_frame
- editor.client.library=ProjectSettings.globalize_path("user://reaction-test-"+str(Time.get_ticks_usec()))
+ if not editor.client.use_temporary_library():return
  editor.layout_path=editor.client.library+"-layout.json";editor.positions={}
  await editor.open_project("orc-warrior")
  check(editor.document.get("reactionDefaultsVersion",0)==1,"Workshop auto-population saved")

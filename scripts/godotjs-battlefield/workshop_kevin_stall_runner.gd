@@ -13,7 +13,7 @@ func run():
  var timeout:=Timer.new();timeout.wait_time=240;timeout.one_shot=true;add_child(timeout);timeout.timeout.connect(func():print("WORKSHOP_PLAYBACK_TIMEOUT");get_node("/root/EvaluationShutdown").shutdown());timeout.start()
  var editor=load("res://workshop_layout.gd").new();add_child(editor)
  while editor.client.busy:await get_tree().process_frame
- editor.client.library=ProjectSettings.globalize_path("user://workshop-playback-test-"+str(Time.get_ticks_usec()))
+ if not editor.client.use_temporary_library():return
  var result:Dictionary=await editor.service_request({"op":"open","id":"orc-warrior"})
  check(not result.is_empty(),"open elf");editor.accept(result)
  var start:=Time.get_ticks_msec();await editor.perform("preview");print("WORKSHOP_PREVIEW_BUILD_MS ",Time.get_ticks_msec()-start)

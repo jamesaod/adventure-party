@@ -4,7 +4,7 @@ func _ready():
  add_child(editor)
  while editor.client.busy:await get_tree().process_frame
  if editor.list.item_count<=0:fail(editor.status.text);return
- editor.client.library=ProjectSettings.globalize_path("user://workshop-ui-test-"+str(Time.get_ticks_usec()))
+ if not editor.client.use_temporary_library():return
  for i in editor.list.item_count:
   if editor.list.get_item_metadata(i)=="wood-elf-archer":editor.list.select(i)
  await editor.open_selected()

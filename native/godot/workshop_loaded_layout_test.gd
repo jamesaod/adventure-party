@@ -3,7 +3,7 @@ func _initialize():call_deferred("run")
 func run():
  var editor=preload("res://mob_workshop.gd").new();root.add_child(editor)
  while editor.client.busy:await process_frame
- editor.client.library=ProjectSettings.globalize_path("user://workshop-loaded-layout-"+str(Time.get_ticks_usec()))
+ if not editor.client.use_temporary_library():return
  var opened:Dictionary=await editor.service_request({"op":"open","id":"wood-elf-archer"});editor.accept(opened);await editor.perform("preview")
  for size in [Vector2i(1600,1000),Vector2i(900,800)]:
   root.size=size

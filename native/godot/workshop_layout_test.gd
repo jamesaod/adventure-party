@@ -4,7 +4,7 @@ func run():
  var editor=preload("res://workshop_layout.gd").new();root.add_child(editor)
  while editor.client.busy:await process_frame
  if editor.list.item_count==0:fail(editor.status.text);return
- editor.client.library=ProjectSettings.globalize_path("user://workshop-layout-test-"+str(Time.get_ticks_usec()))
+ if not editor.client.use_temporary_library():return
  var result:Dictionary=await editor.service_request({"op":"open","id":"wood-elf-archer"})
  if result.is_empty():fail(editor.status.text);return
  editor.accept(result)

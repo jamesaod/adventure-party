@@ -7,7 +7,8 @@ func run():
  var timer:=Timer.new();timer.wait_time=240;timer.one_shot=true;add_child(timer);timer.timeout.connect(func():push_error("GRAPH_LIVE_PREVIEW_TIMEOUT");get_node("/root/EvaluationShutdown").shutdown());timer.start()
  var e=load("res://mob_graph_editor.gd").new();add_child(e)
  while e.client.busy:await get_tree().process_frame
- e.client.library=ProjectSettings.globalize_path("user://graph-live-preview-test-"+str(Time.get_ticks_usec()));e.layout_path=e.client.library+"-layout.json"
+ if not e.client.use_temporary_library():return
+ e.layout_path=e.client.library+"-layout.json"
  for mob in ["orc-warrior","wood-elf-archer"]:
   await e.open_project(mob)
   var original:Dictionary=e.document.duplicate(true);var actor_id:int=e.actor.get_instance_id();var builds:int=e.live_preview.full_builds;var base:float=e.document.height;var camera_size:float=e.camera.size

@@ -8,7 +8,8 @@ func run():
  var timer:=Timer.new();timer.wait_time=180;timer.one_shot=true;add_child(timer);timer.timeout.connect(func():push_error("GRAPH_IDENTITY_TIMEOUT");get_node("/root/EvaluationShutdown").shutdown());timer.start()
  var e=load("res://mob_graph_editor.gd").new();add_child(e)
  while e.client.busy:await get_tree().process_frame
- e.client.library=ProjectSettings.globalize_path("user://graph-identity-test-"+str(Time.get_ticks_usec()));e.layout_path=e.client.library+"-layout.json";e.positions={}
+ if not e.client.use_temporary_library():return
+ e.layout_path=e.client.library+"-layout.json";e.positions={}
  for mob in ["orc-warrior","wood-elf-archer"]:
   await e.open_project(mob)
   check(not e.nodes.has("group_0") and not e.nodes.has("group_1"),"root replaces redundant identity/model nodes")

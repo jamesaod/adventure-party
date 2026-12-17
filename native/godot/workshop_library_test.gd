@@ -4,7 +4,7 @@ func run():
  var editor=preload("res://workshop_layout.gd").new();root.add_child(editor)
  while editor.client.busy:await process_frame
  if editor.animation_library.kevin.is_empty() or editor.animation_library.shared.is_empty():fail("Catalogs unavailable");return
- editor.client.library=ProjectSettings.globalize_path("user://workshop-library-test-"+str(Time.get_ticks_usec()))
+ if not editor.client.use_temporary_library():return
  var result:Dictionary=await editor.service_request({"op":"open","id":"wood-elf-archer"});editor.accept(result)
  # A fresh authoring scenario in this isolated test library, not an already-filled MOB.
  editor.document.clips=[];editor.document.assignments={};editor.rebuild_tabs()

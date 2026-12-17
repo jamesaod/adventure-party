@@ -8,9 +8,12 @@ import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 const here=path.dirname(fileURLToPath(import.meta.url)),repo=path.resolve(here,'../..');
 const root='C:/Users/james/Tools/GodotJS-evaluation';
+// Development tests share the normal package. Never leave a copy per test.
+const dist=development?developmentRoot+'/dist':root+'/dist';
 const outputIndex=process.argv.indexOf('--output-dir');
-const dist=outputIndex>=0?path.resolve(process.argv[outputIndex+1]||''):development?developmentRoot+'/dist':root+'/dist';
-if(outputIndex>=0&&(!development||!dist.toLowerCase().startsWith(path.resolve(developmentRoot).toLowerCase()+path.sep)||path.resolve(dist)===path.resolve(developmentProject)))throw Error('Alternate packages must stay under the development tools directory and outside the project.');
+if(outputIndex>=0&&path.resolve(process.argv[outputIndex+1]||'')!==path.resolve(dist)){
+ throw Error('Use the standard package directory: '+dist+'. Per-test packages accumulate complete copies of the game.');
+}
 // Never replace resources that a running executable may still read lazily.
 if(process.platform==='win32'){
  const check=spawnSync('powershell.exe',['-NoProfile','-Command',"Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath } | Select-Object -ExpandProperty ExecutablePath"],{encoding:'utf8',windowsHide:true});

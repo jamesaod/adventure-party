@@ -7,7 +7,7 @@ func run():
  var timeout:=Timer.new();timeout.wait_time=240;timeout.one_shot=true;add_child(timeout);timeout.timeout.connect(func():push_error("MOB_GRAPH_TIMEOUT");get_node("/root/EvaluationShutdown").shutdown());timeout.start()
  var editor=load("res://mob_graph_editor.gd").new();add_child(editor)
  while editor.client.busy:await get_tree().process_frame
- editor.client.library=ProjectSettings.globalize_path("user://standalone-graph-test-"+str(Time.get_ticks_usec()))
+ if not editor.client.use_temporary_library():return
  editor.layout_path=editor.client.library+"-layout.json";editor.positions={}
  for mob in ["wood-elf-archer","orc-warrior"]:
   await editor.open_project(mob)

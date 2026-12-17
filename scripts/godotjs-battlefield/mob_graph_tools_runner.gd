@@ -8,7 +8,8 @@ func run():
  var timeout:=Timer.new();timeout.one_shot=true;timeout.wait_time=420;add_child(timeout);timeout.timeout.connect(func():push_error("MOB_GRAPH_TOOLS_TIMEOUT");get_node("/root/EvaluationShutdown").shutdown());timeout.start()
  var e=load("res://mob_graph_editor.gd").new();add_child(e)
  while e.client.busy:await get_tree().process_frame
- e.client.library=ProjectSettings.globalize_path("user://graph-tools-test-"+str(Time.get_ticks_usec()));e.layout_path=e.client.library+"-layout.json"
+ if not e.client.use_temporary_library():return
+ e.layout_path=e.client.library+"-layout.json"
  await e.open_project("orc-warrior")
  var t=e.editing_tools
  for slot in ["main","off","shield","back"]:

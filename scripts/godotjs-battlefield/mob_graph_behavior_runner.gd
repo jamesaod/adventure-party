@@ -12,7 +12,8 @@ func run():
  var timeout:=Timer.new();timeout.one_shot=true;timeout.wait_time=240;add_child(timeout);timeout.timeout.connect(func():push_error("GRAPH_BEHAVIOR_TIMEOUT");get_node("/root/EvaluationShutdown").shutdown());timeout.start()
  var e=load("res://mob_graph_editor.gd").new();add_child(e)
  while e.client.busy:await get_tree().process_frame
- e.client.library=ProjectSettings.globalize_path("user://graph-behavior-test-"+str(Time.get_ticks_usec()));e.layout_path=e.client.library+"-layout.json";e.positions={}
+ if not e.client.use_temporary_library():return
+ e.layout_path=e.client.library+"-layout.json";e.positions={}
  if OS.get_cmdline_user_args().has("--only-grip"):
   for id in ["orc-warrior","wood-elf-archer"]:
    while e.client.busy:await get_tree().process_frame

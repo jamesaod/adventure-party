@@ -4,7 +4,7 @@ func run():
  root.size=Vector2i(1600,1000)
  var editor=preload("res://workshop_layout.gd").new();root.add_child(editor)
  while editor.client.busy:await process_frame
- editor.client.library=ProjectSettings.globalize_path("user://workshop-pointer-test-"+str(Time.get_ticks_usec()))
+ if not editor.client.use_temporary_library():return
  var result:Dictionary=await editor.service_request({"op":"open","id":"wood-elf-archer"})
  if result.is_empty():fail(editor.status.text);return
  editor.accept(result);await editor.perform("preview");editor.show_stage(1);editor.playing=false

@@ -2,7 +2,7 @@ extends Node
 func _ready():
  var editor:=preload("res://workshop_layout.gd").new();add_child(editor)
  while editor.client.busy:await get_tree().process_frame
- editor.client.library=ProjectSettings.globalize_path("user://workshop-fitting-test-"+str(Time.get_ticks_usec()))
+ if not editor.client.use_temporary_library():return
  for i in editor.list.item_count:
   if editor.list.get_item_metadata(i)=="orc-warrior":editor.list.select(i)
  await editor.open_selected()
