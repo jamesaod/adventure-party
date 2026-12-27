@@ -57,6 +57,7 @@ func register_actor(actor: Node3D) -> void:
     if hip>=0:legs.append([knee,hip])
  # Retain original materials, skinning and each actor's animation state.
  for mesh in actor.find_children("*","MeshInstance3D",true,false):
+  if not mesh.mesh:continue
   for surface in mesh.mesh.get_surface_count():
    var original: Material=mesh.get_active_material(surface)
    if not original is StandardMaterial3D and not original.has_meta("workshop_cutoff"): continue
@@ -70,13 +71,14 @@ func update_contact_materials(record: Dictionary,actor: Node3D) -> void:
  # Conservative body footprint, including a prone body crossing the bank.
  for offset in [Vector3.ZERO,Vector3(2.5,0,0),Vector3(-2.5,0,0),Vector3(0,0,2.5),Vector3(0,0,-2.5)]:
   var point: Vector3=actor.position+offset
-  if Field.sample(point.x,point.z).y>0.002:wet=true;break
+  if Field.walk_depth(point.x,point.z)>0.002:wet=true;break
  if record.wet==wet:return
  record.wet=wet
  for surface in record.surfaces:
   var mesh=surface.mesh.get_ref()
   if is_instance_valid(mesh):mesh.set_surface_override_material(surface.surface,preload("res://cloud_materials.gd").resolve(surface.wet if wet else surface.dry))
 func water_hit(point: Vector3) -> Variant:
+ if Field.bridge!=null and Field.bridge.contains(point.x,point.z) and point.y>=Field.bridge.height(point.x)-.09:return null
  var s:=Field.sample(point.x,point.z)
  if s.y<=0.002:
   if s.x>0.001:return null

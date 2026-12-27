@@ -13,6 +13,12 @@ import {removeWorkshopRootTravel,isWorkshopLocomotionClip} from '../js/workshop-
 export function setWeaponCatalog(){return [...STUDIO_WEAPONS.filter(x=>x.label.startsWith('1.0 ')).map(x=>({id:x.id,label:x.label,kind:'weapon',hands:x.handsRequired||1,left:x.attachmentHand==='left',off:STUDIO_OFF_HAND_WEAPONS.some(o=>o.id===x.id)})),...STUDIO_SHIELDS.filter(x=>x.label.startsWith('1.0 ')).map(x=>({id:x.id,label:x.label,kind:'shield',hands:1,off:false}))];}
 export async function prepareSetEquipment({repo,directory,bytes,draft,selection,setId,previewAssignment=null}){
  const catalog=setWeaponCatalog(),copy=structuredClone(draft);
+ // Saved units can carry older items that aren't offered as new library drops.
+ const inherited=draft.equipment.main;
+ if(inherited===selection.main&&!catalog.some(x=>x.id===inherited)){
+  const weapon=STUDIO_WEAPONS.find(x=>x.id===inherited);
+  if(weapon)catalog.push({id:weapon.id,kind:'weapon',hands:weapon.handsRequired||1,left:weapon.attachmentHand==='left',off:false});
+ }
  // Seed existing per-item fits before changing the slot mirrors.
  for(const slot of ['main','off','shield','back'])savedFit(copy,slot);
  for(const slot of ['main','off','shield']){

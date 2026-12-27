@@ -12,6 +12,7 @@ const Session=preload("res://combat_session.gd")
 const Actor=preload("res://actor.gd")
 signal status_changed(value: String)
 signal busy_changed(value: bool)
+var modular_units:Dictionary={}
 var actors: Array=[]
 var views: Dictionary={}
 var ready_for_test := false
@@ -26,6 +27,7 @@ var combat_camera:Node
 var orbit_tween: Tween
 var orbit_pivot := Vector3.ZERO
 var orbit_offset := Vector3.ZERO
+var orbit_basis := Basis.IDENTITY
 var orbit_angle := 0.0
 var orbit_target := 0.0
 var overlay: MeshInstance3D
@@ -69,6 +71,8 @@ func prepare(snapshot: Dictionary,catalog: Dictionary) -> void:
 	corpse_random.randomize()
 	audio=preload("res://combat_audio.gd").new();add_child(audio)
 	combat_event.connect(audio.event)
+	add_child(preload("res://combat_damage_text.gd").new())
+
 	if not controller.setup(snapshot,catalog):
 		status_changed.emit("Deployment failed: the selected map cannot place this roster legally.")
 		ready_for_test=true
@@ -83,10 +87,18 @@ func prepare(snapshot: Dictionary,catalog: Dictionary) -> void:
 	ground.material_override=material; add_child(ground)
 	if controller.field.get("id")=="outdoor-field":
 		ground.visible=false
+		# One continuous shadow projection across the orthographic battlefield.
+		for light in [lighting.sun,lighting.moon]:
+			light.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL
 		outdoor_view=preload("res://outdoor_view.gd").new(); add_child(outdoor_view); outdoor_view.prepare(controller.field)
 	if controller.field.get("id")=="authored-field":
 		ground.hide();authored_view=load(controller.field.scene).instantiate();add_child(authored_view)
 	overlay=MeshInstance3D.new(); overlay.material_override=material; add_child(overlay)
+	if controller.field.get("id")=="exploration":
+		ground.hide()
+		production_view=preload("res://exploration_view.gd").new()
+		add_child(production_view)
+		production_view.prepare(snapshot.visual)
 	if controller.field.get("id")=="old-tollhouse":
 		ground.visible=false
 		production_view=preload("res://production_map_view.gd").new()
@@ -106,7 +118,7 @@ func prepare(snapshot: Dictionary,catalog: Dictionary) -> void:
 		add_child(barrier)
 		preload("res://unit_outlines.gd").register_cover(barrier)
 	camera=Camera3D.new(); camera.projection=Camera3D.PROJECTION_ORTHOGONAL; camera.size=37; camera.far=100.0; add_child(camera)
-	camera.position=Vector3(0,30,32).rotated(Vector3.UP,-PI/3.0); camera.look_at(Vector3.ZERO)
+	camera.position=Vector3.BACK.rotated(Vector3.RIGHT,-deg_to_rad(preload("res://combat_camera.gd").CINEMATIC_DEGREES)).rotated(Vector3.UP,-PI/3.0)*Vector3(0,30,32).length(); camera.look_at(Vector3.ZERO)
 	if is_instance_valid(authored_view) and not cells.is_empty():
 		var lo:=Rules.world(cells[0]);var hi:=lo
 		for cell in cells:
@@ -124,9 +136,17 @@ func prepare(snapshot: Dictionary,catalog: Dictionary) -> void:
 	for unit in controller.state.units:
 		if not scenes.has(unit.definition_id):
 			var source:Dictionary=catalog[unit.definition_id]
-			scenes[unit.definition_id]=preload("res://workshop_assets.gd").load_scene(source.asset_root+source.id+".glb",source.generatedSha256) if source.has("asset_root") else load("res://generated/"+unit.definition_id+".glb")
+			scenes[unit.definition_id]=preload("res://workshop_assets.gd").load_scene(source.asset_root+source.id+".glb",source.generatedSha256) if source.has("asset_root") else load(source.get("combat_scene","res://generated/"+unit.definition_id+".glb"))
 		var actor := Actor.new(); actor.name=unit.id; add_child(actor)
 		actor.setup(scenes[unit.definition_id],catalog[unit.definition_id],phase_random.randf())
+		if modular_units.has(unit.id):
+			var adapter=preload("res://creator/combat_adapter.gd").new()
+			adapter.name="CharacterAdapter"
+			actor.add_child(adapter)
+			if not adapter.mount(actor,modular_units[unit.id]):
+				actor.remove_child(adapter)
+				adapter.queue_free()
+				push_warning("Unsupported modular rig, retaining catalog model")
 		actor.position=grounded_position(Rules.world(Vector2i(unit.x,unit.y)))
 		var facing := Rules.world(Rules.DIRS[unit.facing])
 		actor.rotation.y=atan2(facing.x,facing.z)
@@ -134,7 +154,7 @@ func prepare(snapshot: Dictionary,catalog: Dictionary) -> void:
 		if is_instance_valid(authored_view):actor.ground_sampler=authored_view.elevation
 		actor.foot_planted.connect(func(point:Vector3):on_foot_plant(unit.id,point))
 		if is_instance_valid(outdoor_view):
-			actor.ground_sampler=preload("res://outdoor_field.gd").elevation
+			actor.ground_sampler=preload("res://outdoor_field.gd").walk_height
 			outdoor_view.water_effects.register_actor(actor)
 		if actors.size()%4==0:
 			await get_tree().process_frame
@@ -154,7 +174,7 @@ func prepare(snapshot: Dictionary,catalog: Dictionary) -> void:
 
 func grounded_position(point: Vector3) -> Vector3:
 	if is_instance_valid(authored_view):point.y=authored_view.elevation(point.x,point.z)
-	if controller.field.get("id")=="outdoor-field": point.y=preload("res://outdoor_field.gd").elevation(point.x,point.z)
+	if controller.field.get("id")=="outdoor-field": point.y=preload("res://outdoor_field.gd").walk_height(point.x,point.z)
 	return point
 
 func refresh() -> void:
@@ -186,7 +206,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		combat_camera.manual()
 		stop_rotation()
 		var right := camera.global_basis.x; right.y=0
-		var forward := camera.global_basis.z; forward.y=0
+		var forward := right.cross(Vector3.UP)
 		camera.position-=(right.normalized()*event.relative.x+forward.normalized()*event.relative.y*1.4)*camera.size/get_viewport().get_visible_rect().size.y
 		return
 	if not ready_for_test or not combat_started or controller.busy or ai.automated(): return
@@ -407,6 +427,7 @@ func attack_selected(target_id: String) -> void:
 	if not ranged:actor.clock=timing.windup;actor.sample()
 	var prepared: Dictionary={}
 	var environment_hit: Dictionary={}
+	var shield_embedded:=false
 	var body_hit: Dictionary=melee.get("hit",{})
 	if ranged:
 		# Sample the authored release instant, not a delayed frame past release.
@@ -467,6 +488,7 @@ func attack_selected(target_id: String) -> void:
 			if is_instance_valid(outdoor_view):outdoor_view.water_effects.tint_projectile(arrow)
 		elif prepared.get("shieldBlocked",false) and target.equipment.has("shield"):
 			arrow.reparent(target.equipment.shield.root,true)
+			shield_embedded=true
 			target.embedded_arrows.append(arrow)
 			if target.embedded_arrows.size()>preload("res://projectile_hits.gd").LIMIT:target.embedded_arrows.pop_front().queue_free()
 		elif environment_hit.is_empty():arrow.queue_free()
@@ -476,10 +498,10 @@ func attack_selected(target_id: String) -> void:
 			if landed_arrows.size()>256:landed_arrows.pop_front().queue_free()
 			if environment_hit.kind=="water" and is_instance_valid(outdoor_view):
 				outdoor_view.water_effects.emit_at(environment_hit.point,"arrow")
-				arrow.position.y=preload("res://outdoor_field.gd").elevation(arrow.position.x,arrow.position.z)+0.01
+				arrow.position.y=preload("res://outdoor_field.gd").walk_height(arrow.position.x,arrow.position.z)+0.01
 	var outcome := controller.resolve_attack(command.token)
 	if ranged:combat_camera.impact(target,outcome.get("hit",false))
-	impact_event(str(command.token),outcome,ranged,command.actor_id,body_hit,Projectile.tangent(planned_flight,1.0) if ranged else melee.get("direction",Vector3.ZERO))
+	impact_event(str(command.token),outcome,ranged,command.actor_id,body_hit,Projectile.tangent(planned_flight,1.0) if ranged else melee.get("direction",Vector3.ZERO),shield_embedded)
 	if outcome.get("killed",false): begin_death(target)
 	var hold_started:=Time.get_ticks_msec()
 	var hold_seconds:=maxf(Timing.result_hold(outcome,target.definition.assignments.death),float(outcome.get("reactionHold",0)))
@@ -509,7 +531,7 @@ func _exit_tree() -> void:
 func apply_orbit(angle: float) -> void:
 	orbit_angle=angle
 	camera.position=orbit_pivot+orbit_offset.rotated(Vector3.UP,angle)
-	camera.look_at(orbit_pivot)
+	camera.basis=orbit_basis.rotated(Vector3.UP,angle)
 
 func rotate_view(direction: int) -> void:
 	if is_instance_valid(combat_camera):combat_camera.manual()
@@ -520,6 +542,7 @@ func rotate_view(direction: int) -> void:
 		if hit==null: return
 		orbit_pivot=hit
 		orbit_offset=camera.position-hit
+		orbit_basis=camera.basis
 		orbit_angle=0.0
 		orbit_target=0.0
 	stop_rotation()
@@ -544,11 +567,18 @@ func switch_weapon(item: String,automated:bool=false) -> bool:
 	refresh()
 	return true
 
-func impact_event(id:String,outcome:Dictionary,ranged:bool,actor_id:String,hit:Dictionary={},direction:Vector3=Vector3.ZERO) -> void:
+func impact_event(id:String,outcome:Dictionary,ranged:bool,actor_id:String,hit:Dictionary={},direction:Vector3=Vector3.ZERO,shield_embedded:bool=false) -> void:
 	if outcome.is_empty():return
 	outcome["reactionHold"]=Reactions.impact(self,outcome,ranged)
+	if outcome.get("hit",false) and outcome.get("damage",0)>0 and views.has(outcome.target_id):
+		var target:Node3D=views[outcome.target_id]
+		if target.is_visible_in_tree() and views.has(actor_id) and views[actor_id].attack_slot() not in ["cast","aim-fire-spell"]:
+			var point:Vector3=hit.get("point",target.global_position+Vector3.UP*0.48)
+			var flash=preload("res://physical_hit.gd").new()
+			add_child(flash)
+			flash.global_position=point+camera.global_basis.z*0.30
 	if outcome.get("damage",0)>0 and is_instance_valid(blood) and views.has(outcome.target_id):blood.emit_burst(views[outcome.target_id],false,hit,-direction if ranged else direction)
-	combat_event.emit("impact",id,{"outcome":outcome,"ranged":ranged,"definition_id":controller.unit_by_id(actor_id).definition_id})
+	combat_event.emit("impact",id,{"shield_embedded":shield_embedded,"outcome":outcome,"ranged":ranged,"definition_id":controller.unit_by_id(actor_id).definition_id})
 	if outcome.get("killed",false):combat_event.emit("death",id,{"definition_id":controller.unit_by_id(outcome.target_id).definition_id})
 
 func on_foot_plant(id:String,point:Vector3) -> void:
@@ -556,7 +586,7 @@ func on_foot_plant(id:String,point:Vector3) -> void:
 	var unit:=controller.unit_by_id(id)
 	if unit.is_empty() or not unit.alive or views[id].action!="move" or not views[id].is_visible_in_tree():return
 	var field=preload("res://outdoor_field.gd")
-	var water:float=field.sample(point.x,point.z).y
+	var water:float=field.walk_depth(point.x,point.z)
 	var wear:float=field.wear_at(point.x,point.z)
 	var surface:=preload("res://combat_audio.gd").footstep_surface("grass",wear,0.0,water)
 	if is_instance_valid(snow_kickup) and outdoor_view.snow_system.ready_field:
@@ -596,7 +626,7 @@ func _profiled_process(_delta:float)->void:
 				record.snow_distance=0.0;record.snow_last=Time.get_ticks_msec()/1000.0
 		if moved>2:record.distance=0.0;continue
 		if Time.get_ticks_msec()/1000.0-record.last<0.25:record.distance=0.0;continue
-		if preload("res://outdoor_field.gd").sample(actor.position.x,actor.position.z).y<=0.002:continue
+		if preload("res://outdoor_field.gd").walk_depth(actor.position.x,actor.position.z)<=0.002:continue
 		record.distance+=moved
 		if record.distance>=0.45:on_foot_plant(id,actor.position)
 
@@ -608,14 +638,7 @@ func begin_death(actor:Node3D) -> void:
 	var center:Vector2=Placement.to_source(actor.position)
 	var height:float=actor.definition.height
 	var clear=func(a:Vector2,b:Vector2)->bool:
-		var previous:=Rules.from_world(Placement.to_world(a))
-		var steps:=maxi(1,int(ceil(a.distance_to(b)/4)))
-		for i in range(steps+1):
-			var cell:=Rules.from_world(Placement.to_world(a.lerp(b,float(i)/steps)))
-			if not Rules.inside(controller.field,cell) or Rules.key(cell) in controller.field.blocked:return false
-			if Rules.key(previous)+":"+Rules.key(cell) in controller.field.edges or Rules.key(cell)+":"+Rules.key(previous) in controller.field.edges:return false
-			previous=cell
-		return true
+		return Placement.clear_path(controller.field,height,a,b)
 	var angle:=corpse_random.randf_range(-PI,PI)
 	# Select once before measuring the authored final fall, including its root offset.
 	actor.set_action("death")
@@ -631,6 +654,14 @@ func begin_death(actor:Node3D) -> void:
 			if delta.length()<body_radius+unit.radius:return false
 		return true
 	var offset:Vector2=Placement.place(center,body,corpse_reservations.values(),corpse_random.randf,clear,preferred)
+	# A narrow crossing may require a different facing for the same death clip.
+	var initial_angle:=angle
+	for turn in range(1,12):
+		if offset.is_finite():break
+		angle=wrapf(initial_angle+turn*PI/6.,-PI,PI)
+		body=Placement.footprint(actor.get_meta("death_support",[]),actor.rotation.y+angle)
+		offset=Placement.place(center,body,corpse_reservations.values(),corpse_random.randf,clear,preferred)
+	if not offset.is_finite():offset=Vector2.ZERO
 	corpse_reservations[actor.get_instance_id()]={"center":center+offset+body.shift,"radius":body.radius}
 	var start:Vector3=actor.position;var yaw:float=actor.rotation.y
 	var end:Vector3=grounded_position(Placement.to_world(center+offset))
@@ -677,8 +708,8 @@ func terrain_pointer_hit(screen:Vector2)->Variant:
 			hit=Plane(Vector3.UP,authored_view.elevation(hit.x,hit.z)).intersects_ray(origin,direction)
 			if hit==null:return null
 		return hit
-	if hit==null or controller.field.get("id")!="outdoor-field" or not preload("res://terrain_contours.gd").enabled:return hit
+	if hit==null or controller.field.get("id")!="outdoor-field":return hit
 	for i in 6:
-		hit=Plane(Vector3.UP,preload("res://outdoor_field.gd").elevation(hit.x,hit.z)).intersects_ray(origin,direction)
+		hit=Plane(Vector3.UP,preload("res://outdoor_field.gd").walk_height(hit.x,hit.z)).intersects_ray(origin,direction)
 		if hit==null:return null
 	return hit

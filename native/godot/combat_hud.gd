@@ -17,6 +17,8 @@ var stats_overlay: Control
 var end_button: Button
 var aim_button: Button
 var quick_button: Button
+const Gates=preload("res://gate_rules.gd")
+var gate_button: Button
 var guard_button: Button
 var return_button: Button
 var popup: AcceptDialog
@@ -100,6 +102,8 @@ func _ready() -> void:
  summary.get_parent().size_flags_vertical=Control.SIZE_FILL
  summary.get_parent().custom_minimum_size.y=220
  summary.get_parent().clip_contents=true
+ gate_button=action(summary,"F  OPEN GATE",use_gate)
+ gate_button.hide()
  details=label(summary,"",Color("a4e875"),13); details.max_lines_visible=8
  results=label(summary,"",Color("f4d779"),10); results.max_lines_visible=4; results.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
  environment_menu=Control.new();environment_menu.name="EnvironmentMenu";environment_menu.z_index=20;environment_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);environment_menu.mouse_filter=Control.MOUSE_FILTER_STOP;add_child(environment_menu);environment_menu.hide()
@@ -155,7 +159,33 @@ func _ready() -> void:
   if is_instance_valid(view.outdoor_view) and is_instance_valid(view.outdoor_view.mud_footprints):view.outdoor_view.mud_footprints.clear())
  var snow_status:=label(env,"PREPARING SNOW...",Color("d9c982"),9);snow_status.name="SnowStatus"
  env=weather_page
- for weather in ["SNOW","RAIN","CLOUDINESS","CLOUD OPACITY","CLOUD SHARPNESS","WIND"]:
+ var generator:=OptionButton.new();generator.name="CloudMaskGenerator"
+ generator.add_item("Cloud mask: Original volume");generator.add_item("Cloud mask: Thresholded fractal (test)");generator.select(1);env.add_child(generator)
+ generator.item_selected.connect(func(index:int):
+  if is_instance_valid(view) and is_instance_valid(view.lighting):view.lighting.cloud_shadows.set_fractal_mask(index==1))
+ var cloud_size_row:=VBoxContainer.new();env.add_child(cloud_size_row)
+ var cloud_size_label:=label(cloud_size_row,"Cloud pattern size: 40 ft",Color("72e6ed"),9)
+ cloud_size_label.name="CloudPatternSizeLabel";cloud_size_label.autowrap_mode=TextServer.AUTOWRAP_OFF
+ var cloud_size:=HSlider.new();cloud_size.name="CloudPatternSize";cloud_size.min_value=10;cloud_size.max_value=200;cloud_size.step=1;cloud_size.value=40;cloud_size.size_flags_horizontal=Control.SIZE_EXPAND_FILL;cloud_size_row.add_child(cloud_size)
+ cloud_size.tooltip_text="Fractal pattern scale in feet; approximate cloud size, not a fixed cloud diameter"
+ cloud_size.value_changed.connect(func(value:float):
+  cloud_size_label.text="Cloud pattern size: %d ft"%int(value)
+  if is_instance_valid(view) and is_instance_valid(view.lighting):view.lighting.cloud_shadows.set_cloud_size_feet(value))
+ var mask_preview:=TextureRect.new();mask_preview.name="CloudMaskPreview";mask_preview.custom_minimum_size=Vector2(160,160)
+ mask_preview.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;mask_preview.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;mask_preview.hide()
+ var show_mask:=CheckButton.new();show_mask.text="Show mask: white = sunlight, black = cloud";env.add_child(show_mask);env.add_child(mask_preview)
+ show_mask.toggled.connect(func(enabled:bool):
+  mask_preview.visible=enabled
+  if enabled and is_instance_valid(view) and is_instance_valid(view.lighting):mask_preview.texture=view.lighting.cloud_shadows.viewport.get_texture())
+ action(env,"TRY FRACTAL CLOUDS",func():
+  generator.select(1);view.lighting.cloud_shadows.set_fractal_mask(true)
+  find_child("CloudLightShafts",true,false).value=0.
+  find_child("CloudSharpness",true,false).value=85.
+  find_child("CloudOpacity",true,false).value=100.
+  find_child("WeatherWIND",true,false).value=0.
+  find_child("DaylightClouds",true,false).value=50.
+  show_mask.button_pressed=true)
+ for weather in ["SNOW","RAIN","CLOUDINESS","CLOUD OPACITY","CLOUD SHARPNESS","LIGHT SHAFTS (TEST)","WIND"]:
   var weather_row := HBoxContainer.new(); env.add_child(weather_row)
   var weather_label := label(weather_row,weather,Color("72e6ed"),9)
   weather_label.autowrap_mode=TextServer.AUTOWRAP_OFF; weather_label.custom_minimum_size.x=154
@@ -179,18 +209,25 @@ func _ready() -> void:
      if is_instance_valid(view) and is_instance_valid(view.outdoor_view):view.outdoor_view.set_wind(value/100.0)
    )
   if weather=="CLOUD SHARPNESS":
-   slider.name="CloudSharpness";slider.editable=true;slider.value=50.;amount.text="50%"
-   slider.tooltip_text="Cloud boundary softness: higher makes individual clouds harder edged; 50% is original"
+   slider.name="CloudSharpness";slider.editable=true;slider.value=85.;amount.text="85%"
+   slider.tooltip_text="Higher values give crisper cloud edges; 85% is the fractal test default"
    slider.value_changed.connect(func(value:float):
     amount.text="%d%%"%int(value)
     if is_instance_valid(view) and is_instance_valid(view.lighting):view.lighting.cloud_sharpness=value/100.
    )
   if weather=="CLOUD OPACITY":
    slider.name="CloudOpacity";slider.editable=true;slider.value=100.;amount.text="100%"
-   slider.tooltip_text="Individual cloud optical density: thin edges transmit more sunlight than thick cores"
+   slider.tooltip_text="Cloud shadow opacity, independent of the cloud coverage control"
    slider.value_changed.connect(func(value:float):
     amount.text="%d%%"%int(value)
     if is_instance_valid(view) and is_instance_valid(view.lighting):view.lighting.set_cloud_opacity(value/100.)
+   )
+  if weather=="LIGHT SHAFTS (TEST)":
+   slider.name="CloudLightShafts";slider.editable=true
+   slider.tooltip_text="Optional cloud-aligned sunlight shafts. Set cloudiness above zero. Zero restores the original environment."
+   slider.value_changed.connect(func(value:float):
+    amount.text="%d%%"%int(value)
+    if is_instance_valid(view) and is_instance_valid(view.lighting):view.lighting.cloud_shadows.shafts.set_strength(value/100.)
    )
   if weather=="CLOUDINESS":
    slider.name="DaylightClouds";slider.editable=true;slider.tooltip_text=""
@@ -231,6 +268,33 @@ func _ready() -> void:
  flakes_toggle.toggled.connect(func(value:bool):
   if is_instance_valid(view) and is_instance_valid(view.outdoor_view):view.outdoor_view.snow_system.show_flakes=value)
  env=display_page
+ elevation_label=label(env,"Camera elevation",Color("f4d779"),13)
+ elevation_slider=HSlider.new()
+ elevation_slider.name="CameraElevation"
+ elevation_slider.min_value=15.
+ elevation_slider.max_value=90.
+ elevation_slider.step=.001
+ elevation_slider.scrollable=false
+ env.add_child(elevation_slider)
+ elevation_slider.value_changed.connect(func(degrees:float):
+  if is_instance_valid(view) and view.ready_for_test:view.combat_camera.set_elevation(degrees))
+ var presets:=GridContainer.new()
+ presets.columns=2
+ env.add_child(presets)
+ for preset in [["Cinematic",preload("res://combat_camera.gd").CINEMATIC_DEGREES],["Adventure",35.264],["Combat",45.],["Tactical",60.]]:
+  var button:=action(presets,preset[0]+" "+str(preset[1])+"\u00b0",func():elevation_slider.value=preset[1])
+  button.name="Elevation"+preset[0]
+  button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+ env.add_child(HSeparator.new())
+ var meadow:=HSlider.new()
+ meadow.name="GrassColorVariation"
+ meadow.value=preload("res://outdoor_view.gd").MEADOW_DEFAULT
+ var meadow_label:=label(env,"Grass color variation  %d%%"%int(meadow.value),Color("f4d779"),13)
+ env.add_child(meadow)
+ meadow.scrollable=false
+ meadow.value_changed.connect(func(amount):
+  meadow_label.text="Grass color variation  %d%%"%int(amount)
+  if is_instance_valid(view) and is_instance_valid(view.outdoor_view):view.outdoor_view.set_meadow_amount(amount*.01))
  var stats_button := action(env,"STATS: ON")
  stats_button.disabled=false
  stats_button.tooltip_text=""
@@ -322,9 +386,10 @@ func _ready() -> void:
   if is_instance_valid(view):
    view.combat_camera.manual();view.stop_rotation();view.camera.size=20
    view.camera.position=Vector3(-15,30,39.7942286);view.camera.look_at(Vector3(-15,0,7.7942286)))
+ var default_height=preload("res://outdoor_view.gd").DEFAULT_GRASS_PERCENT
  var height_row:=HBoxContainer.new();debug.add_child(height_row)
- var height_label:=label(height_row,"HEIGHT 100%",Color("aaa7b9"),9);height_label.custom_minimum_size.x=100
- var height_slider:=HSlider.new();height_slider.name="GrassHeight";height_slider.min_value=25;height_slider.max_value=200;height_slider.step=5;height_slider.value=100;height_slider.size_flags_horizontal=Control.SIZE_EXPAND_FILL;height_row.add_child(height_slider)
+ var height_label:=label(height_row,"HEIGHT %d%%"%default_height,Color("aaa7b9"),9);height_label.custom_minimum_size.x=100
+ var height_slider:=HSlider.new();height_slider.name="GrassHeight";height_slider.min_value=25;height_slider.max_value=200;height_slider.step=5;height_slider.value=default_height;height_slider.size_flags_horizontal=Control.SIZE_EXPAND_FILL;height_row.add_child(height_slider)
  height_slider.value_changed.connect(func(value):
   height_label.text="HEIGHT %d%%"%int(value)
   if is_instance_valid(view) and is_instance_valid(view.outdoor_view):view.outdoor_view.set_grass_height(value/100.0))
@@ -430,6 +495,18 @@ func bind(battlefield: Node) -> void:
  view.busy_changed.connect(func(_busy): update_state())
 func manual_allowed() -> bool:
  return is_instance_valid(view) and view.ready_for_test and view.combat_started and not view.controller.busy and not view.ai.automated() and view.controller.state.phase!="finished"
+func use_gate():
+ if not manual_allowed():return
+ var s=view.controller
+ var error:=Gates.toggle(s.field,s.state.units,s.selected())
+ if not error.is_empty():
+  gate_button.text=error
+  return
+ s.ai_cost_cache.clear()
+ view.visibility_key=""
+ view.refresh()
+ update_state()
+
 func update_state() -> void:
  if not is_instance_valid(view) or not view.ready_for_test: return
  find_child("CombatTAA",true,false).disabled=false
@@ -446,6 +523,10 @@ func update_state() -> void:
  end_button.text="SPACE DONE" if view.combat_started else "SPACE START COMBAT"
  end_button.disabled=view.combat_started and not manual_allowed(); aim_button.disabled=not manual_allowed()
  if not view.combat_started:banner.text="F3 ENVIRONMENT - PRESS SPACE TO START COMBAT";round_label.text="ENVIRONMENT SETUP"
+ var gate:=Gates.nearby(s.field,unit)
+ gate_button.visible=not gate.is_empty()
+ gate_button.disabled=not manual_allowed()
+ gate_button.text="F  CLOSE GATE" if gate.get("open",false) else "F  OPEN GATE"
  guard_button.disabled=not manual_allowed() or not s.can_guard()
  quick_button.disabled=not manual_allowed() or unit.team!="friendly"
  return_button.text="ESC - MENU"
@@ -503,6 +584,8 @@ func _input(event: InputEvent) -> void:
   if is_instance_valid(view) and view.ready_for_test and view.ai.enable_quick(event.ctrl_pressed):popup.hide()
   get_viewport().set_input_as_handled();return
  if popup.visible: return
+ if event.keycode==KEY_F and gate_button.visible:
+  use_gate();get_viewport().set_input_as_handled();return
  if event.keycode in [KEY_BRACKETLEFT,KEY_BRACKETRIGHT]:
   var focus=get_viewport().gui_get_focus_owner()
   if focus is LineEdit or focus is TextEdit:return
@@ -524,7 +607,13 @@ func _input(event: InputEvent) -> void:
    if Vector2i(target.x,target.y)==cell and view.controller.can_attack(target): view.attack_selected(target.id); get_viewport().set_input_as_handled(); return
   view.move_selected(cell)
  get_viewport().set_input_as_handled()
+var elevation_slider:HSlider
+var elevation_label:Label
 func _process(delta: float) -> void:
+ if elevation_slider.is_visible_in_tree() and is_instance_valid(view) and view.ready_for_test:
+  var degrees:float=view.combat_camera.elevation_degrees()
+  elevation_slider.set_value_no_signal(degrees)
+  elevation_label.text="Camera elevation  %.3f\u00b0"%degrees
  var available:bool=is_instance_valid(view) and is_instance_valid(view.outdoor_view) and is_instance_valid(view.outdoor_view.snow_system) and view.outdoor_view.snow_system.ready_field
  var status=find_child("SnowStatus",true,false)
  if status:status.text="SNOW READY" if available else "PREPARING SNOW..."

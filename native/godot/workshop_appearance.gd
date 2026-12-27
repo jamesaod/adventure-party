@@ -21,7 +21,37 @@ static func material(original:StandardMaterial3D,tone:Dictionary)->Material:
  m.set_meta("workshop_cutout",original.albedo_texture);m.set_meta("workshop_cutoff",original.alpha_scissor_threshold if original.transparency==BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR else 0.01)
  if cache.size()>=128:cache.erase(cache.keys()[0])
  cache[key]=m;return m
-static func apply(model:Node3D,tone:Dictionary):
+# Only replace constant roughness. A packed texture may still contain
+# authored metallic or occlusion detail in its other channels.
+static func uniform_roughness(original:StandardMaterial3D)->bool:
+ var texture:=original.roughness_texture
+ if texture==null:return false
+ var image:=texture.get_image()
+ if image==null or image.is_empty():return false
+ if image.is_compressed() and image.decompress()!=OK:return false
+ var mask:=channel(original.roughness_texture_channel)
+ var sample:=image.get_pixel(0,0)
+ for y in image.get_height():
+  for x in image.get_width():
+   var c:=image.get_pixel(x,y)-sample
+   if absf(Vector4(c.r,c.g,c.b,c.a).dot(mask))>.00001:return false
+ return true
+
+static func combat_finish(original:StandardMaterial3D)->StandardMaterial3D:
+ var key:="combat_finish_"+str(original.get_instance_id())
+ if cache.has(key):return cache[key]
+ var result:=original
+ if uniform_roughness(original):
+  result=original.duplicate()
+  result.roughness_texture=null
+  result.roughness=.85
+  result.metallic_specular=.15
+  result.set_meta("matte_original",original)
+ if cache.size()>=128:cache.erase(cache.keys()[0])
+ cache[key]=result
+ return result
+
+static func apply(model:Node3D,tone:Dictionary,combat:bool=false):
  var neutral:bool=float(tone.get("hue",0))==0 and float(tone.get("contrast",1))==1 and float(tone.get("brightness",1))==1
  for mesh in model.find_children("*","MeshInstance3D",true,false):
   var ancestor:Node=mesh
@@ -34,6 +64,7 @@ static func apply(model:Node3D,tone:Dictionary):
    var source=mesh.get_active_material(surface)
    if source is ShaderMaterial and source.has_meta("workshop_source"):source=source.get_meta("workshop_source")
    if source is StandardMaterial3D:
+    if combat and not source.has_meta("matte_original"):source=combat_finish(source)
     if neutral:mesh.set_surface_override_material(surface,source)
     else:
      var changed=material(source,tone);changed.set_meta("workshop_source",source);mesh.set_surface_override_material(surface,changed)

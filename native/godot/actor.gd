@@ -49,6 +49,13 @@ var grass_contact_bones: Array[int]=[]
 static func matrix_from_array(values: Array) -> Transform3D:
 	return Transform3D(Basis(Vector3(values[0], values[1], values[2]), Vector3(values[4], values[5], values[6]), Vector3(values[8], values[9], values[10])), Vector3(values[12], values[13], values[14]))
 
+func get_transform_to_body(body:Node3D)->Transform3D:
+	var result:=Transform3D.IDENTITY
+	while body!=self:
+		result=body.transform*result
+		body=body.get_parent_node_3d()
+	return result
+
 func setup(scene: PackedScene, metadata: Dictionary, phase: float, preview_only: bool = false) -> void:
 	reaction_random.randomize()
 	gait_phase=fposmod(phase,1.0)
@@ -56,7 +63,7 @@ func setup(scene: PackedScene, metadata: Dictionary, phase: float, preview_only:
 	definition.assignments=metadata.assignments.duplicate()
 	model = scene.instantiate()
 	add_child(model)
-	preload("res://workshop_appearance.gd").apply(model,metadata.get("modelAppearance",{}))
+	preload("res://workshop_appearance.gd").apply(model,metadata.get("modelAppearance",{}),not preview_only)
 	player = model.find_children("*", "AnimationPlayer", true, false)[0]
 	skeleton = model.find_children("*", "Skeleton3D", true, false)[0]
 	for bone in skeleton.get_bone_count():
@@ -69,6 +76,14 @@ func setup(scene: PackedScene, metadata: Dictionary, phase: float, preview_only:
 	var factor: float = float(metadata.height) * preload("res://render_scale.gd").AUTHORED_TO_WORLD / float(metadata.bindBounds.size[1])
 	model.scale = Vector3.ONE * factor
 	model.position.y = -float(metadata.bindBounds.min[1]) * factor
+	# Skinning can expand the imported rest mesh by the rig's unit conversion.
+	# Cover lunges and prone poses in actor space, before attaching equipment.
+	if not preview_only:
+		var reach:=float(metadata.height)*preload("res://render_scale.gd").AUTHORED_TO_WORLD*1.5
+		var envelope:=AABB(Vector3(-reach,-reach*0.35,-reach),Vector3(2.0,1.85,2.0)*reach)
+		for body in model.find_children("*","MeshInstance3D",true,false):
+			if body.skin!=null:
+				body.custom_aabb=get_transform_to_body(body).affine_inverse()*envelope
 	var variants: Dictionary=metadata.get("weaponVariants",{})
 	for key in variants:
 		equipment_variants[key]=create_equipment(variants[key].equipment)
@@ -296,7 +311,7 @@ func create_equipment(descriptors: Array) -> Dictionary:
 		var equipment_scene:PackedScene
 		if definition.has("asset_root"):
 			equipment_scene=preload("res://workshop_assets.gd").load_scene(str(definition.asset_root)+str(descriptor.file),str(descriptor.generatedSha256))
-		else:equipment_scene=load("res://generated/" + descriptor.file)
+		else:equipment_scene=load(str(definition.get("equipment_root","res://generated/")).path_join(descriptor.file))
 		assert(equipment_scene!=null,"Workshop equipment failed to load: "+str(descriptor.file))
 		var visual: Node3D = equipment_scene.instantiate()
 		root.add_child(visual)

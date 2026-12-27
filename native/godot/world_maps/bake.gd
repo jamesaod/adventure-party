@@ -1,6 +1,6 @@
 extends RefCounted
 ## Compile once in the editor. Combat consumes the resulting PackedScene directly.
-const VERSION=2
+const VERSION=3
 static func signature()->String:
  var files:Array=[]
  scan("res://world_maps",files)

@@ -59,6 +59,8 @@ var size: HSlider
 var tool:OptionButton
 var elevation:HBoxContainer
 var vegetation=preload("res://world_maps/vegetation_editor.gd").new()
+const Library=preload("res://world_maps/material_library.gd")
+var stack=preload("res://world_maps/terrain_layers.gd").new()
 var texture_paint=preload("res://world_maps/texture_paint.gd").new()
 var trails=preload("res://world_maps/trails/trail_editor.gd").new()
 var streams=preload("res://world_maps/streams/stream_editor.gd").new()
@@ -103,6 +105,7 @@ func _ready():
  vegetation.editor=self;add_child(vegetation)
  streams.editor=self;add_child(streams)
  trails.editor=self;add_child(trails)
+ stack.editor=self
  texture_paint.editor=self;add_child(texture_paint)
  video_settings=preload("res://world_maps/video_settings.gd").new();video_settings.editor=self;add_child(video_settings)
  add_child(grass_coverage)
@@ -166,11 +169,18 @@ func make_ui():
  )
  box.add_child(outline_toggle)
  texture_style_choice=OptionButton.new();texture_style_choice.name="TextureStyle"
- for entry in [[3,"Grass: Clover Field"],[6,"Grass: Uniform - flattened"],[11,"Grass: Dry Thatch"],[12,"Grass: Sparse Worn (bare patchy)"]]:texture_style_choice.add_item(entry[1],entry[0])
- ground_section.add_child(texture_style_choice);texture_style_choice.item_selected.connect(func(index):snapshot();set_texture_style(texture_style_choice.get_item_id(index)))
- texture_paint.build(ground_settings.section(ground_section,"Paint textures",true))
+ for item in Library.ITEMS.values():texture_style_choice.add_item("Base: "+item.title,item.style)
+ ground_section.add_child(texture_style_choice);texture_style_choice.item_selected.connect(func(index):snapshot();set_texture_style(texture_style_choice.get_item_id(index),true))
+ stack.build(ground_settings.section(ground_section,"Material library and layers",true))
+ var old_tools=ground_settings.section(ground_section,"Legacy paint and variation")
+ var legacy_switch=CheckBox.new();legacy_switch.text="Use legacy variation and paint";old_tools.add_child(legacy_switch)
+ stack.legacy_switch=legacy_switch
+ legacy_switch.toggled.connect(func(on):snapshot();stack.legacy=on;stack.selected=-1;stack.refresh();ground_settings.apply())
+ stack.legacy_panel=VBoxContainer.new();old_tools.add_child(stack.legacy_panel);stack.legacy_panel.hide()
+ texture_paint.build(stack.legacy_panel)
+ add_button(old_tools,"Select legacy brush",func():stack.selected=-1;legacy_switch.button_pressed=true;stack.refresh();set_tool(8))
  trails.make_ui(ground_settings.section(ground_section,"Dirt trails"))
- ground_settings.editor=self;ground_settings.build(ground_section);ground_settings.apply();texture_style_choice.select(texture_style_choice.get_item_index(texture_style))
+ ground_settings.editor=self;ground_settings.build(ground_section,stack.legacy_panel);ground_settings.apply();texture_style_choice.select(texture_style_choice.get_item_index(texture_style))
  grass_density=OptionButton.new()
  for text in ["Ground only","Sparse: 4 clumps / hex","Medium: 8 clumps / hex","Dense: 16 clumps / hex"]:grass_density.add_item(text)
  grass_density.select(0);grass_density.item_selected.connect(func(i):snapshot();grass_coverage.per_hex=[0,4,8,16][i];rebuild_grass());box.add_child(grass_density)
@@ -240,7 +250,7 @@ func show_editor_section(index:int):
   editor_sections[i].visible=i==index;editor_tabs[i].set_pressed_no_signal(i==index)
  if mode not in [[0,1,2,3,4,5],[0,7,8],[0,9],[0,6]][index]:set_tool(0)
 func set_tool(index:int):
- texture_paint.end_stroke()
+ stack.painting=false;texture_paint.end_stroke()
  if mode==6 and index!=6:streams.discard_draft()
  if mode==7 and index!=7:trails.discard_draft()
  trails.controls.visible=true
@@ -251,17 +261,20 @@ func set_tool(index:int):
  if index==6:show_editor_section(3)
  painting=false;panning=false;orbit=false;ramp_from=Vector2i(999,999)
  status.text="Click terrain to use "+tool.get_item_text(index)
-func map_data()->Dictionary:return {"vegetation":vegetation.data(),"texture_paint":texture_paint.data(),"ground_material":{"style":texture_style,"controls":ground_settings.values.duplicate()},"trails":trails.paths.duplicate(true),"stream":streams.recipe.duplicate(true),"simple_grass_enabled":simple_grass.enabled,"version":1,"layout":"offset_rows","map_width":map_width,"map_length":map_length,"cell_order":gen.cells.keys(),"seed":gen.seed,"rock_size":gen.rock_size,"cells":gen.cells.duplicate(true),"grass_coverage":{"per_hex":grass_coverage.per_hex,"original":grass_coverage.original,"scale":grass_coverage.clump_scale}}
+func map_data()->Dictionary:return {"terrain_stack":stack.data(),"vegetation":vegetation.data(),"texture_paint":texture_paint.data(),"ground_material":{"style":texture_style,"controls":ground_settings.values.duplicate()},"trails":trails.paths.duplicate(true),"stream":streams.recipe.duplicate(true),"simple_grass_enabled":simple_grass.enabled,"version":1,"layout":"offset_rows","map_width":map_width,"map_length":map_length,"cell_order":gen.cells.keys(),"seed":gen.seed,"rock_size":gen.rock_size,"cells":gen.cells.duplicate(true),"grass_coverage":{"per_hex":grass_coverage.per_hex,"original":grass_coverage.original,"scale":grass_coverage.clump_scale}}
 func snapshot():
  undo_stack.append(map_data());if undo_stack.size()>50:undo_stack.pop_front()
  redo_stack.clear()
 func restore(data:Dictionary):
+ stack.painting=false
  var current_terrain=map_data();current_terrain.erase("trails");current_terrain.erase("ground_material");current_terrain.erase("texture_paint");current_terrain.erase("vegetation")
+ stack.restore(data.get("terrain_stack",{}))
+ current_terrain.erase("terrain_stack")
  texture_paint.restore(data.get("texture_paint",{}))
  var ground_data=data.get("ground_material",{})
  if ground_data is Dictionary and not ground_data.is_empty():
   ground_settings.load_values(ground_data.get("controls",{}));set_texture_style(int(ground_data.get("style",texture_style)))
- var incoming_terrain=data.duplicate(true);incoming_terrain.erase("trails");incoming_terrain.erase("ground_material");incoming_terrain.erase("texture_paint");incoming_terrain.erase("vegetation")
+ var incoming_terrain=data.duplicate(true);incoming_terrain.erase("terrain_stack");incoming_terrain.erase("trails");incoming_terrain.erase("ground_material");incoming_terrain.erase("texture_paint");incoming_terrain.erase("vegetation")
  vegetation.restore(data.get("vegetation",[]))
  if trails.same_recipe(current_terrain,incoming_terrain):
   trails.paths=data.get("trails",[]).duplicate(true);trails.discard_draft();trails.request()
@@ -473,7 +486,9 @@ func _unhandled_input(event):
  if mode==9 and event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
   vegetation.handle(event);return
  if mode==8 and (event is InputEventMouseMotion or (event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT)):
-  texture_paint.handle(event);return
+  if stack.selected>=0:stack.handle(event)
+  elif stack.legacy:texture_paint.handle(event)
+  return
  if event is InputEventKey and event.pressed and not event.echo and not event.ctrl_pressed and not event.alt_pressed:
   if event.keycode in [KEY_BRACKETLEFT,KEY_BRACKETRIGHT]:
    rotate_isometric(-1 if event.keycode==KEY_BRACKETLEFT else 1)
@@ -516,6 +531,7 @@ func valid_stream(value)->bool:
  return true
 func valid_data(data)->bool:
  if not data is Dictionary or not data.has_all(["version","cells","seed","rock_size"]):return false
+ if data.has("terrain_stack") and not stack.valid(data.terrain_stack):return false
  if data.has("vegetation") and not vegetation.valid(data.vegetation):return false
  if data.has("trails") and not trails.valid(data.trails):return false
  if data.has("stream") and not valid_stream(data.stream):return false
@@ -682,12 +698,12 @@ func _input(event):
  # Release is handled even over UI so the camera cannot remain stuck dragging.
  if event is InputEventMouseButton and not event.pressed:
   if event.button_index in [MOUSE_BUTTON_RIGHT,MOUSE_BUTTON_MIDDLE]:panning=false;orbit=false
-  if event.button_index==MOUSE_BUTTON_LEFT:painting=false;texture_paint.end_stroke()
+  if event.button_index==MOUSE_BUTTON_LEFT:painting=false;stack.painting=false;texture_paint.end_stroke()
  if event is InputEventMouseMotion:
   if panning:pan_screen(event.position-event.relative,event.position);get_viewport().set_input_as_handled()
 
 func _notification(what):
- if what==NOTIFICATION_APPLICATION_FOCUS_OUT:panning=false;orbit=false;painting=false;texture_paint.end_stroke()
+ if what==NOTIFICATION_APPLICATION_FOCUS_OUT:panning=false;orbit=false;painting=false;stack.painting=false;texture_paint.end_stroke()
 
 func rebuild_grass():
  grass_coverage.rebuild(self);update_grass_info()
@@ -747,11 +763,18 @@ func update_cut_edge_mask():
 
 
 
-func set_texture_style(index:int):
- texture_style=clampi(index,0,12)
+func set_texture_style(index:int,reset_surface=false):
+ if reset_surface and Library.key_for(index)!="":
+  var item=Library.ITEMS[Library.key_for(index)]
+  var defaults=preload("res://world_maps/ground_texture_controls.gd").new().values
+  for pair in [["terrain_base_feet","repeat_ft"],["grass_roughness_floor","roughness_floor"],["grass_normal_strength","normal_strength"],["grass_ao_strength","ao_strength"],["grass_height_inches","relief_in"],["grass_specular","specular"],["grass_micro_amount","micro"],["grass_macro_amount","macro"]]:
+   ground_settings.values[pair[0]]=item.get(pair[1],defaults[pair[0]])
+  ground_settings.load_values(ground_settings.values)
+ texture_style=index if Library.key_for(index)!="" else clampi(index,0,12)
  texture_style_choice.select(texture_style_choice.get_item_index(texture_style))
  apply_texture_style()
  ground_settings.apply()
+ stack.bind()
  combat_grass.rebuild(self)
 func grass_texture_folder():
  return "res://world_maps/assets/"+({3:"meshy_grass",4:"uniform_grass",5:"isotropic_grass",6:"uniform_grass",7:"uniform_grass",8:"seamless_uniform_grass",9:"seamless_uniform_grass",10:"grass_image_trial",11:"grass_dry",12:"grass_worn"}.get(texture_style,"meshy_grass"))+"/"
@@ -759,24 +782,26 @@ func apply_texture_style():
  if not material:return
  texture_paint.bind()
  trails.bind()
+ stack.bind()
  material.set_shader_parameter("texture_style",3 if texture_style>=3 else texture_style)
  combat_grass.prepare()
  for target in [material,combat_grass.material]:
   target.set_shader_parameter("grass_stochastic",texture_style==7 or texture_style==9)
   target.set_shader_parameter("grass_rotated",texture_style==9)
-  target.set_shader_parameter("grass_luminance_flatten",texture_style==6)
+  target.set_shader_parameter("grass_luminance_flatten",Library.ITEMS.get(Library.key_for(texture_style),{}).get("flatten",false))
   target.set_shader_parameter("grass_luminance_gain",load("res://world_maps/assets/uniform_grass/luminance_gain.res"))
  combat_grass.material.set_shader_parameter("texture_style",3 if texture_style>=3 else texture_style)
  material.set_shader_parameter("grass_pbr_enabled",texture_style>=3)
  if texture_style>=3:
   for map in ["normal","roughness","height","ao"]:
    var path=grass_texture_folder()+map+(".res" if texture_style in [8,9,10] else ".png")
-   if not style_textures.has(path):style_textures[path]=load(path)
-   material.set_shader_parameter("grass_"+map+"_map",style_textures[path])
+   if Library.key_for(texture_style)=="" and not style_textures.has(path):style_textures[path]=load(path)
+   material.set_shader_parameter("grass_"+map+"_map",Library.get_map(Library.key_for(texture_style),map) if Library.key_for(texture_style)!="" else style_textures[path])
  if texture_style>=3:trails.grass_height=material.get_shader_parameter("grass_height_map").get_image()
  if texture_style==0 or texture_style>=3:
   var grass_path=(grass_texture_folder()+"albedo.png") if texture_style>=3 else "res://world_maps/assets/combat_grass/grass-short-v1.png"
-  material.set_shader_parameter("combat_grass_texture",load(grass_path))
+  var base_map=Library.get_map(Library.key_for(texture_style),"albedo") if Library.key_for(texture_style)!="" else load(grass_path)
+  material.set_shader_parameter("combat_grass_texture",base_map)
   if texture_style==9:
    var image=load(grass_path).get_image();var mean=Vector3.ZERO;var count=0
    for y in range(8,image.get_height(),16):
@@ -784,7 +809,7 @@ func apply_texture_style():
      var color=image.get_pixel(x,y).srgb_to_linear();mean+=Vector3(color.r,color.g,color.b);count+=1
    mean/=float(count)
    for target in [material,combat_grass.material]:target.set_shader_parameter("grass_color_mean",mean)
-  if texture_style>=3:combat_grass.material.set_shader_parameter("style_grass_texture",load(grass_path))
+  if texture_style>=3:combat_grass.material.set_shader_parameter("style_grass_texture",base_map)
   material.set_shader_parameter("combat_soil_texture",load("res://world_maps/assets/combat_grass/dirt-path-v1.png"))
   streams.sync_bank_textures()
   return

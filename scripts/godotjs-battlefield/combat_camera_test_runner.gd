@@ -8,6 +8,24 @@ func run():
  app.launch_encounter();app.preview.ai_enabled=false
  while not app.preview.ready_for_test:await get_tree().process_frame
  var v=app.preview;v.ai.enabled=false;var c=v.combat_camera
+ if not check(absf(c.elevation_degrees()-25.)<.001,"Cinematic startup failed"):return
+ var slider=app.find_child("CameraElevation",true,false)
+ var initial:Transform3D=v.camera.transform
+ var initial_zoom:float=v.camera.size
+ var pivot:Vector3=c.center()
+ for preset in {"Cinematic":25.,"Adventure":35.264,"Combat":45.,"Tactical":60.}:
+  var btn=app.find_child("Elevation"+preset,true,false)
+  btn.pressed.emit()
+  if not check(absf(c.elevation_degrees()-slider.value)<.001 and btn.text.contains(str(slider.value)),"Preset failed "+preset):return
+ for degrees in [15.,90.]:
+  slider.value=degrees
+  if not check(absf(c.elevation_degrees()-degrees)<.001 and pivot.distance_to(c.center())<.001,"Elevation pivot failed"):return
+ v.rotate_view(1)
+ await get_tree().create_timer(.55).timeout
+ if not check(absf(c.elevation_degrees()-90.)<.001 and v.camera.basis.x.dot(initial.basis.x)<.6,"Overhead rotation failed"):return
+ v.camera.transform=initial
+ v.camera.size=initial_zoom
+ print("ELEVATION_PASS")
  var unit:Dictionary=v.controller.selected();var id:String=unit.id
  var other:String=""
  for candidate in v.controller.state.units:

@@ -76,6 +76,11 @@ func prepare(field:Dictionary)->void:
  var error:=thread.start(worker_loop)
  if error!=OK:
   push_error("Snow worker failed to start: %s"%error);set_process(false);return
+ var crossing=preload("res://outdoor_field.gd").bridge
+ if crossing!=null and field.get("id")=="outdoor-field":
+  config.deck=crossing.stations.duplicate()
+  config.deck_width=crossing.HALF_WIDTH
+  config.deck_revision=3
  submit({"config":config,"epoch":epoch})
 func worker_loop()->void:
  if OS.get_cmdline_user_args().has("--snow-v8"):

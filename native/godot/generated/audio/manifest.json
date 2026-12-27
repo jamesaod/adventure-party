@@ -373,6 +373,14 @@
       "source": "playCriticalHitSound",
       "sha256": "3e389713f85de4f8e479fe52660bb1041f74e5ed7dccb98159e5071a7dcb3abf",
       "peak": 0.2098168432712555
+    },
+    "bow-shield": {
+      "file": "1886da54b3eaeb41.wav",
+      "gain": 0.9,
+      "source": "assets\\audio\\sfx\\bow\\shield-wood-2-1.wav",
+      "sha256": "1886da54b3eaeb4185d708111753e9e85fba060d9d403c60ec48612877baf999",
+      "generatedSha256": "1886da54b3eaeb4185d708111753e9e85fba060d9d403c60ec48612877baf999",
+      "processing": "Action Sounds Pack/Combat/Shield Wood 2-1.wav (unchanged)"
     }
   },
   "unitProfiles": {

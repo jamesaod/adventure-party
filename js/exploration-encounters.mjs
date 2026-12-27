@@ -22,7 +22,7 @@ export {tileDistanceVisibility,distanceDarkness,DISTANCE_VISIBILITY} from './dis
 import {isOutdoor} from './exploration-environment.mjs?v=R238C262';
 export {ambientLightAt,isOutdoor} from './exploration-environment.mjs?v=R238C262';
 export {solidPrism,combatDoorSolids,doorCapUv} from './exploration-combat-geometry.mjs?v=R238C274';
-import {effectiveEdges,edgeGeometry,doorKey} from './exploration-edges.mjs?v=R238C277';
+import {effectiveEdges,edgeGeometry,doorKey,houseInsets,edgeKey} from './exploration-edges.mjs?v=R238C277';
 import {SCENE_STYLE,projectSceneObject} from './exploration-scene-style.mjs?v=R238C274';
 export * from './exploration-scene-style.mjs?v=R238C274';
 export const HANDOFF_KEY='adventure-party:exploration-combat:v1';
@@ -63,10 +63,10 @@ export function recordOutcome(progress,id,outcome,player,enemies){
 
 // Exploration encounters use two tactical hex widths per exploration square (1:2).
 // The engine's projected row scale is applied only at the final coordinate step.
-export function terrainForEncounter(map,origin,openDoors,hexWidth=64,hexRow=31.5){
- if(map.version===2)return terrainForEdgeEncounter(map,origin,openDoors,hexWidth,hexRow);
+export function terrainForEncounter(map,origin,openDoors,hexWidth=64,hexRow=31.5,scale=SCENE_STYLE.tacticalHexesPerCell){
+ if(map.version===2)return terrainForEdgeEncounter(map,origin,openDoors,hexWidth,hexRow,scale);
 
-  const scale=SCENE_STYLE.tacticalHexesPerCell,cellW=hexWidth*scale,cellH=hexRow*scale/(Math.sqrt(3)/2),radius=5;
+  const cellW=hexWidth*scale,cellH=hexRow*scale/(Math.sqrt(3)/2),radius=5;
   const bounds={left:Math.max(0,origin.x-radius),right:Math.min(map.width-1,origin.x+radius),top:Math.max(0,origin.z-radius),bottom:Math.min(map.height-1,origin.z+radius)};
   const project=(x,z)=>({x:(x-origin.x)*cellW,y:(z-origin.z)*cellH});
   const floor=(x,z)=>x>=bounds.left&&x<=bounds.right&&z>=bounds.top&&z<=bounds.bottom&&'.D'.includes(map.grid[z]?.[x]??'#');
@@ -148,10 +148,11 @@ export function combatDoorFrame(door,terrain){
  ]};
 }
 
-export function terrainForEdgeEncounter(map,origin,openDoors,hexWidth=64,hexRow=31.5){
- const scale=SCENE_STYLE.tacticalHexesPerCell,cellW=hexWidth*scale,cellH=hexRow*scale/(Math.sqrt(3)/2);
+export function terrainForEdgeEncounter(map,origin,openDoors,hexWidth=64,hexRow=31.5,scale=SCENE_STYLE.tacticalHexesPerCell){
+ const cellW=hexWidth*scale,cellH=hexRow*scale/(Math.sqrt(3)/2);
  const bounds={left:0,right:map.width-1,top:0,bottom:map.height-1};
  const project=(x,z)=>({x:(x-origin.x)*cellW,y:(z-origin.z)*cellH}),floor=(x,z)=>x>=bounds.left&&x<=bounds.right&&z>=bounds.top&&z<=bounds.bottom&&map.grid[z]?.[x]==='.';
+ const {segments}=houseInsets(map.timberHomes);
  const accessibility=accessibleFloor(map,origin),walls=[],spaces=[],doors=[],windows=[];
  const segment=(a,b,id,extra={})=>walls.push({id,a,b,height:35,thickness:3,material:'exploration-stone',blocksMovement:true,blocksLOS:true,blocksVolume:true,openings:[],...extra});
  for(let z=bounds.top;z<=bounds.bottom;z++)for(let x=bounds.left;x<=bounds.right;x++)if(floor(x,z)){
@@ -161,7 +162,11 @@ export function terrainForEdgeEncounter(map,origin,openDoors,hexWidth=64,hexRow=
  }
  for(const c of quarterSegments(map))segment(project(c.a.x,c.a.z),project(c.b.x,c.b.z),c.id,{edgeMaterial:c.quarter.material,faceMaterials:c.quarter.faceMaterials,textureOffset:c.offset*cellW,curve:true});
  for(const edge of effectiveEdges(map)){
-  const g=edgeGeometry(edge);if(g.center.x<bounds.left-.5||g.center.x>bounds.right+.5||g.center.z<bounds.top-.5||g.center.z>bounds.bottom+.5)continue;
+  const g=edgeGeometry(edge),fit=segments.get(edgeKey(edge));
+  if(fit&&edge.material==='timber-frame')for(const p of [g.a,g.b,g.center]){
+   p.x=p.x*fit.sx+fit.tx;p.z=p.z*fit.sz+fit.tz;
+  }
+  if(g.center.x<bounds.left-.5||g.center.x>bounds.right+.5||g.center.z<bounds.top-.5||g.center.z>bounds.bottom+.5)continue;
   const a=project(g.a.x,g.a.z),b=project(g.b.x,g.b.z),point=t=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}),id=`edge-${edge.id}`,width=edge.width??1;
   if(edge.kind==='wall'){segment(a,b,id,{edgeMaterial:edge.material,faceMaterials:edge.faceMaterials});continue;}
   const record={...g.center,faceMaterials:edge.faceMaterials,id:edge.id,edgeId:edge.id,axis:g.axis,width,material:edge.material,hinge:edge.hinge,center:project(g.center.x,g.center.z),open:openDoors.has(edge.id),wallId:id};

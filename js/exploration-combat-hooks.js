@@ -8,7 +8,7 @@ explorationGrassNormalImage.decode().then(()=>{
   explorationGrassImage.roadNormal=explorationGrassNormalImage;
   window.dispatchEvent(new Event('adventure-party:grass-change'));
 }).catch(error=>console.warn('Default grass normal map unavailable',error));
-const explorationCityWallImages={'red-brick':new Image(),'beige-stone':new Image()},explorationCityWoodFloorImage=new Image();
+const explorationCityWallImages={'timber-frame':new Image(),'red-brick':new Image(),'beige-stone':new Image()},explorationCityWoodFloorImage=new Image();
 const explorationCityFloorImages={wood:explorationCityWoodFloorImage,'gray-stone':new Image(),'gray-flagstone':new Image()};
 function explorationWallImageFor(material){return explorationCityWallImages[material]||(material==='wood'?explorationWoodWallImage:explorationWallImage);}
 let explorationGroundBank=null,explorationRoadBank=null;

@@ -75,7 +75,7 @@ func run() -> void:
  var events=audio.events.filter(func(e):return e.id==token)
  assert(events.map(func(e):return e.kind)==["windup","roll","release","impact","complete"])
  var sounds=audio.played.filter(func(e):return e.id==token).map(func(e):return e.key)
- assert("bow-draw" in sounds and "bow-release" in sounds and "bow-flight" in sounds and ("bow-hit" in sounds or "bow-miss" in sounds))
+ assert("bow-draw" in sounds and "bow-release" in sounds and "bow-flight" in sounds and ("bow-hit" in sounds or "bow-miss" in sounds or "bow-shield" in sounds))
  var weak=weakref(audio);app.show_setup();await process_frame;await process_frame
  assert(weak.get_ref()==null,"Encounter retained its audio owner")
  print("WALK_AUDIO_GATE_PASS: ",fixtures.size()," original curve/arc fixtures; smooth facing; retained gait; actual foot plants=",feet.size(),"; mixer peak=",peak,"; bow sequence; bounded voices; duplicate/mute/teardown")

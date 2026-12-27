@@ -15,7 +15,77 @@
         "docs/BACKUP_SAFEGUARDS_VALIDATION.txt",
         "docs/retired-backup-scripts/backup-push-current.cjs.retired.txt",
         "docs/retired-backup-scripts/backup-push-mirror.cjs.retired.txt",
-        "docs/retired-backup-scripts/backup-push.cjs.retired.txt"
+        "docs/retired-backup-scripts/backup-push.cjs.retired.txt",
+        "assets/audio/sfx/bow/shield-wood-2-1.wav",
+        "docs/CLOUD_FRACTAL_MASK_TEST.md",
+        "docs/CLOUD_SHAFTS_TEST.md",
+        "docs/LAYERED_RAYS_TEST.md",
+        "docs/Procedural Generator List.md",
+        "docs/TERRAIN_MATERIALS.md",
+        "native/godot/bridge_road.gd",
+        "native/godot/bridge_snow.gd",
+        "native/godot/bridge_snow.gdshader",
+        "native/godot/bridge_wood.gdshader",
+        "native/godot/cloud_fractal_mask.gdshader",
+        "native/godot/cloud_shafts.gd",
+        "native/godot/cloud_shafts.gdshader",
+        "native/godot/coan_ground.gd",
+        "native/godot/coan_ground/Blueberry.glb",
+        "native/godot/coan_ground/Fern.glb",
+        "native/godot/coan_ground/Forest-floor.glb",
+        "native/godot/combat_damage_text.gd",
+        "native/godot/combat_damage_text_test.gd",
+        "native/godot/dandelion/SOURCE.md",
+        "native/godot/dandelion/alpha.png",
+        "native/godot/dandelion/dandelion.gltf",
+        "native/godot/dandelion/dandelion_01.bin",
+        "native/godot/dandelion/flower.gdshader",
+        "native/godot/dandelion/rosettes.glb",
+        "native/godot/dandelion/scatter.gd",
+        "native/godot/dandelion/textures/dandelion_01_arm_1k.jpg",
+        "native/godot/dandelion/textures/dandelion_01_diff_1k.jpg",
+        "native/godot/dandelion/textures/dandelion_01_nor_gl_1k.jpg",
+        "native/godot/forest_floor.gdshader",
+        "native/godot/generated/audio/1886da54b3eaeb41.wav",
+        "native/godot/generated/orc-warrior-loadout-0.glb.import",
+        "native/godot/generated/orc-warrior-loadout-1.glb.import",
+        "native/godot/hit_yellow.png",
+        "native/godot/leipoldtia/SOURCE.md",
+        "native/godot/leipoldtia/leipoldtia_schultzei_arm_1k.jpg",
+        "native/godot/leipoldtia/leipoldtia_schultzei_diff_1k.jpg",
+        "native/godot/leipoldtia/leipoldtia_schultzei_mask_1k.png",
+        "native/godot/leipoldtia/leipoldtia_schultzei_nor_gl_1k.jpg",
+        "native/godot/leipoldtia/rosettes.glb",
+        "native/godot/meadow_tint.gdshaderinc",
+        "native/godot/physical_hit.gd",
+        "native/godot/physical_hit_runner.gd",
+        "native/godot/rain_basin.gdshaderinc",
+        "native/godot/snow_grain.gdshaderinc",
+        "native/godot/sorrel/SOURCE.md",
+        "native/godot/sorrel/rosettes.glb",
+        "native/godot/sorrel/shrub_sorrel_01_alpha_1k.png",
+        "native/godot/sorrel/shrub_sorrel_01_arm_1k.jpg",
+        "native/godot/sorrel/shrub_sorrel_01_diff_1k.jpg",
+        "native/godot/sorrel/shrub_sorrel_01_nor_gl_1k.jpg",
+        "native/godot/timber_bridge.gd",
+        "native/godot/uniform_field_maps.gdshaderinc",
+        "native/godot/uniform_field_surface.gdshaderinc",
+        "native/godot/world_maps/material_library.gd",
+        "native/godot/world_maps/terrain_layers.gd",
+        "scripts/bake_dandelion.py",
+        "scripts/bake_leipoldtia.py",
+        "scripts/bake_sorrel.py",
+        "scripts/godotjs-battlefield/bake_bridge_road.py",
+        "scripts/godotjs-battlefield/bank_runner.gd",
+        "scripts/godotjs-battlefield/bridge_runner.gd",
+        "scripts/godotjs-battlefield/cloud_fractal_runner.gd",
+        "scripts/godotjs-battlefield/cloud_shafts_runner.gd",
+        "scripts/godotjs-battlefield/coan_ground_runner.gd",
+        "scripts/godotjs-battlefield/orc_matte_runner.gd",
+        "scripts/godotjs-battlefield/orc_shadow_runner.gd",
+        "scripts/godotjs-battlefield/puddle_runner.gd",
+        "scripts/godotjs-battlefield/tree_pan_runner.gd",
+        "scripts/godotjs-battlefield/uniform_field_runner.gd"
       ]
     },
     {
@@ -136,6 +206,195 @@
       "destination": "Current Source Assets/project-audio",
       "exclude_dirs": [],
       "exclude_suffixes": []
+    },
+    {
+      "source": "C:\\Users\\james\\OneDrive\\Documents\\ChatGPT\\_Adventure Party Development_",
+      "kind": "files",
+      "destination": "Current Source Assets/character-workflow",
+      "files": [
+        "AGENTS.md",
+        "CHARACTER_COORDINATION.md"
+      ]
+    },
+    {
+      "source": "C:\\Users\\james\\OneDrive\\Documents\\ChatGPT\\_Adventure Party Development_\\outputs\\Rowan",
+      "kind": "tree",
+      "destination": "Current Source Assets/character-authoring/Rowan",
+      "exclude_dirs": [
+        ".godot",
+        "__pycache__",
+        "align_browser"
+      ],
+      "exclude_suffixes": [
+        ".log",
+        ".tmp",
+        ".pyc"
+      ]
+    },
+    {
+      "source": "C:\\Users\\james\\OneDrive\\Documents\\ChatGPT\\_Adventure Party Development_\\.codex-attachments",
+      "kind": "tree",
+      "destination": "Current Source Assets/character-authoring/source-photos",
+      "exclude_dirs": [
+        ".godot",
+        "__pycache__",
+        "align_browser"
+      ],
+      "exclude_suffixes": [
+        ".log",
+        ".tmp",
+        ".pyc"
+      ]
+    },
+    {
+      "source": "C:\\Users\\james\\.codex\\generated_images\\01a24b80-6d1f-75b3-a5cf-fb5d2902b78a",
+      "kind": "tree",
+      "destination": "Current Source Assets/character-authoring/original-art",
+      "exclude_dirs": [
+        ".godot",
+        "__pycache__",
+        "align_browser"
+      ],
+      "exclude_suffixes": [
+        ".log",
+        ".tmp",
+        ".pyc"
+      ]
+    },
+    {
+      "source": "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\.local\\ScaleMail",
+      "kind": "tree",
+      "destination": "Current Source Assets/repo/.local/ScaleMail",
+      "exclude_dirs": [
+        ".godot",
+        "__pycache__",
+        "align_browser"
+      ],
+      "exclude_suffixes": [
+        ".log",
+        ".tmp",
+        ".pyc"
+      ]
+    },
+    {
+      "source": "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\.local\\MailArmStudy",
+      "kind": "tree",
+      "destination": "Current Source Assets/repo/.local/MailArmStudy",
+      "exclude_dirs": [
+        ".godot",
+        "__pycache__",
+        "align_browser"
+      ],
+      "exclude_suffixes": [
+        ".log",
+        ".tmp",
+        ".pyc"
+      ]
+    },
+    {
+      "source": "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\.local\\BrassMail",
+      "kind": "tree",
+      "destination": "Current Source Assets/repo/.local/BrassMail",
+      "exclude_dirs": [
+        ".godot",
+        "__pycache__",
+        "align_browser"
+      ],
+      "exclude_suffixes": [
+        ".log",
+        ".tmp",
+        ".pyc"
+      ]
+    },
+    {
+      "source": "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\.local\\meshopt",
+      "kind": "tree",
+      "destination": "Current Source Assets/repo/.local/meshopt",
+      "exclude_dirs": [
+        ".godot",
+        "__pycache__",
+        "align_browser"
+      ],
+      "exclude_suffixes": [
+        ".log",
+        ".tmp",
+        ".pyc"
+      ]
+    },
+    {
+      "source": "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\.local\\kevin-animations",
+      "kind": "tree",
+      "destination": "Current Source Assets/repo/.local/kevin-animations",
+      "exclude_dirs": [
+        ".godot",
+        "__pycache__",
+        "align_browser"
+      ],
+      "exclude_suffixes": [
+        ".log",
+        ".tmp",
+        ".pyc"
+      ]
+    },
+    {
+      "source": "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\.local\\quiver-check",
+      "kind": "tree",
+      "destination": "Current Source Assets/repo/.local/quiver-check",
+      "exclude_dirs": [
+        ".godot",
+        "__pycache__",
+        "align_browser"
+      ],
+      "exclude_suffixes": [
+        ".log",
+        ".tmp",
+        ".pyc"
+      ]
+    },
+    {
+      "source": "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\.local\\storm-folk",
+      "kind": "tree",
+      "destination": "Current Source Assets/repo/.local/storm-folk",
+      "exclude_dirs": [
+        ".godot",
+        "__pycache__",
+        "align_browser"
+      ],
+      "exclude_suffixes": [
+        ".log",
+        ".tmp",
+        ".pyc"
+      ]
+    },
+    {
+      "source": "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\.local\\godotjs-native-patch",
+      "kind": "tree",
+      "destination": "Current Source Assets/repo/.local/godotjs-native-patch",
+      "exclude_dirs": [
+        ".godot",
+        "__pycache__",
+        "align_browser"
+      ],
+      "exclude_suffixes": [
+        ".log",
+        ".tmp",
+        ".pyc"
+      ]
+    },
+    {
+      "source": "C:\\Users\\james\\Documents\\Codex\\2026-10-26\\continue-development-of-adventure-party-using\\work\\repo\\.local\\workshop-imports",
+      "kind": "tree",
+      "destination": "Current Source Assets/repo/.local/workshop-imports",
+      "exclude_dirs": [
+        ".godot",
+        "__pycache__",
+        "align_browser"
+      ],
+      "exclude_suffixes": [
+        ".log",
+        ".tmp",
+        ".pyc"
+      ]
     }
   ],
   "bundle": "Full Repo Backups/adventure-party-20261122-110700/repository-history-current.bundle",

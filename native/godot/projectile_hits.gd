@@ -16,21 +16,16 @@ static func surfaces_for(mesh:Mesh) -> Array:
 static func warm(actor:Node3D) -> void:
  for mesh in actor.model.find_children("*","MeshInstance3D",true,false):
   if mesh.mesh!=null and mesh.skin!=null:surfaces_for(mesh.mesh)
- for slot in actor.equipment:
-  if "shield" in str(slot).to_lower():
-   for mesh in actor.equipment[slot].root.find_children("*","MeshInstance3D",true,false):
-    if mesh.mesh!=null:surfaces_for(mesh.mesh)
 
 static func snapshot(actor:Node3D, camera:Camera3D, aim:Vector3) -> Dictionary:
  var entries:Array=[]
  for mesh in actor.model.find_children("*","MeshInstance3D",true,false):
   if not mesh.is_visible_in_tree() or mesh.mesh==null or mesh.has_meta("combat_projectile"):continue
-  var shield:=false
-  var parent:Node=mesh
-  while parent!=actor and parent!=null:
-   if "shield" in parent.name.to_lower():shield=true
-   parent=parent.get_parent()
-  if mesh.skin==null and not shield:continue
+  # Blocks attach separately in hex_battlefield. Only sample the posed body here.
+  if mesh.skin==null:continue
+  if actor.equipment.has("shield"):
+   var shield:Node=actor.equipment.shield.root
+   if mesh==shield or shield.is_ancestor_of(mesh):continue
   var palette:Array[Transform3D]=[];var bone_ids:Array[int]=[]
   if mesh.skin!=null:
    for bind in mesh.skin.get_bind_count():

@@ -94,6 +94,23 @@ func configure(config:Dictionary)->void:
    limits[i*3+1]=ramp[roundi(clampf(layers-1,0,1)*1024)]
    limits[i*3+2]=roundi(clampf(layers-2,0,1)*255)
  exposure.resize(n);exposure.fill(255)
+ # The uppermost surface owns the local snow history, including foot contacts.
+ if config.has("deck"):
+  var path:PackedVector2Array=config.deck
+  var half_width:float=config.deck_width
+  for y in size:
+   var z:float=bounds.y+(y+.5)*bounds.w/size
+   if absf(z)>half_width:continue
+   for x in size:
+    var wx:float=bounds.x+(x+.5)*bounds.z/size
+    if wx<path[0].x or wx>path[-1].x:continue
+    var u:float=(wx-path[0].x)*(path.size()-1)/(path[-1].x-path[0].x)
+    var j:=mini(int(u),path.size()-2)
+    var k:=y*size+x
+    heights[k]=lerpf(path[j].y,path[j+1].y,u-j)
+    depths[k]=0.
+    base_allowed[k]=2
+    for c in 3:limits[k*3+c]=255
  update_shelter(config.get("trees",[]))
  update_water(0)
  var mass:=0.0
@@ -108,6 +125,8 @@ func update_water(value:float)->void:
  if abs(value-water_level)<0.002:return
  water_level=value;changed=true
  for i in eligible.size():
+  if base_allowed[i]==2:
+   eligible[i]=1;constraints[i*4+3]=255;continue
   eligible[i]=int(base_allowed[i]>0 and maxf(0,value-0.1524+depths[i])<=0.002)
   constraints[i*4+3]=255 if value<=0.002 else roundi(255*smoothstep(0.0,0.02,0.1524-value-depths[i]))
   if eligible[i]==0:

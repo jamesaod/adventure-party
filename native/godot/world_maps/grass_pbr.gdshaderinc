@@ -41,8 +41,33 @@ float grass_variation_noise(vec2 p){
  vec2 c=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(grass_cell_offset(c).x,grass_cell_offset(c+vec2(1.,0.)).x,f.x),mix(grass_cell_offset(c+vec2(0.,1.)).x,grass_cell_offset(c+vec2(1.)).x,f.x),f.y);
 }
+uniform sampler2D grass_height_map:filter_linear_mipmap_anisotropic,repeat_enable;
+uniform bool grass_base_worn=false;
+uniform float grass_layer_a_source=11.;
+uniform float grass_layer_b_source=12.;
+uniform int terrain_worn_index=-1;
+uniform float grass_soil_hue=-7.;
+uniform float grass_soil_saturation=70.;
+uniform float grass_soil_brightness=87.;
+
+// Orange soil is red-dominant and low in the relief map. Protect yellow blades and raised stones.
+vec3 worn_soil(vec3 rgb,float height){
+ float worn_mask=smoothstep(.055,.29,(rgb.r-rgb.g)/max(.01,rgb.r))*(1.-smoothstep(.30,.59,height));
+ if(worn_mask<=0.)return rgb;
+ vec3 c=sqrt(max(rgb,vec3(0.)));
+ float chroma=max(.0001,c.r-c.b);
+ float hue=(c.g-c.b)/chroma+grass_soil_hue/60.;
+ vec3 ramp=clamp(abs(mod(hue+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);
+ vec3 adjusted=max(vec3(0.),c.r-(1.-ramp)*chroma*(grass_soil_saturation*.01))*(grass_soil_brightness*.01);
+ return mix(rgb,adjusted*adjusted,worn_mask);
+}
+vec3 grass_base_color(sampler2D tex,vec2 uv){
+ vec3 c=grass_sample(tex,uv).rgb;
+ if(grass_base_worn)c=worn_soil(c,grass_sample(grass_height_map,uv).r);
+ return c;
+}
 vec3 grass_color_sample(sampler2D tex,vec2 uv){
- vec3 color=grass_sample(tex,uv).rgb;
+ vec3 color=grass_base_color(tex,uv);
  if(grass_rotated){
   vec2 a,b,c;vec3 w;grass_cells(uv,a,b,c,w);
   // Approximate variance preservation, not a brightness overlay or histogram LUT.
@@ -50,7 +75,7 @@ vec3 grass_color_sample(sampler2D tex,vec2 uv){
  }
  if(grass_micro_amount>0.){
   float mask=grass_variation_noise(uv*10./grass_micro_feet);
-  color=mix(color,grass_sample(tex,uv*grass_micro_ratio+vec2(7.3,13.7)).rgb,mask*grass_micro_amount);
+  color=mix(color,grass_base_color(tex,uv*grass_micro_ratio+vec2(7.3,13.7)),mask*grass_micro_amount);
  }
  if(grass_macro_amount>0.){
   vec2 p=uv*10./grass_macro_feet;
@@ -61,11 +86,13 @@ vec3 grass_color_sample(sampler2D tex,vec2 uv){
 }
 // Optional user-supplied grass material. Scalar/normal maps are linear data.
 uniform bool grass_pbr_enabled=false;
+uniform bool single_ground_material=false;
+uniform float terrain_base_feet=10.;
 const float GRASS_TEXTURE_REPEAT=2.0;
 varying vec3 grass_camera_position;
 uniform sampler2D grass_normal_map:filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D grass_roughness_map:filter_linear_mipmap_anisotropic,repeat_enable;
-uniform sampler2D grass_height_map:filter_linear_mipmap_anisotropic,repeat_enable;
+
 uniform sampler2D grass_ao_map:filter_linear_mipmap_anisotropic,repeat_enable;
 uniform float grass_normal_strength=1.0;
 uniform float grass_ao_strength=0.35;
@@ -140,10 +167,12 @@ vec3 grass_layer_weights(vec2 uv){
  return w/max(dot(w,vec3(1.)),.00001);
 }
 float grass_layer_height(vec2 uv){
+ if(single_ground_material)return grass_sample(grass_height_map,uv).r;
  vec3 w=grass_layer_weights(uv);
  return dot(w,vec3(grass_sample(grass_height_map,uv).r,texture(grass_dry_height,uv).r,texture(grass_worn_height,uv).r));
 }
 float grass_layer_ao(vec2 uv){
+ if(single_ground_material)return grass_sample(grass_ao_map,uv).r;
  vec3 w=grass_layer_weights(uv);
  return dot(w,vec3(grass_sample(grass_ao_map,uv).r,texture(grass_dry_ao,uv).r,texture(grass_worn_ao,uv).r));
 }
@@ -157,12 +186,12 @@ mat3 grass_uv_frame(vec2 uv,vec3 position,vec3 normal){
 }
 vec2 grass_relief_uv(vec2 uv,vec3 position,vec3 normal){
  if(!grass_pbr_enabled)return uv;
- uv*=GRASS_TEXTURE_REPEAT;
+ uv*=GRASS_TEXTURE_REPEAT*10./terrain_base_feet;
  mat3 frame=grass_uv_frame(uv,position,normal);
  vec3 view=normalize(grass_camera_position-position);
  vec2 lateral=vec2(dot(view,frame[0]),dot(view,frame[1]))/max(abs(dot(view,frame[2])),.25);
  float h=grass_layer_height(uv)-.5;
- return uv-lateral*h*grass_height_world*GRASS_TEXTURE_REPEAT/3.;
+ return uv-lateral*h*grass_height_world*GRASS_TEXTURE_REPEAT/3.*10./terrain_base_feet;
 }
 // Reconstruct the outward hemisphere from RG; supplied blue channels contain
 // negative Z values and cannot be trusted as tangent-space surface normals.
@@ -175,8 +204,10 @@ vec3 grass_decode_normal(vec2 encoded){
 vec3 grass_mapped_normal(vec2 base_uv,vec2 sample_uv,vec3 position,vec3 normal){
  if(grass_normal_strength<=0.)return normalize(normal);
  vec3 mapped=grass_decode_normal(grass_samples(grass_normal_map,sample_uv,true).rg);
+ if(!single_ground_material){
  vec3 w=grass_layer_weights(sample_uv);
  mapped=mapped*w.x+grass_decode_normal(texture(grass_dry_normal,sample_uv).rg)*w.y+grass_decode_normal(texture(grass_worn_normal,sample_uv).rg)*w.z;
+ }
  mapped.xy*=grass_normal_strength;
  return normalize(grass_uv_frame(base_uv,position,normal)*normalize(mapped));
 }
@@ -184,6 +215,7 @@ vec3 grass_mapped_normal(vec2 base_uv,vec2 sample_uv,vec3 position,vec3 normal){
 // Preserve map variation within a matte range, rather than treating dark pixels as polish.
 uniform float grass_roughness_floor:hint_range(0.0,1.0)=0.85;
 float grass_surface_roughness(vec2 uv){
+ if(single_ground_material)return mix(grass_roughness_floor,1.,grass_sample(grass_roughness_map,uv).r);
  vec3 w=grass_layer_weights(uv);
  return mix(grass_roughness_floor,1.0,dot(w,vec3(grass_sample(grass_roughness_map,uv).r,texture(grass_dry_roughness,uv).r,texture(grass_worn_roughness,uv).r)));
 }
@@ -195,6 +227,65 @@ uniform sampler2D grass_luminance_gain:filter_linear,repeat_enable;
 float grass_brightness_gain(vec2 uv){return grass_luminance_flatten?texture(grass_luminance_gain,uv).r:1.;}
 
 vec3 grass_layer_color(sampler2D base,vec2 uv){
+ if(single_ground_material)return grass_color_sample(base,uv)*grass_brightness_gain(uv);
  vec3 w=grass_layer_weights(uv);
- return grass_color_sample(base,uv)*grass_brightness_gain(uv)*w.x+texture(grass_dry_albedo,uv).rgb*(grass_dry_flatten?texture(grass_luminance_gain,uv).r:1.)*w.y+texture(grass_worn_albedo,uv).rgb*(grass_worn_flatten?texture(grass_luminance_gain,uv).r:1.)*w.z;
+ vec3 first=texture(grass_dry_albedo,uv).rgb;
+ vec3 second=texture(grass_worn_albedo,uv).rgb;
+ if(grass_layer_a_source==12.)first=worn_soil(first,texture(grass_dry_height,uv).r);
+ if(grass_layer_b_source==12.)second=worn_soil(second,texture(grass_worn_height,uv).r);
+ return grass_color_sample(base,uv)*grass_brightness_gain(uv)*w.x+first*(grass_dry_flatten?texture(grass_luminance_gain,uv).r:1.)*w.y+second*(grass_worn_flatten?texture(grass_luminance_gain,uv).r:1.)*w.z;
+}
+
+// Ordered overlays. Each mask page has a one-texel gutter for bilinear filtering.
+uniform int terrain_count=0;
+uniform sampler2DArray terrain_masks:filter_linear,repeat_disable;
+uniform sampler2DArray terrain_albedo:source_color,filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2DArray terrain_normal:filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2DArray terrain_height:filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2DArray terrain_ao:filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2DArray terrain_roughness:filter_linear_mipmap_anisotropic,repeat_enable;
+uniform vec4 terrain_rules[8]; // material, placement strength, blend, repeat feet
+uniform vec4 terrain_pbr[8]; // normal, roughness floor, AO, specular
+uniform vec4 terrain_edge[8]; // cluster inches, height bias, flatten, relief inches
+
+float terrain_alpha(float c,float mode,float dh,vec2 cell,float bias){
+ if(c<=0.||c>=1.||mode==1.)return c;
+ if(mode==0.)return step(.5,c);
+ if(mode==2.)return smoothstep(-.055,.055,c-.5+dh*bias*4.*c*(1.-c));
+ return grass_dissolve_select(c,cell,mode==4.?dh*bias:0.);
+}
+void terrain_stack(vec2 surface,vec3 pos,vec3 wn,mat4 vm,float dry_share,inout vec3 rgb,inout vec3 norm,inout float rough,inout float ao,inout float spec){
+ if(terrain_count==0||dry_share<=0.)return;
+ vec2 grid=(pos.xz+64.)/16.;
+ if(any(lessThan(grid,vec2(0.)))||any(greaterThanEqual(grid,vec2(8.))))return;
+ vec2 page=(fract(grid)*128.+1.)/130.;
+ float slot=floor(grid.x)+8.*floor(grid.y);
+ vec2 dx=dFdx(surface),dy=dFdy(surface);
+ mat3 frame=grass_uv_frame(surface,pos,wn);
+ vec3 eye=normalize(grass_camera_position-pos);
+ vec2 lateral=vec2(dot(eye,frame[0]),dot(eye,frame[1]))/max(abs(dot(eye,frame[2])),.25);
+ float below=grass_layer_height(surface/(.15*terrain_base_feet));
+ for(int i=0;i<terrain_count;i++){
+  vec4 rule=terrain_rules[i],params=terrain_pbr[i],edge=terrain_edge[i];
+  float c=textureLod(terrain_masks,vec3(page,slot+float(i)*64.),0.).r*rule.y;
+  if(c<=0.)continue;
+  float scale=1./(.15*rule.w);
+  vec3 uv=vec3(surface*scale,rule.x);
+  vec2 x=dx*scale,y=dy*scale;
+  float h=textureGrad(terrain_height,uv,x,y).r;
+  uv.xy-=lateral*(h-.5)*edge.w/(12.*rule.w);
+  float a=terrain_alpha(c,rule.z,h-below,pos.xz*80./edge.x,edge.y)*dry_share;
+  if(a<=0.)continue;
+  vec3 col=textureGrad(terrain_albedo,uv,x,y).rgb;
+  if(int(rule.x)==terrain_worn_index)col=worn_soil(col,textureGrad(terrain_height,uv,x,y).r);
+  if(edge.z>.5)col*=textureGrad(grass_luminance_gain,uv.xy,x,y).r;
+  vec3 n=grass_decode_normal(textureGrad(terrain_normal,uv,x,y).rg);
+  n.xy*=params.x;
+  norm=normalize(mix(norm,normalize((vm*vec4(frame*n,0.)).xyz),a));
+  rgb=mix(rgb,col,a);
+  rough=mix(rough,mix(params.y,1.,textureGrad(terrain_roughness,uv,x,y).r),a);
+  ao=mix(ao,mix(1.,textureGrad(terrain_ao,uv,x,y).r,params.z),a);
+  spec=mix(spec,params.w,a);
+  below=mix(below,h,a);
+ }
 }

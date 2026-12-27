@@ -23,10 +23,10 @@ func run():
   var k:String=Rules.key(Vector2i(site.cell[0],site.cell[1]))
   check(not occupied.has(k),"duplicate root");occupied[k]=true
   check(preload("res://outdoor_field.gd").dry_tree_site(site.x,site.z),"tree in stream or wet bank "+k)
-  counts[site.pack_species]=int(counts.get(site.pack_species,0))+1
+  counts[site.species]=int(counts.get(site.species,0))+1
   if Rules.distance(Vector2i(site.cell[0],site.cell[1]),Vector2i.ZERO)<10:center+=1
   for season in ["Summer","Fall","Winter"]:
-   check(ResourceLoader.exists(preload("res://treegen_forest.gd").site_asset(site,season)),"missing seasonal asset")
+   check(ResourceLoader.exists("res://generated/outdoor/"+site.species+("/" if season=="Summer" else "/"+season.to_lower()+"/")+"tree.gltf"),"missing seasonal asset")
  var dry_border:=0;var occupied_border:=0
  for k in inner:
   var point:Vector3=Rules.world(inner[k])
@@ -34,8 +34,10 @@ func run():
    dry_border+=1
    if occupied.has(k):occupied_border+=1
   else:check(not occupied.has(k),"water border occupied "+k)
- check(float(occupied_border)/dry_border>.40 and float(occupied_border)/dry_border<.60,"half-density border")
- check(counts.size()==7,"all seven species")
+ check(occupied_border==0,"clear border")
+ check(field.trees.size()==ceili(field.tree_evaluation.before_thinning*.5),"half density")
+ print("BEFORE_THINNING ",field.tree_evaluation.before_thinning)
+ check(counts.size()==6 and not counts.has("fir"),"six SpeedTree models")
  check(float(center)/center_cells<.05,"sparse center")
  print("FOREST_PLACEMENT ",JSON.stringify({"trees":field.trees.size(),"border":inner.size(),"dry_border":dry_border,"occupied_border":occupied_border,"center":center,"center_cells":center_cells,"species":counts}))
  var app=load("res://app.tscn").instantiate();add_child(app)
@@ -70,7 +72,7 @@ func run():
   check(outdoor.set_season(season),"season load "+season)
   await get_tree().create_timer(.2).timeout
   for tree in outdoor.get_node("Trees").get_children():
-   if tree.get_meta("species")!="maple":check(not tree.has_node("ObjectSnow"),"wrong snow geometry")
+   check(str(tree.get_meta("tree_asset")).begins_with("res://generated/outdoor/") and not tree.has_node("ObjectSnow"),"SpeedTree asset and snow")
  var report=FileAccess.open("user://forest-24-43-performance.json",FileAccess.WRITE);report.store_string(JSON.stringify(results,"  "));report.close()
  app.show_setup();await get_tree().process_frame;await get_tree().process_frame
  print("FOREST_EVALUATION_FAIL" if failed else "FOREST_EVALUATION_PASS")

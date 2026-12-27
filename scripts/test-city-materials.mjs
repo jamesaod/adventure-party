@@ -42,3 +42,14 @@ assert.equal(doorSaved.doors[0].faceMaterials.a,'red-brick');
 paintEdge(doorMap,doorEdge,'window',{material:'beige-stone',faceMaterials:{a:'beige-stone',b:'beige-stone'},width:.84});
 assert.equal(doorMap.edges.find(e=>e.x===5&&e.z===5).material,'beige-stone');
 console.log('PASS openings inherit existing wall faces and accept explicit surround overrides');
+const house=blankEdgeMap('timber-house','Timber house');
+for(const axis of ['h','v'])for(const side of [4,8])for(let i=4;i<8;i++){
+ const edge=axis==='h'?{axis,x:i,z:side}:{axis,x:side,z:i};
+ paintEdge(house,edge,'wall',{material:'timber-frame'});
+ if(side===4&&i===5)paintEdge(house,edge,axis==='h'?'door':'window',{width:.5});
+}
+const home=parsePack(JSON.stringify(seedPack(house))).maps[0];
+assert.equal(home.edges.filter(e=>e.material==='timber-frame').length,16);
+assert.equal(home.doors[0].material,'timber-frame');
+assert(terrainForEncounter(home,{x:5,z:5},new Set()).walls.some(w=>wallFaceMaterial(w,'a')==='timber-frame'));
+console.log('PASS timber house perimeter, openings, save/load and combat conversion');

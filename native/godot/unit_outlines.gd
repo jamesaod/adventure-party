@@ -29,6 +29,8 @@ var proxies:Array=[]
 var composite:MeshInstance3D
 func prepare(owner:Node3D)->void:
  view=owner
+ # Movement tweens run after node processing. Copy the final pose and camera together.
+ RenderingServer.frame_pre_draw.connect(_sync_before_draw)
  viewport=SubViewport.new();viewport.name="UnitSilhouetteViewport";viewport.transparent_bg=true;viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS
  viewport.msaa_3d=Viewport.MSAA_4X
  viewport.world_3d=view.get_world_3d();add_child(viewport)
@@ -47,6 +49,7 @@ func prepare(owner:Node3D)->void:
   var unit:Dictionary=view.controller.state.units[unit_index]
   var actor=view.views[unit.id]
   for source in actor.find_children("*","MeshInstance3D",true,false):
+   if not source.mesh:continue
    if source.name=="FlailChain":continue
    var proxy:=MeshInstance3D.new();proxy.name="OutlineProxy";proxy.mesh=source.mesh;proxy.skin=source.skin;proxy.layers=MASK_LAYER;proxy.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
    add_child(proxy);proxy.global_transform=source.global_transform
@@ -73,6 +76,7 @@ func sync()->void:
   if record.proxy.visible:
    has_silhouettes=true
    record.proxy.global_transform=source.global_transform
+   record.proxy.force_update_transform()
  composite.visible=has_silhouettes
  if not has_silhouettes:
   # Clear once before sleeping: TAA cleanup also consumes the silhouette texture.
@@ -89,10 +93,15 @@ func sync()->void:
  material.set_shader_parameter("pixels",Vector2(0.5/maxi(1,size.x),0.5/maxi(1,size.y)))
  camera.global_transform=view.camera.global_transform;camera.projection=view.camera.projection;camera.size=view.camera.size;camera.near=view.camera.near;camera.far=view.camera.far;camera.keep_aspect=view.camera.keep_aspect
  cover_camera.global_transform=camera.global_transform;cover_camera.projection=camera.projection;cover_camera.size=camera.size;cover_camera.near=camera.near;cover_camera.far=camera.far;cover_camera.keep_aspect=camera.keep_aspect
-func _process(_delta:float)->void:
+ camera.force_update_transform()
+ cover_camera.force_update_transform()
+
+func _exit_tree()->void:
+ if RenderingServer.frame_pre_draw.is_connected(_sync_before_draw):
+  RenderingServer.frame_pre_draw.disconnect(_sync_before_draw)
+
+func _sync_before_draw()->void:
+ if not is_instance_valid(view) or not view.is_inside_tree() or view.is_queued_for_deletion():return
  var stamp:int=preload("res://combat_profiler.gd").start()
- _profiled_process(_delta)
+ sync()
  preload("res://combat_profiler.gd").finish("Units / outline sync",stamp)
-
-func _profiled_process(_delta:float)->void:sync()
-

@@ -13,6 +13,7 @@ import {equipmentSummary,creatureIssues} from '../../js/mob-workshop-creature.mj
 import {timelineLayout,timelineHandles,sourceToTimeline,sourceToPlayback,playbackToTimeline,timelineToPlayback,editTimeline} from '../../js/animation-timeline.mjs';
 import {MOVEMENT_TYPES,animationLibraryMetadata,filterAnimationClips,animationCategory,animationAttackType,animationSex,ANIMATION_CATEGORIES,ATTACK_TYPES} from '../../js/workshop-animation-browser.mjs';
 // The original pure browser functions run inside embedded V8. No UI/DOM recreation.
+export {groundFloor} from '../../js/house-ground.mjs';
 export function evaluate(q){
  const model=q.model;
  if(q.op==='characteristics')return characteristicRules(q.draft);

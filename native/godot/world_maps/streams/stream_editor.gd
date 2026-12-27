@@ -209,12 +209,14 @@ func sync_bank_textures():
   for kind in ["albedo","normal","roughness","height","ao"]:
    var key="grass_"+layer+"_"+kind;bed.material_override.set_shader_parameter(key,editor.material.get_shader_parameter(key))
  var soil=editor.material.get_shader_parameter("combat_soil_texture")
+ bed.material_override.set_shader_parameter("terrain_base_feet",editor.material.get_shader_parameter("terrain_base_feet"))
  bed.material_override.set_shader_parameter("grass",editor.material.get_shader_parameter("combat_grass_texture"))
  bed.material_override.set_shader_parameter("soil",soil)
  bed.material_override.set_shader_parameter("filter_grid",editor.material.get_shader_parameter("filter_grid"))
  bed.material_override.set_shader_parameter("grass_specular",editor.material.get_shader_parameter("grass_specular"))
  if water.material_override:water.material_override.set_shader_parameter("soil",soil)
  editor.texture_paint.bind()
+ editor.stack.bind()
  editor.trails.bind()
 func ripple_at(p:Vector3):
  if size==0 or water.material_override==null:return

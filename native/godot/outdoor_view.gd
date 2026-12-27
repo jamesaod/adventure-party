@@ -3,7 +3,7 @@ const Field=preload("res://outdoor_field.gd")
 # Native presentation adjustment; source-to-hex calibration remains in map data.
 const TREE_PRESENTATION_SCALE=1.0
 const TREEGEN_TEST=preload("res://treegen_forest.gd")
-var treegen_test_enabled: bool=TREEGEN_TEST.ENABLED
+var treegen_test_enabled: bool=false
 var tree_materials=preload("res://tree_materials.gd").new()
 var stream_sediment
 var mud_footprints
@@ -15,7 +15,8 @@ var ground_profile:=0
 var grass_construction:=0
 var textured_grass_mode:=0
 var tree_lod_mode:=0
-var grass_height:=1.0
+const DEFAULT_GRASS_PERCENT=45
+var grass_height:=DEFAULT_GRASS_PERCENT/100.0
 var wind_intensity:=0.0
 var rain_intensity:=0.0
 var object_snow:Node
@@ -41,8 +42,11 @@ func prepare(field: Dictionary) -> void:
  var ground:=MeshInstance3D.new();ground.mesh=mesh;ground.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  var material:=ShaderMaterial.new(); material.shader=load("res://outdoor_ground.gdshader"); material.set_shader_parameter("channel",texture); material.set_shader_parameter("stream_bounds",Field.field_bounds); material.set_shader_parameter("wear_map",wear_texture)
  material.set_shader_parameter("grass",load("res://generated/outdoor/grass-short-v1.png")); material.set_shader_parameter("soil",load("res://generated/outdoor/dirt-path-v1.png")); ground_material=material
+ material.set_shader_parameter("road_edges",preload("res://bridge_road.gd").texture())
+ var deck=Field.bridge.stations
+ material.set_shader_parameter("deck_bounds",Vector3(deck[0].x,deck[-1].x,Field.bridge.HALF_WIDTH))
+ preload("res://world_maps/ground_texture_controls.gd").new().bind_combat_ground(material)
  mud_footprints.prepare(material)
- material.set_shader_parameter("snow_grain_texture",load("res://generated/outdoor/grass-short-v1.png"))
  ground.free()
  for chunk in JSON.parse_string(FileAccess.get_file_as_string("res://generated/outdoor/snow-chunks.json")):
   var tile:=MeshInstance3D.new();tile.mesh=Field.Contours.deform(load("res://generated/outdoor/"+chunk+".res"));tile.material_override=material;tile.extra_cull_margin=0.3;tile.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;add_child(tile)
@@ -53,29 +57,95 @@ func prepare(field: Dictionary) -> void:
  stream_sediment.splashes.impulses.flow.prepare(field)
  water_effects.circular_waves=stream_sediment.splashes.impulses
  wet.set_shader_parameter("contact_map",water_effects.contact_mask.texture)
+ bind_tree_wear()
  add_vegetation()
  snow_system=preload("res://snow_system.gd").new();snow_system.name="Snow";add_child(snow_system);snow_system.prepare(field)
+ add_child(Field.bridge.build())
  object_snow=preload("res://object_snow.gd").new();object_snow.name="ObjectSnowSystem";add_child(object_snow);object_snow.prepare(self)
  set_wind(0.5)
 
+const MEADOW_DEFAULT=35
+var meadow_amount:=MEADOW_DEFAULT*.01
+static var meadow_texture:ImageTexture
+static func meadow_map()->ImageTexture:
+ if meadow_texture==null:
+  # Bake once for all encounters. Fractal detail and domain warp break up patch edges.
+  var noise=FastNoiseLite.new()
+  noise.seed=72961
+  noise.frequency=.019
+  noise.fractal_octaves=6
+  noise.fractal_gain=.61
+  noise.domain_warp_enabled=true
+  noise.domain_warp_frequency=.027
+  noise.domain_warp_amplitude=22.
+  meadow_texture=ImageTexture.create_from_image(noise.get_image(1024,1024))
+ return meadow_texture
+
+func bind_meadow(material:ShaderMaterial):
+ material.set_shader_parameter("meadow_noise",meadow_map())
+ material.set_shader_parameter("meadow_amount",meadow_amount)
+
+func set_meadow_amount(value:float):
+ meadow_amount=clampf(value,0.,1.)
+ for mat in [ground_material,blade_material]:
+  if mat:mat.set_shader_parameter("meadow_amount",meadow_amount)
+
+var blade_material:ShaderMaterial
+var litter_material:ShaderMaterial
+func bind_basin(material:ShaderMaterial):
+ for key in ["channel","wear_map","stream_bounds"]:
+  material.set_shader_parameter(key,ground_material.get_shader_parameter(key))
+ material.set_shader_parameter("basin_water",rain_state.water)
+
+func set_basin_level(level:float):
+ for material in [ground_material,blade_material,litter_material]:
+  if material:material.set_shader_parameter("basin_water",level)
+
+func bind_tree_wear():
+ # Rasterize only near trunks. Maximum coverage merges adjoining patches.
+ var mask=Image.create(512,512,false,Image.FORMAT_R8)
+ for tree in map_data.trees:
+  var center=Vector2(tree.x,tree.z)
+  var pixel=Vector2i((center+Vector2.ONE*64.)*4.)
+  for y in range(maxi(0,pixel.y-14),mini(512,pixel.y+15)):
+   for x in range(maxi(0,pixel.x-14),mini(512,pixel.x+15)):
+    var distance=center.distance_to((Vector2(x,y)+Vector2(.5,.5))*.25-Vector2.ONE*64.)
+    var weight=1.-smoothstep(.95,3.35,distance)
+    if weight>mask.get_pixel(x,y).r:mask.set_pixel(x,y,Color(weight,0,0))
+ ground_material.set_shader_parameter("tree_wear_map",ImageTexture.create_from_image(mask))
+ for kind in ["albedo","normal","roughness","height","ao"]:
+  ground_material.set_shader_parameter("grass_worn_"+kind,preload("res://world_maps/material_library.gd").get_map("worn",kind))
+
 func add_vegetation() -> void:
- var definition: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://generated/outdoor/grass.json"))
- var arrays:=[]; arrays.resize(Mesh.ARRAY_MAX)
- var positions:=PackedVector3Array(); var normals:=PackedVector3Array(); var uv:=PackedVector2Array()
- for i in range(0,definition.position.size(),3): positions.append(Vector3(definition.position[i],definition.position[i+1],definition.position[i+2])); normals.append(Vector3(definition.normal[i],definition.normal[i+1],definition.normal[i+2]))
- for i in range(0,definition.uv.size(),2): uv.append(Vector2(definition.uv[i],definition.uv[i+1]))
- arrays[Mesh.ARRAY_VERTEX]=positions; arrays[Mesh.ARRAY_NORMAL]=normals; arrays[Mesh.ARRAY_TEX_UV]=uv; arrays[Mesh.ARRAY_INDEX]=PackedInt32Array(definition.index)
- var mesh:=ArrayMesh.new(); mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+ var mesh:=canopy_mesh()
  var material:=ShaderMaterial.new(); material.shader=load("res://outdoor_grass.gdshader"); material.set_shader_parameter("profile",ground_profile); mesh.surface_set_material(0,material)
+ blade_material=material
+ bind_basin(material)
+ bind_meadow(ground_material)
+ bind_meadow(material)
+ material.set_shader_parameter("turf_albedo",ground_material.get_shader_parameter("combat_grass_texture"))
+ material.set_shader_parameter("turf_gain",ground_material.get_shader_parameter("grass_luminance_gain"))
  var roots:=FileAccess.get_file_as_bytes("res://generated/outdoor/grass-instances.bin").to_float32_array()
  var chunks: Dictionary={}
  # Finer culling for original full-density grass; retain trial profile LOD subsets.
  var chunk_span:=4.0 if ground_profile==0 else 8.0
  var twigs: Array[Transform3D]=[]
+ # Limit root clearance checks to trees within reach of each grass batch.
+ var nearby:Dictionary={}
+ if ground_profile==0:
+  for tree in map_data.trees:
+   var trunk=Vector2(tree.x,tree.z)
+   var cell=Vector2i((trunk/chunk_span).floor())
+   for dx in range(-1,2):
+    for dz in range(-1,2):
+     var bucket=cell+Vector2i(dx,dz)
+     if not nearby.has(bucket):nearby[bucket]=[]
+     nearby[bucket].append(trunk)
  for i in range(0,roots.size(),5):
   var x:=roots[i]; var z:=roots[i+2]; var seed:=roots[i+3]
   var key:=Vector2i(int(floor(x/chunk_span)),int(floor(z/chunk_span)))
   if not chunks.has(key): chunks[key]=[]
+  if preload("res://bridge_road.gd").contains(x,z,-.045):continue
   var field_value:=clampf(roots[i+4],0.0,1.0)
   var patch: float=PROFILES.patch(x,z) if ground_profile!=0 else 0.0
   var cover: float=canopy_image.get_pixel(clampi(int((x+64)*2),0,255),clampi(int((z+64)*2),0,255)).r if ground_profile==3 else 0.0
@@ -83,6 +153,10 @@ func add_vegetation() -> void:
   var density: float=PROFILES.density(ground_profile,patch,cover)
   if ground_profile==3 and cover>0.5 and rank<0.004:
    twigs.append(Transform3D(Basis(Vector3.UP,seed*TAU)*Basis(Vector3.RIGHT,PI*0.5),Vector3(x,roots[i+1]*preload("res://render_scale.gd").AUTHORED_TO_WORLD+Field.Contours.lift(x,z)+0.008,z)))
+  if nearby.has(key):
+   for trunk in nearby[key]:
+    density=minf(density,smoothstep(.55,2.15,Vector2(x,z).distance_to(trunk)))
+   if seed>=density:continue
   if rank>=density:continue
   # Retain the established footprint; restore independent height variation.
   var width: float=(0.28+seed*0.12)*(1.8 if ground_profile!=0 else 1.0)
@@ -114,6 +188,7 @@ func set_season(value: String) -> bool:
  var previous:=get_node_or_null("Trees")
  if previous and value==season:return true
  # Build the replacement before removing the current forest. Only the active season is retained.
+ treegen_test_enabled=not map_data.trees.is_empty() and map_data.trees[0].has("pack_species")
  var trees:=Node3D.new();trees.name="Trees"
  var next_materials=preload("res://tree_materials.gd").new()
  if tree_materials!=null:next_materials.cover_materials=tree_materials.cover_materials
@@ -130,7 +205,7 @@ func set_season(value: String) -> bool:
   tree.scale=Vector3.ONE*(TREEGEN_TEST.WORLD_SCALE if treegen_test_enabled else float(map_data.tree_scale_per_hex)*1.5*TREE_PRESENTATION_SCALE)
   tree.set_meta("tree_asset",asset_path)
   tree.set_meta("treegen_index",source_index)
-  tree.set_meta("snow_id",TREEGEN_TEST.site_snow(site))
+  tree.set_meta("snow_id",TREEGEN_TEST.site_snow(site) if treegen_test_enabled else "")
   tree.set_meta("species",species)
   tree.set_meta("evergreen",(species in ["pine","spruce"] if site.has("pack_species") else TREEGEN_TEST.is_fir(source_index)) if treegen_test_enabled else species=="fir")
   tree.position=Vector3(site.x,Field.elevation(site.x,site.z),site.z);tree.rotation.y=site.yaw
@@ -144,12 +219,35 @@ func set_season(value: String) -> bool:
    var box:AABB=transform*child.get_aabb()
    height=maxf(height,box.end.y*tree.scale.y)
   for child in tree.find_children("*","MeshInstance3D",true,false):
+   child.lod_bias=128.0
    child.set_instance_shader_parameter("wind_origin",tree.position)
    child.set_instance_shader_parameter("wind_height",height)
    child.extra_cull_margin=maxf(0.8,height*0.05)
  if previous:
   remove_child(previous);previous.free()
  add_child(trees);tree_materials=next_materials;season=value
+ var old_scatter=get_node_or_null("CoanGround")
+ if old_scatter:old_scatter.free()
+ if map_data.get("id")=="outdoor-field":
+  var patch=preload("res://coan_ground.gd").new()
+  patch.name="CoanGround"
+  add_child(patch)
+  patch.populate(trees,value)
+  var litter=patch.get_node_or_null("Forest-floor")
+  if litter:
+   litter_material=litter.material_override
+   bind_basin(litter_material)
+ var flowers=get_node_or_null("Dandelions")
+ if value=="Summer" and map_data.get("id")=="outdoor-field" and flowers==null:
+  flowers=preload("res://dandelion/scatter.gd").new()
+  flowers.name="Dandelions"
+  add_child(flowers)
+  flowers.prepare(map_data,ground_material)
+  var sorrel=preload("res://dandelion/scatter.gd").new()
+  sorrel.name="ShrubSorrel"
+  flowers.add_child(sorrel)
+  sorrel.prepare(map_data,ground_material,true)
+ if flowers:flowers.visible=value=="Summer"
  if tree_lod_mode>0:preload("res://tree_lod_experiment.gd").apply(self,tree_lod_mode)
  if is_instance_valid(object_snow):object_snow.rebind()
  return true
@@ -254,7 +352,7 @@ func _profiled_process(_delta: float)->void:
    if tree.position.distance_to(branch_fork_prototype.position)<5.:tree.visible=false
  if rain_state.advance(_delta,rain_intensity):
   ground_material.set_shader_parameter("rain_wetness",rain_state.wet)
-  ground_material.set_shader_parameter("basin_water",rain_state.water)
+  set_basin_level(rain_state.water)
   water_effects.basin_water=rain_state.water
   for effect in [water_effects.ring_view,water_effects.drop_view]:effect.material_override.set_shader_parameter("basin_water",rain_state.water)
  var camera:=get_viewport().get_camera_3d()
@@ -302,3 +400,13 @@ func set_textured_grass(mode:int)->void:
   if child is GeometryInstance3D and child.name!="Twigs":child.visible=mode!=1
  # Synchronize existing mud patch duplicates; future patches clone this material.
  if is_instance_valid(mud_footprints):mud_footprints.sync_materials()
+
+static func canopy_mesh()->ArrayMesh:
+ var definition: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://generated/outdoor/grass.json"))
+ var arrays:=[]; arrays.resize(Mesh.ARRAY_MAX)
+ var positions:=PackedVector3Array(); var normals:=PackedVector3Array(); var uv:=PackedVector2Array()
+ for i in range(0,definition.position.size(),3): positions.append(Vector3(definition.position[i],definition.position[i+1],definition.position[i+2])); normals.append(Vector3(definition.normal[i],definition.normal[i+1],definition.normal[i+2]))
+ for i in range(0,definition.uv.size(),2): uv.append(Vector2(definition.uv[i],definition.uv[i+1]))
+ arrays[Mesh.ARRAY_VERTEX]=positions; arrays[Mesh.ARRAY_NORMAL]=normals; arrays[Mesh.ARRAY_TEX_UV]=uv; arrays[Mesh.ARRAY_INDEX]=PackedInt32Array(definition.index)
+ var mesh:=ArrayMesh.new(); mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+ return mesh

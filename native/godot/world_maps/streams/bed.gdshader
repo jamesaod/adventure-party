@@ -53,6 +53,7 @@ void fragment(){
   NORMAL=normalize((VIEW_MATRIX*vec4(normalize(mix(mapped,normalize(grass_world_normal),mud)),0.)).xyz);
   AO=mix(1.,grass_layer_ao(detail_uv),grass_ao_strength*(1.-mud));
  }
+ terrain_stack(UV*3.,grass_world_position,grass_world_normal,VIEW_MATRIX,1.-mud,ALBEDO,NORMAL,ROUGHNESS,AO,SPECULAR);
  // Trail replaces only the dry vegetation share; wet mud and water remain intact.
  if(trails_enabled && state.g<=.0005 && mud<1.){
   float weight=trail_weight(grass_world_position,UV*3.)*(1.-mud);

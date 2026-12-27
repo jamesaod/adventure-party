@@ -24,8 +24,15 @@ func _ready() -> void:
 	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://generated/manifest.json"))
 	for definition in manifest.units: catalog[definition.id] = definition
 	load_workshop_overrides()
+	var fighter = preload("res://creator/fighter.gd")
+	catalog[fighter.ID] = fighter.definition()
 	show_title()
+	if "--bellwick" in OS.get_cmdline_user_args() or "--bellwick-check" in OS.get_cmdline_user_args(): call_deferred("show_bellwick")
+	if "--storm-check" in OS.get_cmdline_user_args() or "--stormbloom" in OS.get_cmdline_user_args(): call_deferred("show_stormbloom")
+	if "--alderwick-test" in OS.get_cmdline_user_args(): call_deferred("show_exploration_editor",true,true)
+	if "--exploration-editor-test" in OS.get_cmdline_user_args(): call_deferred("show_exploration_editor", true)
 	if "--flow-test" in OS.get_cmdline_user_args(): call_deferred("flow_test")
+	if "--patrol-test" in OS.get_cmdline_user_args(): call_deferred("patrol_test")
 
 func new_screen(id: String, heading: String) -> VBoxContainer:
 	if is_instance_valid(map_editor_view) and map_editor_view.get_parent():
@@ -58,7 +65,7 @@ func new_screen(id: String, heading: String) -> VBoxContainer:
 	var menu_panel:=PanelContainer.new();menu_panel.name="MenuPanel";screen.add_child(menu_panel)
 	var fit_panel:=func():
 		var available:=screen.size-Vector2(32,32)
-		menu_panel.size=Vector2(minf(820 if id=="setup" else 600,available.x),minf(590 if id=="setup" else 390,available.y))
+		menu_panel.size=Vector2(minf(820 if id=="setup" else 600,available.x),minf(590 if id=="setup" else (610 if id=="title" else 480),available.y))
 		menu_panel.position=(screen.size-menu_panel.size)*.5
 	screen.resized.connect(fit_panel);fit_panel.call()
 	menu_panel.add_child(margin)
@@ -94,7 +101,13 @@ func show_title() -> void:
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(spacer)
 	play_button = button(box, "Combat Test - Set Up Encounter", show_setup)
+	button(box, "Explore Bellwick", show_bellwick)
+	button(box, "Explore Stormbloom", show_stormbloom)
+	button(box, "Explore Alderwick", show_exploration_editor.bind(false,true))
+	button(box, "Exploration Test", show_exploration)
+	button(box, "Exploration Map Editor", show_exploration_editor)
 	button(box, "Map Editor", show_map_editor)
+	button(box, "Character Creator", show_character_creator)
 	button(box, "MOB Workshop", show_workshop)
 	button(box, "MOB Graph Editor", show_mob_graph)
 	if has_node("/root/WindowMode"):
@@ -102,6 +115,27 @@ func show_title() -> void:
 	button(box, "Quit", func(): get_tree().quit())
 	text(box, "Native combat: movement, melee, bows and automated enemy turns.", 16)
 	play_button.grab_focus()
+
+func show_character_creator() -> void:
+	new_screen("creator","CHARACTER CREATOR")
+	screen.get_node("MenuPanel").hide()
+	var creator = load("res://creator/creator.gd").new()
+	creator.back.connect(show_title)
+	screen.add_child(creator)
+
+func show_rowan() -> void:
+	var config = Config.defaults()
+	config.groups[0] = {"unit_id":"rowan-fighter","team":"friendly","count":1}
+	launch_encounter(true,config)
+	var field = preview
+	while is_instance_valid(field) and field == preview and not field.ready_for_test:
+		await get_tree().process_frame
+	if not is_instance_valid(field) or field != preview or field.actors.is_empty(): return
+	field.combat_camera.manual()
+	var focus_point: Vector3 = field.actors[0].position + Vector3.UP*0.4
+	field.camera.position = focus_point + Vector3(1,1,-1).normalized() * 44.0
+	field.camera.look_at(focus_point)
+	field.camera.size = 3.2
 
 func show_setup() -> void:
 	var box := new_screen("setup", "ENCOUNTER SETUP")
@@ -113,7 +147,6 @@ func show_setup() -> void:
 	maps.select(2 if draft.map_id=="outdoor-field" else (1 if draft.map_id=="old-tollhouse" else 0))
 	box.add_child(maps)
 	maps.item_selected.connect(func(index): draft.map_id=["validation-field","old-tollhouse","outdoor-field"][index])
-	text(box, "Tollhouse: production floor, walls and sight rules; doors remain closed. Lighting and spells pending.", 13)
 	var seed_row := HBoxContainer.new()
 	box.add_child(seed_row)
 	text(seed_row, "Map seed", 18)
@@ -153,6 +186,7 @@ func show_setup() -> void:
 	var actions := HBoxContainer.new()
 	box.add_child(actions)
 	button(actions, "Back to Title", show_title)
+	button(actions, "Rowan · Level 10", show_rowan)
 	start_button = button(actions, "Enter Combat Test", func():launch_encounter(true))
 	validate_setup()
 
@@ -201,20 +235,44 @@ func validate_setup() -> void:
 	status.text = error if not error.is_empty() else "%d units ready | maximum %d for this test" % [total, Config.MAX_UNITS]
 	start_button.disabled = not error.is_empty()
 
-func launch_encounter(environment_setup:bool=false) -> void:
-	if not Config.validate(draft,catalog).is_empty(): return
-	session=Config.create_session(draft,catalog)
+func start_patrol(saved:Dictionary, encounter:Dictionary):
+	var config:=Config.defaults("old-tollhouse")
+	config.groups[1].unit_id=encounter.mobId
+	config.groups[1].count=int(encounter.count)
+	launch_encounter(false,config,saved)
+
+func return_to_walk(saved:Dictionary):
+	var units:Array=preview.controller.state.units
+	saved.cleared=not units.any(func(u):return u.team=="hostile" and u.hp>0)
+	if not saved.cleared:
+		saved.cell=saved.previous
+		saved.steps-=1
+	show_exploration()
+	screen.get_node("Walk").resume_walk(saved)
+
+func launch_encounter(environment_setup:bool=false,config:Dictionary={},walk:Dictionary={},modular_units:Dictionary={}) -> void:
+	if config.is_empty(): config=draft
+	if not Config.validate(config,catalog).is_empty(): return
+	session=Config.create_session(config,catalog)
+	if walk.has("transfer"):
+		session.exploration=walk.transfer.field
+		preload("res://gate_rules.gd").initialize(session.exploration)
+		session.visual=walk.transfer
 	new_screen("encounter","COMBAT SYSTEM TEST")
 	for child in screen.get_children(): screen.remove_child(child); child.queue_free()
 	var hud := preload("res://combat_hud.gd").new()
+	if not walk.is_empty():hud.set_meta("walk",true)
 	screen.add_child(hud)
-	hud.return_requested.connect(return_from_map_test if editor_test_active else show_title)
+	if walk.has("transfer"):hud.return_requested.connect(finish_transfer.bind(walk.back),CONNECT_ONE_SHOT)
+	elif not walk.is_empty():hud.return_requested.connect(return_to_walk.bind(walk))
+	else:hud.return_requested.connect(return_from_map_test if editor_test_active else show_title)
 	preview=Preview.new()
 	preview.combat_started=not environment_setup
 	preview.ai_enabled=not "--flow-test" in OS.get_cmdline_user_args()
 	hud.world.add_child(preview)
 	hud.bind(preview)
 	if editor_test_active:hud.return_button.text="Return to Editor"
+	preview.modular_units=modular_units
 	preview.prepare(session,catalog)
 func send_battlefield_click(event: InputEventMouseButton) -> void:
 	var hud: Control=screen.get_child(0)
@@ -480,3 +538,158 @@ func return_from_map_test()->void:
 
 func _exit_tree():
 	if is_instance_valid(map_editor_view) and not map_editor_view.get_parent():map_editor_view.free()
+
+func show_exploration():
+	new_screen("exploration","Exploration")
+	screen.get_node("MenuPanel").hide()
+	var walk=preload("res://tollhouse.gd").new()
+	walk.name="Walk"
+	screen.add_child(walk)
+	walk.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	walk.setup(self)
+
+func show_exploration_editor(testing := false, town := false) -> void:
+	var box := new_screen("exploration_editor", "EXPLORATION MAP EDITOR")
+	var message := text(box, "Opening editor...", 12)
+	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var dist := OS.get_executable_path().get_base_dir()
+	if OS.has_feature("editor"):
+		dist = OS.get_environment("USERPROFILE").path_join("Tools/GodotJS-development/dist")
+	var profile := ProjectSettings.globalize_path("user://exploration-editor-test" if testing else "user://exploration-editor")
+	# Give the WebView the exact combat lookups, including the linear float gain.
+	DirAccess.make_dir_recursive_absolute(profile)
+	preload("res://outdoor_view.gd").meadow_map().get_image().save_png(profile.path_join("meadow.png"))
+	var gain:=FileAccess.open(profile.path_join("gain.bin"),FileAccess.WRITE)
+	gain.store_buffer(load("res://world_maps/assets/uniform_grass/luminance_gain.res").get_image().get_data())
+	gain.close()
+	var report := profile.path_join("editor-status.txt")
+	if FileAccess.file_exists(report): DirAccess.remove_absolute(report)
+	var handle := DisplayServer.window_get_native_handle(DisplayServer.WINDOW_HANDLE)
+	var transfers:=0
+	var battle:=profile.path_join("battle-query")
+	if FileAccess.file_exists(battle):DirAccess.remove_absolute(battle)
+	var pid := OS.create_process(dist.path_join("exploration-editor/EditorHost.exe"), [str(handle), str(OS.get_process_id()), profile, ("alder-test" if testing else "alder") if town else ("test" if testing else "play")])
+	var request := profile.path_join("ground-query")
+	var reply := profile.path_join("ground-reply")
+	while pid > 0 and OS.is_process_running(pid):
+		if FileAccess.file_exists(battle):
+			var transfer:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(battle))
+			DirAccess.remove_absolute(battle)
+			launch_encounter(false,Config.defaults("exploration"),{"transfer":transfer,"back":profile.path_join("battle-return")})
+			if testing:
+				while not preview.ready_for_test:await get_tree().process_frame
+				var field:Dictionary=transfer.field
+				var opened:bool=field.doors[0].open
+				print("TRANSFER ",opened," ",field.origin," ",field.homes.size()," ",transfer.draws.size()," ",session.units.size()," ",field.blocked.size())
+				var occupied:={}
+				for unit in session.units:
+					var key:="%d,%d"%[unit.x,unit.y]
+					if occupied.has(key) or key in field.blocked or not field.domain.has(key):
+						get_tree().quit(1)
+						return
+					occupied[key]=true
+				if field.origin==[12.0,8.0]:
+					var gate:Dictionary=field.gates[0]
+					var hud=screen.get_child(0)
+					var ctl=preview.controller
+					preview.ai.enabled=false
+					var actor:Dictionary=session.units.filter(func(u):return u.x==0 and u.y==0)[0]
+					ctl.selected_id=actor.id
+					var was_open:bool=gate.open
+					hud.update_state()
+					if not hud.gate_button.visible or hud.gate_button.disabled:
+						push_error("No combat gate button")
+						get_tree().quit(1)
+						return
+					hud.gate_button.pressed.emit()
+					var grille=preview.production_view.portcullises[gate.id]
+					if grille.multimesh.get_instance_transform(0).origin.y>2.01 or gate.open==was_open or grille.visible==gate.open or (gate.cells[0] in field.blocked)==gate.open:
+						push_error("Combat gate failed "+str(gate))
+						get_tree().quit(1)
+						return
+					print("GATE PASS open=",gate.open," cells=",gate.cells)
+					await capture_flow_screen("gate-"+str(gate.open))
+					hud.return_requested.emit()
+					continue
+				if opened!=(transfers>0) or field.inside!=(transfers==2) or not is_instance_valid(preview.production_view):
+					get_tree().quit(1)
+					return
+				transfers+=1
+				if not transfer.draws.any(func(d):return d.get("fort",false)) or field.homes.is_empty() or session.units.size()!=4 or transfer.draws.is_empty() or field.blocked.is_empty():
+					get_tree().quit(1)
+					return
+				for unit in session.units:print(unit.team," ",unit.x,",",unit.y)
+				await capture_flow_screen("transfer-"+("inside" if field.inside else str(opened)))
+				screen.get_child(0).return_requested.emit()
+		if FileAccess.file_exists(request):
+			var payload := FileAccess.get_file_as_string(request)
+			DirAccess.remove_absolute(request)
+			var answer = get_node("/root/WorkshopLogic").call("ground",payload)
+			var output := FileAccess.open(reply+".tmp",FileAccess.WRITE)
+			if output:
+				output.store_string(str(answer))
+				output.close()
+				DirAccess.rename_absolute(reply+".tmp",reply)
+			if testing: print("GodotJS ground floor bytes ",str(answer).length())
+		await get_tree().process_frame
+	var result := FileAccess.get_file_as_string(report) if FileAccess.file_exists(report) else "Unable to start the editor. Check the packaged editor and WebView2 runtime."
+	if testing:
+		print("EXPLORATION EDITOR ", result)
+		get_tree().quit(0 if result == "PASS" and (town or transfers==3) else 1)
+	elif result == "Returned to title":
+		show_title()
+	else:
+		if not is_instance_valid(message):
+			box=new_screen("exploration_editor","EXPLORATION MAP EDITOR")
+			message=text(box,result,12)
+		message.text = result
+		button(box, "Return to title", show_title)
+
+func finish_transfer(back:String):
+	var states:={}
+	for gate in preview.controller.field.get("gates",[]):states[gate.id]=gate.open
+	new_screen("exploration_editor","EXPLORATION MAP EDITOR")
+	var file:=FileAccess.open(back+".tmp",FileAccess.WRITE)
+	file.store_string(JSON.stringify(states))
+	file.flush()
+	file.close()
+	DirAccess.rename_absolute(back+".tmp",back)
+
+func patrol_test():
+	show_exploration()
+	var walk=screen.get_node("Walk")
+	walk.near_patrol()
+	await capture_flow_screen("patrol-walk")
+	for action in ["door","forward","forward"]:
+		walk.command(action)
+		await get_tree().create_timer(.7).timeout
+	while not preview.ready_for_test:await get_tree().process_frame
+	if session.config.map_id!="old-tollhouse" or session.units.size()!=4:
+		get_tree().quit(1)
+		return
+	await capture_flow_screen("patrol-combat")
+	screen.get_child(0).return_requested.emit()
+	await get_tree().process_frame
+	var back=screen.get_node("Walk")
+	if back.cell==Vector2i(3,7) and back.opened.get(Vector2i(3,7),false):print("PATROL PASS ",session.units)
+	get_tree().quit()
+
+func show_stormbloom():
+	screen.hide()
+	screen_id="stormbloom"
+	var town=preload("res://storm_city.gd").new()
+	town.finished.connect(func():
+		town.queue_free()
+		show_title()
+	)
+	add_child(town)
+
+func show_bellwick():
+	screen.hide()
+	screen_id="bellwick"
+	var town=preload("res://bellwick.gd").new()
+	town.finished.connect(func():
+		town.queue_free()
+		show_title()
+	)
+	add_child(town)

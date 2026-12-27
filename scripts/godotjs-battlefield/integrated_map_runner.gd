@@ -29,10 +29,67 @@ func run():
  check(not e.streams.recipe.is_empty(),"stream placed")
  check(e.trails.paths.size()==1,"trail placed")
  e.vegetation.asset.select(5);e.vegetation.place_at(e.gen.center(Vector2i(2,2)))
+ var stack=e.stack
+ check(e.material.get_shader_parameter("single_ground_material")==true,"base isolated")
+ for id in stack.Library.ITEMS:
+  e.set_texture_style(stack.Library.ITEMS[id].style)
+  check(e.material.get_shader_parameter("combat_grass_texture")==stack.Library.get_map(id,"albedo"),"base "+id)
+ e.set_texture_style(6)
+ stack.add("mud")
+ stack.value_changed(2,"placement");stack.generate(0)
+ check(stack.masks[0].get_pixel(2,2).r==1.,"fill")
+ stack.value_changed(1,"placement");stack.stamp(Vector3.ZERO,true)
+ check(stack.masks[0].get_pixel(512,512).r==0. and stack.masks[0].get_pixel(530,512).r==1.,"hex isolation")
+ stack.change("Delete")
+ e.undo();await idle(e);check(stack.layers.size()==1,"undo layer deletion")
+ e.redo();await idle(e);check(stack.layers.is_empty(),"redo layer deletion")
+ stack.add("clover")
+ for mode in [4,5,6]:
+  stack.value_changed(mode,"placement");stack.generate(0)
+ var import_path="user://terrain-mask-test.png"
+ var mask_image=Image.create(32,32,false,Image.FORMAT_R8);mask_image.fill(Color.WHITE);mask_image.save_png(import_path)
+ stack.value_changed(8,"placement");stack.import_mask(ProjectSettings.globalize_path(import_path))
+ check(stack.masks[0].get_pixel(512,512).r==1.,"imported mask")
+ for blend in 5:
+  stack.value_changed(blend,"blend")
+  await RenderingServer.frame_post_draw
+  check(e.material.get_shader_parameter("terrain_rules")[0].z==blend,"blend selector")
+ stack.change("Delete")
+ stack.add("dry");stack.value_changed(3,"placement");stack.generate(0)
+ check(stack.masks[0].get_used_rect().has_area(),"noise mask populated")
+ stack.add("worn");stack.stamp(Vector3.ZERO,false)
+ check(stack.last_pages>0 and stack.last_pages<=4,"brush updates local tiles")
+ check(stack.masks[1].get_pixel(512,512).r>0.,"brush coverage")
+ stack.change("Down");check(stack.layers[0].id=="worn","reordered")
+ stack.change("Show");check(e.material.get_shader_parameter("terrain_count")==1,"hidden layer skipped")
+ stack.change("Show");stack.change("Duplicate");stack.change("Lock");stack.change("Delete")
+ check(stack.layers.size()==3,"lock prevents delete")
+ stack.change("Lock");stack.change("Delete")
+ var state=JSON.parse_string(JSON.stringify(stack.data()))
+ check(stack.valid(state),"valid layer round trip")
+ stack.restore(state)
+ check(stack.masks[0].get_pixel(512,512).r>0.,"restored painted pixels")
+ stack.add("trail");stack.value_changed(7,"placement")
+ check(stack.masks.back().get_used_rect().has_area(),"path mask")
+ if DisplayServer.get_name()!="headless":
+  e.show_editor_section(1);await RenderingServer.frame_post_draw
+  get_viewport().get_texture().get_image().save_png("user://terrain-layers-editor.png")
+ print("LAYER_TEST active ",e.material.get_shader_parameter("terrain_count"))
  var recipe=e.map_data();var revision=e.build_revision;var identity=e.get_instance_id()
  var package=preload("res://world_maps/bake.gd").build(e)
  check(not package.has("error"),"bake succeeds "+str(package.get("error","")))
  if package.has("error"):finish();return
+ var scene=ResourceLoader.load(package.scene,"",ResourceLoader.CACHE_MODE_IGNORE).instantiate()
+ var found=false
+ for mesh in scene.find_children("*","MeshInstance3D",true,false):
+  var mat=mesh.material_override
+  if mat is ShaderMaterial and mat.get_shader_parameter("terrain_count")==3:
+   var tiles=mat.get_shader_parameter("terrain_masks")
+   check(tiles!=null and tiles.get_layers()==192,"baked pages")
+   if tiles:check(tiles.get_layer_data(36).get_pixel(1,1).r>0.,"baked brush sample")
+   found=true;break
+ check(found,"baked layer material")
+ scene.free()
  var repeated=preload("res://world_maps/bake.gd").build(e)
  check(repeated.get("cached",false),"identical map uses cached bake")
  check(e.build_revision==revision,"baking does not regenerate terrain")
@@ -51,7 +108,15 @@ func run():
  check(app.preview.authored_view.has_node("StreamBed"),"baked stream bed present")
  check(app.preview.controller.state.units.size()==4,"existing combat roster deployed")
  check(e.get_parent()==null,"editor detached during combat")
- await get_tree().create_timer(1).timeout
+ # Exclude loading and shader compilation from the steady-state measurement.
+ for i in 60:await get_tree().process_frame
+ var samples=[]
+ for i in 120:
+  var started=Time.get_ticks_usec()
+  await get_tree().process_frame
+  samples.append((Time.get_ticks_usec()-started)/1000.)
+ samples.sort()
+ print("AUTHORED_COMBAT_FRAME_MS median=",samples[60]," p95=",samples[114])
  if DisplayServer.get_name()!="headless":
   await RenderingServer.frame_post_draw;get_viewport().get_texture().get_image().save_png("user://integrated-map-combat.png")
  print("MAP_TEST returning")

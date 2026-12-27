@@ -86,11 +86,56 @@ export function blockingEdgeSegments(map,opened,mode='movement'){
  }
  if(cache.values.size>16)cache.values.clear();cache.values.set(key,result);return result;
 }
-export function edgeLineBlocked(map,opened,a,b,mode='movement'){
+export function edgeLineBlocked(map,opened,a,b,mode='movement',segments=blockingEdgeSegments(map,opened,mode)){
  const cross=(u,v)=>u.x*v.z-u.z*v.x,delta=(u,v)=>({x:v.x-u.x,z:v.z-u.z});
- return blockingEdgeSegments(map,opened,mode).some(s=>{
+ return segments.some(s=>{
   const r=delta(a,b),v=delta(s.a,s.b),q=delta(a,s.a),den=cross(r,v);
   if(Math.abs(den)<1e-9){if(Math.abs(cross(q,r))>1e-9)return false;const length=r.x*r.x+r.z*r.z;if(!length)return false;const t=p=>((p.x-a.x)*r.x+(p.z-a.z)*r.z)/length;return Math.max(Math.min(t(s.a),t(s.b)),0)<Math.min(Math.max(t(s.a),t(s.b)),1);}
   const t=cross(q,v)/den,u=cross(q,r)/den;return t>1e-7&&t<1-1e-7&&u>=-1e-7&&u<=1+1e-7;
  });
+}
+
+// Keep addresses on the editing grid. Geometry and tactical segments share
+// the same inset, expressed in fractions of one three-metre square.
+export function houseInsets(homes=[]){
+ const offsets=new Map(),edges=new Map(),fronts=new Map();
+ if(!Array.isArray(homes))homes=[];
+ homes=homes.filter(h=>h&&[h.x,h.z,h.width,h.depth].every(Number.isInteger)&&h.width>0&&h.depth>0&&h.width<=128&&h.depth<=128);
+ for(const h of homes){
+  const {x,z,width:w,depth:d}=h;
+  for(const side of 'senw'){
+   const across=side==='s'||side==='n';
+   for(let i=0;i<(across?w:d);i++){
+    const e=edgeAtSide(x+(across?i:side==='e'?w-1:0),z+(!across?i:side==='s'?d-1:0),side);
+    const key=edgeKey(e);
+    if(!edges.has(key))edges.set(key,[]);
+    edges.get(key).push({h,side});
+    if(h.front===side)fronts.set(key,h);
+   }
+  }
+ }
+ const blocked=new Set();
+ for(const [key,h] of fronts)if(edges.get(key).length>1)blocked.add(h);
+ for(const h of homes){
+  const n=blocked.has(h)||![15,30,45,60,90].includes(h.setbackCm)?0:h.setbackCm/300;
+  const dx=h.front==='w'?n:h.front==='e'?-n:0;
+  const dz=h.front==='n'?n:h.front==='s'?-n:0;
+  const sx=1-Math.abs(dx)/h.width,sz=1-Math.abs(dz)/h.depth;
+  offsets.set(h,{sx,sz,tx:(h.x+(h.width-1)/2)*(1-sx)+dx/2,tz:(h.z+(h.depth-1)/2)*(1-sz)+dz/2});
+ }
+ const segments=new Map();
+ for(const [key,owners] of edges){
+  if(owners.length===1){segments.set(key,offsets.get(owners[0].h));continue}
+  // Shared walls span both interiors. Trim only the ends exposed to the street.
+  const [axis,coords]=key.split(':'),[x,z]=coords.split(',').map(Number);
+  const horizontal=axis==='h',start=(horizontal?x:z)-.5;
+  const ends=owners.map(({h})=>{
+   const {sx,sz,tx,tz}=offsets.get(h),s=horizontal?sx:sz,t=horizontal?tx:tz;
+   return [s*start+t,s*(start+1)+t];
+  });
+  const lo=Math.min(...ends.map(e=>e[0])),hi=Math.max(...ends.map(e=>e[1]));
+  const scale=hi-lo,shift=lo-scale*start;
+  segments.set(key,horizontal?{sx:scale,sz:1,tx:shift,tz:0}:{sx:1,sz:scale,tx:0,tz:shift});
+ }
+ return {offsets,segments};
 }

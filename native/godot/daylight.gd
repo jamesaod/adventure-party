@@ -7,7 +7,7 @@ var lab_environment:Environment
 var hour:=12.0
 var cloud_cover:=0.0
 var cloud_opacity:=1.0
-var cloud_sharpness:=0.5
+var cloud_sharpness:=0.85
 var cloud_shadows:Node3D
 var season:="Summer"
 var revision:=0

@@ -179,6 +179,7 @@ void fragment(){
   NORMAL=normalize(mix(NORMAL,normalize((VIEW_MATRIX*vec4(cap_grass_normal,0.)).xyz),rock_grass_cover));
   AO=mix(AO,cap_ao,rock_grass_cover);
  }
+ if(rock_surface<.5 && grass_facing && !gray_mode)terrain_stack(UV,wp,wn,VIEW_MATRIX,1.,ALBEDO,NORMAL,ROUGHNESS,AO,SPECULAR);
  if(trails_enabled && rock_surface<.5 && grass_facing && !gray_mode){
   float weight=trail_weight(wp,UV);
   vec2 dirt_uv=UV/1.5;

@@ -99,13 +99,13 @@ func cancel_draft():
  discard_draft();editor.set_tool(0);editor.status.text="Trail placement cancelled."
 func request():
  revision+=1;requested=true;busy=true
- if paths.is_empty():mask=null;texture=null;bind()
+ if paths.is_empty():mask=null;texture=null;bind();editor.stack.update_paths()
 func bind():
  if not editor.material:return
  var materials=[editor.material]
  if editor.streams.bed and editor.streams.bed.material_override:materials.append(editor.streams.bed.material_override)
  for mat in materials:
-  mat.set_shader_parameter("trails_enabled",not paths.is_empty() and texture!=null)
+  mat.set_shader_parameter("trails_enabled",not editor.stack.uses_path() and not paths.is_empty() and texture!=null)
   mat.set_shader_parameter("trail_coverage",texture)
   mat.set_shader_parameter("trail_bounds",bounds)
   for kind in ["albedo","normal","height","ao"]:
@@ -114,7 +114,7 @@ func _process(_delta):
  if thread and not thread.is_alive():
   var image=thread.wait_to_finish();thread=null;job=null
   if running_revision==revision:
-   mask=image;texture=ImageTexture.create_from_image(image);bounds=running_bounds;bind()
+   mask=image;texture=ImageTexture.create_from_image(image);bounds=running_bounds;bind();editor.stack.update_paths()
    editor.combat_grass.rebuild(editor)
  if requested and thread==null:
   requested=false

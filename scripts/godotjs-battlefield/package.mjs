@@ -1,3 +1,4 @@
+import {packageExploration} from './package-exploration.mjs';
 import {packageWorkshop} from '../package-native-workshop.mjs';
 import fs from 'node:fs';
 import {developmentRoot,developmentProject,verifyToolchain,developmentEngine,engineRoot} from './development.mjs';
@@ -49,6 +50,7 @@ fs.copyFileSync((development?engineRoot:root+'/build/godot')+'/modules/GodotJS/L
 if(development){const f=dist+'/Launch External Helper.cmd';fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace('GodotJS-Evaluation.exe','AdventureParty.exe'));}
 if(development)fs.writeFileSync(dist+'/Launch GPU Snow Trial.cmd','@echo off\r\nstart "" "%~dp0AdventureParty.exe" -- --snow-gpu-authority-trial\r\n');
 packageWorkshop(repo,dist+'/workshop');
+packageExploration(repo,dist);
 console.log('Packaged '+(development?'development build':'separate evaluation')+' at',dist);
 
 if(development)fs.writeFileSync(dist+'/Launch Snow Baseline Trial.cmd','@echo off\r\nstart "" "%~dp0AdventureParty.exe" -- --snow-baseline-trial\r\n');

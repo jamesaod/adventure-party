@@ -23,6 +23,9 @@ func run()->void:
    assert(record.proxy.get_node(record.proxy.skeleton)==source.get_node(source.skeleton))
  assert(skinned>0)
  # Isolate a living friendly in the camera and place opaque cover in front.
+ await create_timer(1.0).timeout
+ view.combat_camera.manual()
+ view.combat_camera.set_process(false)
  var target:Vector3=other.position+Vector3.UP*0.5
  view.camera.position=target+Vector3(0,3,4);view.camera.look_at(target);view.camera.size=4
  var box:=MeshInstance3D.new();var mesh:=BoxMesh.new();mesh.size=Vector3(1.6,2,0.15);box.mesh=mesh;view.add_child(box)

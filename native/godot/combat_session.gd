@@ -29,7 +29,7 @@ func setup(snapshot: Dictionary,definitions: Dictionary) -> bool:
 	action_token+=1
 	turns=preload("res://turn_order.gd").new()
 	state=snapshot
-	field=JSON.parse_string(FileAccess.get_file_as_string("res://generated/old-tollhouse.json" if snapshot.config.map_id=="old-tollhouse" else "res://data/movement-field.json"))
+	field=snapshot.exploration if snapshot.config.map_id=="exploration" else JSON.parse_string(FileAccess.get_file_as_string("res://generated/old-tollhouse.json" if snapshot.config.map_id=="old-tollhouse" else "res://data/movement-field.json"))
 	if snapshot.config.map_id=="authored-field":field=snapshot.config.authored_map.duplicate(true)
 	if snapshot.config.map_id=="outdoor-field": field=preload("res://outdoor_field.gd").load_field()
 	random.seed=snapshot.config.seed

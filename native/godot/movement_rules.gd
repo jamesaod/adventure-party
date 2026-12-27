@@ -30,7 +30,7 @@ static func step_cost(map: Dictionary,unit: Dictionary,a: Vector2i,b: Vector2i) 
 		var highest:=0.0
 		for i in 9:
 			var p:=world(a).lerp(world(b),float(i)/8.0)
-			highest=maxf(highest,preload("res://outdoor_field.gd").sample(p.x,p.z).y)
+			highest=maxf(highest,preload("res://outdoor_field.gd").walk_depth(p.x,p.z))
 		return wading(highest,unit.height)
 	var depth := 0.0
 	for i in 9:
@@ -39,6 +39,7 @@ static func step_cost(map: Dictionary,unit: Dictionary,a: Vector2i,b: Vector2i) 
 		depth=maxf(depth,float(map.depths.get(key(p),0)))
 	return wading(depth,unit.height)
 static func blocked(map: Dictionary,units: Array,unit: Dictionary,a: Vector2i,b: Vector2i) -> bool:
+	if map.get("id")=="outdoor-field" and preload("res://timber_bridge.gd").crosses_rail(a,b): return true
 	if not inside(map,b) or key(b) in map.blocked: return true
 	if key(a)+":"+key(b) in map.edges or key(b)+":"+key(a) in map.edges: return true
 	for other in units:
@@ -68,7 +69,7 @@ static func reachable(map: Dictionary,units: Array,unit: Dictionary) -> Dictiona
 			queue.append({"p":next,"cost":cost,"path":route})
 	return result
 static func deploy(map: Dictionary,units: Array) -> bool:
-	if map.get("id")=="old-tollhouse": return load("res://production_map.gd").deploy(map,units)
+	if map.get("id") in ["old-tollhouse","exploration"]: return load("res://production_map.gd").deploy(map,units)
 	var player := Vector2i(-8,0)
 	var available: Array[Vector2i]=[]
 	if map.has("cells"):

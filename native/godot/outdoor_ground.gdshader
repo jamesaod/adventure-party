@@ -5,17 +5,16 @@ render_mode cull_disabled;
 #include "res://water_depth.gdshaderinc"
 uniform sampler2D grass : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D soil : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform vec4 stream_bounds=vec4(-64.0,-64.0,128.0,128.0);
-uniform sampler2D channel : filter_linear, repeat_disable;
-uniform sampler2D wear_map : filter_linear, repeat_disable;
+#include "res://rain_basin.gdshaderinc"
 uniform int profile=0;
+#include "res://uniform_field_maps.gdshaderinc"
 uniform bool textured_grass=false;
 uniform sampler2D textured_grass_color : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D textured_grass_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float textured_grass_scale=3.0;
 uniform float textured_grass_relief=0.8;
 uniform float rain_wetness=0.0;
-uniform float basin_water=0.0;
+
 uniform sampler2D field_color : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D field_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D field_roughness : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -25,17 +24,9 @@ uniform sampler2D litter_roughness : filter_linear_mipmap_anisotropic, repeat_en
 uniform sampler2D canopy_map : filter_linear, repeat_disable;
 global uniform float snow_light_normalization;
 global uniform vec3 snow_ambient_irradiance;
-uniform sampler2D snow_grain_texture : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+#include "res://snow_grain.gdshaderinc"
 uniform float snow_surface_detail=1.0;
 uniform float snow_disturbance_darkening=0.5;
-// Reuse only the fine luminance of the accepted pattern; grass density is irrelevant.
-float snow_fibers(vec2 world,float coverage){
- vec2 pixel=fwidth(world);float visibility=1.0-smoothstep(0.008,0.025,max(pixel.x,pixel.y));
- if(coverage<=0.0||visibility<=0.0||snow_surface_detail<=0.0)return 0.0;
- vec3 fine=texture(snow_grain_texture,world/3.0).rgb;
- vec3 broad=textureLod(snow_grain_texture,world/3.0,5.0).rgb;
- return clamp(dot(fine-broad,vec3(0.2126,0.7152,0.0722))*4.0,-1.0,1.0)*visibility*snow_surface_detail;
-}
 uniform bool mud_enabled=false;
 uniform bool mud_patch=false;
 uniform sampler2D mud_pages : filter_nearest, repeat_disable;
@@ -43,20 +34,27 @@ uniform sampler2D mud_impressions : filter_linear, repeat_disable;
 uniform vec2 mud_origin;
 float mud_height(vec2 uv){vec2 m=texture(mud_impressions,uv).rg;return -.020*m.r+.006*m.g;}
 varying vec2 ground_position;
+uniform vec3 deck_bounds=vec3(0.);
+bool under_deck(vec2 p){
+ return p.x>deck_bounds.x && p.x<deck_bounds.y && abs(p.y)<deck_bounds.z;
+}
 void vertex(){
+ grass_camera_position=CAMERA_POSITION_WORLD;
+ grass_paint_position=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
  ground_position=VERTEX.xz;
- if(textured_grass){
+ if(textured_grass || profile==0){
   TANGENT=normalize(vec3(1.0,-NORMAL.x/max(NORMAL.y,0.01),0.0));
   BINORMAL=normalize(cross(TANGENT,NORMAL));
  }
  if(mud_patch)VERTEX.y+=mud_height((VERTEX.xz-mud_origin)/4.0);
- VERTEX.y+=snow_height(VERTEX.xz)*0.4921259843;
+ if(!under_deck(VERTEX.xz)) VERTEX.y+=snow_height(VERTEX.xz)*0.4921259843;
 }
 void fragment(){
+ vec3 base_snow_normal=normalize(mat3(INV_VIEW_MATRIX)*NORMAL);
  if(mud_enabled&&!mud_patch&&texture(mud_pages,(ground_position+64.)/128.).r>.5)discard;
  vec2 state=texture(channel,(ground_position-stream_bounds.xy)/stream_bounds.zw).rg;
  float bank_wetness=max(smoothstep(0.0,0.14,state.r),smoothstep(0.0,0.02,state.g));
- float wear=bank_wetness;
+ float wear=stream_soil_mask(ground_position,state,bank_wetness);
  wear=max(wear,texture(wear_map,(ground_position+64.0)/128.0).r);
  vec3 soil_color=texture(soil,ground_position/3.0).rgb;
  vec3 dry_ground=mix(texture(grass,ground_position/3.0).rgb,soil_color,wear);
@@ -70,6 +68,7 @@ void fragment(){
  vec3 wet_bed=wet_soil*0.45*water_depth_multiplier(state.g);
  ALBEDO=mix(ALBEDO,wet_bed,pool);
  ROUGHNESS=0.95;
+#include "res://uniform_field_surface.gdshaderinc"
  if(profile>0){
   // Two authored ground materials; leaf litter follows tree sites, not live shadows.
   float cover=profile==3?texture(canopy_map,(ground_position+64.0)/128.0).r:0.0;
@@ -100,7 +99,7 @@ void fragment(){
   ROUGHNESS=mix(ROUGHNESS,0.95,bare);
  }
  // Source basin mask and optical threshold; permanent stream remains independent.
- float depth=texture(wear_map,(ground_position+64.0)/128.0).g*0.1524;
+
  if(mud_patch){
   vec2 uv=(ground_position-mud_origin)/4.;vec2 m=texture(mud_impressions,uv).rg;
   ALBEDO*=1.-m.r*.52+m.g*.18;
@@ -110,10 +109,14 @@ void fragment(){
   float dz=(mud_height(uv+vec2(0,texel.y))-mud_height(uv-vec2(0,texel.y)))/(8.*texel.y);
   NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(-dx,0.,-dz,0.)).xyz);
  }
- float water=max(0.0,basin_water-0.1524+depth);
+ float water=basin_depth(ground_position);
  float edge=max(0.0055,fwidth(water)*0.75);
- float puddle=smoothstep(0.0065-edge,0.0065+edge,water)*smoothstep(0.0,0.002,water)*(1.0-bank_wetness);
- ALBEDO=mix(ALBEDO,mix(wet_soil*0.65,pow(vec3(0.25,0.29,0.28),vec3(2.2)),0.38)+pow(vec3(0.035,0.042,0.045),vec3(2.2)),puddle);
+ float puddle=basin_coverage(water,bank_wetness,edge);
+ // Transmit the bed color while keeping the reflective surface level.
+ ALBEDO=basin_color(ALBEDO,water,puddle);
+ NORMAL=normalize(mix(NORMAL,mat3(VIEW_MATRIX)*vec3(0.,1.,0.),puddle));
+ NORMAL_MAP=mix(NORMAL_MAP,vec3(.5,.5,1.),puddle);
+ AO=mix(AO,1.,puddle);
  ROUGHNESS=mix(ROUGHNESS,0.18,puddle);
  // Port of combat-webgl snow coats, bounded slope and compacted-track tint.
  vec2 sd=snow_bounds.zw/vec2(textureSize(ground_snow,0));
@@ -128,22 +131,26 @@ void fragment(){
  float target=mix(0.82,1.0,smoothstep(0.0,1.0,layers.b));
  float powder=clamp((target-thin)/max(0.0001,1.0-thin),0.0,1.0)*layers.g;
  if(snow_baseline_trial){thin=0.0;powder=clamp(snow_effective_depth(ground_position)/0.0508,0.0,1.0);}
+ if(under_deck(ground_position)){thin=0.;powder=0.;}
  ALBEDO=mix(ALBEDO,vec3(0.754,0.775,0.796)/snow_light_normalization,thin);
  ALBEDO=mix(ALBEDO,mix(vec3(0.902,0.916,0.930),vec3(0.88,0.92,0.96),smoothstep(0.0,1.0,layers.b))/snow_light_normalization,powder);
  float mask=thin+(1.0-thin)*powder;
  // Restrained neutral detail, fading with screen footprint to prevent distant shimmer.
- ALBEDO*=1.0+snow_fibers(ground_position,mask)*0.10*mask;
+ ALBEDO*=1.0+powder_grain(ground_position)*snow_surface_detail*mask;
  // Snow receives cool sky fill; real shadow maps remove the direct sun.
  // This leaves bare ground and the standard direct/specular lighting intact.
  IRRADIANCE=vec4(snow_ambient_irradiance,mask);
- NORMAL_MAP_DEPTH*=1.0-mask;
+ float coat=smoothstep(0.,.62,mask);
+ NORMAL_MAP_DEPTH*=1.0-coat;
  // Displaced snow uses the same sun and sky as tree/actor shadows. No painted blue.
  vec3 view_up_fragment=(VIEW_MATRIX*vec4(0.0,1.0,0.0,0.0)).xyz;
  float lift_scale=source_snow_projection?(35.0/3.5)*(1.5/64.0)/max(0.01,length(view_up_fragment.xy)):0.4921259843;
- vec3 terrain_normal=(INV_VIEW_MATRIX*vec4(NORMAL,0.0)).xyz;
+ vec3 snow_ground_normal=base_snow_normal;
  vec2 gradient=slope/(2.0*sd)*lift_scale;
- vec3 displaced_normal=normalize(vec3(terrain_normal.x-gradient.x*terrain_normal.y,terrain_normal.y,terrain_normal.z-gradient.y*terrain_normal.y));
- NORMAL=normalize(mix(NORMAL,(VIEW_MATRIX*vec4(displaced_normal,0.0)).xyz,mask));
- ROUGHNESS=mix(ROUGHNESS,0.92,mask);
+ vec3 displaced_normal=normalize(vec3(snow_ground_normal.x-gradient.x*snow_ground_normal.y,snow_ground_normal.y,snow_ground_normal.z-gradient.y*snow_ground_normal.y));
+ NORMAL=normalize(mix(NORMAL,(VIEW_MATRIX*vec4(displaced_normal,0.0)).xyz,coat));
+ ROUGHNESS=mix(ROUGHNESS,0.92,coat);
+ SPECULAR=mix(mix(.5,.18,puddle*(1.-mask)),grass_specular,turf*(1.-puddle)*(1.-mask));
+ AO=mix(AO,1.,coat);
 }
 

@@ -1,0 +1,1 @@
+Poly Haven [Leipoldtia schultzei](https://polyhaven.com/a/leipoldtia_schultzei), CC0. Original 1K diffuse, mask, OpenGL normal and ARM maps. Rebuild the three lightweight meshes with Blender in background mode using scripts/bake_leipoldtia.py.

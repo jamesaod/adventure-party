@@ -23,7 +23,7 @@ static func defaults(map_id: String = "outdoor-field") -> Dictionary:
 
 static func validate(config: Dictionary, catalog: Dictionary) -> String:
 	if config.get("version") != VERSION: return "Unsupported encounter version."
-	if not config.get("map_id") in ["validation-field","old-tollhouse","outdoor-field","authored-field"]: return "This battlefield is not available yet."
+	if not config.get("map_id") in ["validation-field","exploration","old-tollhouse","outdoor-field","authored-field"]: return "This battlefield is not available yet."
 	if config.map_id=="authored-field" and (not config.get("authored_map") is Dictionary or not FileAccess.file_exists(config.authored_map.get("scene",""))):return "Bake the editor map first."
 	if not integer_value(config.get("seed")) or config.seed < 0: return "Seed must be a nonnegative integer."
 	if config.get("combat_seed")!=null and (not integer_value(config.combat_seed) or config.combat_seed<0 or config.combat_seed>2147483647):return "Combat seed must be an integer from 0 to 2147483647."

@@ -6,6 +6,13 @@ const repo=process.cwd(),directory=await fs.mkdtemp(path.join(repo,'.local/set-e
 const pack=JSON.parse(await fs.readFile('data/mobs/orc-warrior.workshop-unit.json','utf8'));
 const bytes=await fs.readFile(pack.model.file),before=JSON.stringify(pack.draft),catalog=setWeaponCatalog();
 assert.equal(catalog.length,16);assert.equal(catalog.find(x=>x.id==='shield-orc').label,'1.0 Orc Shield');
+const legacy=structuredClone(pack.draft);
+legacy.equipment.main='spear';
+const saved=JSON.stringify(legacy);
+const pair=await prepareSetEquipment({repo,directory,bytes,draft:legacy,selection:{main:'spear',shield:'shield-orc'},setId:'one-handed-shield'});
+for(const id of ['spear','shield-orc'])assert.ok(pair.equipment.some(d=>d.item===id),id);
+assert.equal(JSON.stringify(legacy),saved);
+console.log('Legacy spear and Orc Shield passed');
 let flailFrames=0;
 for(const item of catalog){
  const selection={main:'none',off:'none',shield:'none'};selection[item.kind==='shield'?'shield':'main']=item.id;

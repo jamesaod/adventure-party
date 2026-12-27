@@ -16,7 +16,7 @@ func _ready():
  var box:=VBoxContainer.new();box.add_theme_constant_override("separation",10);panel.add_child(box)
  home=VBoxContainer.new();box.add_child(home)
  hud.action(home,"Video Settings",func():home.hide();video.show())
- hud.action(home,"Return to Main Menu",func():set_open(false);hud.return_requested.emit())
+ hud.action(home,"Return to Exploration" if hud.has_meta("walk") else "Return to Main Menu",func():set_open(false);hud.return_requested.emit())
  video=VBoxContainer.new();video.name="VideoSettings";box.add_child(video)
  hud.label(video,"Video Settings",Color.WHITE,18)
  for key in ["CombatMSAA","CombatTAA","CombatFSR","CombatDLAA"]:

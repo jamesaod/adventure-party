@@ -11,6 +11,7 @@ var saved:Dictionary={}
 var active_id:=""
 var sample_id:=""
 var previous:=Vector3.ZERO
+const CINEMATIC_DEGREES:=25.0
 const MAX_VIEW_HEXES:=18.0
 static func maximum_zoom_size(camera:Camera3D)->float:
  # Bound the ground-plane footprint along both world map axes, not screen pixels.
@@ -29,6 +30,23 @@ func center()->Vector3:
  var camera:Camera3D=view.camera
  var hit=Plane(Vector3.UP,0).intersects_ray(camera.project_ray_origin(view.get_viewport().get_visible_rect().size*0.5),camera.project_ray_normal(Vector2.ZERO))
  return hit if hit!=null else Vector3.ZERO
+func elevation_degrees()->float:
+ var back:Vector3=view.camera.basis.z
+ return rad_to_deg(atan2(back.y,Vector2(back.x,back.z).length()))
+
+func set_elevation(degrees:float)->void:
+ manual()
+ view.stop_rotation()
+ var cam:Camera3D=view.camera
+ var pivot:=center()
+ var distance:=cam.position.distance_to(pivot)
+ # The screen-right axis still defines heading at the vertical pole.
+ var right:=cam.basis.x.normalized()
+ var back:=right.cross(Vector3.UP).rotated(right,-deg_to_rad(clampf(degrees,15.,90.)))
+ cam.transform=Transform3D(Basis(right,back.cross(right),back),pivot+back*distance)
+ cam.size=clamp_zoom(cam.size)
+ shadow_fit.update(cam)
+
 func focus(point:Vector3)->void:
  view.camera.position+=point-center()
 func cancel()->void:

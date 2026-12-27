@@ -62,4 +62,14 @@ label{display:grid;gap:6px;font-size:12px}input,select{font:inherit;color:#83e7e
 @media(max-width:650px){.editor-layout>.map-preview{order:-1}.editor-layout>.map-preview canvas{height:320px}}
 
 #editorGrid .wall-face[data-material="red-brick"]{background:#a96750}
+#editorGrid .wall-face[data-material="timber-frame"]{background:repeating-linear-gradient(45deg,#553320 0 3px,#dcab66 3px 9px)}
 #editorGrid .wall-face[data-material="beige-stone"]{background:#c5b393}
+
+#expand64{width:100%;font-size:12px;margin-bottom:8px;padding:7px 3px}
+.build-tools{padding-bottom:12px;border-bottom:1px solid #77718d;margin-bottom:12px}
+.build-buttons,#houseOptions{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
+.build-buttons button{margin:0;padding:7px 3px;font-size:12px}
+.tools .build-buttons button[aria-pressed=true]{background:#edcf79;color:#191624}
+#houseOptions{margin-top:8px}
+#houseOptions label{display:grid;gap:3px;margin:0;min-width:0;font-size:12px}
+#houseOptions select{width:100%;min-width:0;font-size:12px;padding:5px}

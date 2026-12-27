@@ -2,6 +2,13 @@ extends SceneTree
 func _initialize() -> void:call_deferred("run")
 func run() -> void:
  var P=preload("res://corpse_placement.gd")
+ var field={"id":"outdoor-field","radius":10,"blocked":{},"edges":{}}
+ var rail_root:=P.to_source(Vector3(3,0,0))
+ var rail_clear=func(a,b):return P.clear_path(field,1.8,a,b)
+ assert(rail_clear.call(rail_root,rail_root))
+ assert(not P.fits(rail_root,P.footprint([Vector3.ZERO,Vector3(0,0,.72),Vector3(.1,0,.7)],0),rail_clear))
+ assert(P.fits(rail_root,P.footprint([Vector3.ZERO,Vector3(.6,0,.1),Vector3(.6,0,-.1)],0),rail_clear))
+ assert(not P.clear_path({"radius":5,"blocked":{"1,0":true},"edges":{}},1.8,Vector2.ZERO,Vector2(64,0)))
  var cases=JSON.parse_string(FileAccess.get_file_as_string("res://generated/corpse-placement-fixtures.json"))
  for test in cases:
   var cursor:=[0]

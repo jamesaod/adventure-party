@@ -13,6 +13,21 @@ export function prepareField(m){
   base_allowed[i]=+(px>=r[0]&&py>=r[1]&&px<f(r[0]+r[2])&&py<f(r[1]+r[3])&&water<=0);eligible[i]=base_allowed[i];
   const layers=shore[i]*3;limits[i*3]=ramp[Math.round(clamp(layers)*1024)];limits[i*3+1]=ramp[Math.round(clamp(layers-1)*1024)];limits[i*3+2]=Math.round(clamp(layers-2)*255);
  }
+ // Surface code 2 is an elevated receiver, exempt from basin flooding.
+ const path=m.config.deck;
+ if(path?.length){
+  for(let y=0;y<size;y++){
+   if(Math.abs(b[1]+(y+.5)*b[3]/size)>m.config.deck_width)continue;
+   for(let x=0;x<size;x++){
+    const px=b[0]+(x+.5)*b[2]/size;
+    if(px<path[0][0]||px>path[path.length-1][0])continue;
+    const u=(px-path[0][0])*(path.length-1)/(path[path.length-1][0]-path[0][0]);
+    const j=Math.min(Math.floor(u),path.length-2),i=y*size+x;
+    heights[i]=path[j][1]+(path[j+1][1]-path[j][1])*(u-j);
+    depths[i]=0;base_allowed[i]=2;eligible[i]=1;limits.fill(255,i*3,i*3+3);
+   }
+  }
+ }
  const terrain_ms=Date.now()-start;
  exposure.set(canopyExposure(size,b,trees));
  const shelter_ms=Date.now()-start-terrain_ms,sourceLimits=new Uint8Array(n*4),spans=[];let run=-1,total=0;

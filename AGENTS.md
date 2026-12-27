@@ -14,7 +14,7 @@ User instruction (7 December 2026): Nothing is built in OneSpace. Do not use One
 
 - Finger rigging acceptance (2026-11-21): read the Orc Warrior repair section in docs/HUMANOID_RIG_PIPELINE.md before fitting/importing humanoid hands. Require palm/dorsal idle and grip inspection before full motion export, fresh characterization when bind edits break curl, and final-GLB local edge-stretch checks after four-weight reduction. Joint positions and finite whole-body bounds are insufficient. Verified new master and reproduction are linked there.
 
-# Adventure Party — Session Start and Repository Workflow
+# Adventure Party â€” Session Start and Repository Workflow
 
 - Engine naming (2026-11-20): The engine is named Elemental Plane Engine. Adventure Party is the current game project. Use the engine name in engine branding and documentation.
 
@@ -100,15 +100,15 @@ This file is the first stop for any new ChatGPT / development session working on
 - When the user requests implementation, push, merge, or publish, perform those actions using connected tools where possible and report exact commit/PR/build links and verification. Never claim they happened merely because code was drafted.
 - If repository access is unavailable, state the specific capability that failed and avoid presenting local downloads as equivalent to integration.
 
-## Asset workflow — avoid reinventing it
+## Asset workflow â€” avoid reinventing it
 - For ordinary equipment (sword, axe, shield, staff, spear, etc.), use existing asset directories and item/equipment catalog configuration rather than writing a bespoke renderer. Record path/type, scale, attachment/grip points, offsets/rotation, and applicable item metadata.
 - Reuse the existing 3D Studio / Pixel Studio preview, action-profile system, on-the-fly equipment-aware sprite render and cache invalidation. Equipment changes regenerate the affected combat sprites.
 - Keep MOB/unit packages tied to their own model, animation/pose references, equipment data, placeholder sprite, and MOB identity independent of friendly/hostile allegiance.
 - Preserve the existing four-pose system: Ready, Wind Up, Attack, Prone. Physical attack SFX and damage land on Attack, not silent Wind Up.
 - For model imports, preserve and consult the existing model/animation workflow documentation in `docs/` before diagnosing rigging issues from scratch.
 
-## Binary asset transfer — verified facts and recovery procedure (2026-10-26)
-- A local runtime may be unable to resolve `github.com`, while the **GitHub connector remains operational** with repository write access. In the Rev 138 session, granting network access restored Git clone/fetch, but push failed in the credential helper. The verified bridge is `functions.exec` → `mcp__node_repl__js` reading local bytes → capture its text result in the orchestration runtime → GitHub `create_blob` with base64, then tree/commit/ref. See `docs/SPEAR_INTEGRATION.md`; never print the large payload.
+## Binary asset transfer â€” verified facts and recovery procedure (2026-10-26)
+- A local runtime may be unable to resolve `github.com`, while the **GitHub connector remains operational** with repository write access. In the Rev 138 session, granting network access restored Git clone/fetch, but push failed in the credential helper. The verified bridge is `functions.exec` â†’ `mcp__node_repl__js` reading local bytes â†’ capture its text result in the orchestration runtime â†’ GitHub `create_blob` with base64, then tree/commit/ref. See `docs/SPEAR_INTEGRATION.md`; never print the large payload.
 - GitHub connector `create_blob` is confirmed operational for small text probes; it supports `encoding: "base64"` for binary payloads. **This does not establish a working bridge** from local container bytes into connector arguments.
 - Available repository write primitives include `create_blob`, `create_tree`, `create_commit`, `update_ref`, `create_file` and `update_file`. Prefer normal feature-branch/PR workflow and avoid mutating published branches without validation.
 - When importing binary assets: first check direct Git/network and any tool that can natively read local upload bytes into the same execution environment as repository write actions. Then consider GitHub blob/base64 upload. Verify the returned blob/branch content before declaring transfer successful. Never try to paste or truncate large Base64 strings into the conversation.
@@ -151,7 +151,7 @@ This file is the first stop for any new ChatGPT / development session working on
 - Rev 151: Off-hand grips are asset-specific. Preserve the approved Medieval Sword mount; axe/short sword/dagger align their own handle axes to left-hand +X. Staff and sling are calibrated upright/downward in Carl Standing Idle frame 0. Saved custom mounts and historical captures are not rewritten; Reset off-hand grip applies the new per-weapon preset. See docs/3D_STUDIO.md for the QA table and reproduction.
 - Rev 150: Off Hand selection / Reset off-hand grip uses 100% size, XYZ position [0.005, 0.065, -0.005] and XYZ rotation [163, -180, 0] degrees. Explicit saved adjustments remain intact. See the Rev 150 note in docs/3D_STUDIO.md.
 - Rev 149: Model controls are merged into top setup; Model size sits above the viewport. Capture type selection retains separate five-pose/six-facing sets and exports all fresh sets in an existing-schema Unit Package. Off Hand uses a second shared equipment manager with independent saved adjustments and shield/two-handed exclusions. See the Rev 149 section of [3D Studio](docs/3D_STUDIO.md); preserve saved profile groups and per-pose loadouts. Wind Up timing belongs in Engine QA.
-- Rev 148: **Adjust shield** now exposes Rotation X/Y/Z (±180°, 1° steps) using the existing saved shield rotation array. Forearm roll, scale and offsets remain available. Changes preserve animation time and use normal preview/capture invalidation and persistence. See [3D Studio](docs/3D_STUDIO.md).
+- Rev 148: **Adjust shield** now exposes Rotation X/Y/Z (Â±180Â°, 1Â° steps) using the existing saved shield rotation array. Forearm roll, scale and offsets remain available. Changes preserve animation time and use normal preview/capture invalidation and persistence. See [3D Studio](docs/3D_STUDIO.md).
 - Rev 147: **Standing Idle** is appended as the 14th uploaded animation for Carl Ver 3 (`uploaded:standing-idle:0`), using the unchanged recovered Carl recipe. Its 65-bone source bind matches the original uploads exactly; all 70 reference poses pass. See the Rev 147 section in [docs/CARL_ANIMATION_RECIPE.md](docs/CARL_ANIMATION_RECIPE.md). Existing clip indices, initial animation and captures remain intact.
 - Rev 146: **Sling** uses the shared one-handed equipment mount and existing Slings / Goalie Throw profile. The 9,512-triangle Grab3D asset is folded into a hanging shape with three 512px maps; Carl previews frame 47 at 1.566667 s over the shoulder. Reproduce and preserve source colors using [docs/SLING_INTEGRATION.md](docs/SLING_INTEGRATION.md). Static prop only; no rope physics or release behavior.
 - Rev 145: Short Sword and Dagger use material metallic factor 0.25 for brighter visibility; geometry and all 512px texture pixels are unchanged. **Wizard Staff Grip** is a separate one-handed item/action profile sharing the staff GLB, with an upright uploaded idle pose and no off-hand solver. See [docs/WIZARD_STAFF_AND_BLADE_VISIBILITY.md](docs/WIZARD_STAFF_AND_BLADE_VISIBILITY.md).
@@ -180,7 +180,7 @@ This file is the first stop for any new ChatGPT / development session working on
 - **Older alternative:** `pixel-upload-worker.js` and `R158_SETUP.md` document a Cloudflare Worker gateway that accepts Base64 PNG + manifest from Pixel Studio and uses GitHub Contents API to upload to `pixel-inbox`. This is verified for PNG/JSON only, **not** a confirmed GLB upload path.
 - On a new session, **investigate the existing Rev 109 native-blob and Rev 58 temporary-transfer mechanism first**, before declaring binary repo uploads unsupported. Do not confuse evidence that transfers were successful with proof the local-to-connector bridge is currently available.
 
-## Candidate Rev 204 � armor
+## Candidate Rev 204 ï¿½ armor
 
 See [Armor and movement](docs/ARMOR_AND_MOVEMENT.md) for the shared PHB armor catalog, Worn armor selection and specific encumbrance movement. Preserve stable base movement and count carried armor separately from equipped AC.
 
@@ -276,5 +276,29 @@ Rev 246: experimental Outdoor / sky floor uses generated short grass in explorat
 - Cliff/terrain geometry workflow (2026-12-09, explicit user correction): For lower polygon geometry, return to the procedural generation/rendering method and generate low-poly forms directly. Do not simplify/decimate a previously detailed or displaced mesh unless James explicitly requests that approach in advance. Disposable test rigs stay local; no Proton backups unless explicitly requested.
 
 
-# Backup policy precedence correction � 2026-12-12
+# Backup policy precedence correction — 2026-12-12
 The backup bullets dated November 22 above are superseded where they require version accumulation. Read docs/ASSET_ARCHIVE.md (Current policy, December 1) and docs/BACKUP_POLICY.md before every backup/push. The sole supported entry point is scripts/backup_incremental.py; default is read-only preflight. No new timestamped full backups.
+
+- Editor to combat promotion (2026-12-14). Transfer tested features one for one. Share implementation, assets, units, scale, defaults and appearance settings. Keep automatic Dry Thatch and Sparse Worn distribution off in combat while retaining shared editor blending capabilities. Verify the packaged combat path against the editor and report any differences.
+
+## Running game and development builds
+Before building or packaging, check whether Adventure Party is running. If it is, stop and ask James to close the program. Wait for it to exit before building in the usual location. Never create a separate build or alternate output directory to work around a running game. Do not close it on his behalf.
+
+## Modular character armor
+
+For character sets, consult [the Sylvan equipment workflow](docs/SYLVAN_WORKFLOW.md) and [copyable review sheet](docs/SET_REVIEW.md).
+
+For every new armor set, create two separate versions, one fitted to the male base and one fitted to the female base. Keep the same set identity and select the matching version when the body changes. Check both fits in motion in the Godot character creator.
+
+## Parallel character work
+Read and update the [shared character coordination board](C:/Users/james/OneDrive/Documents/ChatGPT/_Adventure%20Party%20Development_/CHARACTER_COORDINATION.md) before editing characters, equipment or their combat integration. Reserve Godot there before preparing or running these tests.
+
+
+
+## Source images on every revision
+
+James's supplied source images are the visual target for every modeling revision. Reopen the relevant originals at each pass and compare each body directly with the closest matching views before accepting or advancing it. Check silhouette, proportions, transitions, drape and material detail. Record the source view, visible mismatch, change and remaining differences. Previous renders, generated turnarounds and numerical checks are secondary evidence and cannot replace this comparison. Follow James's explicit corrections where they differ from the source.
+
+## Body-first equipment construction
+
+Use docs/SYLVAN_WORKFLOW.md and docs/SET_REVIEW.md. Start new clothing on the current matching base mesh, preserve its exposed skin and fit each layer to the preceding one. Existing clothing is reference only. Compare still silhouettes and material scale before testing motion. Keep one set identity with separate male and female fits and verify both in the creator before release.

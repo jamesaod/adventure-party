@@ -70,7 +70,7 @@ func event(kind:String,id:String,data:Dictionary={}) -> bool:
    stop_role(id,"draw")
    var outcome:Dictionary=data.get("outcome",{})
    if outcome.is_empty():return true
-   if data.get("ranged",false):play("bow-hit" if outcome.get("hit",false) else "bow-miss",id)
+   if data.get("ranged",false):play("bow-shield" if data.get("shield_embedded",false) else "bow-hit" if outcome.get("hit",false) else "bow-miss",id)
    else:play(str(profile.get("meleeHit","melee-hit")) if outcome.get("hit",false) else str(profile.get("meleeMiss","melee-miss")),id)
    if not data.get("ranged",false):roll_cue(int(outcome.get("rawRoll",0)),id)
    if outcome.get("hit",false) and not outcome.get("killed",false):play(str(profile.get("agony","agony")),id)

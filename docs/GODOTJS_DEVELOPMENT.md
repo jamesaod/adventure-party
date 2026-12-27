@@ -1384,3 +1384,16 @@ Promotion verification (2026-12-09): regenerated main-project import and all sev
 ## 2026-12-12 - Integrated map editor
 Map Editor is a main-menu view in the combat application. Canonical code and assets: native/godot/world_maps. Build integration: scripts/godotjs-battlefield. Tools/battlefield remains generated output. Water is tab4. Test in Combat bakes the authored world and uses existing combat session, actors and HUD; Return to Editor preserves undo and unsaved edits. Ramp and advanced gameplay integration remains deferred. Original texture import settings are preserved, including mipmaps. Packaged integration and menu tests passed.
 Backup policy: docs/ASSET_ARCHIVE.md December1 current policy and docs/BACKUP_POLICY.md; scripts/backup_incremental.py only. No timestamped full snapshots.
+
+
+## 2026-12-13 - DEV-JS-24.107 cloud shaft test
+Optional F3 LIGHT SHAFTS (TEST), default off. Shared cloud mask drives a native FogVolume with scene-shadow integration; low air density and fog-only sun energy adjustment. Disable restores exact original environment and fog energy. See docs/CLOUD_SHAFTS_TEST.md for adaptation, limits and acceptance runner. No new art assets or cloud-generation changes.
+
+## 2026-12-13 - DEV-JS-24.108 fractal cloud mask
+User-selected thresholded fractal-noise generator test. F3 Weather offers original/new selector, pattern scale in feet, live mask preview and TRY FRACTAL CLOUDS preset (shafts off). Packaged acceptance passed. See docs/CLOUD_FRACTAL_MASK_TEST.md.
+
+## 2026-12-13 - DEV-JS-24.109 individual layered rays
+F3 Weather > TRY FOUR LAYERED RAYS places four tapered, nested-intensity shafts in the current view. Default off; width in feet and existing strength slider. No blanket fog density. Manual shape test; cloud-opening association deferred. Previous haze test was visually rejected by user. See docs/LAYERED_RAYS_TEST.md.
+
+## 2026-12-13 - DEV-JS-24.110 rollback and weather label repair
+Removed the rejected four manually layered rays, their controls, shader and test runner. Fractal cloud-mask generator remains. Cloud pattern size now uses a full-width non-wrapping label above its slider, preventing letter-by-letter vertical wrapping. Earlier cloud haze remains default-off.

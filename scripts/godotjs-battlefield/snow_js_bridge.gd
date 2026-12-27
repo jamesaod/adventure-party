@@ -76,6 +76,10 @@ func fail(message:String)->void:
 func prepare_field(k,config:Dictionary)->bool:
  var b:Vector4=config.bounds;var r:Rect2=config.rect
  var description={"size":config.size,"bounds":[b.x,b.y,b.z,b.w],"rect":[r.position.x,r.position.y,r.size.x,r.size.y],"trees":config.get("trees",[])}
+ if config.has("deck"):
+  description.deck=[]
+  for station in config.deck:description.deck.append([station.x,station.y])
+  description.deck_width=config.deck_width
  var result:=request({"type":"prepare","config":JSON.stringify(description,"",true,true),"stream":config.stream.to_byte_array(),"wear":config.wear,"shore":config.shore.to_byte_array(),"ramp":k.ramp,"blend":k.blend_table.to_byte_array()})
  if result.has("error"):
   fail(result.error)

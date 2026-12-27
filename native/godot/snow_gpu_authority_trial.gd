@@ -102,7 +102,7 @@ layout(set=0,binding=5,std430) readonly buffer F{float v[];} f;
 layout(set=0,binding=4,std430) writeonly buffer E{uvec2 v[];} e;
 layout(push_constant,std430) uniform P{uint count;} p;
 uint byteA(uint i){return (a.v[i/4]>>((i%4)*8))&255;}
-void main(){uint i=gl_GlobalInvocationID.x+gl_WorkGroupID.y*32768u*256u;if(i>=p.count)return;e.v[i]=uvec2(byteA(i*3)|(byteA(i*3+1)<<8)|(byteA(i*3+2)<<16)|(uint(round(f.v[i]/.1524*255.))<<24),((b.v[i/4]>>((i%4)*8))&255)|(((c.v[i/4]>>((i%4)*8))&255)*768u)|(((d.v[i]>>24)&255)<<16));}
+void main(){uint i=gl_GlobalInvocationID.x+gl_WorkGroupID.y*32768u*256u;if(i>=p.count)return;e.v[i]=uvec2(byteA(i*3)|(byteA(i*3+1)<<8)|(byteA(i*3+2)<<16)|(uint(round(f.v[i]/.1524*255.))<<24),((b.v[i/4]>>((i%4)*8))&255)|(((c.v[i/4]>>((i%4)*8))&255)==2u?1792u:(((c.v[i/4]>>((i%4)*8))&255)*768u))|(((d.v[i]>>24)&255)<<16));}
 """
  var sp=rd.shader_compile_spirv_from_source(source);assert(sp.compile_error_compute.is_empty(),sp.compile_error_compute)
  var sh:=rd.shader_create_from_spirv(sp);var pipe:=rd.compute_pipeline_create(sh);var list:Array[RDUniform]=[];var buffers:Array[RID]=[]

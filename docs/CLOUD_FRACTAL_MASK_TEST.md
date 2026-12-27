@@ -1,0 +1,11 @@
+# Thresholded fractal cloud mask - DEV-JS-24.108
+
+2026-12-13: User chose option 1, thresholded fractal noise, after rejecting the shaft test as fog without discernible beams. Goal is clearly defined cloud shadows first. Shafts remain off by default.
+
+Main game F3 > Weather > TRY FRACTAL CLOUDS selects the new generator, 50% coverage, 100% opacity, 85% sharpness, stationary wind and zero shafts; also opens the live mask preview. White means sunlight, black means cloud. Original volume remains selectable. Pattern size is in feet (default40); larger values enlarge features. Coverage is a threshold control, not an exactly calibrated area percentage. Pattern size is not a guaranteed cloud diameter. Cloud sharpness controls threshold transition width independently of opacity.
+
+Five rotated, offset value-noise octaves are combined before thresholding. Generated in world space at existing cloud-base height, projected by the shared sun direction. Cached 512-square mask covers the existing 256-world-unit region; original volume uses256. Existing surface materials, solar projection and wind reuse it. No surface shader changes, ambient changes, new fog or geometry. Zero coverage updates the preview to white and disables cloud material shading. Stationary unchanged masks do not regenerate. Current wind translation/recentering inherited from the existing system; no new cloud evolution.
+
+Packaged acceptance --cloud-fractal-test passed, exit0, workers active0. Checks fully lit/dark regions, softer threshold increasing intermediate pixels, zero-opacity clear, full coverage, zero coverage disables shading, unchanged-mask reuse, original/fractal switching. At default85 sharpness the inspected mask had98911 bright,107405 dark,53784 intermediate interior pixels; softness0 had170026 intermediate pixels. Actual terrain capture inspected: defined cloud shading visible in the upper-right terrain with lit ground adjoining it. No claim of user visual approval or universal performance improvement.
+
+Export initially failed writing PCK; stopped failed test process, reran normal package command successfully and verified the rebuilt actual game. Logs under C:/Users/james/Tools/GodotJS-development/integrated-build/cloud-fractal-*.log. No publishing or backup in this task.
