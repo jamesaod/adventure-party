@@ -3,6 +3,7 @@ extends RefCounted
 # Build from a fitted staging character. pawn defines authored coordinates.
 # The caller owns the player and any live or baked cloth driver.
 static func build(c,pawn,unit):
+    if c.zones_dirty:c.apply_zones()
     var model=Node3D.new()
     unit.add_child(model)
     var inv=pawn.global_transform.affine_inverse() if pawn is Node3D else Transform3D.IDENTITY
@@ -31,6 +32,9 @@ static func build(c,pawn,unit):
             rigs[sk].add_child(dst)
             dst.skin=src.skin
             dst.skeleton=NodePath("..")
+            if src==c.parts.get("EverydayLinen") or src==c.parts.get("WorkLinen"):
+                dst.skin=src.skin.duplicate()
+                preload("res://creator/everyday_linen.gd").follow(dst,rigs[sk])
             dst.transform=sk.global_transform.affine_inverse()*src.global_transform
         else:
             model.add_child(dst)
@@ -52,6 +56,10 @@ static func build(c,pawn,unit):
             if mat:dst.set_surface_override_material(i,mat.duplicate() if mat is StandardMaterial3D else mat)
         for i in src.get_blend_shape_count():dst.set_blend_shape_value(i,src.get_blend_shape_value(i))
     var body_rig=rigs[main]
+    if not c.shoulder_width.adjustments.is_empty():
+        var modifier=c.ShoulderWidth.new()
+        modifier.adjustments=c.shoulder_width.adjustments.duplicate(true)
+        body_rig.add_child(modifier)
     for pair in followers:
         var att=BoneAttachment3D.new()
         body_rig.add_child(att)

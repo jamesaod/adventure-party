@@ -8,13 +8,14 @@ static func key(c,src):
 	if src==c.parts.FieldSideBraid:return "cut0_14"
 	if src==c.parts.BriarPony:return "cut0_15"
 	if src==c.locks:
-		var cut=8 if c.cut==15 and src.get_meta("under_hat",false) else c.cut
+		var cut=8 if c.body_select.selected==0 and c.cut==15 and src.get_meta("under_hat",false) else c.cut
 		return "cut%d_%d"%[c.body_select.selected,cut]
 	return ""
 
 static func combat(c,src):
+	# Preview and assembled units share the fitted portrait hair, including tied cuts.
+	if src!=c.fitted_head:return src.mesh
 	var tag=key(c,src)
-	if tag.is_empty():return src.mesh
 	var mesh=src.mesh
 	var cache=mesh.get_meta("combat_detail",null) if mesh.has_meta("combat_detail") else null
 	if cache and cache[0]==tag:return cache[1]

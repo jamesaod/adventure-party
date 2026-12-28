@@ -129,7 +129,7 @@ func update(c,delta,cached_skirt=null):
 	for j in 32:center+=points[j]/32.
 	var shift=avg-center
 	var proportions=c.zones[int(male)]
-	var hips=.001*proportions.get("Hips",0.)+.00055*proportions.get("Frame",0.)
+	var hips=.001*proportions.get("Hips" if male else "Hip Width",0.)+.00055*proportions.get("Frame",0.)
 	if mode==5:
 		var hip=sk.find_bone("Hips")
 		var xf=space*sk.get_bone_global_pose(hip)*sk.get_bone_global_rest(hip).affine_inverse()*space.affine_inverse()
@@ -620,4 +620,3 @@ func animate_fabric(points):
 			var shift=(lag[c]*2+lag[(c+31)%32]+lag[(c+1)%32])*.25
 			shift-=n*minf(0.,shift.dot(n))
 			points[j*32+c]+=shift*.42*smoothstep(6.,17.,j)
-

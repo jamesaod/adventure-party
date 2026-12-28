@@ -20,9 +20,9 @@ func go():
 	var staging=c.actor.get_parent()
 	for sex in 2:
 		c.switch_body(sex)
-		c.pick_face(0)
+		c.pick_face(4 if sex else 8)
 		c.equip("Sylvan")
-		c.select_cut(13 if sex else 16)
+		c.select_cut(15 if sex else 22)
 		await process_frame
 		var data=c.character_profile()
 		var legacy=JSON.parse_string(JSON.stringify(data))

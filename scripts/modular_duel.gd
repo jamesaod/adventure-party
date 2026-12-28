@@ -15,8 +15,13 @@ func go():
 	app.show_character_creator()
 	await process_frame
 	var c=app.screen.get_child(-1)
-	c.switch_body(0)
-	c.equip("Sylvan")
+	var austrian=OS.get_cmdline_user_args().has("--austrian")
+	c.switch_body(1 if austrian else 0)
+	c.equip("Brigandine" if austrian else "Sylvan")
+	if austrian:
+		c.choose(0,"Helmet")
+		c.pick_face(3)
+		c.select_cut(14)
 	var profile=c.character_profile()
 	if not c.apply_character_profile(profile):quit(3);return
 	c.reparent(root)
@@ -60,7 +65,12 @@ func go():
 	v.camera.position=center+Vector3(.15,.43,1).normalized()*44
 	v.camera.look_at(center)
 	await create_timer(.45).timeout
-	print("MOUNTED ",adapter.pairs.size()," ",a.equipment.keys()," ",c.parts.SylvanTunic.is_visible_in_tree())
+	print("MOUNTED ",adapter.pairs.size()," ",a.equipment.keys()," ",c.gear.Torso)
+	if austrian:
+		if c.current!=7 or c.cut!=14 or not c.parts.RivetCoat.is_visible_in_tree():quit(7);return
+		for part in [c.fitted_head,c.locks]:
+			var copy=c.combat_preview.copies.get(part)
+			if not is_instance_valid(copy) or not copy.is_visible_in_tree() or not a.is_ancestor_of(copy):quit(8);return
 	if testing:
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(d+"/DuelStart.png")

@@ -20,51 +20,12 @@ var sword_models := [{},{}]
 
 # Translate the arm chains after animation so even paused poses and hand sockets follow.
 class ShoulderWidth extends SkeletonModifier3D:
-	var amount:=0.0
-	var joints=[]
-	var pelvis:=0.0
-	var reach:=0.0
-	var stride:=0.0
-	var limbs=[]
-	var spine=[]
-	var hips:int
-	var leg_span:float
-	var upper_span:float
+	var adjustments=[]
 	func _process_modification():
 		var sk=get_skeleton()
 		if not sk:return
-		if joints.is_empty():
-			for side in ["_L","_R"]:
-				var joint=sk.find_bone("Shoulder"+side)
-				if joint>=0:
-					var rest=sk.get_bone_global_rest(joint).origin
-					var parent=sk.get_bone_parent(joint)
-					var axis=sk.get_bone_global_rest(parent).basis.inverse()*Vector3.RIGHT
-					joints.append([joint,signf(rest.x),parent,axis])
-				var thigh=sk.find_bone("UpperLeg"+side)
-				var axis_hip=sk.get_bone_global_rest(sk.get_bone_parent(thigh)).basis.inverse()*Vector3.RIGHT
-				limbs.append([thigh,axis_hip*signf(sk.get_bone_global_rest(thigh).origin.x),sk.find_bone("LowerLeg"+side),sk.find_bone("Ankle"+side),sk.find_bone("Elbow"+side),sk.find_bone("Hand"+side)])
-			hips=sk.find_bone("Hips")
-			for bone in ["Spine_01","Spine_02","Spine_03"]:
-				spine.append(sk.find_bone(bone))
-			leg_span=sk.get_bone_global_rest(limbs[0][3]).origin.z-sk.get_bone_global_rest(limbs[0][0]).origin.z
-			upper_span=sk.get_bone_global_rest(hips).origin.z-sk.get_bone_global_rest(spine.back()).origin.z
-		# Trade leg length for spine length. Offset the root along the rig's up axis.
-		if stride!=0.0:
-			var pelvis_pose=sk.get_bone_global_pose(hips)
-			pelvis_pose.origin.z-=stride*leg_span
-			sk.set_bone_global_pose(hips,pelvis_pose)
-			for joint in spine:
-				sk.set_bone_pose_position(joint,sk.get_bone_pose_position(joint)*(1.-stride*leg_span/upper_span))
-		for chain in limbs:
-			sk.set_bone_pose_position(chain[0],sk.get_bone_pose_position(chain[0])+chain[1]*pelvis)
-			for j in range(2,6):
-				sk.set_bone_pose_position(chain[j],sk.get_bone_pose_position(chain[j])*(1.+(stride if j<4 else reach)))
-		for pair in joints:
-			var pose=sk.get_bone_global_pose(pair[0])
-			var lateral=sk.get_bone_global_pose(pair[2]).basis*pair[3]
-			pose.origin+=lateral*(pair[1]*amount)
-			sk.set_bone_global_pose(pair[0],pose)
+		for entry in adjustments:
+			sk.set_bone_pose_position(entry[0],sk.get_bone_pose_position(entry[0])+entry[1])
 
 var shoulder_width=ShoulderWidth.new()
 
@@ -183,7 +144,7 @@ func _ready():
 		tabs[key]=tab
 		pages[key]=add(sc,VBoxContainer.new(),true)
 		pages[key].add_theme_constant_override("separation",10)
-		caption(pages[key],key.to_upper(),true)
+		if key!="Head":caption(pages[key],key.to_upper(),true)
 	var left=pages.Equipment
 	var right=pages.Dyes
 	show_page("Head")
@@ -198,7 +159,7 @@ func _ready():
 	body_select.item_selected.connect(switch_body)
 	caption(left,"Outfit")
 	var sets = add(left,HBoxContainer.new())
-	for key in ["Rowan","Base","Sylvan"]:
+	for key in ["Base","Sylvan"]:
 		action(sets,key,equip.bind(key))
 	for id in mail.LABELS:
 		var btn=action(left,mail.LABELS[id],equip_mail.bind(id))
@@ -217,15 +178,10 @@ func _ready():
 	tartan_button.toggled.connect(func(on):
 		if on and gear.get("Torso")!="LinenDress":equip("Dress")
 	)
-	beard_button=add(left,CheckBox.new())
-	beard_button.text="Wizard beard"
-	wizard_hair_button=add(left,CheckBox.new())
-	wizard_hair_button.text="Silver waves under hat"
-	wizard_hair_button.visible=false
-	wizard_hair_button.toggled.connect(func(_on):sync_head())
-	beard_button.visible=false
-	beard_button.toggled.connect(func(on):parts.SageBeard.visible=on and body_select.selected==1;sync_head())
 	action(left,"Leather Armor",equip.bind("Leather"))
+	action(left,"Hart Leather",equip.bind("Hart"))
+	action(left,"Everyday Linen",equip.bind("EverydayLinen"))
+	action(left,"Rolled Work Shirt",equip.bind("WorkLinen"))
 	action(left,"Studded Leather",equip.bind("Studded"))
 	action(left,"Brigandine",equip.bind("Brigandine"))
 	var tests=add(center,HBoxContainer.new())
@@ -246,37 +202,55 @@ func _ready():
 	live_cloak.text="Live cloth"
 	live_cloak.tooltip_text="Force live mantle, Sylvan and wizard simulations"
 	live_cloak.toggled.connect(func(on):parts.SylvanCloak.set_meta("force_live",on))
-	var view = add(center,SubViewportContainer.new(),true)
+	expand_model=action(bar,"Expand view",func():
+		var expanded=expand_model.button_pressed
+		nav.visible=not expanded
+		sc.visible=not expanded
+		tests.visible=not expanded
+		expand_model.text="Restore panels" if expanded else "Expand view"
+	)
+	expand_model.toggle_mode=true
+	expand_model.tooltip_text="Toggle editing panels. Double-click the model to reset zoom and pan."
+	var view=add(center,TextureRect.new(),true)
 	view.size_flags_vertical = SIZE_EXPAND_FILL
-	view.stretch = true
+	view.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	view.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	view.mouse_filter=Control.MOUSE_FILTER_STOP
+	view.clip_contents=true
 	view.gui_input.connect(orbit)
 	var vp = add(view,SubViewport.new())
-	vp.own_world_3d = true
-	vp.msaa_3d = Viewport.MSAA_4X
-	var env = Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("202f3b")
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("dbe5f4")
-	env.ambient_light_energy = 0.72
-	camera = add(vp,Camera3D.new())
-	camera.environment = env
+	vp.own_world_3d=true
+	vp.msaa_3d=Viewport.MSAA_4X
+	view.texture=vp.get_texture()
+	camera=add(vp,Camera3D.new())
+	camera.projection=Camera3D.PROJECTION_ORTHOGONAL
 	camera.set_cull_mask_value(19,false)
 	outline_view=view
-	camera.fov = 29
-	for side in [1,-1]:
-		var light = add(vp,DirectionalLight3D.new())
-		light.rotation_degrees = Vector3(-38, -38 if side==1 else 135, 0)
-		light.light_energy = 1.16 if side==1 else .85
-		light.light_color = Color("ffebcf") if side==1 else Color("c5e2ff")
-	var plinth = add(vp,MeshInstance3D.new())
-	plinth.mesh = CylinderMesh.new()
-	plinth.mesh.height = 0.05
-	plinth.mesh.top_radius = 1.1
-	plinth.mesh.bottom_radius = 1.14
-	plinth.position.y = -0.031
-	plinth.material_override = StandardMaterial3D.new()
-	plinth.material_override.albedo_color = Color("46525a")
+	view.resized.connect(resize_model_view)
+	resize_model_view()
+	var env=Environment.new()
+	env.background_mode=Environment.BG_COLOR
+	env.background_color=Color("2d4052")
+	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color=Color("c6dafa")
+	env.ambient_light_energy=.48
+	env.tonemap_mode=Environment.TONE_MAPPER_AGX
+	env.tonemap_exposure=.97
+	env.ssao_enabled=true
+	env.ssao_radius=.075
+	env.ssao_intensity=.84
+	env.ssao_detail=.4
+	env.ssao_light_affect=.35
+	camera.environment=env
+	# Reference study directions, converted from Z up to Y up.
+	for spec_light in [[Vector3(-2,3,3),1.56,"fff7f6",.39],[Vector3(2,1,2),.58,"c3d8ff",.24],[Vector3(1,2,-2),1.42,"c4d4ff",.36]]:
+		var light=add(vp,DirectionalLight3D.new())
+		light.position=spec_light[0]
+		light.look_at(Vector3.ZERO)
+		light.light_energy=spec_light[1]
+		light.light_color=Color(spec_light[2])
+		light.light_specular=spec_light[3]
+		light.shadow_enabled=false
 	actor = add(vp,load("res://creator/rowan.glb").instantiate())
 	player = actor.find_children("*","AnimationPlayer",true,false)[0]
 	for m in actor.find_children("Part_*","MeshInstance3D",true,false):
@@ -296,6 +270,8 @@ func _ready():
 		fit_wrist(variants[sex].Hands)
 	setup_swords(left)
 	setup_basics()
+	preload("res://creator/hart_leather.gd").install(self)
+	everyday_material=preload("res://creator/everyday_linen.gd").install(self)
 	mail.register_guard_parts(self)
 	for sex in 2:fit_wrist(variants[sex].SylvanTunic,true,variants[sex].BaseLegs)
 	for sex in 2:fit_wrist(variants[sex].BasicTunic,true)
@@ -316,13 +292,14 @@ func _ready():
 	var armor_label=left.get_child(choices.Armor.get_index()-1)
 	left.move_child(armor_label,choices.Torso.get_index()+1)
 	left.move_child(choices.Armor,choices.Torso.get_index()+2)
-	for channel in spec.channels:
+	# Face-only dyes use the same profile and swatch path without garment surfaces.
+	for channel in spec.channels + [["Lips",[]]]:
 		var row = add(right,HBoxContainer.new())
 		caption(row,channel[0])
 		var picker = add(row,ColorPickerButton.new())
 		picker.custom_minimum_size = Vector2(68,30)
 		picker.edit_alpha = false
-		var ref = surfaces[channel[1][0]][1]
+		var ref = Color(PALETTES.Lips[0]) if channel[0]=="Lips" else surfaces[channel[1][0]][1]
 		picker.color = ref
 		dyes[channel[0]] = [row,picker,ref,channel[1]]
 		picker.color_changed.connect(paint.bind(channel[0]))
@@ -336,24 +313,38 @@ func _ready():
 		pose.add_item(clip)
 	pose.item_selected.connect(play)
 	motion_button=action(tools,"Play / Pause",toggle)
-	caption(center,"Drag to rotate   \u2022   Scroll to zoom").horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption(center,"Drag to rotate   ·   Scroll to zoom   ·   Right-drag to pan").horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	notice = caption(stack,"",true)
 	apply_stature(0)
 	equip("Basic")
 	setup_faces(pages.Head)
 	paint(Color("ebaf87"),"Skin")
-	paint(Color("dfb574"),"Hair")
+	# Hair inherits the character dye. No face or style supplies a color.
 	paint(Color("537772"),"Eyes")
 	if FileAccess.file_exists(SAVE): load_character()
 	frame("Front")
 	play(1,0.0)
 	combat_preview.setup(self,nav)
 
+func open_head_review():
+	switch_body(0)
+	equip("Base")
+	pick_face(6)
+	select_cut(20)
+	paint(Color("f6c7a4"),"Skin")
+	paint(Color("573828"),"Eyes")
+	paint(Color(PALETTES.Lips[0]),"Lips")
+	show_page("Head")
+	play(1,0.)
+	frame("Face")
+
 var combat_preview=preload("res://creator/combat_preview.gd").new()
 const DEFAULT_INCHES=[64.0,69.5]
 var height_slider:HSlider
 var height_label:Label
-var full_distance=3.98
+var model_zoom:=1.0
+var model_pan:=Vector2.ZERO
+var expand_model:Button
 var height_m=1.6256
 var face_view := false
 
@@ -368,30 +359,43 @@ func apply_stature(index):
 	var half="\u00bd" if inches!=floor(inches) else ""
 	height_label.text="%d\u2032 %d%s\u2033" % [int(inches)/12,int(inches)%12,half]
 	height_label.tooltip_text="%.1f cm"%(height_m*100)
-	actor.scale = Vector3.ONE * (height_m / (crown - sole))
-	var zoom=camera.position.z/full_distance if camera.position.z>0 else 1.0
-	full_distance=(4.55 if gear.get("Helmet")=="WayfarerHat" else 3.98)*maxf(1.0,height_m/1.77)
-	if not face_view:
-		camera.position.z=full_distance*zoom
-		center_body()
+	if index==0:
+		var z=zones[0]
+		var factor=1.+.001*z.get("Overall Height",0)
+		actor.scale=Vector3.ONE*(1.6256*factor/(crown-sole))
+		height_m=1.6256*factor+actor.scale.x*FemaleBody.SCALE*(.00072*z.get("Leg Length",0)+.00044*z.get("Torso Length",0))
+		female.stature.text="Stature    %.1f cm    ·    %.1f in"%[height_m*100.,height_m/.0254]
+	else:
+		actor.scale = Vector3.ONE * (height_m / (crown - sole))
+		height_m+=actor.scale.x*MaleBody.length_delta(zones[1])
+		male.stature.text="Stature    %.1f cm    ·    %.1f in"%[height_m*100.,height_m/.0254]
+	update_model_camera()
+
+# The main view supersamples independently of the smaller combat view.
+# Limit the backing texture when the panel expands on a large display.
+func resize_model_view():
+	if not camera or outline_view.size.y<2 or outline_view.size.x<2:return
+	var size_px:Vector2=outline_view.size
+	var density=minf(2.,sqrt(3200000./(size_px.x*size_px.y)))
+	camera.get_viewport().size=Vector2i((size_px*density).round())
+	update_model_camera()
+
+func update_model_camera():
+	var hat=gear.get("Helmet","")=="WayfarerHat"
+	var span=height_m*(1.29 if hat else 1.11)
+	var y=height_m*(.587 if hat else .506)
 	if face_view:
-		center_face()
+		span=height_m*(.48 if hat else .292)
+		y=height_m*(.978 if hat else .891)
+	camera.size=span*model_zoom
+	camera.position=Vector3(model_pan.x,y+model_pan.y,4.)
+	camera.rotation=Vector3.ZERO
 
-func center_body():
-	var y=maxf(.92,height_m*.52)
-	camera.position.y=y+.26
-	camera.look_at(Vector3(0,y,0))
 
-func center_face():
-	var y = height_m*.877
-	camera.position.y = y
-	camera.look_at(Vector3(0,y,0))
 
 
 var wardrobe_cycles=preload("res://creator/wardrobe_cycles.gd").new()
 var wizard_motion=preload("res://creator/wizard_motion.gd").new()
-var wizard_hair_button
-var beard_button
 var tartan_button
 var slit_button
 var dress_slits=false
@@ -400,7 +404,10 @@ var long_cloth
 func switch_body(index, change_hair=true):
 	hem_motion.clear()
 	var changed = player.assigned_animation.begins_with("Male") != (index==1)
-	if cut>=13 and ((change_hair and index!=body_select.selected) or (index==1 and cut>13)):cut=0
+	if change_hair and index!=active_body:
+		body_cuts[active_body]=cut
+		cut=body_cuts[index]
+	active_body=index
 	body_select.select(index)
 	basic_button.visible=index==0
 	briar_button.visible=index==0
@@ -408,9 +415,6 @@ func switch_body(index, change_hair=true):
 	dress_button.visible=index==0
 	slit_button.visible=index==0
 	tartan_button.visible=index==0
-	beard_button.visible=index==1
-	wizard_hair_button.visible=index==1
-	parts.SageBeard.visible=index==1 and beard_button.button_pressed
 	for slot in ["Torso","Legs","Belt","Boots"]:
 		var options=spec.slots[slot]
 		var select=choices[slot]
@@ -559,10 +563,14 @@ func choose(index,slot):
 	if slot!="Tassets" and mail.LABELS.has(gear.get("Armor","")) and mail.BASE.has(slot) and not mail.compatible(slot,spec.slots[slot][index]):
 		choose(0,"Armor")
 	if body_select.selected==1 and spec.slots[slot][index] in ["BriarTop","BriarSkirt","LinenDress","Blouse","Gathered","SashBelt","FieldBlouse","FieldGathered","FieldWaist","FieldHighBoots"]:index=0
-	if (slot=="Tabard" or (slot=="Tassets" and not scale_equipped)) and gear.get("Torso","") not in ["Harness","StuddedHarness"]:index=0
-	if slot=="Belt" and (gear.get("Armor")=="Kestrel" or gear.get("Torso") in ["SylvanTunic","BasicTunic","LinenDress","WizardRobe"]):index=0
+	if slot=="Tabard" and gear.get("Torso","") not in ["Harness","StuddedHarness"]:index=0
+	if slot=="Tassets" and index>0 and not scale_equipped:
+		if spec.slots.Tassets[index]=="HartGuards":
+			if gear.get("Torso","")!="HartCoat":index=0
+		elif gear.get("Torso","") not in ["Harness","StuddedHarness"]:index=0
+	if slot=="Belt" and (gear.get("Armor")=="Kestrel" or gear.get("Torso") in ["SylvanTunic","BasicTunic","LinenDress","WizardRobe","HartCoat","EverydayLinen","WorkLinen"]):index=0
 	var was_hat=gear.get("Helmet")=="WayfarerHat"
-	var was_long=gear.get("Torso") in ["LinenDress","WizardRobe"]
+	var was_long=gear.get("Torso") in ["LinenDress","WizardRobe","EverydayLinen","WorkLinen"]
 	var was_mail=mail.LABELS.has(gear.get("Armor",""))
 	gear[slot] = spec.slots[slot][index]
 	if slot=="Armor" and mail.LABELS.has(gear.Armor):
@@ -577,17 +585,19 @@ func choose(index,slot):
 	if slot=="Torso" and gear.Torso not in KESTREL_TOPS and gear.get("Armor","")=="Kestrel":choose(0,"Armor")
 	if slot=="Armor" or slot=="Torso":
 		fit_kestrel()
-		choices.Belt.disabled=body_select.selected==1 or gear.get("Armor","")=="Kestrel"
+		choices.Belt.disabled=body_select.selected==1 or gear.get("Armor","")=="Kestrel" or gear.get("Torso") in ["HartCoat","EverydayLinen","WorkLinen"]
 	if slot=="Helmet" and was_hat!=(gear[slot]=="WayfarerHat"):
-		full_distance=(4.55 if not was_hat else 3.98)*maxf(1.,height_m/1.77)
 		if not face_view:frame("Front")
-	if slot=="Torso" and gear.Torso in ["SylvanTunic","BasicTunic","LinenDress","WizardRobe"] and gear.get("Belt",""):choose(0,"Belt")
+	if slot=="Torso" and gear.Torso in ["SylvanTunic","BasicTunic","LinenDress","WizardRobe","HartCoat","EverydayLinen","WorkLinen"] and gear.get("Belt",""):choose(0,"Belt")
 	if slot in ["Torso","Armor"]:
 		var scale_set=gear.get("Armor","")=="ScaleMail"
 		choices.Tabard.disabled=gear.Torso not in ["Harness","StuddedHarness"]
-		choices.Tassets.disabled=choices.Tabard.disabled and not scale_set
+		var hart=gear.Torso=="HartCoat"
+		choices.Tassets.disabled=choices.Tabard.disabled and not scale_set and not hart
 		for i in range(1,spec.slots.Tassets.size()):
-			choices.Tassets.set_item_disabled(i,(spec.slots.Tassets[i]=="ScaleTassets")!=scale_set)
+			var id=spec.slots.Tassets[i]
+			choices.Tassets.set_item_disabled(i,(id=="ScaleTassets")!=scale_set or (id=="HartGuards")!=hart)
+		if gear.get("Tassets","") and not scale_set and (gear.Tassets=="HartGuards")!=hart:choose(0,"Tassets")
 		if choices.Tabard.disabled and gear.get("Tabard",""): choose(0,"Tabard")
 		if choices.Tassets.disabled and gear.get("Tassets",""): choose(0,"Tassets")
 	if player and slot in ["Cape","Torso"]:
@@ -598,7 +608,7 @@ func choose(index,slot):
 		if id and id!="ScaleTassets" and not mail.LABELS.has(id): parts[id].visible = gear[slot]==id
 	if slot=="Armor" and was_mail!=mail.LABELS.has(gear.Armor):switch_motion()
 	
-	if slot=="Torso" and was_long!=(gear.Torso in ["LinenDress","WizardRobe"]):
+	if slot=="Torso" and was_long!=(gear.Torso in ["LinenDress","WizardRobe","EverydayLinen","WorkLinen"]):
 		hem_motion.clear()
 		switch_motion()
 	parts.FieldTailoring.visible=gear.get("Torso")=="FieldBlouse"
@@ -617,7 +627,7 @@ func choose(index,slot):
 
 func refresh_dyes():
 	for key in dyes:
-		dyes[key][0].visible = key not in ["Skin","Eyes","Hair","Ponytail"] and (key!='Sword grip' or parts.Sword==sword_models[0].Sword) and (key!="Base top" or (body_select.selected==0 and gear.get("Armor","")!="Kestrel")) and (key!="Sylvan belt" or gear.get("Armor","")!="Kestrel") and dyes[key][3].any(func(k): return parts[k.get_slice(".",0)].visible)
+		dyes[key][0].visible = key not in ["Skin","Eyes","Hair","Lips","Ponytail"] and (key!='Sword grip' or parts.Sword==sword_models[0].Sword) and (key!="Base top" or (body_select.selected==0 and gear.get("Armor","")!="Kestrel")) and (key!="Sylvan belt" or gear.get("Armor","")!="Kestrel") and dyes[key][3].any(func(k): return parts[k.get_slice(".",0)].visible)
 
 func equip(key):
 	var natural=key=="BriarLinen"
@@ -625,27 +635,17 @@ func equip(key):
 	dress_slits=key=="SlitDress"
 	if dress_slits:key="Dress"
 	if key in ["Briar","Basic","Field","Dress"] and body_select.selected==1:return
-	beard_button.button_pressed=key=="Wizard"
-	wizard_hair_button.button_pressed=key=="Wizard"
-	if key=="Sylvan":
-		if body_select.selected==0:
-			pick_face(2)
-			select_cut(16)
-			paint(Color("c07a3d"),"Hair")
-		elif cut==0 and dyes.Hair[1].color.is_equal_approx(Color("dfb574")):
-			paint(Color("c07a3d"),"Hair")
-		if dyes.Skin[1].color.is_equal_approx(Color("ebaf87")):paint(Color("d89a72"),"Skin")
-	if key=="Briar":select_cut(15)
-	if key=="Field":select_cut(14)
+	if key=="Wizard" and body_select.selected==1:beard_style=1
+	if key=="Sylvan" and dyes.Skin[1].color.is_equal_approx(Color("ebaf87")):
+		paint(Color("d89a72"),"Skin")
 	for slot in choices:
 		var options = spec.slots[slot]
-		var id = options[1] if key=="Base" and slot not in ["Hair","Cape","Tassets","Tabard","Helmet","Belt","Armor"] else options[0]
+		var id = options[1] if key=="Base" and slot not in ["Torso","Hair","Cape","Tassets","Tabard","Helmet","Belt","Armor"] else options[0]
 		var selected = spec.get(key.to_lower(),{}).get(slot,id)
-		if slot=="Hair" and key in ["Wizard","Dress","Field","Basic","Leather","Studded","Brigandine"]: selected=gear.get("Hair","Hair")
+		if slot=="Hair" and key in ["Wizard","Dress","Field","Basic","Leather","Hart","EverydayLinen","WorkLinen","Studded","Brigandine"]: selected=gear.get("Hair","Hair")
 		elif slot=="Hair" and body_select.selected==1: selected="Crop"
 		choose(options.find(selected),slot)
 	if key=="Briar":
-		paint(Color("dfb574" if natural else "563429"),"Hair")
 		for channel in ["Briar top","Briar skirt"]:
 			paint(Color("d6c9ab" if channel=="Briar top" else "c5ae8e") if natural else dyes[channel][2],channel)
 	notice.text = ""
@@ -707,6 +707,8 @@ func paint(color,key):
 		surfaces[id][0].albedo_color = original if color.is_equal_approx(entry[2]) else result
 		if id in ["SylvanTunic.Forest","SylvanTunic.Madder"]:
 			sylvan_wool.set_shader_parameter("wool" if id.ends_with("Forest") else "madder",surfaces[id][0].albedo_color)
+		if id in ["EverydayLinen.Flax","WorkLinen.Flax"]:
+			everyday_material.set_shader_parameter("dye",surfaces[id][0].albedo_color)
 		if id=="BasicTunic.Sage" and linen_material:
 			linen_material.set_shader_parameter("dye",surfaces[id][0].albedo_color)
 
@@ -715,17 +717,30 @@ func paint(color,key):
 func frame(label):
 	face_view = label=="Face"
 	actor.rotation.y = PI if label=="Back" else 0.0
-	camera.position = Vector3(0,1.55,.98) if label=="Face" else Vector3(0,1.18,full_distance)
-	if face_view:
-		center_face()
-	else:
-		center_body()
+	model_zoom=1.
+	model_pan=Vector2.ZERO
+	update_model_camera()
 
 func orbit(event):
-	if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
-		actor.rotate_y(event.relative.x*0.012)
-	if event is InputEventMouseButton and event.pressed and event.button_index in [4,5]:
-		camera.position.z = clampf(camera.position.z*(0.9 if event.button_index==4 else 1.1),0.65,8)
+	var span:float=maxf(outline_view.size.y,1.)
+	if event is InputEventMouseMotion:
+		if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+			actor.rotate_y(event.relative.x*.012)
+		elif event.button_mask & (MOUSE_BUTTON_MASK_RIGHT|MOUSE_BUTTON_MASK_MIDDLE):
+			model_pan+=Vector2(-event.relative.x,event.relative.y)*(camera.size/span)
+			update_model_camera()
+	if event is InputEventMouseButton and event.pressed:
+		if event.double_click and event.button_index==MOUSE_BUTTON_LEFT:
+			model_zoom=1.
+			model_pan=Vector2.ZERO
+			update_model_camera()
+		elif event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+			var anchor:Vector2=(event.position-outline_view.size*.5)*Vector2(1,-1)/span
+			var before=camera.size
+			model_zoom=clampf(model_zoom*pow(.87,1 if event.button_index==4 else -1),.22 if face_view else .11,2.5)
+			update_model_camera()
+			model_pan+=anchor*(before-camera.size)
+			update_model_camera()
 
 # Derive garment variants once, retaining the source phase and foot contacts.
 func garment_clip(source:String)->String:
@@ -795,7 +810,7 @@ func play(index, blend_time=0.12):
 	pose.select(index)
 	var action_name = pose.get_item_text(index)
 	var clip = ("Male" if body_select.selected==1 else "") + action_name
-	var dressed=(gear.get("Torso") in ["LinenDress","WizardRobe"] or mail.LABELS.has(gear.get("Armor",""))) and index in [0,2,3,4]
+	var dressed=(gear.get("Torso") in ["LinenDress","WizardRobe","EverydayLinen","WorkLinen"] or mail.LABELS.has(gear.get("Armor",""))) and index in [0,2,3,4]
 	if dressed:clip=garment_clip(clip)
 	player.get_animation(clip).loop_mode = Animation.LOOP_NONE if action_name=="Death" else Animation.LOOP_LINEAR
 	player.play(clip,blend_time,1.09 if dressed and index in [2,3] else 1.)
@@ -819,7 +834,7 @@ const Profile=preload("res://creator/character_profile.gd")
 func character_profile():
 	var colors = {}
 	for key in dyes: colors[key] = "#"+dyes[key][1].color.to_html(false)
-	return Profile.capture({"tartan":tartan_button.button_pressed,"dress_slits":dress_slits,"silver_waves":wizard_hair_button.button_pressed,"beard":beard_button.button_pressed,"zones":zones,"male_face":male_face,"vale":vale,"elf_face":elf_face,"guard_face":guard_face,"portrait":modern,"cut":cut,"id":spec.id,"body":body_select.get_item_text(body_select.selected),"name":title.text,"gear":gear,"colors":colors})
+	return Profile.capture({"tartan":tartan_button.button_pressed,"dress_slits":dress_slits,"beard":beard_style==1,"beard_style":beard_style,"zones":zones,"male_face":male_face,"vale":vale,"elf_face":elf_face,"guard_face":guard_face,"honey_face":honey_face,"liv_face":liv_face,"imported_face":imported_face,"portrait":modern,"cut":cut,"id":spec.id,"body":body_select.get_item_text(body_select.selected),"name":title.text,"gear":gear,"colors":colors})
 
 func save_character(path=SAVE):
 	var file = FileAccess.open(path,FileAccess.WRITE)
@@ -830,7 +845,7 @@ func save_character(path=SAVE):
 	file.close()
 	notice.text = "Saved locally \u2022 "+title.text
 
-const RETIRED={"Cuirass":"Torso","Surcoat":"Torso","Greaves":"Legs","Hauberk":"Legs","Gauntlets":"Gloves","Sabatons":"Boots","SilverBoots":"Boots","Heater":"Shield"}
+const RETIRED={"Torso":"Torso","Cuirass":"Torso","Surcoat":"Torso","Greaves":"Legs","Hauberk":"Legs","Gauntlets":"Gloves","Sabatons":"Boots","SilverBoots":"Boots","Heater":"Shield"}
 func load_character(path=SAVE):
 
 	var data = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
@@ -844,26 +859,23 @@ func apply_character_profile(input) -> bool:
 	for sex in 2:
 		zones[sex].clear()
 		if saved is Array and saved.size()>sex and saved[sex] is Dictionary:
-			zones[sex]["height_in"]=snappedf(clampf(float(saved[sex].get("height_in",DEFAULT_INCHES[sex])),54,78),.5)
-			zones[sex]["linked"]=saved[sex].get("linked",true)==true
-			zones[sex]["preset"]=clampi(int(saved[sex].get("preset",-1)),-1,PROFILES.size()-1)
-			for key in ZONE_NAMES:
-				zones[sex][key]=clampi(int(saved[sex].get(key,0)),-100,100)
-			if not saved[sex].has("Bust") and sex==0:
-				zones[sex].Bust=zones[sex].Chest
-				zones[sex].Chest=0
-	beard_button.button_pressed=data.get("beard",false)==true
-	wizard_hair_button.button_pressed=data.get("silver_waves",beard_button.button_pressed)==true
+			if sex==0:
+				zones[0]=FemaleBody.migrate(saved[0])
+				continue
+			zones[1]=MaleBody.migrate(saved[1])
+	beard_style=int(data.get("beard_style",1 if data.get("beard",false)==true else 0))
+	if not BEARDS.has(beard_style):beard_style=0
 	tartan_button.set_pressed_no_signal(data.get("tartan",false)==true)
 	dress_slits=data.get("dress_slits",false)==true
-	male_face=clampi(int(data.get("male_face",0)),0,2)
-	vale=data.get("vale",false)==true
-	guard_face=data.get("guard_face",false)==true
-	elf_face=not guard_face and data.get("elf_face",false)==true
-	if guard_face:vale=false
+	male_face=int(data.get("male_face",DEFAULT_MALE_HEAD))
+	if not MALE_HEADS.has(male_face):male_face=DEFAULT_MALE_HEAD
+	# Read both historical flag-based and numeric IDs without recoloring Liv.
+	var face=int(data.get("imported_face",-1))
+	if not FEMALE_HEADS.has(face):
+		face=5 if data.get("liv_face",false)==true else 4 if data.get("honey_face",false)==true else DEFAULT_FEMALE_HEAD
+	set_female_head(face)
 	modern=true # Migrate legacy heads to the fitted portrait.
-	cut=int(data.get("cut",0))
-	if cut < -1 or cut >= CUTS[0].size():cut=0
+	cut=int(data.get("cut",-2))
 	switch_body(1 if data.get("body")=="Male" else 0,false)
 	for slot in choices: choose(spec.slots[slot].find(data.gear[slot]),slot)
 	# The armor slot follows Tassets in the serialized slot order.
@@ -886,13 +898,13 @@ func apply_character_profile(input) -> bool:
 	notice.text = "Loaded \u2022 "+title.text
 	return true
 
+const LIP_NAMES=["Natural","Soft peach","Dusty rose","Warm nude","Terracotta","Rosewood","Mauve","Berry","Oxblood","Cocoa"]
+var lip_label:Label
 const PALETTES = {
- "Skin":["ffe0c6","f6c7a4","ebaf87","d89a72","bf825d","a76a49","8c543a","70432e","563123","40251e"],
+ "Lips":["ad625c","df947d","c87780","b77861","b5543e","9a474b","96566c","853253","752d34","693d34"],
+ "Skin":["eccdc6","ffe0c6","f6c7a4","ebaf87","d89a72","bf825d","a76a49","8c543a","70432e","563123","40251e"],
  "Eyes":["32231e","573828","80573a","977038","747344","406349","537772","607585","42618a","789bae"],
  "Hair":["211b1a","392520","563429","784731","983f24","b96736","ad8254","c07a3d","dfb574","998d80","ddd8cd"]}
-const CUTS=[
- ["Wavy bob","Swept pixie","Side-part bob","Bob with bangs","Center part","Curly bob","Long waves","High bun","Ponytail","Single braid","Twin braids","Long curls","Fringed bun","Vale waves","Side braid","High fall","Sylvan waves","Espresso bob"],
- ["Swept waves","Close crop","French crop","High quiff","Curled fringe","Curtains","Side sweep","High crest","Parted curls","Loose waves","Plaited tail","Long waves","Topknot","Tom curls"]]
 var library
 var atlas
 var pages={}
@@ -901,32 +913,39 @@ var swatches={}
 var portrait
 var locks
 var socket
-var style_grid
 var hair_label
-var faces
-var cut=0
+var head_label
+var preview_dye=Color.TRANSPARENT
+# Retain saved IDs and atlas coordinates even when a portrait is retired.
+# These are the fitted Meshy heads and Tripo styles available to players.
+const MALE_HEADS={3:"Austrian",4:"Chiseled"}
+const MALE_CUTS={14:"Austrian sweep",15:"Chiseled sweep"}
+const DEFAULT_MALE_HEAD=3
+const DEFAULT_FEMALE_HEAD=6
+const DEFAULT_CUTS=[20,14]
+const FEMALE_HEADS={6:"H01  Erin",4:"H02  Honey",5:"H03  Liv",7:"H04  Guard M",8:"H05  Crown"}
+const FEMALE_CUTS={20:"C01  Erin",18:"C02  Honey bob",19:"C03  Liv waves",21:"C04  Guard bob",22:"C05  Braided crown"}
+var imported_face=6
+var active_body=0
+var body_cuts=DEFAULT_CUTS.duplicate()
+var cut=20
 var modern=true
-var male_face=0
+var male_face=DEFAULT_MALE_HEAD
 var portrait_paused=false
 var resume_motion=false
 var motion_button
 var vale=false
 var elf_face=false
+var liv_face=false
+var honey_face=false
+var honey_style=preload("res://creator/honey_style.gd").new()
 var guard_face=false
 var guard_style=preload("res://creator/guard_style.gd").new()
-var bob_button
-var elf_cut
 var current=-1
 var last_cut=-99
-var tiles=[]
 var briar_button
-var pony_choice
 var field_button
-var braid_button
 var basic_button
-var male_curl_icon
-var vale_wave_icon
-var vale_button
 
 var head_colors=[]
 var hair_colors=[]
@@ -952,30 +971,50 @@ func show_page(key):
 
 func heading(parent,label):
 	add(parent,HSeparator.new())
-	caption(parent,label,true)
+	return caption(parent,label,true)
 
 func palette(parent,key):
-	heading(parent,{"Hair":"HAIR COLOR","Eyes":"EYE COLOR","Skin":"SKIN TONE"}[key])
+	var label=heading(parent,{"Hair":"HAIR COLOR","Eyes":"EYE COLOR","Skin":"SKIN TONE","Lips":"LIP COLOR"}[key])
+	if key=="Lips":lip_label=label
 	var row=add(parent,HBoxContainer.new())
 	swatches[key]=[]
 	for code in PALETTES[key]:
 		var b=action(row,"",paint.bind(Color(code),key))
 		b.custom_minimum_size=Vector2(34,35)
-		b.tooltip_text=key+"  "+str(swatches[key].size()+1)
+		b.tooltip_text=LIP_NAMES[swatches[key].size()] if key=="Lips" else key+"  "+str(swatches[key].size()+1)
+		if key=="Skin" and code==PALETTES.Skin[0]:b.tooltip_text="Porcelain"
 		swatches[key].append(b)
 		for state in ["normal","hover","pressed","focus"]:
 			b.add_theme_stylebox_override(state,box(code,"f5dfaa" if state!="normal" else "43505a",2))
 
+# The first swatch restores the face's authored pigments, including on older saves.
+func lip_tint() -> Color:
+	var color:Color=dyes.Lips[1].color
+	if color.to_html(false)==PALETTES.Lips[0]:return Color.TRANSPARENT
+	return color
+
 func recolor():
 	if not ready_ui:return
+	if preview_dye!=dyes.Hair[1].color:
+		preview_dye=dyes.Hair[1].color
+		# Match the lit portrait on the darker, neutral thumbnail renders.
+		var preview_tint=preview_dye.lightened(.085)*1.72
+		preview_tint.a=1.0
+		for b in strips[1].by_body[0].values()+strips[1].by_body[1].values()+[strips[2].by_body[1][2]]:
+			for state in ["normal","hover","pressed","hover_pressed","focus"]:
+				b.add_theme_color_override("icon_"+state+"_color",preview_tint)
 	for key in PALETTES:
 		for i in swatches[key].size():
 			var selected=dyes[key][1].color.to_html(false)==PALETTES[key][i]
+			if selected and key=="Lips":lip_label.text="LIP COLOR   ·   "+LIP_NAMES[i]
 			var b=swatches[key][i]
 			b.text="\u2713" if selected else ""
 			b.add_theme_color_override("font_color",Color.BLACK if Color(PALETTES[key][i]).get_luminance()>.45 else Color.WHITE)
 			b.add_theme_stylebox_override("normal",box(PALETTES[key][i],"ffe2a0" if selected else "42505d",3 if selected else 1))
 	guard_style.colors(self)
+	honey_style.colors(self)
+	if facial_hair.mesh:facial_hair.mesh.surface_get_material(0).set_shader_parameter("tint",dyes.Hair[1].color)
+	var lips=lip_tint()
 	for item in head_colors:
 		var mat=item[0]
 		var key=item[1]
@@ -987,7 +1026,11 @@ func recolor():
 			var shade=Color(.86,.55,.59)
 			if current==1:shade=Color(.80,.71,.74) if key=="lip" else Color(.90,.78,.79)
 			if current==4:shade=Color(.82,.66,.69) if key=="lip" else Color(.92,.71,.74)
-			mat.albedo_color=skin*shade
+			var base=skin*shade
+			if lips.a>0.0:
+				var value=(.76+.24*skin.r)*(.89 if key=="lip" else 1.0)
+				base=base.lerp(lips*Color(value,value,value),.90)
+			mat.albedo_color=base
 	for tone in ["Root","Silk","Light"]:
 		var tint=dyes.Hair[1].color
 		surfaces["BriarPony."+tone][0].albedo_color=tint.darkened(.24) if tone=="Root" else (tint.lightened(.14) if tone=="Light" else tint)
@@ -1004,7 +1047,7 @@ func select_cut(index):
 # Matching bind-space and Head socket transforms keep the face, eyes and hair together.
 # Calibrated on bare soles to crown, divided by chin to crown, in the neutral pose.
 const PORTRAIT_CENTER = Vector3(0,1.708,.024)
-const PORTRAIT_SCALE = [[1.030,1.040,1.030,1.030], [.950,.900,.955]]
+const PORTRAIT_SCALE = [[1.030,1.040,1.030,1.030,1.030,1.030,1.030,1.030,1.030], [.950,.900,.955,.950,.950]]
 var portrait_factor := 1.0
 var accessory_skins := {}
 
@@ -1026,28 +1069,22 @@ func fit_head_attachments(sex,choice):
 			adjusted.set_bind_pose(i,original.get_bind_pose(i)*fit)
 		item.skin=adjusted
 
+var hair_fit=preload("res://creator/hair_fit.gd").new()
+
 func sync_head():
 	if not ready_ui:return
 	var sex=body_select.selected
-	var prefix="M" if sex else "F"
 	var helm=gear.get("Helmet","") not in ["","WayfarerHat"]
 	var wizard_hat=gear.get("Helmet","")=="WayfarerHat"
 	if locks.has_meta("under_hat") and locks.get_meta("under_hat")!=wizard_hat:last_cut=-99
 	locks.set_meta("under_hat",wizard_hat)
-	if sex and cut>13:cut=0
-	var choice=male_face if sex else (3 if guard_face else (2 if elf_face else int(vale)))
-	var still=sex==1 and choice>0
-	if still!=portrait_paused:
-		portrait_paused=still
-		pose.disabled=still
-		motion_button.disabled=still
-		motion_button.text="Still portrait" if still else "Play / Pause"
-		if still:
-			resume_motion=player.is_playing()
-			player.pause()
-		elif resume_motion:player.play()
+	var cuts=MALE_CUTS if sex else FEMALE_CUTS
+	# Validate after switching body. IDs 14 and 15 formerly meant braids on women.
+	if cut!=-1 and not cuts.has(cut):cut=DEFAULT_CUTS[sex]
+	var choice=male_face if sex else (5 if liv_face else 4 if honey_face else imported_face)
 	if current!=sex+choice*2:
 		guard_style.clear_face()
+		honey_style.skin=null
 		if portrait:portrait.queue_free()
 		if fitted_head:
 			zone_sources.erase(fitted_head)
@@ -1055,66 +1092,36 @@ func sync_head():
 		zones_dirty=true
 		current=sex+choice*2
 		fit_head_attachments(sex,choice)
-		faces.set_item_text(2,"Tom" if sex else "Sylvan")
-		faces.set_item_text(0,"Antonio" if sex else "Scarlett")
-		faces.set_item_text(1,"Chris" if sex else "Vale")
 		last_cut=-99
 		head_colors.clear()
 		var doc=GLTFDocument.new()
 		var state=GLTFState.new()
-		if still:
-			doc.append_from_buffer(FileAccess.get_file_as_bytes("res://creator/"+["","Chris","Tom"][choice]+"Head.bin"),"",state)
-		elif not sex and elf_face:
-			doc.append_from_buffer(FileAccess.get_file_as_bytes("res://creator/SylvanHead.bin"),"",state)
-		else:
-			doc.append_from_buffer(Marshalls.base64_to_raw(library["FVale" if vale and not sex else prefix+"Head"]),"",state)
+		var head_file={7:"AustriaHead.bin",8:"HoneyHead.bin",10:"LivHead.bin",12:"ErinHead.bin",14:"GuardMeshyHead.bin",9:"ChiseledHead.bin",16:"CrownHead.bin"}[current]
+		doc.append_from_buffer(FileAccess.get_file_as_bytes("res://creator/"+head_file),"",state)
 		portrait=doc.generate_scene(state)
 		socket.add_child(portrait)
 		for m in portrait.find_children("*","MeshInstance3D",true,false):
-			# Antonio has detached lip surfaces in portrait-local metres.
-			if current==1 and m.name in ["lip","lower"]:
-				m.position.z+=.0022 if m.name=="lip" else .0035
-			if m.name in ["Blonde bob","Swept waves"]:
-				m.hide()
-				continue
-			for k in m.mesh.get_surface_count():
-				var mat=m.mesh.surface_get_material(k)
-				mat.cull_mode=BaseMaterial3D.CULL_DISABLED
-				var role=mat.resource_name.get_slice(".",0)
-				if role=="skin" or role.begins_with("Jaw tone"):finish_skin(mat)
-				elif role in ["lip","lower"]:
-					mat.roughness=.58 if role=="lower" else .64
-					mat.metallic_specular=.29
-				elif role=="brow":finish_hair(mat)
-				head_colors.append([mat,mat.resource_name.get_slice(".",0)])
-			if m.name=="Std_Skin_Head" or (still and m.name.ends_with("Detail")):
-				fitted_head=m
-				fit_neck(m,sex,true)
-		if current==6:guard_style.fit_face(self)
+			if sex:preload("res://creator/austria_style.gd").new().fit_face(self,m)
+			else:honey_style.fit_face(self,m)
 		apply_stature(sex)
-		for i in tiles.size():
-			var icon=AtlasTexture.new()
-			icon.atlas=atlas
-			icon.region=Rect2(i*100,sex*100,100,100)
-			tiles[i].icon=icon
-			tiles[i].tooltip_text=CUTS[sex][i]
 	for i in 2:
 		sex_buttons[i].set_pressed_no_signal(i==sex)
-	extra_buttons[0].set_pressed_no_signal(cut==-1)
-	face_buttons[0].text="Antonio" if sex else "Scarlett"
-	face_buttons[1].text="Chris" if sex else "Vale"
-	face_buttons[2].text="Tom" if sex else "Sylvan"
-	if displayed_sex!=sex:
-		vale_button.icon=male_curl_icon if sex else vale_wave_icon
-		vale_button.tooltip_text=CUTS[sex][13]
-	face_buttons[3].visible=sex==0
-	for i in face_buttons.size():
-		face_buttons[i].set_pressed_no_signal(i==(choice))
-	if displayed_sex!=sex or last_cut!=cut:
-		displayed_sex=sex
-		style_start=maxi(0,cut-1)
-	scroll_styles(0)
-	vale_button.button_pressed=cut==13
+	sync_strip(strips[0],sex,choice)
+	face_buttons=strips[0].buttons
+	cut_buttons=strips[1].by_body[sex]
+	beard_panel.visible=sex==1
+	if sex:sync_strip(strips[2],sex,beard_style)
+	beard_label.text="BEARD   ·   "+BEARDS[beard_style]
+	parts.SageBeard.visible=sex==1 and beard_style==1
+	facial_hair.visible=sex==1 and beard_style==2
+	if facial_hair.visible:
+		facial_hair.mesh=honey_style.beard_mesh(male_face,cut)
+	sync_strip(strips[1],sex,cut)
+	displayed_sex=sex
+	var head_name=(MALE_HEADS if sex else FEMALE_HEADS).get(choice,"Saved head")
+	var cut_name=cuts.get(cut,"Bald")
+	head_label.text="HEAD   ·   "+head_name
+	hair_label.text="HAIR   ·   "+("Helmet covers hair" if helm and cut>=0 else cut_name)
 	if last_cut!=cut:
 		last_cut=cut
 		hair_colors.clear()
@@ -1123,119 +1130,22 @@ func sync_head():
 			guard_style.bob=null
 		loose_motion=false
 		locks.mesh=null
-		if cut==17:guard_style.fit_hair(self)
-		elif (cut>=0 and cut<14) or cut==16 or (cut==15 and wizard_hat):
-			if sex and cut==13 and not library.has("MH13"):
-				library.MH13=JSON.parse_string(FileAccess.get_file_as_string("res://creator/TomCurl.json"))
-			if cut==16 and not library.has("FH16"):
-				library.FH16=JSON.parse_string(FileAccess.get_file_as_string("res://creator/SylvanHair.json"))
-			var model=library[prefix+"H%02d"%(8 if cut==15 else cut)]
-			var pts=PackedVector3Array()
-			for i in range(0,model[0].size(),3):
-				var lock_point=Vector3(model[0][i],model[0][i+1],model[0][i+2])*.001
-				if sex==0 and cut==4:
-					var weight=smoothstep(.065,.145,-lock_point.y)*smoothstep(.012,.083,-lock_point.z)
-					lock_point.y-=weight*(.051+.012*cos(55.*lock_point.x))
-					lock_point.z+=weight*.013
-				if sex==0 and cut==16:
-					var h=-lock_point.y
-					var tip=smoothstep(.025,.175,h)
-					var wave=sin(54.*h+lock_point.z*16.+.6)
-					var back=1.-smoothstep(-.08,.035,lock_point.z)
-					lock_point.x+=sign(lock_point.x)*tip*(.012*wave+.012*back)
-					lock_point.z+=tip*(.009*cos(49.*h+lock_point.x*18.)-.008*back)
-					lock_point.y-=tip*back*(.033+.014*cos(lock_point.x*63.))
-				pts.append(lock_point)
-			var mesh=ArrayMesh.new()
-			setup_lock_motion(pts,sex)
-			if sex and cut==13:loose_motion=false
-			if wizard_hat:
-				for j in pts.size():
-					var p=pts[j]
-					var blend=smoothstep(-.035,.055,p.y)
-					p.x*=1.-.18*blend
-					p.z*=1.-.16*blend
-					p.y=minf(p.y,.066+.12*maxf(0.,p.y-.066))
-					pts[j]=p
-			var swept=sex==1 and cut==0
-			# Soften high spots on the swept cut once, when constructing the mesh.
-			# Preserve the forehead hairline, ear clearance and short nape.
-			var swept_blend={}
-			if swept and not wizard_hat:
-				for j in pts.size():
-					var point=pts[j]
-					var edge=smoothstep(.067,.091,absf(point.x))*(1.-smoothstep(-.055,.023,point.y))
-					point.x=lerpf(point.x,sign(point.x)*.081,edge*.84)
-					pts[j]=point
-					var crown=smoothstep(.035,.094,point.y)
-					var temple=smoothstep(.060,.089,absf(point.x))*smoothstep(-.081,-.017,point.y)*smoothstep(-.105,-.044,point.z)
-					var weight=maxf(crown,temple)
-					if weight<=0.:continue
-					var radii=Vector3(.096,.131,.119)
-					var offset=point-Vector3(0.,-.003,-.012)
-					var radius=(offset/radii).length()
-					var outward=(offset/(radii*radii)).normalized()
-					point-=outward*clampf((radius-1.)*.055,-.0035,.005)*weight
-					pts[j]=point
-					swept_blend[point]=outward*weight
-			var shared_normals={}
-			for group in model[1]:
-				for tri in range(0,group.size(),3):
-					var a=pts[int(group[tri])]
-					var b=pts[int(group[tri+1])]
-					var d=pts[int(group[tri+2])]
-					var normal=(d-a).cross(b-a).normalized()
-					for pos in [a,b,d]:shared_normals[pos]=shared_normals.get(pos,Vector3.ZERO)+normal
-			for pos in swept_blend:
-				var guide=swept_blend[pos]
-				var n=shared_normals[pos].normalized()
-				if n.dot(guide)>-.28*guide.length():
-					shared_normals[pos]=n.lerp(guide.normalized(),.79*guide.length())
-			for indices in model[1]:
-				if indices.is_empty():continue
-				var st=SurfaceTool.new()
-				st.begin(Mesh.PRIMITIVE_TRIANGLES)
-				for idx in indices.size():
-					var id=indices[idx]
-					var pos=pts[int(id)]
-					if cut==16:st.set_uv(Vector2(float((id>=1130 and id<1209) or (id>=1378 and id<1457)),0.))
-					var n=shared_normals[pos].normalized()
-					if cut!=16 and not swept:
-						var t=idx-idx%3
-						var origin=pts[int(indices[t])]
-						var face_normal=(pts[int(indices[t+2])]-origin).cross(pts[int(indices[t+1])]-origin).normalized()
-						n=face_normal.lerp(n,.84).normalized() if n.dot(face_normal)>.22 else face_normal
-					st.set_normal(n)
-					st.add_vertex(pos)
-				var mat=ShaderMaterial.new()
-				mat.shader=loose_shader
-				mat.set_shader_parameter("rigid_cut",not loose_motion)
-				mat.set_shader_parameter("sylvan",cut==16)
-				mat.set_shader_parameter("swept",swept)
-				mat.set_shader_parameter("strand_roughness",.56 if cut==16 or swept else .59)
-				mat.set_shader_parameter("pivot",(-.076 if sex==0 and cut==10 else -.129) if hair_tied else -.061)
-				mat.set_shader_parameter("reach",.115)
-				mat.set_shader_parameter("tied",hair_tied)
-				hair_colors.append(mat)
-				st.set_material(mat)
-				st.commit(mesh)
-			locks.mesh=mesh
+		if cut!=-1:honey_style.fit_hair(self)
+		if fitted_head and not wizard_hat:
+			if locks.mesh:
+				if (sex and cut==15) or cut==22:
+					locks.mesh=honey_style.fit_short_cut(self,locks.mesh)
+				elif current!=7 or cut!=14:
+					locks.mesh=hair_fit.fit(self,locks.mesh)
 	portrait.visible=modern
 	if fitted_head:fitted_head.visible=modern
 	parts.Head.visible=not modern
-	parts.SageWaves.visible=wizard_hat and sex==1 and wizard_hair_button.button_pressed
-	locks.visible=((cut>=0 and cut<14) or cut==16 or (cut==17 and not wizard_hat) or (cut==15 and wizard_hat)) and not helm and not parts.SageWaves.visible
-	parts.FieldSideBraid.visible=cut==14 and not helm
-	braid_button.set_pressed_no_signal(cut==14)
-	pony_choice.set_pressed_no_signal(cut==15)
-	elf_cut.set_pressed_no_signal(cut==16)
-	bob_button.set_pressed_no_signal(cut==17)
-	parts.BriarPony.visible=cut==15 and not helm and not wizard_hat
+	parts.SageWaves.hide()
+	parts.FieldSideBraid.hide()
+	parts.BriarPony.hide()
+	locks.visible=cut!=-1 and not helm
 	choices.Hair.hide()
 	if gear.get("Hair",""):parts[gear.Hair].visible=false
-	for i in tiles.size():tiles[i].button_pressed=cut==i
-	faces.select(choice)
-	hair_label.text="HAIRSTYLE   \u00b7   "+("Helmet covers hair" if helm and cut>=0 else (CUTS[sex][cut] if cut>=0 else "Bald"))
 	recolor()
 
 var sylvan_wool: ShaderMaterial
@@ -1295,6 +1205,7 @@ void fragment(){
 	sylvan_wool.set_shader_parameter("madder",trim.albedo_color)
 
 var linen_material: ShaderMaterial
+var everyday_material: ShaderMaterial
 func setup_linen():
 	var image=Image.new()
 	if image.load_png_from_buffer(Marshalls.base64_to_raw(library.linen_weave))!=OK:
@@ -1474,99 +1385,31 @@ func setup_basics():
 
 func setup_faces(panel):
 	var img=Image.new()
-	img.load_png_from_buffer(Marshalls.base64_to_raw(library.icons))
+	img.load_png_from_buffer(FileAccess.get_file_as_bytes("res://creator/Picker.bin"))
 	atlas=ImageTexture.create_from_image(img)
+	var heads=Image.new()
+	heads.load_png_from_buffer(FileAccess.get_file_as_bytes("res://creator/HeadCards.bin"))
+	head_cards=ImageTexture.create_from_image(heads)
+	var more=Image.new()
+	more.load_png_from_buffer(FileAccess.get_file_as_bytes("res://creator/PortraitCards.bin"))
+	portrait_cards=ImageTexture.create_from_image(more)
 	var sk=parts.Head.get_parent()
 	var anchor=add(sk,BoneAttachment3D.new())
 	anchor.bone_name="Head"
 	socket=add(anchor,Node3D.new())
 	locks=add(socket,MeshInstance3D.new())
-	caption(panel,"FACE",true)
-	var face_row=add(panel,HBoxContainer.new())
-	for i in 3:
-		face_buttons.append(choice_button(face_row,["Scarlett","Vale","Tom"][i],pick_face.bind(i)))
-	face_buttons.append(choice_button(face_row,"ScaleGuard",pick_face.bind(3)))
-	faces=add(panel,OptionButton.new())
-	faces.hide()
-	faces.add_item("Portrait")
-	faces.add_item("Vale")
-	faces.add_item("Tom")
-	faces.add_item("ScaleGuard")
-	faces.item_selected.connect(func(i):
-		modern=true
-		if body_select.selected==1:
-			male_face=i
-			if i:
-				beard_button.button_pressed=false
-				wizard_hair_button.button_pressed=false
-				cut=13
-		else:
-			vale=i==1
-			elf_face=i==2
-			guard_face=i==3
-		sync_head()
-		if i==3:
-			style_start=14
-			scroll_styles(0)
-	)
-	var styles=panel
-	styles.add_theme_constant_override("separation",6)
-	add(styles,HSeparator.new())
-	hair_label=caption(styles,"",true)
-	var strip=add(styles,HBoxContainer.new())
-	var prev=action(strip,"\u2039",scroll_styles.bind(-1))
-	style_grid=add(strip,HBoxContainer.new(),true)
-	style_grid.alignment=BoxContainer.ALIGNMENT_CENTER
-	var next=action(strip,"\u203a",scroll_styles.bind(1))
-	for arrow in [prev,next]:
-		arrow.custom_minimum_size.x=36
-		arrow.add_theme_font_size_override("font_size",26)
-	prev.tooltip_text="Previous hairstyles"
-	next.tooltip_text="Next hairstyles"
-	for i in 13:
-		var b=action(style_grid,"",select_cut.bind(i))
-		b.toggle_mode=true
-		b.expand_icon=true
-		b.custom_minimum_size=Vector2(74,78)
-		b.add_theme_stylebox_override("pressed",box("253748","ffd28c",3))
-		tiles.append(b)
-	vale_button=action(style_grid,"",select_cut.bind(13))
-	var vale_icon=Image.new()
-	vale_icon.load_png_from_buffer(Marshalls.base64_to_raw(library.valeThumb))
-	vale_wave_icon=ImageTexture.create_from_image(vale_icon)
-	var curl_icon=Image.new()
-	curl_icon.load_png_from_buffer(FileAccess.get_file_as_bytes("res://creator/TomCurl.bin"))
-	male_curl_icon=ImageTexture.create_from_image(curl_icon)
-	vale_button.tooltip_text="Vale waves"
-	vale_button.toggle_mode=true
-	vale_button.expand_icon=true
-	vale_button.custom_minimum_size=Vector2(74,78)
-	vale_button.add_theme_stylebox_override("pressed",box("253748","ffd28c",3))
-	braid_button=action(style_grid,"",select_cut.bind(14))
-	var braid_icon=Image.new()
-	braid_icon.load_png_from_buffer(Marshalls.base64_to_raw(library.braidThumb))
-	braid_button.icon=ImageTexture.create_from_image(braid_icon)
-	braid_button.tooltip_text="Side braid"
-	braid_button.expand_icon=true
-	braid_button.add_theme_stylebox_override("pressed",box("253748","ffd28c",3))
-	braid_button.toggle_mode=true
-	braid_button.custom_minimum_size=Vector2(74,78)
-	pony_choice=action(style_grid,"High\nfall",select_cut.bind(15))
-	pony_choice.toggle_mode=true
-	pony_choice.custom_minimum_size=Vector2(74,78)
-	elf_cut=action(style_grid,"Sylvan\nwaves",select_cut.bind(16))
-	elf_cut.toggle_mode=true
-	elf_cut.custom_minimum_size=Vector2(74,78)
-	bob_button=action(style_grid,"Espresso\nbob",select_cut.bind(17))
-	bob_button.toggle_mode=true
-	bob_button.custom_minimum_size=Vector2(74,78)
-	var extras=add(styles,HBoxContainer.new())
-	extra_buttons.append(choice_button(extras,"Bald",select_cut.bind(-1)))
-	
-	styles.move_child(choices.Hair,styles.get_child_count()-1)
-	palette(styles,"Hair")
-	palette(styles,"Eyes")
-	palette(styles,"Skin")
+	panel.add_theme_constant_override("separation",4)
+	head_label=caption(panel,"",true)
+	make_strip(panel,0)
+	add(panel,HSeparator.new())
+	hair_label=caption(panel,"",true)
+	make_strip(panel,1)
+	beard_panel=add(panel,VBoxContainer.new())
+	beard_label=caption(beard_panel,"",true)
+	make_strip(beard_panel,2)
+	facial_hair=add(socket,MeshInstance3D.new())
+	facial_hair.name="ChiseledBeard"
+	for key in ["Hair","Eyes","Skin","Lips"]:palette(panel,key)
 	ready_ui=true
 	sync_head()
 
@@ -1741,7 +1584,7 @@ func update_locks(delta,sk,rig_space):
 		if prev_head!=null:reset_lock_motion()
 		return
 	var local=actor.global_transform.affine_inverse()*socket.global_transform
-	if cut==16:local=rig_space*sk.get_bone_global_pose(sk.find_bone("Head"))*socket.transform
+	if cut in [16,19,20]:local=rig_space*sk.get_bone_global_pose(sk.find_bone("Head"))*socket.transform
 	var inv=local.basis.orthonormalized().transposed()
 	var dt=minf(delta,.05)
 	var velocity=Vector3.ZERO if prev_head==null else inv*(local.origin-prev_head)/dt
@@ -1767,7 +1610,7 @@ func update_locks(delta,sk,rig_space):
 	var depth=.139 if gear.get("Torso") in ["FieldBlouse","Blouse","BaseTorso","BasicTunic"] else .164
 	if gear.get("Cape","") or gear.get("Tabard",""):depth+=.018
 	if sylvan_waves and gear.get("Cape")=="SylvanCloak":depth+=.018
-	var length_extra=.106 if CUTS[body_select.selected][cut] in ["Long waves","Long curls","Vale waves","Sylvan waves"] else (.073 if hair_tied else 0.)
+	var length_extra=.073 if hair_tied else 0.
 	var axis=Vector3.ZERO
 	var along=Vector3.ZERO
 	var pin=Vector3.ZERO
@@ -1978,9 +1821,93 @@ func _process(delta):
 			garment.set_blend_shape_value(garment.find_blend_shape_by_name(("HemAhead" if slot=="BasicTunicHem" else "Ahead")+side),clampf(-state.y,0,1))
 
 var sex_buttons=[]
-var face_buttons=[]
-var extra_buttons=[]
-var style_start=0
+# The atlas contains bald heads followed by isolated hair meshes. The cell
+# order is independent of saved mesh IDs and never changes the active dye.
+const STRIP_SIZE=4
+var face_buttons={}
+var cut_buttons={}
+var strips=[]
+
+const BEARDS={0:"Clean-shaven",1:"Wizard",2:"Chiseled"}
+var beard_style=0
+var beard_panel
+var beard_label
+var facial_hair
+var portrait_cards
+var head_cards
+
+func select_beard(id):
+	beard_style=id
+	sync_head()
+
+# A saved ID is local to one body and one strip. Atlas tiles stay stable
+# even when display order changes or the same ID occurs on both bodies.
+func make_strip(panel,kind):
+	var row=add(panel,HBoxContainer.new())
+	var strip={"buttons":{},"by_body":[{},{}],"start":0,"ids":[],"selected":null}
+	strips.append(strip)
+	var prev=action(row,"\u2039",scroll_strip.bind(strip,-1))
+	var cards=add(row,HBoxContainer.new(),true)
+	var next=action(row,"\u203a",scroll_strip.bind(strip,1))
+	for arrow in [prev,next]:
+		arrow.custom_minimum_size.x=36
+		arrow.add_theme_font_size_override("font_size",26)
+		arrow.tooltip_text=("Previous " if arrow==prev else "Next ")+["heads","hairstyles","beards"][kind]
+	for sex in 2:
+		var labels=[FEMALE_HEADS,FEMALE_CUTS,{}][kind]
+		if sex:labels=[MALE_HEADS,MALE_CUTS,BEARDS][kind]
+		var ids=labels.keys()
+		strip.ids.append(ids)
+		for id in ids:
+			var callback=[pick_face,select_cut,select_beard][kind]
+			var b=choice_button(cards,"",callback.bind(id))
+			strip.by_body[sex][id]=b
+			b.hide()
+			b.tooltip_text=labels[id]
+			b.custom_minimum_size.y=82
+			b.expand_icon=true
+			b.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
+			var icon=AtlasTexture.new()
+			var tile=-1
+			var extra=-1
+			if kind==0:
+				tile={3:5,4:6}[id] if sex else {6:0,4:1,5:2,7:3,8:4}[id]
+			elif kind==1:
+				if sex:
+					if id==15:extra=3
+					else:tile=26
+				elif id==22:extra=1
+				else:tile={20:7,18:8,19:9,21:10}[id]
+			else:extra=[2,5,4][id]
+			icon.atlas=head_cards if kind==0 else (portrait_cards if extra>=0 else atlas)
+			icon.region=Rect2(extra*128,0,128,128) if extra>=0 else Rect2((tile%7)*128,floori(tile/7.0)*128,128,128)
+			icon.filter_clip=true
+			b.icon=icon
+
+func scroll_strip(strip,step):
+	var ids=strip.ids[body_select.selected]
+	strip.start=wrapi(strip.start+step,0,ids.size())
+	for b in strip.buttons.values():b.hide()
+	for slot in mini(STRIP_SIZE,ids.size()):
+		var b=strip.buttons[ids[(strip.start+slot)%ids.size()]]
+		b.get_parent().move_child(b,slot)
+		b.show()
+
+func sync_strip(strip,sex,id):
+	var ids=strip.ids[sex]
+	if displayed_sex!=sex:
+		for b in strip.buttons.values():b.hide()
+		strip.buttons=strip.by_body[sex]
+		strip.start=0
+	if displayed_sex!=sex or strip.selected!=id:
+		strip.selected=id
+		var index=ids.find(id)
+		if index>=0 and wrapi(index-strip.start,0,ids.size())>=STRIP_SIZE:
+			strip.start=index-STRIP_SIZE+1
+		scroll_strip(strip,0)
+	for key in strip.buttons:
+		strip.buttons[key].set_pressed_no_signal(key==id and ids.has(key))
+
 var displayed_sex=-1
 
 func choice_button(row,label,callback):
@@ -1991,18 +1918,21 @@ func choice_button(row,label,callback):
 	b.add_theme_stylebox_override("pressed",box("273d4d","e3be80",2))
 	return b
 
-func pick_face(i):
-	faces.select(i)
-	faces.item_selected.emit(i)
+func set_female_head(i):
+	imported_face=i if i in [6,7,8] else -1
+	vale=false
+	elf_face=false
+	guard_face=false
+	honey_face=i==4
+	liv_face=i==5
 
-func scroll_styles(step):
-	var count=CUTS[body_select.selected].size()
-	var last=count-4
-	style_start=clampi(style_start,0,last)
-	if step!=0:
-		style_start=wrapi(style_start+step,0,last+1)
-	for i in style_grid.get_child_count():
-		style_grid.get_child(i).visible=i>=style_start and i<style_start+4
+func pick_face(i):
+	modern=true
+	if body_select.selected==1:
+		male_face=i if MALE_HEADS.has(i) else DEFAULT_MALE_HEAD
+	else:
+		set_female_head(i if FEMALE_HEADS.has(i) else DEFAULT_FEMALE_HEAD)
+	sync_head()
 
 var fitted_head
 
@@ -2221,6 +2151,32 @@ func fit_wrist(item,forearm=false,legs=null):
 	item.mesh=output
 	for i in overrides.size():item.set_surface_override_material(i,overrides[i])
 
+# Blend to the matching body's actual shoulder surface in bind space.
+# Keep the chin and face normals intact. Called only at head assembly.
+func blend_neck(points:PackedVector3Array,normals:PackedVector3Array):
+	var torso=parts.BaseTorso
+	var mesh=zone_sources.get(torso,[torso.mesh])[0]
+	var samples=PackedVector3Array()
+	var directions=PackedVector3Array()
+	for s in mesh.get_surface_count():
+		var a=mesh.surface_get_arrays(s)
+		var verts:PackedVector3Array=a[Mesh.ARRAY_VERTEX]
+		for i in verts.size():
+			var p=verts[i]
+			if p.y<1.465 or absf(p.x)>.14 or absf(p.z)>.135:continue
+			samples.append(p)
+			directions.append(a[Mesh.ARRAY_NORMAL][i])
+	for i in points.size():
+		var p=points[i]
+		if p.y>=1.587 or p.z>.065:continue
+		var total=Vector3.ZERO
+		for j in samples.size():
+			var ds=p.distance_squared_to(samples[j])
+			if ds<.0049:total+=directions[j]*((1.-ds/.0049)/(.00016+ds))
+		if total.length_squared()>.001:
+			var t=(1.-smoothstep(1.549,1.587,p.y))*(1.-smoothstep(.047,.065,p.z))
+			normals[i]=normals[i].lerp(total.normalized(),t).normalized()
+
 func fit_neck(item,sex,is_portrait):
 	var sk=parts.Head.get_parent()
 	var output=ArrayMesh.new()
@@ -2265,6 +2221,10 @@ func fit_neck(item,sex,is_portrait):
 			if is_portrait:
 				var influence=smoothstep(1.515,1.568,p.y)
 				p+=(p-PORTRAIT_CENTER)*((portrait_factor-1.)*influence)
+			if is_portrait and current in [12,14,16]:
+				var taper=1.-smoothstep(1.52,1.566,p.y)
+				p.x*=1.-.11*taper
+				p.z=lerpf(p.z,-.016,.12*taper)
 			points[i]=p
 			if is_portrait:
 				var chest=1.0-smoothstep(1.494,1.555,p.y)
@@ -2280,7 +2240,7 @@ func fit_neck(item,sex,is_portrait):
 				var front=smoothstep(.04,.085,p.z)
 				var ear=smoothstep(.071,.091,absf(p.x))*smoothstep(1.60,1.66,p.y)
 				var flush=maxf(ear,maxf(cheek,.57*nose)*front)
-				colors.append(Color(1.,1.-.145*flush,1.-.12*flush))
+				colors.append(Color(1.,1.-.065*flush,1.-.052*flush))
 			arrays[Mesh.ARRAY_COLOR]=colors
 			item.mesh.surface_get_material(surface).vertex_color_use_as_albedo=true
 			var sums={}
@@ -2289,10 +2249,23 @@ func fit_neck(item,sex,is_portrait):
 				var avg=sums[points[i]].normalized()
 				if normals[i].dot(avg)>.55:normals[i]=normals[i].lerp(avg,.72).normalized()
 		arrays[Mesh.ARRAY_VERTEX]=points
+		if is_portrait:blend_neck(points,normals)
 		arrays[Mesh.ARRAY_NORMAL]=normals
 		if is_portrait:
 			arrays[Mesh.ARRAY_BONES]=bones
 			arrays[Mesh.ARRAY_WEIGHTS]=weights
+			if current in [12,14]:
+				# Normalized bind-space landmarks for dyes across split UV islands.
+				var masks=PackedColorArray()
+				for p in points:
+					masks.append(Color(smoothstep(1.531,1.606,p.y),clampf(absf(p.x)*5.,0.,1.),clampf((p.y-1.708)*5.+.5,0.,1.),smoothstep(.07,.10,p.z)))
+				arrays[Mesh.ARRAY_COLOR]=masks
+			if current in [7,8,9,10,12,14,16]:
+				# Use bind-space height and depth for the scalp and neck fades.
+				# VERTEX is already skinned when the material runs.
+				var rest_yz=PackedVector2Array()
+				for p in points:rest_yz.append(Vector2(p.y,p.z))
+				arrays[Mesh.ARRAY_TEX_UV2]=rest_yz
 		output.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 		output.surface_set_material(surface,item.mesh.surface_get_material(surface))
 	item.mesh=output
@@ -2306,7 +2279,7 @@ func fit_neck(item,sex,is_portrait):
 
 
 
-const ZONE_NAMES=["Shoulders","Chest","Upper arms","Waist","Hips","Thighs","Calves","Build","Frame","Muscularity","Fullness","Leg length","Arm length","Neck","Forearms","Seat","Bust"]
+const ZONE_NAMES=["Shoulders","Chest","Upper arms","Waist","Hips","Thighs","Calves","Build","Frame","Muscularity","Fullness","Leg length","Arm length","Neck","Forearms","Seat","Torso Length","Hip Length","Chest Depth","Pectoral Size","Pectoral Height","Deltoid Depth","Wrist Thickness","Hand Size","Abdomen Depth","Glute Height","Ankle Thickness","Foot Size"]
 # Frame, muscle, fullness, leg balance, reach, shoulders, waist, hips
 const PROFILES={
 	"Slender":[-68,-40,-62,46,10,-22,-27,-16],
@@ -2318,13 +2291,30 @@ const PROFILES={
 	"Full":[0,-18,83,0,0,-10,12,56],
 	"Heavy":[62,18,100,-31,-8,22,58,37]
 }
+# Male-only adjustments after converting the shared leg/torso balance.
+# Apply only on explicit preset selection so saved edits round-trip intact.
+const MALE_PRESET_OVERRIDES={
+	"Slender":{"Frame":-54,"Muscularity":-20,"Fullness":-14,"Waist":23,"Hips":-3,"Abdomen Depth":8},
+	"Wiry":{"Fullness":-20,"Waist":46,"Hips":-16,"Chest":-36,"Chest Depth":-39,"Abdomen Depth":28},
+	"Average":{"Frame":35,"Fullness":77,"Waist":92,"Hips":-20,"Abdomen Depth":80,"Upper arms":-8,"Seat":-15,"Chest Depth":17},
+	"Athletic":{"Muscularity":89,"Pectoral Size":60,"Deltoid Depth":62,"Upper arms":18,"Thighs":18,"Waist":93,"Chest Depth":15,"Abdomen Depth":43,"Hips":0,"Chest":-22,"Fullness":-24,"Pectoral Height":20},
+	"Powerful":{"Fullness":2,"Pectoral Size":65,"Deltoid Depth":74,"Upper arms":39,"Forearms":28,"Thighs":21,"Neck":28,"Chest Depth":20,"Waist":86,"Abdomen Depth":66,"Hips":10,"Pectoral Height":14},
+	"Stocky":{"Frame":80,"Muscularity":61,"Fullness":43,"Shoulders":42,"Neck":44,"Upper arms":22,"Thighs":30,"Calves":18,"Waist":77,"Abdomen Depth":34,"Hips":16,"Pectoral Size":20,"Deltoid Depth":27},
+	"Heavy":{"Frame":84,"Waist":100,"Abdomen Depth":94,"Hips":52,"Seat":25,"Fullness":100,"Muscularity":0,"Shoulders":6}
+}
 var natural
 var profile_buttons=[]
 var profile_label
-var bust_row
+const FemaleBody=preload("res://creator/female_body.gd")
+var female=FemaleBody.new()
+const SmockFit=preload("res://creator/smock_fit.gd")
+const MaleBody=preload("res://creator/male_body.gd")
+var male=MaleBody.new()
+var male_page
 
 func set_profile(index):
 	var z=zones[body_select.selected]
+	var global_height=z.get("Overall Height",0)
 	var inches=z.get("height_in",DEFAULT_INCHES[body_select.selected])
 	var linked=z.get("linked",true)
 	z.clear()
@@ -2333,6 +2323,13 @@ func set_profile(index):
 	var fields=["Frame","Muscularity","Fullness","Leg length","Arm length","Shoulders","Waist","Hips"]
 	var values=PROFILES.values()[index]
 	for i in fields.size():z[fields[i]]=values[i]
+	if body_select.selected==0:
+		zones[0]=FemaleBody.migrate(z)
+		zones[0]["Overall Height"]=global_height
+	else:
+		zones[1]=MaleBody.migrate(z)
+		zones[1].male_version=MaleBody.CURRENT_VERSION
+		zones[1].merge(MALE_PRESET_OVERRIDES.get(PROFILES.keys()[index],{}),true)
 	refresh_zones()
 	mark_profile(index)
 
@@ -2361,18 +2358,23 @@ func setup_zones():
 		button.add_theme_font_size_override("font_size",14)
 		button.add_theme_stylebox_override("pressed",box("273d4d","e3be80",2))
 		profile_buttons.append(button)
+	var container=page
+	female.setup(self,container)
+	male_page=add(container,VBoxContainer.new())
+	page=male_page
 	natural=add(page,CheckButton.new())
 	natural.text="Maintain natural proportions"
 	natural.tooltip_text="Blend regional changes into neighboring areas. Frame and body composition always affect the whole body."
 	natural.toggled.connect(func(on): zones[body_select.selected]["linked"]=on;zones_dirty=true)
 	heading(page,"GENERAL")
 	var height_row=add(page,HBoxContainer.new())
-	var label_h=caption(height_row,"Height")
+	var label_h=caption(height_row,"Overall Height")
 	label_h.size_flags_horizontal=SIZE_FILL
 	label_h.custom_minimum_size.x=105
 	height_slider=add(height_row,HSlider.new(),true)
 	height_slider.min_value=54
 	height_slider.max_value=78
+	height_slider.tooltip_text="Base height before independent leg and torso adjustments"
 	height_slider.step=.5
 	height_slider.tick_count=5
 	height_slider.ticks_on_borders=true
@@ -2383,34 +2385,35 @@ func setup_zones():
 	height_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	height_slider.value_changed.connect(change_height)
 	action(height_row,"\u21ba",func():change_height(DEFAULT_INCHES[body_select.selected])).tooltip_text="Reset height"
-	for key in ["Frame","Muscularity","Fullness","Leg length","Arm length","Shoulders","Neck","Chest","Bust","Upper arms","Forearms","Waist","Hips","Seat","Thighs","Calves"]:
-		if key=="Leg length":heading(page,"PROPORTIONS")
-		if key=="Shoulders":heading(page,"UPPER BODY")
-		if key=="Waist":heading(page,"MIDSECTION")
-		if key=="Thighs":heading(page,"LEGS")
-		var row=add(page,HBoxContainer.new())
-		if key=="Bust":bust_row=row
-		var label=caption(row,"Leg / torso" if key=="Leg length" else key)
-		label.size_flags_horizontal=SIZE_FILL
-		label.custom_minimum_size.x=105
-		var slider=add(row,HSlider.new(),true)
-		if key=="Leg length":slider.tooltip_text="Left: longer torso    Right: longer legs    Height stays fixed"
-		slider.min_value=-100
-		slider.max_value=100
-		slider.step=1
-		slider.tick_count=3
-		slider.ticks_on_borders=true
-		slider.custom_minimum_size.y=34
-		slider.value_changed.connect(change_zone.bind(key))
-		var value=caption(row,"0",true)
-		value.size_flags_horizontal=SIZE_FILL
-		value.custom_minimum_size.x=48
-		value.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-		var reset=action(row,"\u21ba",change_zone.bind(0,key))
-		reset.tooltip_text="Reset "+key.to_lower()
-		zone_controls[key]=[slider,value]
-	add(page,HSeparator.new())
-	action(page,"Reset body",reset_zones)
+	male.stature=caption(page,"",true)
+	for group in MaleBody.GROUPS:
+		heading(page,group)
+		for key in MaleBody.GROUPS[group]:
+			var row=add(page,HBoxContainer.new())
+			var label=caption(row,MaleBody.LABELS.get(key,key))
+			label.size_flags_horizontal=SIZE_FILL
+			label.custom_minimum_size.x=161
+			label.add_theme_font_size_override("font_size",14)
+			var slider=add(row,HSlider.new(),true)
+			slider.min_value=-100
+			slider.max_value=100
+			slider.step=1
+			slider.tick_count=3
+			slider.ticks_on_borders=true
+			slider.custom_minimum_size=Vector2(82,31)
+			slider.tooltip_text=label.text+"   -100% to 100%"
+			if key in ["Leg length","Torso Length"]:slider.tooltip_text="Changes stature independently of Overall Height"
+			if key=="Hip Length":slider.tooltip_text="Redistributes length while holding stature constant"
+			slider.value_changed.connect(change_zone.bind(key))
+			var value=caption(row,"0%",true)
+			value.size_flags_horizontal=SIZE_FILL
+			value.custom_minimum_size.x=55
+			value.add_theme_font_size_override("font_size",14)
+			value.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+			action(row,"↺",change_zone.bind(0,key)).tooltip_text="Reset "+label.text
+			zone_controls[key]=[slider,value]
+	add(container,HSeparator.new())
+	action(container,"Reset body",reset_zones)
 	refresh_zones()
 
 func change_height(inches):
@@ -2425,133 +2428,52 @@ func reset_zones():
 func refresh_zones():
 	apply_stature(body_select.selected)
 	var z=zones[body_select.selected]
-	var index=z.get("preset",2 if z.size()==0 else -1)
+	var index=z.get("preset",2 if z.is_empty() and body_select.selected==0 else -1)
+	male_page.visible=body_select.selected==1
+	female.page.visible=not male_page.visible
+	if body_select.selected==0:
+		z.morph_version=1
+		for key in female.controls:
+			z[key]=int(z.get(key,0))
+			female.show_value(key,z[key])
+		mark_profile(index)
+		zones_dirty=true
+		return
+	z.male_version=z.get("male_version",MaleBody.CURRENT_VERSION)
 	natural.set_pressed_no_signal(z.get("linked",true))
-	bust_row.visible=body_select.selected==0
 	for key in zone_controls:
 		change_zone(z.get(key,0),key)
 	mark_profile(index)
 
 func change_zone(value,key):
+	if body_select.selected==0:
+		if not female.controls.has(key):return
+		mark_profile(-1)
+		var v=clampi(roundi(value),int(female.controls[key][0].min_value),100)
+		zones[0][key]=v
+		female.show_value(key,v)
+		zones_dirty=true
+		return
+	if not zone_controls.has(key):return
+	value=clampi(roundi(value),-100,100)
 	mark_profile(-1)
 	zones[body_select.selected][key]=int(value)
 	zone_controls[key][0].set_value_no_signal(value)
-	zone_controls[key][1].text="%+d"%int(value) if value else "0"
+	zone_controls[key][1].text="%+d%%"%int(value) if value else "0%"
 	zones_dirty=true
 
 # Work in bind space so every layer gets the same offset at a given point.
-func compressed_cap(x:float,h:float,width:float,rise:float,depth:float,size:float)->float:
-	var u=(x-.076-.008*size)/(.102*width)
-	var t=(h-1.355)/((.145 if h>1.355 else .111)*rise)
-	var r=maxf(0.0,1.0-u*u-t*t)
-	# Ease the cap boundary and span the centre with taut fabric.
-	var cap=sqrt(r)*smoothstep(0,.28,r)
-	var bridge=sqrt(maxf(0,1-t*t))*(1.0-smoothstep(.01,.083,x))
-	return .078*depth*lerpf(cap,bridge,.78*(1.0-smoothstep(.0,.065,x)))
-
 # All dimensions in the shared bind space. Each peak fades to zero at its joints.
 func peak(a:float,lo:float,mid:float,hi:float)->float:
 	return smoothstep(lo,mid,a)*(1.-smoothstep(mid,hi,a))
 
 func definition_for(id):
 	match id:
-		"Harness","StuddedHarness","RidingLegs","StuddedRidingLegs","HideGloves","Tassets","StuddedTassets":return .41
+		"Harness","StuddedHarness","RidingLegs","StuddedRidingLegs","HideGloves","Tassets","StuddedTassets","HartCoat","HartGuards","HartLegs","HartGloves","HartBoots":return .41
 		"RivetCoat","BrigRidingLegs","BrigRidingBoots","RivetGloves":return .24
 		"Gambeson","Tabard":return .49
-		"Kestrel","WizardRobe","LinenDress","SylvanTunic","BasicTunic","Blouse","FieldBlouse","FieldTailoring","Gathered","FieldGathered","Legs","Torso":return .74
+		"Kestrel","WizardRobe","LinenDress","EverydayLinen","WorkLinen","SylvanTunic","BasicTunic","Blouse","FieldBlouse","FieldTailoring","Gathered","FieldGathered","Legs","Torso":return .74
 	return 1.
-
-func zone_point(p:Vector3,v:PackedFloat32Array,definition:float)->Vector3:
-	var x=absf(p.x)
-	var h=p.y
-	var q=p
-	# Separate muscle peaks from overall volume and soften them under thicker layers.
-	var muscle=v[9]*definition*(1.-.42*maxf(0.,v[10]))
-	var fullness=v[10]
-	var sx=signf(p.x)
-	if h>1.16 and h<1.56:
-		var cap=peak(x,.144,.24,.355)*peak(h,1.30,1.455,1.565)
-		var upper=peak(x,.238,.379,.51)
-		var forearm=peak(x,.51,.593,.735)
-		var elevation=h-1.433
-		var depth=p.z+.036
-		q.y+=muscle*(elevation*(.22*cap+.092*upper+.12*forearm)+.009*cap)
-		q.z+=muscle*depth*(.16*cap+.13*upper+.13*forearm)
-		var trap=peak(x,.03,.098,.219)*peak(h,1.39,1.49,1.56)
-		var pec=peak(x,.005,.092,.201)*peak(h,1.236,1.354,1.47)
-		var lat=peak(h,1.105,1.302,1.472)*peak(x,.06,.151,.217)
-		var back=smoothstep(.018,.112,-p.z)
-		q.y+=.018*trap*muscle
-		q.x+=sx*.015*lat*muscle
-		q.z+=muscle*((.024 if body_select.selected else .011)*pec*smoothstep(.035,.132,p.z)-back*(.016*lat+.012*trap+.009*pec))
-	if h>.79 and h<1.31 and x<.25:
-		var belly=peak(h,.825,1.026,1.30)*(1.-smoothstep(.09,.245,x))
-		q.z+=belly*smoothstep(.02,.125,p.z)*(.038*fullness-.009*muscle)
-		q.x+=p.x*.072*fullness*peak(h,.84,1.078,1.30)*(1.-smoothstep(.18,.25,x))
-	if h<1.01:
-		var axis=x-.109
-		var leg=smoothstep(.004,.061,x)
-		var quad=peak(h,.495,.69,.881)*leg
-		var gastro=peak(h,.14,.351,.496)*leg
-		var glute=peak(h,.671,.906,1.01)*peak(x,.0,.099,.219)*smoothstep(.02,.115,-p.z)
-		q.x+=sx*axis*muscle*(.098*quad+.085*gastro)
-		q.z+=muscle*(.017*quad*smoothstep(.01,.095,p.z)-.016*gastro*smoothstep(.02,.088,-p.z)-.018*glute)
-		q.z-=.014*fullness*glute
-	var neck=smoothstep(1.447,1.512,h)*(1.-smoothstep(1.543,1.596,h))*(1.-smoothstep(.067,.115,x))
-	q.x+=p.x*.12*v[13]*neck
-	q.z+=(p.z+.016)*.11*v[13]*neck
-	var fore=smoothstep(.494,.60,x)*(1.-smoothstep(.65,.81,x))*smoothstep(1.23,1.34,h)*v[14]
-	q.y+=(h-1.43)*.15*fore
-	q.z+=(p.z+.039)*.15*fore
-	var rear=smoothstep(.675,.851,h)*(1.-smoothstep(.87,1.052,h))*smoothstep(.018,.121,-p.z)
-	q.z-=rear*.033*v[15]
-	if h>1.0:
-		var core=1.0-smoothstep(.17,.285,x)
-		var shoulder=smoothstep(1.28,1.44,h)*(1.0-smoothstep(1.49,1.57,h))*smoothstep(.066,.21,x)*(1.0-smoothstep(.115,.215,x))
-		q.x+=signf(p.x)*.023*shoulder*v[0]
-		var chest=core*smoothstep(1.15,1.33,h)*(1.0-smoothstep(1.38,1.51,h))*v[1]
-		if body_select.selected==0:
-			# Half ellipsoids with a taller upper arc and a short lower arc.
-			# Compress depth and redistribute volume across width and height.
-			q.x+=p.x*.082*chest
-			q.z+=(p.z+.01)*.073*chest
-			var size=v[16]
-			var volume=1.0+.72*size
-			var width=1.0+.21*size
-			var rise=1.0+.105*size
-			var depth=volume/(width*rise)
-			var front=smoothstep(.005,.115,p.z)
-			var side=smoothstep(.035,.145,x)*(1.0-smoothstep(.154,.22,x))
-			var support=smoothstep(1.235,1.343,h)*(1.0-smoothstep(1.38,1.505,h))
-			var offset=compressed_cap(x,h,width,rise,depth,size)-compressed_cap(x,h,1,1,1,0)
-			q.x+=signf(p.x)*support*size*(.025*side*smoothstep(-.058,.05,p.z)+.008*front*smoothstep(0,.08,x))
-			q.z+=front*offset
-			q.y+=front*support*.007*size
-		else:
-			q.x+=p.x*.086*chest
-			q.z+=(p.z+.01)*(.17 if p.z>0 else .065)*chest
-		var arm=smoothstep(.205,.31,x)*(1.0-smoothstep(.38,.515,x))*smoothstep(1.21,1.32,h)*v[2]
-		q.y+=(h-1.44)*.195*arm
-		q.z+=(p.z+.036)*.195*arm
-	# Overall build follows the torso and limb axes without moving joints.
-	var build=v[7]
-	var body=smoothstep(.655,.89,h)*(1.0-smoothstep(1.385,1.53,h))*(1.0-smoothstep(.19,.31,x))
-	q.x+=p.x*.12*build*body
-	q.z+=(p.z+.016)*.14*build*body
-	var sleeve=smoothstep(.205,.33,x)*(1.0-smoothstep(.56,.76,x))*smoothstep(1.20,1.30,h)*build
-	q.y+=(h-1.44)*.13*sleeve
-	q.z+=(p.z+.036)*.13*sleeve
-	var waist=smoothstep(.93,1.12,h)*(1.0-smoothstep(1.12,1.305,h))*v[3]*(1.0-smoothstep(.205,.3,x))
-	var hips=smoothstep(.67,.89,h)*(1.0-smoothstep(.94,1.125,h))*v[4]
-	q.x+=p.x*(.15*waist+.13*hips)
-	q.z+=(p.z+.014)*(.12*waist+.106*hips)
-	if h<.92:
-		var thigh=smoothstep(.49,.665,h)*(1.0-smoothstep(.75,.92,h))*v[5]
-		var calf=smoothstep(.155,.33,h)*(1.0-smoothstep(.36,.495,h))*v[6]
-		var limb=.148*thigh+.165*calf+.14*build*smoothstep(.14,.34,h)*(1.0-smoothstep(.7,.91,h))
-		q.x+=(p.x-signf(p.x)*.109)*limb*smoothstep(.008,.08,x)
-		q.z+=(p.z+.019)*limb
-	return q
 
 # Rest-space tailoring. The same offsets follow normalized motion shapes.
 # Rear envelope in cm, sampled from the untouched HD Neutral F export.
@@ -2605,7 +2527,7 @@ func female_fit(p:Vector3,id:String)->Vector3:
 const NECKLINE_FIT={"BaseTorso":0.0,"BriarTop":1.0,"Blouse":.86,"FieldBlouse":.84,"FieldTailoring":.84,"BasicTunic":.48,"Torso":.28,"LinenDress":.32,"WizardRobe":.25}
 func neckline_fit(data,id,material,bust):
 	var points=data[Mesh.ARRAY_VERTEX]
-	var skin=material.resource_name.get_slice(".",0)=="face" or material.resource_name.ends_with(".face")
+	var skin=material is StandardMaterial3D and (material.resource_name.get_slice(".",0)=="face" or material.resource_name.ends_with(".face"))
 	var exposed=skin and id in ["BaseTorso","BriarTop","Blouse","FieldBlouse"]
 	var colors=PackedColorArray()
 	if exposed:
@@ -2660,50 +2582,69 @@ func kestrel_cut(p:Vector3,layer:String)->Vector3:
 		p.z*=1.+.034*armhole
 	return p
 
+var linen_bodice=preload("res://creator/linen_bodice.gd").new()
+
 func apply_zones():
 	zones_dirty=false
 	mail.sync(self)
-	var skeleton_scale=(actor.global_transform.affine_inverse()*shoulder_width.get_skeleton().global_transform).basis.x.length()
-
 	var v=PackedFloat32Array()
 	var neutral=true
-	for key in ZONE_NAMES:
-		var value=zones[body_select.selected].get(key,0)
-		v.append(value*.01)
-		if value!=0:neutral=false
-	var frame=v[8]
-	var muscle=v[9]
-	var fat=v[10]
-	var linked=zones[body_select.selected].get("linked",true)
-	if linked:
-		v[14]+=.28*v[2]
-		v[13]+=.18*v[0]
-		v[6]+=.22*v[5]
-		v[5]+=.28*v[4]
-		v[15]+=.32*v[4]
-		v[1]+=.16*v[0]+.13*v[3]
-		v[4]+=.14*v[3]
-	v[0]+=.52*frame+.14*muscle
-	v[1]+=.38*frame+.42*muscle+.25*fat
-	v[2]+=.56*muscle+.42*fat
-	v[3]+=.17*frame+.86*fat
-	v[4]+=.30*frame+.39*fat
-	v[5]+=.36*muscle+.55*fat
-	v[6]+=.39*muscle+.22*fat
-	v[7]+=.30*frame+.43*fat+.12*muscle
-	v[13]+=.35*frame+.38*muscle+.16*fat
-	v[14]+=.25*frame+.56*muscle+.17*fat
-	v[15]+=.37*muscle+.46*fat
-	v[16]+=.23*fat
-	for i in v.size():v[i]=clampf(v[i],-1.,1.)
-	shoulder_width.amount=.031*v[0]/skeleton_scale
-	shoulder_width.pelvis=(.009*frame+.008*v[4])/skeleton_scale
-	shoulder_width.stride=.055*v[11]
-	shoulder_width.reach=.068*v[12]
+	var is_female=body_select.selected==0
+	shoulder_width.adjustments=[]
+	if is_female:
+		var settings=zones[0]
+		for key in female.controls:
+			var value=settings.get(key,0)
+			v.append(.01*value)
+			if value and key!="Overall Height":neutral=false
+		female.evaluate(settings)
+		female.sync_rig(shoulder_width,settings)
+		apply_stature(0)
+	else:
+		for key in ZONE_NAMES:
+			var value=zones[body_select.selected].get(key,0)
+			v.append(value*.01)
+			if value!=0:neutral=false
+		var frame=v[8]
+		var muscle=v[9]
+		var fat=v[10]
+		var linked=zones[body_select.selected].get("linked",true)
+		if linked:
+			v[14]+=.28*v[2]
+			v[13]+=.18*v[0]
+			v[6]+=.22*v[5]
+			v[5]+=.28*v[4]
+			v[15]+=.32*v[4]
+			v[1]+=.16*v[0]+.13*v[3]
+			v[18]+=.16*v[1]
+			v[22]+=.17*v[14]
+			v[26]+=.17*v[6]
+			v[4]+=.14*v[3]
+		v[0]+=.52*frame+.14*muscle
+		v[1]+=.38*frame+.42*muscle+.25*fat
+		v[2]+=.56*muscle+.42*fat
+		v[3]+=.17*frame+.86*fat
+		v[4]+=.30*frame+.39*fat
+		v[5]+=.36*muscle+.55*fat
+		v[6]+=.39*muscle+.22*fat
+		v[18]+=.22*frame+.22*muscle+.18*fat
+		v[19]+=.35*muscle
+		v[7]+=.30*frame+.43*fat+.12*muscle
+		v[13]+=.35*frame+.38*muscle+.16*fat
+		v[14]+=.25*frame+.56*muscle+.17*fat
+		v[15]+=.37*muscle+.46*fat
+
+		# Previous saves stop at the original width limit. New profiles can
+		# use the combined waist, frame and fullness range above that limit.
+		var waist_limit=2.03 if zones[1].get("male_version",1)>=2 else 1.
+		for i in v.size():v[i]=clampf(v[i],-1.,waist_limit if i==3 else 1.)
+		male.sync_rig(shoulder_width,v)
+		apply_stature(1)
 	# The mask reads these meshes even when their clothing slot is occupied.
 	var outline_sources=["BaseTorso","BaseLegs"] if outline_button.button_pressed else []
 	for slot in ["Armor","Torso","Legs","Belt","Boots","Tassets","Tabard","Pouches","Cape","Gloves","FieldTailoring","FieldSideBraid","PortraitNeck"]+mail.layers.keys()+outline_sources:
 		if slot=="Armor" and mail.current:continue
+		if is_female and slot=="PortraitNeck":continue
 		if slot=="Tassets" and gear.get("Tassets","")=="ScaleTassets":continue
 		var id=slot if slot in outline_sources or mail.layers.has(slot) or slot=="PortraitNeck" or slot.begins_with("Field") else gear.get(slot,"")
 		if id in ["","ArcaneMantle","SylvanCloak"]:continue
@@ -2717,28 +2658,59 @@ func apply_zones():
 		var cut_for=gear.Torso if id=="Kestrel" and gear.Torso in ["BaseTorso","SylvanTunic"] else ""
 		var tucked_waist=id=="BaseLegs" and body_select.selected==0 and gear.Torso=="SylvanTunic"
 		var fit_key="Direct" if base_fit else ("Tucked" if tucked_waist else cut_for)
-		if prev and item.mesh==prev[1] and prev[2]==v and prev[3]==fit_key:continue
+		var smock=is_female and gear.get("Torso")=="EverydayLinen" and id in ["EverydayLinen","BaseLegs","ScaleGuardLeggings"]
+		if smock:fit_key+=":Smock"
+		var signature=v if is_female else male.signature(id,v)
+		if prev and item.mesh==prev[1] and prev[2]==signature and prev[3]==fit_key:continue
 		var tailor=body_select.selected==0 and id in FEMALE_FIT
 		var neckline=body_select.selected==0 and NECKLINE_FIT.has(id)
-		if neutral and not tailor and not neckline and not cut_for and item.mesh==original:continue
+		var study_part=id in (FemaleBody.PARTS if is_female else MaleBody.PARTS)
+		if not study_part and neutral and not tailor and not neckline and not cut_for and not smock and item.mesh==original:continue
 		var result=original
-		if not neutral or tailor or neckline or cut_for:
+		if smock or study_part or not neutral or tailor or neckline or cut_for:
 			result=ArrayMesh.new()
 			for i in original.get_blend_shape_count():result.add_blend_shape(original.get_blend_shape_name(i))
 			result.blend_shape_mode=original.blend_shape_mode
 			for s in original.get_surface_count():
+				if study_part:
+					var fitted=female.surface(id,s,original,self,base_fit,tucked_waist) if is_female else male.surface(id,s,original,v)
+					var visible_data=SmockFit.visible_faces(fitted[0],id+str(s)) if smock else fitted[0]
+					result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,visible_data,fitted[1])
+					result.surface_set_material(s,original.surface_get_material(s))
+					if not is_female and fitted[0][Mesh.ARRAY_COLOR]!=null:
+						var mat=item.get_active_material(s)
+						if mat is StandardMaterial3D:mat.vertex_color_use_as_albedo=true
+					continue
 				var data=original.surface_get_arrays(s)
+				if smock and id=="EverydayLinen":
+					if s==1:
+						var exposed=SmockFit.exposed_skin(self,data)
+						result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,exposed)
+						result.surface_set_material(s,original.surface_get_material(s))
+						continue
+					if SmockFit.compatible(data):data[Mesh.ARRAY_VERTEX]=SmockFit.bind.duplicate()
+				elif smock:data=SmockFit.visible_faces(data,id+str(s))
 				var bind_points=data[Mesh.ARRAY_VERTEX]
+				if is_female and id=="LinenDress":bind_points=bind_points.duplicate()
 				if base_fit and original.surface_get_material(s).resource_name=="Black jersey":
 					base_under_armor(data)
-				if neckline:neckline_fit(data,id,item.get_surface_override_material(s),v[16])
+				if neckline:
+					var material=item.get_surface_override_material(s)
+					if not material:material=original.surface_get_material(s)
+					neckline_fit(data,id,material,0.)
 				var points=data[Mesh.ARRAY_VERTEX]
 				var shapes=original.surface_get_blend_shape_arrays(s)
 				for i in points.size():
 					var p=points[i]
 					if cut_for:p=kestrel_cut(p,cut_for)
-					points[i]=zone_point(female_fit(p,id) if tailor else p,v,definition)
-					if slot=="PortraitNeck" and p.y>1.596:points[i]=p
+					if is_female:
+						var fitted_point=female_fit(p,id) if tailor else p
+						points[i]=fitted_point if neutral else female.garment(fitted_point)
+					else:
+						if slot=="PortraitNeck":
+							var neck=smoothstep(1.44,1.522,p.y)*(1.-smoothstep(1.546,1.596,p.y))*(1.-smoothstep(.067,.115,absf(p.x)))
+							points[i]+=Vector3(p.x*.12,0.,(p.z+.016)*.115)*v[13]*neck
+						else:points[i]=male.point(p,v,definition)
 					if id=="BaseTorso" and p.y<1.067:
 						var tucked=points[i]
 						tucked.z-=.013*(1.0-smoothstep(1.02,1.067,p.y))*smoothstep(.04,.09,p.z)
@@ -2746,35 +2718,12 @@ func apply_zones():
 					if original.blend_shape_mode==Mesh.BLEND_SHAPE_MODE_NORMALIZED:
 						for shape in shapes:shape[Mesh.ARRAY_VERTEX][i]+=points[i]-bind_points[i]
 				data[Mesh.ARRAY_VERTEX]=points
-				if tailor and id=="BaseLegs":
-					var normals=data[Mesh.ARRAY_NORMAL]
-					var indices=data[Mesh.ARRAY_INDEX]
-					var sums=PackedVector3Array()
-					sums.resize(points.size())
-					for t in range(0,indices.size(),3):
-						var a=points[indices[t]]
-						var face=(points[indices[t+2]]-a).cross(points[indices[t+1]]-a)
-						for k in 3:sums[indices[t+k]]+=face
-					for i in bind_points.size():
-						var p=bind_points[i]
-						var fade=smoothstep(.797,.832,p.y)*(1.-smoothstep(1.,1.053,p.y))*smoothstep(.025,.079,-p.z)
-						if fade>0. and not sums[i].is_zero_approx():
-							normals[i]=normals[i].lerp(sums[i].normalized(),fade).normalized()
-					data[Mesh.ARRAY_NORMAL]=normals
-					# The wool always covers the top three shorts rings (above .996 m).
-					# Omit just their triangles from this outfit's derived mesh. Keep
-					# the original hip silhouette and both knee shapes intact.
-					if tucked_waist and original.surface_get_material(s).resource_name=="Black jersey":
-						var visible_indices=PackedInt32Array()
-						for t in range(0,indices.size(),3):
-							var a=indices[t]
-							var b=indices[t+1]
-							var h=indices[t+2]
-							if minf(bind_points[a].y,minf(bind_points[b].y,bind_points[h].y))<.995:
-								visible_indices.append(a)
-								visible_indices.append(b)
-								visible_indices.append(h)
-						data[Mesh.ARRAY_INDEX]=visible_indices
+				if is_female and id=="LinenDress" and female.chest_changed:
+					female.fit_bodice_normals(data,bind_points)
+				if is_female and id=="LinenDress" and s==0:
+					linen_bodice.fit(female,data,bind_points)
+				if smock and id=="EverydayLinen":
+					data[Mesh.ARRAY_NORMAL]=preload("res://creator/body_fit.gd").normals(points,data[Mesh.ARRAY_INDEX],false,false)
 				# Retain custom float channels (including armor panel coordinates) during refits.
 				result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data,shapes,{},original.surface_get_format(s))
 				result.surface_set_material(s,original.surface_get_material(s))
@@ -2782,7 +2731,11 @@ func apply_zones():
 		for s in original.get_surface_count():materials.append(item.get_surface_override_material(s))
 		item.mesh=result
 		for s in materials.size():item.set_surface_override_material(s,materials[s])
-		zone_sources[item]=[original,result,v,fit_key]
+		if slot!="PortraitNeck":
+			var panels=mail.layers.has(id) and item.skin and item.skin.get_bind_count()>49
+			var body_fit=female if is_female else male
+			body_fit.adjust_skin(item,panels)
+		zone_sources[item]=[original,result,signature,fit_key]
 	mail.finish_fit(self)
 
 

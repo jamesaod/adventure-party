@@ -27,14 +27,8 @@ func go():
 		c.switch_body(sex)
 		c.equip("Base")
 		c.player.pause()
-		for face in (3 if sex else 4):
+		for face in (c.MALE_HEADS if sex else c.FEMALE_HEADS):
 			c.pick_face(face)
 			await process_frame
 			dump_mesh("face%d"%c.current,c.fitted_head)
-		c.pick_face(0)
-		for i in c.CUTS[sex].size():
-			c.select_cut(i)
-			await process_frame
-			var node=c.parts.FieldSideBraid if i==14 else (c.parts.BriarPony if i==15 else c.locks)
-			dump_mesh("cut%d_%d"%[sex,i],node)
 	quit()

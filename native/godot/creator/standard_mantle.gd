@@ -318,7 +318,7 @@ func update_live(c,dt,skirt):
 	grounded_wool=sylvan and c.pose.selected==5
 	var center=xf*Vector3(0,1.52,-.13)
 	var male=c.body_select.selected==1
-	var span=(.232 if male else .214)+.031*c.zones[int(male)].get("Shoulders",0)*.01
+	var span=(.232 if male else .214)+.031*c.zones[int(male)].get("Shoulders" if male else "Shoulder Width",0)*.01
 	var wind=[.016,.0,.018,.038,.064,.0][c.pose.selected]
 	if sylvan:wind*=.25/wool_mass
 	if last==Vector3.ZERO or previous_body!=int(male) or center.distance_to(last)>.25 or c.pose.selected==5:
@@ -615,8 +615,12 @@ func update_live(c,dt,skirt):
 	panel(out,rows,wool)
 	# Continuous collarbone-to-nape yoke. Both halves share the back grid.
 	var chest=.147 if male else .172
-	chest+=.00023*c.zones[int(male)].get("Chest",0.)
-	var pin_y=1.435
+	chest+=.00023*c.zones[int(male)].get("Chest" if male else "Bust",0.)
+	# Track the fitted tunic in bind coordinates even during paused animation.
+	var yoke_shift=0.
+	if not male and not c.female.offsets.is_empty():
+		yoke_shift=c.female.garment(Vector3(0,1.44,.164)).y-1.44
+	var pin_y=1.435+yoke_shift
 	var fitted=sylvan and c.parts.SylvanTunic.visible
 	if fitted:prepare_fit(c.parts.SylvanTunic.mesh)
 	for side in [-1,1]:
@@ -649,11 +653,11 @@ func update_live(c,dt,skirt):
 					if j==1:p.z+=.026*u-.018*(1.-u)
 					if j==2:p.z-=.016*(1.-u)
 				if fitted and j<=2:
-					p.y=maxf(p.y,1.416)
+					p.y=maxf(p.y,1.416)+yoke_shift
 					var depth=fit_depth(p.x,p.y)
 					if depth>.0:
 						p.z=depth+.004+.0015*sin(PI*u)*cos(6.*PI*u)
-					elif j==0:p.z=fit_depth(0.,1.45)-.010
+					elif j==0:p.z=fit_depth(0.,1.45+yoke_shift)-.010
 				var global_p=xf*p
 				var arm=arms[0 if side>0 else 2]
 				var shoulder=arm[0].lerp(arm[1],.16)
@@ -705,10 +709,10 @@ func update_live(c,dt,skirt):
 				panel(out,ribbon,braid)
 			if side>0:
 				# Closed turned brass disc, 69 mm across with an integral raised boss.
-				var pin=Vector3(0,1.44,chest+.056+WOOL_THICKNESS)
+				var pin=Vector3(0,1.44+yoke_shift,chest+.056+WOOL_THICKNESS)
 				var tilt=Basis.IDENTITY
 				if fitted:
-					var slope=(fit_depth(0.,1.42)-fit_depth(0.,1.46))/.04
+					var slope=(fit_depth(0.,pin.y-.02)-fit_depth(0.,pin.y+.02))/.04
 					tilt=Basis(Vector3.RIGHT,-atan(slope))
 					pin.z=fit_depth(0.,pin.y)+.012
 					pin+=tilt*Vector3.BACK*WOOL_THICKNESS
@@ -1088,4 +1092,3 @@ var turn_arc=0.
 var reversal=0.
 var braking=0.
 var brake_speed=0.
-

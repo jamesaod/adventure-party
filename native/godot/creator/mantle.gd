@@ -50,7 +50,7 @@ func update(c,dt,skirt):
 	var center=xf*Vector3(0,1.52,-.13)
 	var male=c.body_select.selected==1
 	var heavy=male or travel
-	var span=(.232 if male else .214)+.031*c.zones[int(male)].get("Shoulders",0)*.01
+	var span=(.232 if male else .214)+.031*c.zones[int(male)].get("Shoulders" if male else "Shoulder Width",0)*.01
 	var wind=[.016,.0,.018,.038,.064,.0][c.pose.selected]
 	if last==Vector3.ZERO or previous_body!=int(male) or center.distance_to(last)>.25 or c.pose.selected==5:
 		last=center
@@ -231,7 +231,7 @@ func update(c,dt,skirt):
 	panel(out,rows,wool)
 	# Continuous collarbone-to-nape yoke. Both halves share the back grid.
 	var chest=.147 if male else .172
-	chest+=.00023*c.zones[int(male)].get("Chest",0.)
+	chest+=.00023*c.zones[int(male)].get("Chest" if male else "Bust",0.)
 	var pin_y=1.435
 	for side in [-1,1]:
 		var inner=[Vector3(.0003,1.463,chest-.028),Vector3(.043,1.488,.118),Vector3(.079,1.526,.075),Vector3(.076,1.554,.029),Vector3(.078,1.56,-.024),Vector3(.068,1.558,-.067),Vector3(.042,1.556,-.094),Vector3(0,1.557,-.092)]

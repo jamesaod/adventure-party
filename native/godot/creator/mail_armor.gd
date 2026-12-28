@@ -74,6 +74,7 @@ func sync(c):
     current=id
     body=c.parts.BaseTorso
     if not current:return
+    var bind_skin=body.get_meta("morph_original_skin",body.skin)
     var sex="male" if c.body_select.selected else "female"
     for piece in PIECES[current]:
         var source=c.parts.Tassets if piece in ["left","right"] else body
@@ -84,22 +85,22 @@ func sync(c):
     if cover_legs:cover(c,"Legs")
     if current=="Ashscale":
         var coat=layers.Mail_coat
-        coat.skin=body.skin.duplicate()
+        coat.skin=bind_skin.duplicate()
         var first=coat.skin.get_bind_count()
         assert(first==49)
-        for j in 4:coat.skin.add_named_bind("Hips",body.skin.get_bind_pose(1))
+        for j in 4:coat.skin.add_named_bind("Hips",bind_skin.get_bind_pose(1))
         panel_motion=ashscale_pose.bind(body.get_parent(),coat.skin,first,fit_sex)
         panel_motion.call()
     if current=="ScaleMail":
         var skirts=[]
         for part in [layers.Mail_lining,layers.Mail_leather]:
-            part.skin=body.skin.duplicate()
-            for i in 2:part.skin.add_named_bind("Hips",body.skin.get_bind_pose(0))
+            part.skin=bind_skin.duplicate()
+            for i in 2:part.skin.add_named_bind("Hips",bind_skin.get_bind_pose(0))
             skirts.append(part.skin)
         var apron=layers.Mail_apron
-        apron.skin=body.skin.duplicate()
+        apron.skin=bind_skin.duplicate()
         # One fixed hip bind for the straps and a rotating bind below the buckle.
-        apron.skin.add_named_bind("Hips",body.skin.get_bind_pose(0))
+        apron.skin.add_named_bind("Hips",bind_skin.get_bind_pose(0))
         for key in TASSETS:layers[key].material_override=layers.Mail_scales.mesh.surface_get_material(0)
         show_guards(c)
         var links={}
@@ -114,7 +115,7 @@ func copy_instance(source,label):
     part.name=label
     source.get_parent().add_child(part)
     part.transform=source.transform
-    part.skin=source.skin
+    part.skin=source.get_meta("morph_original_skin",source.skin)
     part.skeleton=source.skeleton
     return part
 
@@ -128,6 +129,7 @@ func finish_fit(c):
         var entry=covered[slot]
         var source=entry.source
         entry.node.visible=source.visible
+        entry.node.skin=source.skin
         source.hide()
         if entry.last==source.mesh:continue
         entry.last=source.mesh
@@ -136,6 +138,10 @@ func finish_fit(c):
         for s in (1 if slot=="Torso" else source.mesh.get_surface_count()):
             var data=source.mesh.surface_get_arrays(s)
             var points=original.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
+            if slot=="Torso" and c.body_select.selected==0 and c.female.surfaces.has("BaseTorso"):
+                points=c.female.rest_vertices("BaseTorso",s)
+            elif slot=="Torso" and c.body_select.selected==1 and c.male.surfaces.has("BaseTorso"+str(s)):
+                points=c.male.surfaces["BaseTorso"+str(s)][0]
             var indices=data[Mesh.ARRAY_INDEX]
             if indices==null:indices=PackedInt32Array(range(points.size()))
             var keep=PackedInt32Array()

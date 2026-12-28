@@ -290,6 +290,9 @@ For character sets, consult [the Sylvan equipment workflow](docs/SYLVAN_WORKFLOW
 
 For every new armor set, create two separate versions, one fitted to the male base and one fitted to the female base. Keep the same set identity and select the matching version when the body changes. Check both fits in motion in the Godot character creator.
 
+## Head and hair
+When starting or resuming work on a head or hairstyle, remind James that the [head and hair workflow](docs/HEAD_AND_HAIR_WORKFLOW.md) applies, link it and identify the current step. Use the relevant steps for new assets, fitting, recoloring, optimization and Godot review. For all hairstyles, preserve the [faceted hair volume](docs/HEAD_AND_HAIR_WORKFLOW.md#faceted-hair-volume) of the original Scarlett four-view. Check the untextured mesh and compare both detail levels with the character’s own references.
+
 ## Parallel character work
 Read and update the [shared character coordination board](C:/Users/james/OneDrive/Documents/ChatGPT/_Adventure%20Party%20Development_/CHARACTER_COORDINATION.md) before editing characters, equipment or their combat integration. Reserve Godot there before preparing or running these tests.
 

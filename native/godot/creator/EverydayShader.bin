@@ -1,0 +1,34 @@
+shader_type spatial;
+render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
+uniform vec4 dye : source_color = vec4(0.90,0.86,0.76,1.);
+uniform sampler2D flax : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D creases : repeat_enable, filter_linear_mipmap_anisotropic;
+void fragment(){
+ vec4 weave=texture(flax,UV);
+ vec3 fold=texture(creases,UV*vec2(0.62,0.64)).rgb;
+ vec3 slub=texture(creases,UV*vec2(0.35,0.22)+0.32).rgb;
+ float edge=UV2.x;
+ float seam=UV2.y;
+ float texel=max(0.1,240.0*max(length(dFdx(UV)),length(dFdy(UV))));
+ float closeup=1.-smoothstep(1.4,5.,texel);
+ float facing=1.-smoothstep(12.3,14.5,edge);
+ float ridge=exp(-abs(edge-13.4)*1.05);
+ float rolled=exp(-edge*.55);
+ float fell=exp(-seam*.37);
+ float stitch=exp(-abs(edge-10.)*1.7)+exp(-abs(seam-3.4)*1.6);
+ float thread=stitch*smoothstep(-.3,.23,sin(6.283185*(UV.x+UV.y)*47.))*closeup;
+ float ao=clamp(COLOR.r/.87,.57,1.13);
+ vec3 fabric=dye.rgb*(1.+(weave.b-.51)*.86+(fold.b-.5)*.46+(slub.b-.5)*.23);
+ fabric*=ao*(1.-.14*facing-.38*ridge-.23*fell+.08*rolled-.14*stitch*closeup);
+ if (!FRONT_FACING) {fabric*=.52;}
+ ALBEDO=fabric+thread*dye.rgb*.30;
+ vec2 relief=(weave.rg-.5)*.58+(fold.rg-.5)*.59+(slub.rg-.5)*.29;
+ relief.y+=.13*ridge*sign(edge-13.4)+.09*rolled;
+ relief.x+=.12*fell;
+ NORMAL_MAP=vec3(.5+relief*.5,1.);
+ NORMAL_MAP_DEPTH=.96;
+ ROUGHNESS=clamp(.81+(weave.a-.81)*.5+facing*.045,.62,.99);
+ SPECULAR=.26;
+ RIM=.057;
+ RIM_TINT=.94;
+}

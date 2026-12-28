@@ -12,7 +12,14 @@ func clear_face():
     eyes=null
 
 func fit_face(c):
-    c.fitted_head.mesh=load("res://creator/mail/GuardFace.res")
+    var source=load("res://creator/mail/GuardFace.res")
+    var fitted=ArrayMesh.new()
+    for s in source.get_surface_count():
+        var a=source.surface_get_arrays(s)
+        c.blend_neck(a[Mesh.ARRAY_VERTEX],a[Mesh.ARRAY_NORMAL])
+        fitted.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
+        fitted.surface_set_material(s,source.surface_get_material(s))
+    c.fitted_head.mesh=fitted
     face=ShaderMaterial.new()
     face.shader=load("res://creator/guard_skin.gdshader")
     for s in c.fitted_head.mesh.get_surface_count():
@@ -35,6 +42,7 @@ func fit_hair(c):
 func colors(c):
     if face:
         face.set_shader_parameter("skin_color",c.dyes.Skin[1].color)
+        face.set_shader_parameter("lip_color",c.lip_tint())
         face.set_shader_parameter("wearing_bob",c.cut==17 and c.locks.visible)
         face.set_shader_parameter("brow_color",c.dyes.Hair[1].color)
         eyes.set_shader_parameter("eye_color",c.dyes.Eyes[1].color)

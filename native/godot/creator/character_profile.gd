@@ -18,7 +18,7 @@ static func resolve(input,spec,slots,retired) -> Dictionary:
 	for id in retired:
 		var slot=retired[id]
 		if data.gear.get(slot)==id:data.gear[slot]=spec.slots[slot][0]
-	if data.gear.get("Torso")=="Brigandine": data.gear.Torso="Torso"
+	if data.gear.get("Torso")=="Brigandine": data.gear.Torso=spec.slots.Torso[0]
 	if data.gear.get("Legs")=="WatchLegs": data.gear.Legs="Legs"
 	for slot in slots:
 		if slot in ["Belt","Tassets","Tabard","Helmet","Armor"] and not data.gear.has(slot): data.gear[slot]=""

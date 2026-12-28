@@ -27,6 +27,7 @@ func _ready() -> void:
 	var fighter = preload("res://creator/fighter.gd")
 	catalog[fighter.ID] = fighter.definition()
 	show_title()
+	if "--head-review" in OS.get_cmdline_user_args():call_deferred("show_head_review")
 	if "--bellwick" in OS.get_cmdline_user_args() or "--bellwick-check" in OS.get_cmdline_user_args(): call_deferred("show_bellwick")
 	if "--storm-check" in OS.get_cmdline_user_args() or "--stormbloom" in OS.get_cmdline_user_args(): call_deferred("show_stormbloom")
 	if "--alderwick-test" in OS.get_cmdline_user_args(): call_deferred("show_exploration_editor",true,true)
@@ -115,6 +116,10 @@ func show_title() -> void:
 	button(box, "Quit", func(): get_tree().quit())
 	text(box, "Native combat: movement, melee, bows and automated enemy turns.", 16)
 	play_button.grab_focus()
+
+func show_head_review() -> void:
+	show_character_creator()
+	screen.get_child(-1).open_head_review()
 
 func show_character_creator() -> void:
 	new_screen("creator","CHARACTER CREATOR")

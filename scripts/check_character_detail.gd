@@ -11,7 +11,10 @@ func check(c,src):
 	var key=Detail.key(c,src)
 	var lo=Detail.combat(c,src)
 	var hi=src.mesh
-	if lo==hi or counts(lo)>4100 or counts(lo)<=0 or lo.get_surface_count()!=hi.get_surface_count():failures.append([key,counts(hi),counts(lo)])
+	if src==c.fitted_head:
+		if lo==hi or counts(lo)>4100 or counts(lo)<=0 or lo.get_surface_count()!=hi.get_surface_count():failures.append([key,counts(hi),counts(lo)])
+	elif lo!=hi or counts(hi)<=0:
+		failures.append(["hair must share portrait mesh",key])
 	if lo!=Detail.combat(c,src):failures.append(["cache",key])
 	for s in hi.get_surface_count():
 		var a=hi.surface_get_arrays(s)
@@ -35,15 +38,15 @@ func go():
 		c.switch_body(sex)
 		c.equip("Base")
 		c.player.pause()
-		for face in (3 if sex else 4):
+		for face in (c.MALE_HEADS if sex else c.FEMALE_HEADS):
 			c.pick_face(face)
 			await process_frame
 			check(c,c.fitted_head)
-		c.pick_face(0)
-		for i in c.CUTS[sex].size():
+		c.pick_face(3 if sex else 6)
+		for i in (c.MALE_CUTS if sex else c.FEMALE_CUTS):
 			c.select_cut(i)
 			await process_frame
-			check(c,c.parts.FieldSideBraid if i==14 else (c.parts.BriarPony if i==15 else c.locks))
+			check(c,c.locks)
 		c.select_cut(-1)
 		await process_frame
 		if c.combat_preview.copies[c.locks].visible:failures.append("bald")
@@ -52,8 +55,8 @@ func go():
 	c.combat_preview.toggle.button_pressed=true
 	c.switch_body(0)
 	c.equip("Sylvan")
-	c.pick_face(3)
-	c.select_cut(17)
+	c.pick_face(7)
+	c.select_cut(21)
 	c.paint(Color("745230"),"Hair")
 	c.change_zone(22,"Neck")
 	c.outline_button.button_pressed=true
@@ -75,7 +78,7 @@ func go():
 		if src.layers!=0 or proxy.get_parent()!=src.get_parent():failures.append(["mount",src.name])
 		var found=0
 		for dst in model.find_children("*","MeshInstance3D",true,false):
-			if dst.mesh==src.mesh:failures.append("portrait copied to combat")
+			if src==c.fitted_head and dst.mesh==src.mesh:failures.append("portrait face copied to combat")
 			if dst.mesh==proxy.mesh:found+=1
 		if found!=1:failures.append(["copy count",found,src.name])
 	for mode in ["Stand","Walk","Run"]:
