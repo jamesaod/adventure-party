@@ -34,6 +34,8 @@ Link the comparison, bare head, matte four-view hair and optional matte beard sh
 | Left-facing | | | | |
 | Right-facing | | | | |
 
+**Original painting shading record** — Link the original and sample rectangles, sRGB swatches and 10th, 50th and 90th percentile linear luminance for each material. Note inferred views, protected masks, optional markings, dye settings and differences from the source. Attach matched before and after renders, matte hairline and temple checks on both sides, bald and swapped fits, and the gameplay result.
+
 Record shadow, midtone and highlight samples from each approved view separately for hair and beard. Note the color space and exclude skin and background.
 
 ## Fit and validation
